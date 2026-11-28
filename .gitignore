@@ -66,3 +66,6 @@ screenshots/
 # change, not checked in beside the sources.
 /*.apk
 /*.png
+
+# generated knowledge base (built by kbchat/ingest.py on first use)
+kbchat/out/
