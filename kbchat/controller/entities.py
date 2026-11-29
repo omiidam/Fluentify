@@ -22,6 +22,8 @@ QUOTED_RE = re.compile(r"[\"'`“”«]([^\"'`“”»]{1,60})[\"'`“”»]")
 CODE_RE = re.compile(r"\b([A-Z]{1,3}-?\d{2,6})\b")
 
 LOOKUP_TRIGGERS = [
+    r"(?:definition|sense)s? of\s+(?P<t>.+)",
+    r"(?:what is|what's|whats)\s+(?P<t>.+)",
     r"(?:define|translate|pronounce|pronunciation of|meaning of|what does)\s+(?P<t>.+)",
     r"(?:synonyms?|antonyms?|opposite)\s+(?:of|for)\s+(?P<t>.+)",
     r"(?:مترادف|متضاد|هم\s*معنی)\s*(?:ی|های|ها|کلمه|واژه)?\s*(?P<t>.+)",

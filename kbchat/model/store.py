@@ -83,6 +83,30 @@ CREATE TABLE IF NOT EXISTS synonym (
     expansions TEXT NOT NULL
 );
 
+-- The senses of a taught word, in the order the word card shows them: the
+-- sense the lesson teaches first, then the ones that can be confused with it.
+-- Kept apart from `lexicon` because a word has one lesson entry and several
+-- meanings, and a learner asking "what does right mean" deserves to see that.
+CREATE TABLE IF NOT EXISTS sense (
+    term       TEXT NOT NULL,
+    position   INTEGER NOT NULL,
+    pos        TEXT NOT NULL DEFAULT '',
+    definition TEXT NOT NULL DEFAULT '',
+    fa         TEXT NOT NULL DEFAULT '',
+    example    TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (term, position)
+);
+
+-- What the register guide says about one expression: the registers that use it
+-- and the ones that avoid it, with the guide's own wording. This is what lets
+-- "is gonna formal" be answered from a written rule instead of a guess.
+CREATE TABLE IF NOT EXISTS register_hint (
+    term      TEXT PRIMARY KEY,
+    registers TEXT NOT NULL DEFAULT '[]',
+    avoided   TEXT NOT NULL DEFAULT '[]',
+    note      TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS session (
     session_id TEXT PRIMARY KEY,
     slots      TEXT NOT NULL DEFAULT '{}',
@@ -174,8 +198,8 @@ class Store:
 
     # ---------------------------------------------------------------- build
     def reset(self) -> None:
-        for table in ("chunk", "qa", "lexicon", "synonym", "session", "turn",
-                      "meta"):
+        for table in ("chunk", "qa", "lexicon", "sense", "register_hint",
+                      "synonym", "session", "turn", "meta"):
             self.conn.execute(f"DELETE FROM {table}")
         self.conn.commit()
 
@@ -204,6 +228,19 @@ class Store:
             "INSERT OR REPLACE INTO lexicon VALUES (?,?,?,?,?,?,?,?)",
             (term, gloss_fa, definition, example, module, level, chunk_id,
              json.dumps(tags or [], ensure_ascii=False)))
+
+    def add_sense(self, term: str, position: int, *, pos: str = "",
+                  definition: str = "", fa: str = "", example: str = "") -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO sense VALUES (?,?,?,?,?,?)",
+            (term, position, pos, definition, fa, example))
+
+    def add_register_hint(self, term: str, *, registers: list,
+                          avoided: list, note: str) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO register_hint VALUES (?,?,?,?)",
+            (term, json.dumps(registers, ensure_ascii=False),
+             json.dumps(avoided, ensure_ascii=False), note))
 
     def add_synonym(self, term: str, expansions: list) -> None:
         self.conn.execute("INSERT OR REPLACE INTO synonym VALUES (?,?)",
@@ -254,6 +291,25 @@ class Store:
             out.append(item)
         return out
 
+    def sense_map(self) -> dict[str, list[dict]]:
+        out: dict[str, list[dict]] = {}
+        rows = self.conn.execute(
+            "SELECT * FROM sense ORDER BY term, position").fetchall()
+        for row in rows:
+            out.setdefault(row["term"], []).append(dict(row))
+        return out
+
+    def register_hints(self) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for row in self.conn.execute("SELECT * FROM register_hint ORDER BY term"):
+            out[row["term"]] = {
+                "term": row["term"],
+                "registers": json.loads(row["registers"] or "[]"),
+                "avoided": json.loads(row["avoided"] or "[]"),
+                "note": row["note"],
+            }
+        return out
+
     def synonyms(self) -> dict[str, list[str]]:
         return {row["term"]: json.loads(row["expansions"])
                 for row in self.conn.execute("SELECT * FROM synonym")}
@@ -261,7 +317,9 @@ class Store:
     def counts(self) -> dict[str, int]:
         return {table: self.conn.execute(
             f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
-            for table in ("chunk", "qa", "lexicon", "synonym", "turn")}
+                        for table in ("chunk", "qa", "lexicon", "sense", "register_hint",
+                          "synonym", "turn")
+        }
 
     # -------------------------------------------------------------- session
     def session_slots(self, session_id: str) -> dict:

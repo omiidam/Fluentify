@@ -15,6 +15,7 @@ The order is the brief's, and it matters:
      runs the fallback ladder instead of guessing.
 """
 
+import re
 from dataclasses import dataclass
 
 from ..contract import MIN_CONFIDENCE
@@ -98,6 +99,14 @@ class Retriever:
                     if key:
                         self.gloss_index.setdefault(key, row)
         self.synonyms: dict[str, list[str]] = store.synonyms()
+        # The other meanings of a taught word, keyed like the lexicon, and what
+        # the register guide says about an expression. Both are read once at
+        # load time; a message never queries them one by one.
+        self.senses: dict[str, list[dict]] = {
+            normalize(term): rows for term, rows in store.sense_map().items()}
+        self.register_hints: dict[str, dict] = {
+            normalize(term): row for term, row in store.register_hints().items()}
+        self._register_terms = sorted(self.register_hints, key=len, reverse=True)
         self.vocab = self._vocabulary()
         # Fuzzy lookups are on the hot path (every candidate entity is tested
         # against the dictionary), so they are bucketed by first letter and
@@ -154,6 +163,17 @@ class Retriever:
         if best is None or best_score < CANONICAL_GATE:
             return None, best_score
         return best, best_score
+
+    def canonical_exact(self, text: str) -> dict | None:
+        """The written question this message *is*, or None.
+
+        `canonical` also returns near matches, and a near match can score 100
+        on term overlap ("what does right mean" and "Know your rights" share
+        one content term). Only this method may be served verbatim without the
+        more specific routes getting a look first.
+        """
+        key = normalize(text)
+        return self.qa_exact.get(key) if key else None
 
     @staticmethod
     def _canonical_score(key: str, candidate: str, query_terms: set[str]) -> float:
@@ -274,14 +294,39 @@ class Retriever:
         # whole sentence is never a misspelling of a dictionary headword.
         if not stripped or len(stripped) > 24 or len(stripped.split()) > 2:
             return None
-        best, best_score = None, 0.0
-        for term_key, row in self._lex_by_first.get(stripped[:1], ()):
+        best, best_score, runner_up = None, 0.0, 0.0
+        for term_key, row in sorted(self._lex_by_first.get(stripped[:1], ())):
             if abs(len(term_key) - len(stripped)) > 3:
                 continue
             score = similarity(stripped, term_key)
             if score >= 92 and score > best_score:
+                runner_up = best_score
                 best, best_score = row, score
+            elif score > runner_up:
+                runner_up = score
+        # A correction has to be clearly better than the next candidate. "rit"
+        # is close to both "right" and "write"; silently choosing the first
+        # would turn a typo into a confident wrong answer, so it stays a miss.
+        if best is None or best_score - runner_up < 4:
+            return None
         return best
+
+    def senses_for(self, word: str) -> list[dict]:
+        return self.senses.get(normalize(word)) or []
+
+    def register_hint(self, word: str) -> dict | None:
+        return self.register_hints.get(normalize(word))
+
+    def register_subject(self, text: str) -> dict | None:
+        """The longest guide entry named in a message, if any.
+
+        Longest first, so "no worries" is not matched as "worries" or "no".
+        """
+        key = normalize(text)
+        for term in self._register_terms:
+            if re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", key):
+                return self.register_hints[term]
+        return None
 
     def synonyms_for(self, word: str) -> list[str]:
         key = normalize(word)

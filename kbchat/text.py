@@ -120,6 +120,28 @@ def terms(text: str, stop=EN_STOP | FA_STOP) -> list[str]:
     return out
 
 
+def fa_gloss_match(a: str, b: str) -> bool:
+    """Do two Persian renderings name the same meaning?
+
+    The taught gloss is one string ("شلوغ، سرش شلوغ") while a dictionary sense
+    carries one meaning, so both sides are split on the separators the data
+    uses and compared piece by piece. A one-letter piece is ignored: it would
+    match almost every gloss in the base.
+    """
+    def pieces(value: str) -> list[str]:
+        folded = fold_fa(value or "")
+        return [part.strip() for part in re.split(r"[،,;/]| - ", folded)
+                if part.strip()]
+
+    for left in pieces(a):
+        for right in pieces(b):
+            if left == right:
+                return True
+            if min(len(left), len(right)) >= 3 and (left in right or right in left):
+                return True
+    return False
+
+
 def char_ngrams(token: str, n: int = 4) -> list[str]:
     """Character n-grams for one term: what absorbs a typo or a suffix."""
     padded = f"#{token}#"

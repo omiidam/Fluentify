@@ -17,6 +17,15 @@
       ],
       "body": "**{{title}}**\n\n{{text}}"
     },
+    "answer.chunk.weak": {
+      "kind": "retrieval",
+      "slots": [
+        "title",
+        "text",
+        "confidence"
+      ],
+      "body": "I'm not certain this is the section you need — it is the closest match in the knowledge base (confidence {{confidence}}) — but here it is:\n\n**{{title}}**\n\n{{text}}"
+    },
     "answer.chunk.related": {
       "kind": "retrieval",
       "slots": [
@@ -34,9 +43,45 @@
         "gloss",
         "definition",
         "example",
-        "level"
+        "level",
+        "note"
       ],
-      "body": "**{{word}}** — {{gloss}}\n\n{{definition}}{{#example}}\n\n_Example:_ {{example}}{{/example}}{{#level}}\n\n_Level {{level}} of the taught vocabulary_{{/level}}"
+      "body": "**{{word}}** — {{gloss}}{{#definition}}\n\n{{definition}}{{/definition}}{{#example}}\n\n_Example:_ {{example}}{{/example}}{{#level}}\n\n_Level {{level}} of the taught vocabulary_{{/level}}{{#note}}\n\n_{{note}}_{{/note}}"
+    },
+    "answer.senses": {
+      "kind": "lookup",
+      "slots": [
+        "word",
+        "gloss",
+        "senses",
+        "level",
+        "count"
+      ],
+      "body": "**{{word}}** — {{gloss}}\n\nThis word has {{count}} meanings on its word card:\n\n{{senses|lines}}{{#level}}\n\n_Level {{level}} of the taught vocabulary_{{/level}}"
+    },
+    "answer.difference": {
+      "kind": "lookup",
+      "slots": [
+        "word_a",
+        "gloss_a",
+        "definition_a",
+        "example_a",
+        "word_b",
+        "gloss_b",
+        "definition_b",
+        "example_b",
+        "note"
+      ],
+      "body": "**{{word_a}}** — {{gloss_a}}\n\n{{definition_a}}{{#example_a}}\n\n_Example:_ {{example_a}}{{/example_a}}\n\n**{{word_b}}** — {{gloss_b}}\n\n{{definition_b}}{{#example_b}}\n\n_Example:_ {{example_b}}{{/example_b}}\n\n_{{note}}_"
+    },
+    "answer.register": {
+      "kind": "lookup",
+      "slots": [
+        "word",
+        "verdict",
+        "note"
+      ],
+      "body": "**{{word}}** — {{verdict}}.\n\n{{note}}"
     },
     "answer.synonyms": {
       "kind": "lookup",

@@ -68,6 +68,13 @@
     {"q": "what does spill the beans mean", "expect": "idioms:idioms_informal"},
     {"q": "tell me a joke about programmers", "expect": "jokes:programming_001", "intent": "joke"},
 
+    {"q": "definition of aisle", "expect": "vocab:shopping_clothes", "route": "lexicon"},
+    {"q": "what does aisle mean", "expect": "vocab:shopping_clothes", "route": "lexicon"},
+    {"q": "what does right mean", "expect": "vocab:adjectives", "route": "lexicon"},
+    {"q": "is gonna formal", "expect": "register:casual", "route": "register"},
+    {"q": "difference between happy and sad", "expect": "vocab:adjectives", "route": "contrast"},
+    {"q": "فرق happy و sad", "expect": "vocab:adjectives", "route": "contrast"},
+
     {"q": "hello", "route": "smalltalk", "intent": "greeting"},
     {"q": "what can you do", "route": "smalltalk", "intent": "help"},
     {"q": "thanks", "route": "smalltalk", "intent": "thanks"},

@@ -69,3 +69,6 @@ screenshots/
 
 # generated knowledge base (built by kbchat/ingest.py on first use)
 kbchat/out/
+
+# The website is built, not committed. `python3 website/build.py` writes it.
+website/dist/

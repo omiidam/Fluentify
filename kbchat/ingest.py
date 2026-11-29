@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .model.embed import load_encoder
 from .model.store import Chunk, open_store
-from .text import terms
+from .text import normalize, terms
 
 ROOT = Path(__file__).resolve().parent.parent          # the Fluentify project
 DATA = Path(__file__).resolve().parent / "data"
@@ -267,6 +267,19 @@ def build_vocabulary(store, encoder) -> None:
                           definition=record["definition"],
                           example=record["example"], level=record["level"],
                           chunk_id=record["chunk"], tags=record["domains"][:3])
+        # The word card's other meanings travel with the entry. Nothing is
+        # synthesised here: this is the same curated sense list the app's own
+        # word card shows, kept so a lookup can answer an ambiguous word with
+        # its senses instead of silently picking one.
+        for position, sense in enumerate((senses.get(term) or {}).get("senses") or []):
+            if not isinstance(sense, (list, tuple)):
+                continue
+            store.add_sense(
+                term, position,
+                pos=str(sense[0]) if len(sense) > 0 else "",
+                definition=str(sense[1]) if len(sense) > 1 else "",
+                fa=str(sense[2]) if len(sense) > 2 else "",
+                example=str(sense[3]) if len(sense) > 3 else "")
 
 
 def build_distinctions(store, encoder) -> None:
@@ -448,8 +461,64 @@ def build_listening(store, encoder) -> None:
             variants=[f"listen {level_id}", f"{level_id} listening"])
 
 
+def _register_term(value: str) -> str:
+    """A guide entry as a searchable term: no trailing ellipsis, no punctuation."""
+    term = re.sub(r"\s*(?:…|\.\.\.)\s*$", "", str(value or "").strip())
+    return term.strip(" \"'`“”«»،,.:;!")
+
+
 def build_register(store, encoder) -> None:
     data = _read("register.json")
+    labels = {key: str((entry.get("label") or {}).get("en") or key).lower()
+              for key, entry in (data.get("registers") or {}).items()}
+    hints: dict[str, dict] = {}
+
+    def hint(key: str) -> dict:
+        # The normalised form is also the display form: it is what the learner
+        # typed, and the guide's capitalisation ("Gonna…") belongs to a
+        # sentence, not to a dictionary entry.
+        return hints.setdefault(normalize(key), {"term": normalize(key),
+                                                 "registers": [], "avoided": []})
+
+    for register_id, entry in sorted((data.get("registers") or {}).items()):
+        label = labels.get(register_id, register_id)
+        markers = [_register_term(item) for item in entry.get("markers") or []]
+        avoid = [_register_term(item) for item in entry.get("avoid") or []]
+        for term in markers:
+            if term and len(term) <= 40:
+                hint(term)["registers"].append(register_id)
+        for term in avoid:
+            if term and len(term) <= 40:
+                hint(term)["avoided"].append(register_id)
+        text = "\n".join(part for part in (
+            _pair(entry.get("use")),
+            ", ".join(markers[:6]) and "Used in this register: " + ", ".join(markers[:6]),
+            ", ".join(avoid[:6]) and "The guide avoids here: " + ", ".join(avoid[:6]),
+        ) if part)
+        heading = f"{label.title()} register"
+        chunk_id = _chunk(store, encoder, chunk_id=f"register:{register_id}",
+                          source="register.json", section=register_id,
+                          title=heading, text=text, module="register",
+                          tags=["register", "formality", register_id],
+                          variants=[heading, label, f"{label} english",
+                                    f"{label} register", register_id])
+        _qa(store, faq_id=f"q:register:{register_id}", question=heading,
+            answer="\n".join(part for part in (heading, text) if part),
+            chunk_id=chunk_id, intent="register", module="register",
+            tags=["register", register_id], variants=[label, register_id])
+
+    for key, row in sorted(hints.items()):
+        used = [labels.get(item, item) for item in row["registers"]]
+        banned = [labels.get(item, item) for item in row["avoided"]]
+        note = "The register guide"
+        if used:
+            note += f" uses it in {' and '.join(used)} English"
+        if banned:
+            note += (" and" if used else "") + \
+                    f" lists it among the words {' and '.join(banned)} English avoids"
+        store.add_register_hint(row["term"], registers=row["registers"],
+                                avoided=row["avoided"], note=note + ".")
+
     for channel in data.get("channels") or []:
         channel_id = channel.get("id") or ""
         if not channel_id:

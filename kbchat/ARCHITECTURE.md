@@ -101,19 +101,36 @@ The brief's Part 9 loop, as implemented in `Router.answer`:
 5. **Extract** — word (from `define X`, `معنی X`, a quoted term, or a bare known
    word), CEFR level, module, error/app code, and the *phrase* a lookup-shaped
    question is about.
-6. **Tier 1** — `Retriever.canonical`: exact normalized match against every
-   written question and variant, else a fuzzy score restricted to rows sharing
-   a content term. ≥ 85 serves the written answer verbatim.
-7. **Structured** — a known word is answered from the lexicon (gloss,
-   definition, example, level); a synonym/antonym question is answered from the
-   synonym table, or explicitly refused as a gap.
-8. **Tier 2** — hybrid retrieval over chunks: metadata filter first, then dense
-   + BM25, fusion, boosters, gate.
-9. **Gate** — below 0.55 nothing is returned. The Controller reports the best
-   score honestly and offers the three nearest written questions.
-10. **Assemble** — a template fills with the chunk or record.
-11. **Reply** — the six contract fields; the View renders it.
-12. **Log** — the turn table keeps the scrubbed query, intent, route, ids,
+6. **Tier 1, exact only** — `Retriever.canonical_exact`: a written question the
+   message *is* is served verbatim. A merely similar row (the fuzzy score at
+   ≥ 85) is held back until the more specific routes below have had their look.
+7. **Register** — a formality question ("is gonna formal") about an expression
+   the register guide lists is answered from that guide's markers and avoid
+   lists, citing the guide's section. An unlisted word is not invented into a
+   register.
+8. **Contrast** — "difference between X and Y" where both are known words but
+   no written contrast exists: both entries are shown side by side, with an
+   explicit note that the base records the two words and does not claim a
+   comparison. A written distinction (affect/effect, borrow/lend) wins earlier
+   as canonical.
+9. **Structured** — a definition-shaped question about a known word
+   (`define X`, `definition of X`, `what does X mean`, `معنی X`) is answered
+   from the word entry before any fuzzy question match. The entry shows every
+   sense on the word card when there is more than one; when the dictionary
+   sense on file is a different meaning from the taught gloss ("right" as a
+   legal entitlement), it says so instead of asserting it. A synonym/antonym
+   question is answered from the synonym table, or explicitly refused as a
+   gap.
+10. **Tier 1, fuzzy** — a rephrasing sharing a content term and scoring ≥ 85
+    now serves the written answer.
+11. **Tier 2** — hybrid retrieval over chunks: metadata filter first, then
+    dense + BM25, fusion, boosters, gate. A hit between 0.55 and 0.62 is
+    offered as "the closest match", not asserted as the answer.
+12. **Gate** — below 0.55 nothing is returned. The Controller reports the best
+    score honestly and offers the three nearest written questions.
+13. **Assemble** — a template fills with the chunk or record.
+14. **Reply** — the six contract fields; the View renders it.
+15. **Log** — the turn table keeps the scrubbed query, intent, route, ids,
     scores, latency and the fallback flag.
 
 ---
@@ -211,6 +228,16 @@ CREATE TABLE chunk (
 (structured rows + JSON for the small nested bits). `turn` is the observability
 table; `meta` carries the build's version, encoder, dimension and counts.
 
+Two smaller tables carry judgement, not extra prose:
+
+- `sense(term, position, pos, definition, fa, example)` — the curated sense
+  list the app's own word card shows, primary sense first. 2,501 rows over 2,278
+  taught words. It is what lets an ambiguous word answer with its meanings
+  instead of whichever one the row happened to be filed under.
+- `register_hint(term, registers, avoided, note)` — the expressions the
+  register guide's markers and avoid lists name, with the guide's own evidence
+  line. 28 rows, read from `register.json`; no inferred formality labels.
+
 One connection **per thread** (`threading.local`): a shared connection failed
 under the threaded HTTP channel ("SQLite objects created in a thread can only be
 used in that same thread"), and `check_same_thread=False` alone then failed with
@@ -276,7 +303,22 @@ whole base is searched before the fallback runs. This is what lets
 `lexicon` is keyed by the English term *and* by each comma-separated Persian
 gloss, so «سیب» reaches `apple`. Fuzzy matching is bucketed by first letter and
 memoised, and skipped for anything longer than two words — a sentence is never
-a misspelling of a headword.
+a misspelling of a headword. A correction must also beat the next candidate by
+four points: "right" and "write" are both one typo from the same input, and
+guessing between them would turn a typo into a confident wrong answer.
+
+A structured answer is allowed to know that it knows only one thing:
+
+- **several senses** → all of them, numbered, each with its part of speech,
+  definition and Persian, when the first sense's Persian matches the taught
+  gloss;
+- **a withdrawn sense** → if the dictionary sense on file is a different
+  meaning from the taught gloss, the answer says that and does not print the
+  dictionary definition as if it were the lesson's meaning;
+- **no written contrast** → the two entries are shown with an explicit note
+  that the base holds no comparison for the pair;
+- **a weak retrieval hit** → introduced as the closest match with its score,
+  never as an assertion.
 
 ---
 
@@ -295,7 +337,11 @@ a misspelling of a headword.
 | `answer.canonical` | retrieval | answer | Tier 1 |
 | `answer.chunk` | retrieval | title, text | Tier 2 |
 | `answer.chunk.related` | retrieval | title, text, also_title, also_text | two near-equal hits |
-| `answer.lexicon` | lookup | word, gloss, definition, example, level | structured tier |
+| `answer.chunk.weak` | retrieval | title, text, confidence | a hit just above the gate |
+| `answer.lexicon` | lookup | word, gloss, definition, example, level, note | structured tier |
+| `answer.senses` | lookup | word, gloss, senses, level, count | a word with several meanings |
+| `answer.difference` | lookup | word_a, gloss_a, definition_a, example_a, word_b, gloss_b, definition_b, example_b, note | a pair with no written contrast |
+| `answer.register` | lookup | word, verdict, note | a formality question |
 | `answer.synonyms` | lookup | word, items | synonym question |
 | `answer.synonyms.none` | fallback | word | documented gap |
 | `smalltalk.greeting` / `.thanks` / `.goodbye` / `.help` | voice | (help: chunks, words, questions) | small talk |
@@ -313,7 +359,7 @@ exposed to: a missing slot is invisible in review and very visible to a learner.
 
 ## 6. Evaluation
 
-`python3 -m kbchat.eval.run_eval` runs 64 golden questions (`eval/golden.json`,
+`python3 -m kbchat.eval.run_eval` runs 70 golden questions (`eval/golden.json`,
 English and Persian, tier 1 + retrieval + small talk + required refusals) twice
 each, and writes `kbchat/out/eval_report.md`.
 

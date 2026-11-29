@@ -11,6 +11,7 @@ Two rules hold everywhere in this file:
   route answered.
 """
 
+import re
 import time
 
 from ..contract import MAX_ALTERNATIVES, MIN_CONFIDENCE, Reply
@@ -18,7 +19,7 @@ from ..model.embed import load_encoder
 from ..model.memory import Memory
 from ..model.retriever import Retriever
 from ..model.templates import Templates
-from ..text import clip, terms
+from ..text import clip, fa_gloss_match, terms
 from .entities import extract
 from .intent import MODULE_HINT, IntentClassifier
 from .normalize import Normalizer
@@ -26,6 +27,31 @@ from .safety import check as safety_check
 
 MODULE_ORDER = ("app", "phonetics", "grammar", "phrases", "slang", "idioms",
                 "vocabulary", "listening", "register", "daily", "books")
+
+# A message that asks what a word means, as opposed to one that mentions a
+# word while asking for a lesson. Only the first kind is sent to the
+# structured word entry before the fuzzy question match, because the entry is
+# the better teacher there.
+DEFINITION_SHAPED = re.compile(
+    r"\b(?:define|definition|meaning|translate|what does|what is|what's|"
+    r"معنی|یعنی|ترجمه)\b|\bچیه\b|\bچیست\b", re.I)
+
+FORMALITY_SHAPED = re.compile(
+    r"\b(?:formal|informal|casual|register|polite)\b|"
+    r"رسمی|غیررسمی|غیر\s+رسمی|محاوره|خودمانی", re.I)
+
+# "difference between X and Y" and its Persian shape. The pair is only used
+# when both sides are words the knowledge base actually holds; a comparison it
+# cannot support is not attempted.
+CONTRAST_PATTERNS = (
+    re.compile(r"difference\s+(?:between|of)\s+(?P<a>.+?)\s+(?:and|or|vs\.?|versus)\s+(?P<b>.+)$", re.I),
+    re.compile(r"(?:compare|contrast)\s+(?P<a>.+?)\s+(?:and|with|to)\s+(?P<b>.+)$", re.I),
+    re.compile(r"(?P<a>.+?)\s+(?:vs\.?|versus)\s+(?P<b>.+)$", re.I),
+    re.compile(r"(?:فرق|تفاوت)\s*(?:بین)?\s*(?P<a>.+?)\s+(?:و|با)\s+(?P<b>.+)$"),
+)
+CONTRAST_TAIL = re.compile(
+    r"\s*(?:[?.!،,؛;:\"'`“”«»]|چیه|چیست|یعنی چی|به انگلیسی|رو بگو|بگو|"
+    r"mean|means|in english)\s*$", re.I)
 
 
 class Router:
@@ -97,11 +123,41 @@ class Router:
             return small
 
         canonical, score = self.retriever.canonical(normalized.text)
+        exact = self.retriever.canonical_exact(normalized.text)
         if canonical is None and entities.word:
             # "define apple" is canonicalised by the lexicon, not by a written
             # question: rewrite once and see whether a written question exists
             # for exactly that word.
             canonical, score = self.retriever.canonical(f"define {entities.word}")
+            exact = exact or self.retriever.canonical_exact(f"define {entities.word}")
+        # An exact written question always wins: it is the one path that may be
+        # served verbatim. A merely similar one has to wait until the more
+        # specific routes below have had their chance.
+        if exact is not None and exact["access_level"] == access_level:
+            return self._from_canonical(exact, 100.0, entities, memory)
+
+        # A formality question about an expression the register guide lists is
+        # answered from that guide. This is what turns "is gonna formal" from a
+        # miss into a written answer.
+        register = self._register(normalized, memory)
+        if register is not None:
+            return register
+
+        # "difference between X and Y", when the base holds both words but no
+        # written contrast for the pair: show both entries side by side rather
+        # than pretend to an explanation that is not written anywhere.
+        pair = self._contrast_pair(normalized.text)
+        if pair is not None:
+            return self._contrast(*pair, memory)
+
+        # A definition-shaped question about a taught word belongs to the
+        # structured entry, not to a lesson that merely mentions the word.
+        # ("what does right mean" used to land on the legal-rights word list.)
+        if entities.word and DEFINITION_SHAPED.search(normalized.text):
+            lexicon = self._lexicon(normalized, entities, memory, followup)
+            if lexicon is not None:
+                return lexicon
+
         if canonical is not None and canonical["access_level"] == access_level:
             return self._from_canonical(canonical, score, entities, memory)
 
@@ -189,18 +245,125 @@ class Router:
             return Reply(answer=body, source_chunk_ids=[], confidence=0.35,
                          intent="lookup", next_actions=[f"define {row['term']}"],
                          fallback_used=True, route="fallback")
-        body = self.templates.render(
-            "answer.lexicon", word=row["term"], gloss=row["gloss_fa"],
-            definition=clip(row["definition"], 320), example=row["example"],
-            level=row["level"])
+        term = row["term"]
+        senses = self.retriever.senses_for(term)
+        body = ""
+        confidence = 0.86
+        if len(senses) > 1 and fa_gloss_match(row["gloss_fa"], senses[0]["fa"]):
+            # An ambiguous word is answered with its senses, not with whichever
+            # one the row happened to be filed under. The lesson's sense is
+            # first; the others follow because the dictionary holds them for
+            # this word too.
+            lines = []
+            for position, sense in enumerate(senses[:3], 1):
+                head = f"{position}. "
+                if sense["pos"]:
+                    head += f"_{sense['pos']}_ — "
+                line = head + clip(sense["definition"], 260)
+                if sense["fa"]:
+                    line += f"\n   {sense['fa']}"
+                if sense["example"]:
+                    line += f"\n   _{sense['example']}_"
+                lines.append(line)
+            body = self.templates.render(
+                "answer.senses", word=term, gloss=row["gloss_fa"],
+                senses=lines, level=row["level"], count=len(senses))
+            confidence = 0.88
+        elif senses and row["gloss_fa"] \
+                and not fa_gloss_match(row["gloss_fa"], senses[0]["fa"]):
+            # The dictionary entry is a different sense from the one Fluentify
+            # teaches ("right" as a legal entitlement, not "correct"). Say so
+            # instead of presenting the wrong sense as the meaning.
+            other = clip(senses[0]["fa"] or senses[0]["definition"], 120)
+            note = (f"The dictionary sense on file for **{term}** is «{other}», "
+                    f"which is not the lesson's meaning «{row['gloss_fa']}», so "
+                    "it is not shown here as the definition.")
+            body = self.templates.render(
+                "answer.lexicon", word=term, gloss=row["gloss_fa"],
+                definition="", example=row["example"], level=row["level"],
+                note=note)
+        else:
+            body = self.templates.render(
+                "answer.lexicon", word=term, gloss=row["gloss_fa"],
+                definition=clip(row["definition"], 320), example=row["example"],
+                level=row["level"], note="")
         if not body:
             return None
-        memory.set(word=row["term"], module=row["module"])
-        return Reply(answer=body, source_chunk_ids=[row["chunk_id"] or row["term"]],
-                     confidence=0.86, intent="lookup",
-                     next_actions=[f"synonyms of {row['term']}",
-                                   f"examples with {row['term']}"],
+        memory.set(word=term, module=row["module"])
+        return Reply(answer=body, source_chunk_ids=[row["chunk_id"] or term],
+                     confidence=confidence, intent="lookup",
+                     next_actions=[f"synonyms of {term}",
+                                   f"examples with {term}"],
                      fallback_used=False, route="lexicon")
+
+    # -------------------------------------------------------------- register
+    def _register(self, normalized, memory) -> Reply | None:
+        if not FORMALITY_SHAPED.search(normalized.text):
+            return None
+        hint = self.retriever.register_subject(normalized.text)
+        if hint is None:
+            return None
+        labels = {"formal": "formal", "consultative": "everyday",
+                  "casual": "casual"}
+        used = [labels.get(item, item) for item in hint["registers"]]
+        banned = [labels.get(item, item) for item in hint["avoided"]]
+        if used and banned:
+            verdict = f"{' and '.join(used)} English — not {' or '.join(banned)}"
+        elif used:
+            verdict = f"{' and '.join(used)} English"
+        else:
+            verdict = f"not {' or '.join(banned)} English"
+        body = self.templates.render("answer.register", word=hint["term"],
+                                     verdict=verdict, note=hint["note"])
+        citations = list(dict.fromkeys(
+            f"register:{item}" for item in (hint["registers"] or hint["avoided"])))
+        memory.set(module="register")
+        return Reply(answer=body, source_chunk_ids=citations[:2],
+                     confidence=0.90, intent="register",
+                     next_actions=["register formal", "register casual",
+                                   "what can you do"],
+                     fallback_used=False, route="register")
+
+    # -------------------------------------------------------------- contrast
+    def _contrast_pair(self, message: str) -> tuple[dict, dict] | None:
+        text = str(message or "").strip()
+        for pattern in CONTRAST_PATTERNS:
+            match = pattern.search(text)
+            if not match:
+                continue
+            sides = []
+            for side in (match.group("a"), match.group("b")):
+                cleaned = CONTRAST_TAIL.sub("", side)
+                cleaned = cleaned.strip(" \"'`“”«»،,.:;!?")
+                if cleaned.lower().startswith(("the ", "a ", "an ")):
+                    cleaned = cleaned.split(" ", 1)[1]
+                sides.append(cleaned)
+            rows = [self.retriever.lookup_term(side) for side in sides]
+            if all(rows) and rows[0]["term"] != rows[1]["term"]:
+                return rows[0], rows[1]
+        return None
+
+    def _contrast(self, first: dict, second: dict, memory) -> Reply:
+        body = self.templates.render(
+            "answer.difference",
+            word_a=first["term"], gloss_a=first["gloss_fa"] or "—",
+            definition_a=clip(first["definition"], 240),
+            example_a=first["example"],
+            word_b=second["term"], gloss_b=second["gloss_fa"] or "—",
+            definition_b=clip(second["definition"], 240),
+            example_b=second["example"],
+            note=("The knowledge base holds both words but has no written "
+                  "contrast for this pair, so this is what it records for each "
+                  "— not a comparison it did not make."))
+        memory.set(word=second["term"], module=second["module"])
+        citations = list(dict.fromkeys(
+            row["chunk_id"] or row["term"] for row in (first, second)))
+        return Reply(answer=body, source_chunk_ids=citations, confidence=0.82,
+                     intent="lookup",
+                     next_actions=[f"define {first['term']}",
+                                   f"define {second['term']}",
+                                   "what can you do"],
+                     fallback_used=False, route="contrast")
 
     # --------------------------------------------------------------- tier 2
     def _retrieve(self, normalized, intent, entities, memory, hint,
@@ -234,10 +397,18 @@ class Router:
             return self._fallback(normalized, intent, entities, memory, retrieved,
                                   best)
         top = hits[0]
-        answer = self.templates.render("answer.chunk", title=top.title,
-                                       text=top.text)
+        # A hit that only just cleared the gate is offered as the closest match
+        # rather than asserted as the answer.
+        if top.score < 0.62:
+            answer = self.templates.render(
+                "answer.chunk.weak", title=top.title, text=top.text,
+                confidence=f"{top.score:.2f}")
+        else:
+            answer = self.templates.render("answer.chunk", title=top.title,
+                                           text=top.text)
         citations = [top.chunk_id]
-        secondary = [hit for hit in hits[1:] if top.score - hit.score <= 0.02]
+        secondary = [hit for hit in hits[1:]
+                     if top.score >= 0.62 and top.score - hit.score <= 0.02]
         if secondary:
             extra = secondary[0]
             answer = self.templates.render(

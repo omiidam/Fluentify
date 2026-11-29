@@ -127,7 +127,9 @@ def main() -> int:
     check("evidence: every chunk's template id is in the library",
           used <= set(templates.ids()), str(used - set(templates.ids())))
     router_templates = {"answer.canonical", "answer.chunk", "answer.chunk.related",
-                        "answer.lexicon", "answer.synonyms", "answer.synonyms.none",
+                        "answer.chunk.weak", "answer.lexicon", "answer.senses",
+                        "answer.difference", "answer.register",
+                        "answer.synonyms", "answer.synonyms.none",
                         "smalltalk.greeting", "smalltalk.thanks", "smalltalk.goodbye",
                         "smalltalk.help", "fallback.clarify", "fallback.hint",
                         "fallback.empty", "safety.pii", "safety.injection"}
@@ -212,6 +214,63 @@ def main() -> int:
     other = assistant.ask("its opposite", session_id="memory-b")
     check("memory: another session does not inherit the word",
           "busy" not in other.answer.lower(), other.answer[:80])
+
+    # --------------------------------------------------------------- wisdom
+    # The behaviours that separate "looked something up" from "answered well":
+    # an ambiguous word shows its senses, a formality question is answered by
+    # the register guide, two words are compared without a contrast being
+    # invented, and a definition question reaches the word entry instead of a
+    # lesson that merely mentions the word.
+    check("ledger: the word card's senses are ingested",
+          counts.get("sense", 0) >= 2400, str(counts.get("sense")))
+    check("ledger: the register guide is ingested",
+          counts.get("register_hint", 0) >= 20, str(counts.get("register_hint")))
+
+    aisle = assistant.ask("what does aisle mean", session_id="wisdom")
+    check("wisdom: an ambiguous word shows more than one sense",
+          aisle.route == "lexicon" and "2 meanings" in aisle.answer
+          and "قفسه" in aisle.answer and "راهروی باریک" in aisle.answer,
+          aisle.answer[:120])
+    check("wisdom: a multi-sense answer still cites its word entry",
+          aisle.source_chunk_ids == ["vocab:shopping_clothes"],
+          str(aisle.source_chunk_ids))
+
+    right = assistant.ask("what does right mean", session_id="wisdom")
+    check("wisdom: a definition question reaches the word entry",
+          right.route == "lexicon" and "درست" in right.answer, right.answer[:80])
+    check("wisdom: it does not answer with the legal-rights word list",
+          "Know your rights" not in right.answer, right.answer[:80])
+    check("wisdom: a dictionary sense that differs from the lesson is labelled, not asserted",
+          "not the lesson's meaning" in right.answer, right.answer[-140:])
+    check("wisdom: 'definition of X' is a lookup",
+          assistant.ask("definition of aisle", session_id="wisdom").route == "lexicon")
+
+    register = assistant.ask("is gonna formal", session_id="wisdom")
+    check("wisdom: a formality question is answered by the register guide",
+          register.route == "register" and "casual" in register.answer.lower()
+          and "not formal" in register.answer.lower(), register.answer[:100])
+    check("wisdom: the register answer cites the guide",
+          register.source_chunk_ids == ["register:casual"],
+          str(register.source_chunk_ids))
+    check("wisdom: a formality question about an unlisted word is not answered by the guide",
+          assistant.ask("is zzzz formal", session_id="wisdom").route != "register")
+
+    pair = assistant.ask("difference between happy and sad", session_id="wisdom")
+    check("wisdom: a pair without a written contrast still compares both entries",
+          pair.route == "contrast" and "happy" in pair.answer.lower()
+          and "sad" in pair.answer.lower(), pair.answer[:100])
+    check("wisdom: the comparison says it has no written contrast",
+          "no written contrast" in pair.answer, pair.answer[-120:])
+    check("wisdom: a written contrast still wins over the generic one",
+          assistant.ask("difference between borrow and lend", session_id="wisdom").route
+          == "canonical")
+
+    # A correction that is not clearly the best candidate must stay a miss.
+    lookup = Router(open_store(first)).retriever
+    check("wisdom: a clear typo still resolves to its word",
+          (lookup.lookup_term("hospitl") or {}).get("term") == "hospital")
+    check("wisdom: an unclear typo stays a miss instead of being guessed",
+          lookup.lookup_term("righy") is None, "lookup corrected 'righy'")
 
     # ----------------------------------------------------------- concurrency
     # The HTTP channel answers on worker threads; the store must survive that.
