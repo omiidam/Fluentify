@@ -233,7 +233,11 @@ def run_smalltalk(verbose: bool) -> None:
     unknown = 0
     for text in SMALL_TALK:
         r = b.respond(text)
-        check_reply("smalltalk", text, r, banned=["not sure", "don't have"])
+        # A date ask has to be answered by the date capability, not merely by
+        # something that happens to contain a date (the daily digest did).
+        want = ["Today is"] if text == "what is today's date" else None
+        check_reply("smalltalk", text, r, want=want,
+                    banned=["not sure", "don't have"])
         if "not sure" in r or "متوجه نشدم" in r:
             unknown += 1
             fail("smalltalk", text, "fell through to the fallback")

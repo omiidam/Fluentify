@@ -3320,6 +3320,13 @@ class ChatBot:
         return None
 
     def handle_daily(self, text: str, lowered: str, lang: str) -> str | None:
+        # "what is today's date" asks for the calendar, not for the daily three
+        # items. The clock/date capability owns these asks, and the daily
+        # rotation's "what is today" pattern used to answer first and hide the
+        # date behind the digest.
+        clock = self.match_intent(text, lang)
+        if clock and clock["name"] in ("date", "time"):
+            return None
         which = self.wants_daily(text, lowered)
         if not which:
             return None

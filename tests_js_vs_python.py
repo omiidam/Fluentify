@@ -118,6 +118,10 @@ CASES = [
     "give me more examples of today's expression", "today's conversation",
     "what's today's english", "daily english", "daily word",
     "practice today's conversation with me",
+    # clock and calendar are capabilities, not daily items: "what is today"
+    # used to be answered by the daily digest in both engines, which hid the
+    # date intent. Compared as <date>/<time>, so the day itself is not pinned.
+    "what is today's date", "what's today's date", "what time is it",
     "لغت امروز", "لغت امروز رو توضیح بده", "عبارت امروز", "کلمه امروز",
     "با عبارت امروز چند جمله بساز", "مکالمه امروز", "انگلیسی روزانه",
     # the dictionary: definitions, senses, relations, forms, examples, typos,

@@ -1466,6 +1466,12 @@ class Fluentify {
   }
 
   handleDaily(text, lowered, lang) {
+    // "what is today's date" asks for the calendar, not for the daily three
+    // items. The clock/date capability owns these asks, and the daily
+    // rotation's "what is today" pattern used to answer first and hide the
+    // date behind the digest.
+    const clock = this.matchIntent(text, lang);
+    if (clock && (clock.name === 'date' || clock.name === 'time')) return null;
     const which = this.wantsDaily(text, lowered);
     if (!which) return null;
     const picked = this.dailySelection();
