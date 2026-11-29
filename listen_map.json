@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "about": "Adult Listen catalog. Conversations are NOT copied here: every id is a record in daily.json, played from its own turns. Topics are ids from phrases.json and are displayed in that file's order, which is the Everyday Sentences sequence. No audio files are declared because these dialogues are spoken by the device voice through Speech.",
+  "sources": {
+    "conversations": "daily.json",
+    "topic_order": "phrases.json"
+  },
+  "topics": [
+    {
+      "id": "travel",
+      "image": "brand/journey-travel.jpg",
+      "alt": "Travel scene",
+      "description_en": "Airports, stations, hotels and tickets.",
+      "description_fa": "فرودگاه، ایستگاه، هتل و بلیت."
+    },
+    {
+      "id": "directions",
+      "image": "brand/journey-travel.jpg",
+      "alt": "Street and travel scene",
+      "description_en": "Asking the way and understanding the answer.",
+      "description_fa": "پرسیدن مسیر و فهمیدن پاسخ."
+    },
+    {
+      "id": "restaurant",
+      "image": "brand/journey-food.jpg",
+      "alt": "Café and food scene",
+      "description_en": "Cafés, ordering and booking a table.",
+      "description_fa": "کافه، سفارش دادن و رزرو میز."
+    },
+    {
+      "id": "shopping",
+      "image": "brand/journey-fashion.jpg",
+      "alt": "Shop and clothing scene",
+      "description_en": "Buying, sizes and returning something.",
+      "description_fa": "خرید، اندازه و پس دادن کالا."
+    },
+    {
+      "id": "work_study",
+      "image": "brand/journey-work.jpg",
+      "alt": "Study and work desk",
+      "description_en": "Study plans, deadlines and revision.",
+      "description_fa": "برنامه مطالعه، مهلت و مرور."
+    },
+    {
+      "id": "health",
+      "image": "brand/journey-health.jpg",
+      "alt": "Health and doctor scene",
+      "description_en": "Doctors, symptoms and the pharmacy.",
+      "description_fa": "پزشک، علائم و داروخانه."
+    },
+    {
+      "id": "job_work",
+      "image": "brand/journey-work.jpg",
+      "alt": "Office and interview scene",
+      "description_en": "Interviews and starting a job.",
+      "description_fa": "مصاحبه و شروع کار."
+    },
+    {
+      "id": "banking",
+      "image": "brand/journey-work.jpg",
+      "alt": "Bank and office scene",
+      "description_en": "Accounts, fees and money at the bank.",
+      "description_fa": "حساب، کارمزد و کارهای بانکی."
+    },
+    {
+      "id": "housing",
+      "image": "brand/journey-home.jpg",
+      "alt": "Home and apartment scene",
+      "description_en": "Renting an apartment and moving in.",
+      "description_fa": "اجاره آپارتمان و اسباب‌کشی."
+    },
+    {
+      "id": "phone_calls",
+      "image": "brand/journey-tech.jpg",
+      "alt": "Phone and technology scene",
+      "description_en": "Appointments and calls that get things done.",
+      "description_fa": "نوبت گرفتن و تماس‌های کاری."
+    },
+    {
+      "id": "problems_complaints",
+      "image": "brand/journey-tech.jpg",
+      "alt": "Online order and technology scene",
+      "description_en": "When an order or a plan goes wrong.",
+      "description_fa": "وقتی سفارش یا برنامه خراب می‌شود."
+    },
+    {
+      "id": "family_talk",
+      "image": "brand/journey-social.jpg",
+      "alt": "Family and social scene",
+      "description_en": "Meeting family and talking at home.",
+      "description_fa": "دیدن خانواده و گفت‌وگو در خانه."
+    },
+    {
+      "id": "making_arrangements",
+      "image": "brand/journey-social.jpg",
+      "alt": "Friends making plans",
+      "description_en": "Weekends, invitations and changing plans.",
+      "description_fa": "آخر هفته، دعوت و تغییر برنامه."
+    },
+    {
+      "id": "workplace_b1",
+      "image": "brand/journey-work.jpg",
+      "alt": "Colleagues at work",
+      "description_en": "Small talk and projects with colleagues.",
+      "description_fa": "گپ کاری و پروژه با همکاران."
+    },
+    {
+      "id": "meetings_b2",
+      "image": "brand/journey-work.jpg",
+      "alt": "Office meeting scene",
+      "description_en": "Agreeing priorities before a deadline.",
+      "description_fa": "تعیین اولویت پیش از مهلت."
+    },
+    {
+      "id": "academic_discussion",
+      "image": "brand/journey-work.jpg",
+      "alt": "Study and university scene",
+      "description_en": "Talking to a professor about your work.",
+      "description_fa": "گفت‌وگو با استاد درباره کار."
+    },
+    {
+      "id": "neighbors",
+      "image": "brand/journey-home.jpg",
+      "alt": "Neighbours in a building",
+      "description_en": "The people in your building.",
+      "description_fa": "آدم‌های ساختمان شما."
+    },
+    {
+      "id": "relationships_b1",
+      "image": "brand/journey-social.jpg",
+      "alt": "Friends having dinner",
+      "description_en": "Friends, dinner and how the day went.",
+      "description_fa": "دوستی، شام و روزی که گذشت."
+    },
+    {
+      "id": "empathy_feelings",
+      "image": "brand/journey-social.jpg",
+      "alt": "Friends talking",
+      "description_en": "Listening when someone has had a hard day.",
+      "description_fa": "شنیدن وقتی کسی روز سختی داشته."
+    }
+  ],
+  "conversations": [
+    {"id": "c001", "topic": "making_arrangements", "title_en": "Weekend plans", "title_fa": "برنامه آخر هفته"},
+    {"id": "c002", "topic": "restaurant", "title_en": "Coffee and a snack", "title_fa": "قهوه و یک میان‌وعده"},
+    {"id": "c003", "topic": "health", "title_en": "At the doctor's", "title_fa": "پیش دکتر"},
+    {"id": "c004", "topic": "directions", "title_en": "Finding the museum", "title_fa": "پیدا کردن موزه"},
+    {"id": "c005", "topic": "housing", "title_en": "Renting an apartment", "title_fa": "اجاره آپارتمان"},
+    {"id": "c006", "topic": "job_work", "title_en": "The first interview questions", "title_fa": "اولین سؤال‌های مصاحبه"},
+    {"id": "c007", "topic": "problems_complaints", "title_en": "A problem with the order", "title_fa": "مشکلی در سفارش"},
+    {"id": "c008", "topic": "neighbors", "title_en": "In the elevator", "title_fa": "در آسانسور"},
+    {"id": "c009", "topic": "travel", "title_en": "A round-trip ticket", "title_fa": "بلیت رفت‌وبرگشت"},
+    {"id": "c010", "topic": "academic_discussion", "title_en": "More time for an essay", "title_fa": "وقت بیشتر برای مقاله"},
+    {"id": "c011", "topic": "travel", "title_en": "Calling a taxi", "title_fa": "تلفن به تاکسی"},
+    {"id": "c012", "topic": "travel", "title_en": "Checking into a hotel", "title_fa": "ورود به هتل"},
+    {"id": "c013", "topic": "restaurant", "title_en": "A table for four", "title_fa": "میز برای چهار نفر"},
+    {"id": "c014", "topic": "health", "title_en": "Something for a cough", "title_fa": "چیزی برای سرفه"},
+    {"id": "c015", "topic": "shopping", "title_en": "Returning a sweater", "title_fa": "پس دادن پلیور"},
+    {"id": "c016", "topic": "phone_calls", "title_en": "A dental appointment", "title_fa": "نوبت دندان‌پزشکی"},
+    {"id": "c017", "topic": "workplace_b1", "title_en": "Monday at the coffee machine", "title_fa": "دوشنبه کنار دستگاه قهوه"},
+    {"id": "c018", "topic": "relationships_b1", "title_en": "Dinner at home", "title_fa": "شام در خانه"},
+    {"id": "c019", "topic": "meetings_b2", "title_en": "Before the deadline", "title_fa": "پیش از مهلت"},
+    {"id": "c020", "topic": "banking", "title_en": "Opening an account", "title_fa": "باز کردن حساب"},
+    {"id": "c021", "topic": "travel", "title_en": "Bag drop and gate", "title_fa": "تحویل چمدان و گیت"},
+    {"id": "c022", "topic": "family_talk", "title_en": "Meeting the parents", "title_fa": "دیدن پدر و مادر دوست"},
+    {"id": "c023", "topic": "empathy_feelings", "title_en": "A day that went wrong", "title_fa": "روزی که بد پیش رفت"},
+    {"id": "c024", "topic": "work_study", "title_en": "Revising for Monday", "title_fa": "مرور برای دوشنبه"}
+  ]
+}

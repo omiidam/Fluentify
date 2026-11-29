@@ -29,6 +29,10 @@ BUNDLED_DATA = [
     "distinctions.json", "idioms.json", "corrections.json",
     "stt.json", "bbc_6min.json", "register.json", "foxes.json",
     "daily.json", "slang.json",
+    # Adult Listen: the join table between daily.json conversations and
+    # phrases.json topics, with their images and display labels. No dialogue
+    # and no audio is duplicated in it.
+    "listen_map.json",
 ]
 
 # Files a panel fetches the first time it is opened, not at boot. The library

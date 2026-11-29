@@ -26,6 +26,11 @@ Every suite answers a different question:
                 Static, because the only real test is a browser and this
                 project has no browser automation. It catches the Review panel
                 opening blank, which looked like data loss and was not.
+  check_listen  is Adult Listen conversation-first and honest? Every card is a
+                daily.json record joined by id, the topics are the
+                phrases.json order filtered to real conversations, playback is
+                the device voice with no invented timestamps, and the BBC
+                catalog is byte-identical to its preservation manifest.
   check_spell   is the composer's spelling layer complete, offline, and wired
                 to the field? The dictionary is the file build_spell.py
                 compiles, the checker is one local script, the rules include
@@ -126,6 +131,7 @@ SUITES = [
     ("BBC grader & speech-to-text", [sys.executable, "tools/harness_stt.py"]),
     ("android manifest", [sys.executable, "tools/check_manifest.py"]),
     ("page wiring (static)", [sys.executable, "tools/check_ui.py"]),
+    ("adult listen catalog", [sys.executable, "tools/check_listen.py"]),
     ("composer spell check", [sys.executable, "tools/check_spell.py"]),
     ("boot loading meter", [sys.executable, "tools/check_boot.py"]),
     ("level check", [sys.executable, "tools/check_level.py"]),
