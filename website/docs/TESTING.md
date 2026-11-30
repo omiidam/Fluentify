@@ -192,3 +192,26 @@ recovery links, OAuth providers (no credentials or backend), MFA, passkeys
 Not verified: a screen reader, Safari and Firefox, a password manager's
 autofill UI, Caps Lock on a physical keyboard, and any live endpoint (none
 exists).
+## Features page (30 November 2026)
+
+`/features/` was rebuilt as a dossier: a hero with a numbered contents panel and
+the five headline facts, four numbered chapters (sticky editorial head beside a
+hairline list of capabilities), a dark band showing three real screens, the two
+experiences side by side, the "no lessons live here" note and three onward
+links. Markup lives in `features_page.py`; page copy in `content/features.py`;
+capabilities still come from `product.FEATURE_GROUPS`, so no new product claim
+was introduced. Styles are the `.feat-*` block at the end of `site.css`.
+
+| Check | Result |
+| --- | --- |
+| `python3 build.py` | 52 pages, sitemap 36, "every internal link and asset resolves" |
+| English and Persian at 1440 px | hero, contents panel, chapters, screens band, experiences and closing all render; panel mirrors to the inline-start in `/fa/` |
+| 900 px (`/fa/`) | chapters stack head above list, contents panel full width, no horizontal overflow |
+| 390 px (`/features/`) | single column; screens band becomes a swipe rail with the next card peeking; facts 2-up with the last item full width |
+| Anchors from the contents panel | each `#structure`, `#language`, `#practice`, `#management` resolves with a 96 px scroll margin |
+| Contrast of new small text | chapter kicker 5.26:1, contents subtitle 7.71:1, screens captions 6.45:1+, all AA for body text |
+| Screens | three real captures (`vocabulary.png`, `grammar.png`, `level.png`) open in the existing lightbox |
+
+No JavaScript was added; the lightbox and reveal behaviour are the existing
+`site.js`. Not verified: a screen reader, Safari and Firefox, and rail gestures
+on a physical touch device.

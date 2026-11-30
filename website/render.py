@@ -140,77 +140,6 @@ def gallery(lang, groups, title, intro=None):
 from home_page import home  # noqa: E402
 
 
-# ------------------------------------------------------------------ features
-def features(lang):
-    groups = []
-    for g in product.FEATURE_GROUPS:
-        cards = "".join(
-            f'<article class="card reveal"><h3>{h(L(i["name"], lang))}</h3><p>{h(L(i["text"], lang))}</p></article>'
-            for i in g["items"]
-        )
-        groups.append(f"""
-    <div class="section section-tight" id="{g['id']}">
-      <div class="section-head">
-        <span class="eyebrow">{h(L(T("Features", "امکانات"), lang))}</span>
-        <h2>{h(L(g['title'], lang))}</h2>
-        <p class="lede">{h(L(g['body'], lang))}</p>
-      </div>
-      <div class="grid g2">{cards}</div>
-    </div>""")
-
-    body = page_header(
-        lang, "features",
-        T("Features", "امکانات"),
-        T("Everything the app actually does", "هر کاری که برنامه در واقع انجام می‌دهد"),
-        T("Grouped the way a learner meets it: structure, language, practice and the record that keeps it all. "
-          "Nothing here is a promise of a future release.",
-          "همان‌گونه که زبان‌آموز با آن روبه‌رو می‌شود: ساختار، زبان، تمرین و سندی که همه را نگه می‌دارد. "
-          "هیچ‌چیز اینجا وعدهٔ نسخهٔ آینده نیست."),
-        T("Features", "امکانات"),
-    ) + f"""
-<div class="wrap">
-  <div class="road-filters" role="group" aria-label="{h(L(T("Jump to a group", "رفتن به یک گروه"), lang))}">
-    {''.join(f'<a class="chip" href="#{g["id"]}">{h(L(g["title"], lang))}</a>' for g in product.FEATURE_GROUPS)}
-  </div>
-</div>
-{''.join(groups)}
-{section(
-    {"lang": lang, "title": T("Two experiences, explained", "دو تجربه، با توضیح")},
-    '<div class="grid g2" id="adults">' + "".join(
-        f'''<article class="card reveal" id="{e['id']}-detail">
-          <span class="pill {'gold' if e['id'] == 'adults' else 'slate'}">{h(L(e['tag'], lang))}</span>
-          <h3 class="mt-2">{h(L(e['title'], lang))}</h3>
-          <p>{h(L(e['body'], lang))}</p>
-          <ul class="feature-list">{''.join(f'<li>{icon('check')}<span>{h(L(p, lang))}</span></li>' for p in e['points'])}</ul>
-        </article>''' for e in product.EXPERIENCES
-    ) + "</div>",
-)}
-{section(
-    {"lang": lang, "title": T("What the website deliberately does not include", "آنچه وب‌سایت آگاهانه ندارد")},
-    f'''<div class="callout">
-      <b>{h(L(T("No lessons live here.", "هیچ درسی اینجا نیست."), lang))}</b>
-      {h(L(T(
-        "The website describes the app; it does not teach. Lessons, vocabulary lists, exercises and reading "
-        "passages stay in the application, where progress can be recorded and the content can be kept current. "
-        "The screenshots on this site are pictures of the interface, not working study material.",
-        "وب‌سایت برنامه را معرفی می‌کند؛ درس نمی‌دهد. درس‌ها، فهرست واژه‌ها، تمرین‌ها و متن‌های خواندن در برنامه "
-        "می‌مانند، جایی که پیشرفت ثبت می‌شود و محتوا به‌روز می‌ماند. تصاویر این سایت نمای رابط برنامه‌اند، نه "
-        "مواد درسی قابل استفاده."), lang))}
-    </div>''',
-)}
-{cta_band(lang)}"""
-    title, desc = meta(
-        lang,
-        "Features — Fluentify",
-        "امکانات — Fluentify",
-        "The learning path, level check, 70,392-entry dictionary, grammar, reading, listening, stories, practice "
-        "drills and the record that keeps them together.",
-        "مسیر یادگیری، سنجش سطح، واژه‌نامه‌ای با ۷۰٬۳۹۲ مدخل، دستور زبان، خواندن، شنیدن، داستان، تمرین‌ها و "
-        "سندی که همه را کنار هم نگه می‌دارد.",
-    )
-    return page_shell(lang, "features", title, desc, body)
-
-
 # ------------------------------------------------------------------ showcase
 def showcase(lang):
     adults = [s for s in site.SCREENS if s["group"] == "adults" and not s.get("wide")]
@@ -328,6 +257,7 @@ from auth_pages import (  # noqa: E402
 from builder import build_site  # noqa: E402
 from tail import about, download, pricing, privacy, terms  # noqa: E402
 from info_pages import blog_index, contact, faq, post, resources_page  # noqa: E402
+from features_page import features  # noqa: E402
 
 PAGE_FUNCS = {
     "": home,
