@@ -8058,38 +8058,79 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   /* ------------------------------------------ conversation listening --- */
   /* The Adults Listen section is a directory of dialogues, not a ladder of
-     disconnected sentences. Everything is scoped under .lc so the sentence
-     drills and the BBC list keep their own, older styles untouched. */
-  .lc { display: flex; flex-direction: column; gap: 13px; }
+     disconnected sentences. Everything is scoped under .lc so the BBC list
+     and every other panel keep their own, older styles untouched.
+
+     One picture belongs to one thing here: the hero, each topic and each
+     conversation all point at their own file in brand/listen/, never at a
+     shared stock photo. The hero is a real cover image with a fixed height
+     and an overlaid gradient, so a square source can no longer stretch the
+     banner or push the copy off its own picture. */
+  .lc { display: flex; flex-direction: column; gap: 14px; }
   .lc-loading { padding: 18px 4px; font-size: 12.5px; color: var(--ink-3); }
   .lc-hero {
-    position: relative; min-height: 154px; display: flex; align-items: flex-end;
-    border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden;
+    position: relative; isolation: isolate; display: flex; align-items: flex-end;
+    min-height: 196px; border: 1px solid var(--line-strong); border-radius: 18px;
+    overflow: hidden; background: var(--surf-4);
   }
-  .lc-hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lc-hero-art {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 42%;
+  }
   .lc-hero::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(12,18,28,.10) 18%, rgba(12,18,28,.80));
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(10,16,26,.05) 0%,
+      rgba(10,16,26,.32) 46%, rgba(10,16,26,.86) 100%);
   }
-  .lc-hero-copy { position: relative; z-index: 1; padding: 15px 15px 14px; color: var(--on-fill); }
+  .lc-hero-copy {
+    width: 100%; display: flex; flex-direction: column; gap: 4px;
+    padding: 16px 16px 15px; color: var(--on-fill);
+  }
   .lc-kicker {
-    margin: 0 0 3px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    margin: 0; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
     color: var(--ink-3); font-weight: 700;
   }
-  .lc-hero .lc-kicker { color: rgba(255,255,255,.78); }
+  .lc-hero .lc-kicker { color: color-mix(in srgb, var(--on-fill) 78%, transparent); }
   .lc-h1 {
-    margin: 0 0 4px; font-family: var(--font-display); font-size: 19px;
-    line-height: 1.28; font-weight: 700; color: var(--ink);
+    margin: 0; font-family: var(--font-display); font-size: 20px;
+    line-height: 1.26; font-weight: 700; color: var(--ink);
   }
-  .lc-hero .lc-h1 { color: var(--on-fill); }
-  .lc-h2 { margin: 0 0 3px; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
+  .lc-hero .lc-h1 { color: var(--on-fill); text-shadow: 0 1px 12px rgba(8,12,20,.35); }
+  .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
+  .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
   .lc-sub { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
-  .lc-hero .lc-sub { color: rgba(255,255,255,.9); }
+  .lc-hero .lc-sub { color: color-mix(in srgb, var(--on-fill) 90%, transparent); }
   .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
   .lc-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+  .lc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .lc-stat {
+    display: flex; flex-direction: column; padding: 4px 10px; border-radius: 10px;
+    background: color-mix(in srgb, var(--on-fill) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--on-fill) 20%, transparent);
+    color: var(--on-fill); line-height: 1.15;
+  }
+  .lc-stat:first-child { background: color-mix(in srgb, var(--on-fill) 20%, transparent); }
+  .lc-stat b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .lc-stat span { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
   .lc-sec-head { display: flex; flex-direction: column; gap: 2px; }
-  .lc-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 9px; }
+  .lc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lc-search {
+    flex: 1 1 210px; min-width: 0; min-height: 40px; padding: 0 13px;
+    border: 1px solid var(--line-strong); border-radius: 12px;
+    background: var(--surf-1); color: var(--ink); font: inherit; font-size: 13px;
+  }
+  .lc-search::placeholder { color: var(--ink-3); }
+  .lc-search:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+  .lc-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+  .lc-filter {
+    min-height: 32px; padding: 4px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surf-1); color: var(--ink-2);
+    font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .lc-filter:hover { border-color: var(--focus); color: var(--ink); }
+  .lc-filter.on { background: var(--fill-navy); border-color: transparent; color: var(--on-fill); }
+  .lc-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
   .lc-topic {
     display: flex; flex-direction: column; padding: 0; overflow: hidden; min-width: 0;
     border: 1px solid var(--line); border-radius: 14px; background: var(--surf-3);
@@ -8098,40 +8139,72 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .lc-topic:hover {
     transform: translateY(-2px); border-color: var(--focus);
-    box-shadow: 0 7px 18px var(--line);
+    box-shadow: 0 8px 20px var(--line);
   }
   .lc-topic:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .lc-topic img { width: 100%; height: 82px; object-fit: cover; display: block; }
+  .lc-shot { position: relative; display: block; overflow: hidden; background: var(--surf-4); }
+  .lc-shot img {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
+    object-fit: cover; transition: transform .3s ease;
+  }
+  .lc-topic:hover .lc-shot img { transform: scale(1.04); }
+  .lc-badge, .lc-done {
+    position: absolute; top: 7px; padding: 2px 7px; border-radius: 999px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+    background: rgba(12,18,28,.72); color: var(--on-fill); backdrop-filter: blur(3px);
+  }
+  .lc-badge { inset-inline-start: 7px; }
+  .lc-done { inset-inline-end: 7px; background: rgba(24,122,96,.86); }
   .lc-topic-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }
   .lc-topic-name { font-family: var(--font-display); font-size: 12.5px; font-weight: 700; line-height: 1.3; }
   .lc-topic-fa { font-size: 10.5px; color: var(--ink-3); line-height: 1.4; }
-  .lc-topic-desc { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+  .lc-topic-desc {
+    font-size: 11px; color: var(--ink-3); line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   .lc-count { margin-top: 5px; font-size: 10px; font-weight: 600; color: var(--ink-2); }
-  .lc-alts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lc-empty {
+    margin: 0; padding: 22px 14px; border: 1px dashed var(--line-strong);
+    border-radius: 14px; text-align: center; font-size: 12.5px; color: var(--ink-3);
+  }
+  .lc-alts { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .lc-alt {
-    display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; text-align: start;
-    border: 1px solid var(--line); border-radius: 12px; background: var(--surf-3);
+    display: flex; align-items: center; gap: 11px; padding: 11px 13px; text-align: start;
+    border: 1px solid var(--line); border-radius: 13px; background: var(--surf-3);
     color: var(--ink-2); cursor: pointer; font-family: inherit;
   }
   .lc-alt:hover { border-color: var(--focus); }
+  .lc-alt-icon {
+    flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+    border-radius: 10px; background: var(--surf-4); font-size: 16px;
+  }
+  .lc-alt-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .lc-alt b { font-size: 12.5px; color: var(--ink); }
   .lc-alt span { font-size: 10.5px; line-height: 1.45; color: var(--ink-3); }
+  .lc-alt-go { margin-inline-start: auto; font-size: 14px; color: var(--ink-3); }
   .lc-back {
     align-self: flex-start; min-height: 38px; padding: 7px 12px; border-radius: 10px;
     border: 1px solid var(--line-strong); background: var(--surf-3); color: var(--ink-2);
     font-size: 12px; cursor: pointer; font-family: inherit;
   }
-  .lc-back:hover { border-color: var(--focus); }
-  .lc-list { display: flex; flex-direction: column; gap: 9px; }
+  .lc-back:hover { border-color: var(--focus); color: var(--ink); }
+  .lc-thead {
+    display: flex; flex-direction: column; gap: 3px; padding: 14px 15px 15px;
+    border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(150deg, var(--surf-1) 0%,
+      color-mix(in srgb, var(--cyan) 8%, var(--surf-1)) 100%);
+  }
+  .lc-topic-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 5px; }
+  .lc-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .lc-card {
     display: grid; grid-template-columns: 92px minmax(0, 1fr); padding: 0; overflow: hidden;
     border: 1px solid var(--line); border-radius: 14px; background: var(--surf-3);
     color: var(--ink); text-align: start; cursor: pointer; font-family: inherit;
     transition: border-color .16s ease, box-shadow .16s ease;
   }
-  .lc-card:hover { border-color: var(--focus); box-shadow: 0 5px 16px var(--line); }
+  .lc-card:hover { border-color: var(--focus); box-shadow: 0 6px 18px var(--line); }
   .lc-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .lc-card img { width: 92px; height: 100%; min-height: 98px; object-fit: cover; display: block; }
+  .lc-card img { display: block; width: 100%; height: 100%; min-height: 104px; object-fit: cover; }
   .lc-card-body { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 10px; min-width: 0; }
   .lc-card-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1.35; }
   .lc-card-title-fa { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
@@ -8142,31 +8215,56 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--fill-navy); color: var(--on-fill);
   }
   .lc-meta { font-size: 10.5px; color: var(--ink-3); }
+  .lc-heard { font-size: 10.5px; font-weight: 700; color: var(--teal); }
   .lc-card-go { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--ink-2); }
-  .lc-stage { border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--surf-3); }
-  .lc-stage img { display: block; width: 100%; height: 150px; object-fit: cover; }
-  .lc-stage-body { padding: 11px 13px 13px; }
+  .lc-stage {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr);
+    border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden;
+    background: var(--surf-3);
+  }
+  .lc-stage-art { display: block; width: 100%; height: 100%; min-height: 132px; object-fit: cover; }
+  .lc-stage-body { padding: 11px 13px 12px; min-width: 0; }
+  .lc-speakers { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0; }
+  .lc-speaker {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px;
+    border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line);
+    font-size: 10.5px; color: var(--ink-2);
+  }
+  .lc-speaker i {
+    width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--fill-navy); color: var(--on-fill); font-style: normal;
+    font-size: 9.5px; font-weight: 700;
+  }
   .lc-player {
-    display: flex; flex-direction: column; gap: 9px; padding: 11px 12px;
-    border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surf-3);
+    display: flex; flex-direction: column; gap: 9px; padding: 12px;
+    border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surf-3);
   }
   .lc-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .lc-play {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+    border-radius: 12px; border: 0; background: var(--fill-navy); color: var(--on-fill);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .lc-play:hover { filter: brightness(1.08); }
+  .lc-ico { font-size: 11px; }
+  .lc-round {
+    width: 40px; height: 40px; flex: none; border-radius: 50%; font-size: 15px;
+    border: 1px solid var(--line-strong); background: var(--surf-1); color: var(--ink-2);
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .lc-round:hover { border-color: var(--focus); color: var(--ink); }
+  .lc-round:disabled { opacity: .4; cursor: default; }
   .lc-btn {
     min-height: 36px; padding: 6px 10px; border-radius: 9px; font-family: inherit;
     border: 1px solid var(--line-strong); background: var(--surf-1); color: var(--ink-2);
     font-size: 11.5px; cursor: pointer;
   }
   .lc-btn:hover { border-color: var(--focus); color: var(--ink); }
-  .lc-btn:disabled { opacity: .4; cursor: default; }
-  .lc-btn.primary {
-    min-width: 124px; font-weight: 700; border-color: transparent;
-    background: var(--fill-navy); color: var(--on-fill);
-  }
-  .lc-btn.primary:hover { color: var(--on-fill); filter: brightness(1.08); }
+  .lc-btn.on { background: var(--fill-navy); border-color: transparent; color: var(--on-fill); }
   .lc-speedrow { gap: 5px; }
   .lc-label { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
   .lc-speed {
-    min-width: 42px; min-height: 30px; padding: 3px 6px; border-radius: 8px;
+    min-width: 44px; min-height: 34px; padding: 3px 7px; border-radius: 8px;
     border: 1px solid var(--line); background: var(--surf-1); color: var(--ink-2);
     font-size: 11px; font-family: inherit; cursor: pointer;
   }
@@ -8175,45 +8273,104 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .lc-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
   .lc-fill { display: block; height: 100%; width: 0; background: var(--fill-navy); transition: width .25s ease; }
   .lc-pos { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--ink-3); }
+  .lc-now {
+    display: flex; flex-direction: column; gap: 2px; padding: 8px 11px;
+    border-radius: 10px; background: var(--surf-1);
+    border: 1px solid var(--line); border-inline-start: 3px solid var(--spk, var(--cyan));
+  }
+  .lc-now[data-spk="1"] { --spk: var(--gold-ink); }
+  .lc-now[data-spk="2"] { --spk: var(--teal); }
+  .lc-now[data-spk="3"] { --spk: var(--violet); }
+  .lc-now-spk {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .lc-now-text { font-size: 12.5px; line-height: 1.45; color: var(--ink); }
   .lc-status { margin: 0; min-height: 15px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
   .lc-status.err { font-weight: 600; }
+  .lc-keys {
+    display: flex; flex-direction: column; gap: 6px; padding: 12px;
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surf-1);
+  }
+  .lc-keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+  .lc-key {
+    display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; text-align: start;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surf-3);
+    color: var(--ink); font: inherit; cursor: pointer;
+  }
+  .lc-key:hover { border-color: var(--focus); }
+  .lc-key-en { font-size: 12px; font-weight: 600; line-height: 1.4; }
+  .lc-key-fa { font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+  .lc-notes {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surf-1);
+    padding: 10px 12px; font-size: 12px; color: var(--ink-2);
+  }
+  .lc-notes summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .lc-notelist { margin: 8px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .lc-notelist li { font-size: 11.5px; line-height: 1.5; }
+  .lc-note-fa { display: block; margin-top: 1px; font-size: 11px; color: var(--ink-3); }
   .lc-transcript {
     display: flex; flex-direction: column; gap: 2px; max-height: 430px; overflow: auto;
     padding: 6px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--surf-1); scroll-behavior: smooth;
   }
   .lc-transcript[hidden] { display: none; }
+  .lc-transcript.nofa .lc-turn-fa { display: none; }
   .lc-turn {
-    display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: start;
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start;
     padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
     color: var(--ink); text-align: start; cursor: pointer; font-family: inherit;
   }
   .lc-turn:hover { background: var(--line); }
   .lc-turn.on { background: var(--lift); box-shadow: inset 3px 0 0 var(--fill-navy); }
   .lc-turn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-  .lc-who {
-    display: flex; align-items: center; gap: 5px; padding-top: 2px;
-    font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-    color: var(--ink-3); overflow-wrap: anywhere;
-  }
-  .lc-who::before {
-    content: ''; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%;
-    background: var(--spk, var(--dim));
+  .lc-av {
+    width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--spk, var(--dim)); color: var(--on-fill); font-size: 11px; font-weight: 700;
   }
   .lc-turn[data-spk="0"] { --spk: var(--cyan); }
   .lc-turn[data-spk="1"] { --spk: var(--gold-ink); }
   .lc-turn[data-spk="2"] { --spk: var(--teal); }
   .lc-turn[data-spk="3"] { --spk: var(--violet); }
+  .lc-turn-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .lc-who {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--ink-3); overflow-wrap: anywhere;
+  }
+  .lc-num { font-size: 9px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .lc-line { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .lc-en { font-size: 12.5px; line-height: 1.5; }
   .lc-turn-fa { font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
-  @media (max-width: 430px) {
+  @media (min-width: 520px) {
+    .lc-list { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); }
     .lc-alts { grid-template-columns: 1fr; }
-    .lc-topic img { height: 74px; }
+  }
+  /* Tablets and desktop: the cover becomes a shaped banner instead of a thin
+     strip, and the conversation picture grows with the column beside it, so a
+     square photograph is never squeezed into a 96px slice. */
+  @media (min-width: 700px) {
+    .lc-hero { min-height: 0; aspect-ratio: 16 / 6; }
+    .lc-hero-copy { padding: 20px 22px; max-width: 680px; }
+    .lc-h1 { font-size: 23px; }
+    .lc-hero .lc-sub { font-size: 13px; }
+    .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
+    .lc-stage-art { min-height: 176px; }
+    .lc-stage-body { padding: 14px 17px; }
+    .lc-topic-desc { -webkit-line-clamp: 3; }
+  }
+  @media (max-width: 430px) {
+    .lc-hero { min-height: 184px; }
+    .lc-h1 { font-size: 18px; }
+    .lc-topics { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
+    .lc-shot img { aspect-ratio: 16 / 11; }
+    .lc-stage { grid-template-columns: 82px minmax(0, 1fr); }
+    .lc-stage-art { min-height: 128px; }
+    .lc-table, .lc-card { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lc-topic, .lc-fill, .lc-card { transition: none; }
+    .lc-topic, .lc-fill, .lc-card, .lc-shot img { transition: none; }
     .lc-topic:hover { transform: none; }
+    .lc-topic:hover .lc-shot img { transform: none; }
     .lc-transcript { scroll-behavior: auto; }
   }
 
@@ -9254,6 +9411,304 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids .jn-art { width: 26px; height: 26px; }
   body.kids .jn-sporthead .jn-art { width: 44px; height: 44px; }
 
+
+/* ==================================================== PRONUNCIATION STUDIO
+   The panel is a course, not a table: a level, a roadmap, listening tasks,
+   production ladders and a review queue. Everything here is scoped to .pn or
+   #phpanel, so the shared panel shell and the Kids experience are untouched.
+   One accent (--cyan) marks the thing to do next; success is --leaf and a
+   wrong answer is --red, both at low strength so feedback reads calmly. */
+#phpanel #phstage { flex: 1 1 auto; min-height: 0; display: flex; }
+.pn {
+  width: 100%; max-width: 760px; margin-inline: auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding-bottom: 22px; color: var(--ink-2); scrollbar-width: thin;
+}
+.pn * { box-sizing: border-box; }
+.pn button { font: inherit; }
+.pn :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.pn-head { padding: 2px 1px 10px; }
+.pn-kicker {
+  margin: 0 0 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--cyan-ink);
+}
+.pn-title {
+  margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.25;
+  color: var(--ink); letter-spacing: -.2px;
+}
+.pn-sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+.pn-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+.pn-fa {
+  display: block; margin: 5px 0 0; font-family: var(--font-fa);
+  font-size: 11.5px; line-height: 1.85; color: var(--ink-3); text-align: start;
+}
+.pn-h { margin: 0; font-family: var(--font-display); font-size: 13px; color: var(--ink); }
+
+.pn-back {
+  background: none; border: 0; padding: 0 0 8px; cursor: pointer;
+  font-size: 10.5px; font-weight: 600; color: var(--ink-3);
+}
+.pn-back:hover { color: var(--cyan-ink); }
+
+.pn-hero {
+  border: 1px solid var(--line2); border-radius: 14px;
+  background: linear-gradient(158deg, var(--surf-1) 0%,
+    color-mix(in srgb, var(--cyan) 7%, var(--surf-1)) 100%);
+  box-shadow: inset 0 1px 0 var(--glint-soft);
+  padding: 12px 13px 11px;
+}
+.pn-hero-top { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.pn-who { display: flex; flex-direction: column; gap: 5px; }
+.pn-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.pn-goal { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); }
+.pn-stats { display: flex; gap: 6px; margin-inline-start: auto; }
+.pn-stat {
+  min-width: 62px; padding: 5px 8px; border-radius: 9px;
+  background: var(--surf-2); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 1px; text-align: center;
+}
+.pn-stat b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pn-stat span { font-size: 8.5px; letter-spacing: .04em; color: var(--ink-3); }
+.pn-stat.due { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.pn-stat.due b { color: var(--gold-ink); }
+
+.pn-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.pn-btn {
+  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-2);
+  font-size: 11px; font-weight: 600; line-height: 1.3;
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; transition: .12s;
+}
+.pn-btn:hover { border-color: var(--cyan); color: var(--ink); }
+.pn-btn:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); }
+.pn-btn.primary {
+  background: var(--fill-navy); border-color: transparent; color: var(--on-fill);
+  box-shadow: 0 2px 8px var(--line2);
+}
+.pn-btn.primary:hover { filter: brightness(1.08); color: var(--on-fill); }
+.pn-btn.on {
+  background: color-mix(in srgb, var(--leaf) 14%, var(--surf-1));
+  border-color: var(--leaf); color: var(--leaf-ink);
+}
+.pn-btn.danger { border-color: var(--red); color: var(--red-ink); }
+.pn-btn.big { padding: 9px 14px; font-size: 12px; }
+
+.pn-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9.5px; font-weight: 600; line-height: 1.6;
+  padding: 1px 6px; border-radius: 5px;
+  background: var(--surf-2); border: 1px solid var(--line); color: var(--ink-3);
+}
+.pn-chip.lvl {
+  color: var(--cyan-ink); border-color: color-mix(in srgb, var(--cyan) 30%, transparent);
+  background: color-mix(in srgb, var(--cyan) 11%, var(--surf-1));
+}
+.pn-chip.warn { color: var(--gold-ink); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.pn-chip.good { color: var(--leaf-ink); border-color: color-mix(in srgb, var(--leaf) 35%, transparent); }
+.pn-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.pn-chipbtn {
+  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-2);
+  border-radius: 7px; padding: 4px 8px; font-size: 10.5px; cursor: pointer;
+}
+.pn-chipbtn:hover { border-color: var(--cyan); color: var(--ink); }
+
+.pn-section { margin-top: 14px; }
+.pn-sec-head { margin-bottom: 7px; }
+.pn-phase {
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surf-1); padding: 10px 11px; margin-bottom: 8px;
+}
+.pn-phase-head { display: flex; align-items: flex-start; gap: 8px; }
+.pn-phase-title { font-size: 12.5px; color: var(--ink); }
+.pn-phase-fa { margin-inline-start: auto; font-size: 10.5px; color: var(--ink-3); }
+.pn-lessons { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.pn-lesson {
+  display: flex; align-items: center; gap: 2px; width: 100%; text-align: start;
+  background: var(--surf-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; cursor: pointer; color: var(--ink-2); transition: .12s;
+}
+.pn-lesson:hover { border-color: var(--cyan); background: var(--surf-3); }
+.pn-lesson.done { border-color: color-mix(in srgb, var(--leaf) 30%, transparent); }
+.pn-mark {
+  flex: 0 0 auto; width: 26px; font-size: 8.5px; font-weight: 700;
+  letter-spacing: .04em; color: var(--cyan-ink); text-align: center;
+}
+.pn-lesson.done .pn-mark { color: var(--leaf-ink); font-size: 11px; }
+.pn-lesson-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.pn-lesson-title { font-size: 11.5px; color: var(--ink); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.pn-lesson-meta { font-size: 9.5px; color: var(--ink-3); }
+.pn-go { flex: 0 0 auto; color: var(--ink-3); font-size: 12px; }
+.pn-check { margin: 8px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-3); }
+
+.pn-about { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 9px; }
+.pn-about summary { font-size: 10.5px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+.pn-links { margin: 7px 0 0; padding-inline-start: 16px; }
+.pn-links li { font-size: 10px; line-height: 1.7; color: var(--ink-3); }
+.pn-links a { color: var(--cyan-ink); text-decoration: none; }
+.pn-links a:hover { text-decoration: underline; }
+.pn-link-why { color: var(--ink-3); }
+
+.pn-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 9px; }
+.pn-tabs { display: flex; gap: 4px; }
+.pn-tab {
+  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-3);
+  border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+}
+.pn-tab.on { background: var(--fill-navy); border-color: transparent; color: var(--on-fill); }
+.pn-search {
+  flex: 1 1 130px; min-width: 0; background: var(--surf-2);
+  border: 1px solid var(--line2); border-radius: 7px;
+  color: var(--ink); font: inherit; font-size: 11px; padding: 5px 8px;
+}
+.pn-chart {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px;
+}
+.pn-sound {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  gap: 1px; padding: 8px 4px 6px; border-radius: 9px;
+  background: var(--surf-1); border: 1px solid var(--line);
+  color: var(--ink-2); cursor: pointer; transition: .12s;
+}
+.pn-sound:hover { border-color: var(--cyan); background: var(--surf-2); }
+.pn-ipa { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
+.pn-keyword { font-size: 9.5px; color: var(--ink-3); }
+.pn-sound-level { font-size: 8px; letter-spacing: .06em; color: var(--ink-4); }
+.pn-tick {
+  position: absolute; top: 3px; inset-inline-end: 5px; font-size: 9px;
+  color: var(--leaf-ink); font-weight: 700;
+}
+
+.pn-sound-page { margin-top: 4px; }
+.pn-sound-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pn-sound-ipa {
+  font-family: var(--font-display); font-size: 38px; line-height: 1;
+  color: var(--ink); letter-spacing: -.5px;
+}
+.pn-sound-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.pn-l1 {
+  margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+  background: var(--surf-2); border-inline-start: 2px solid var(--cyan);
+}
+.pn-l1 b { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.pn-l1 p { margin: 4px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-2); }
+.pn-examples { display: flex; flex-direction: column; gap: 4px; margin: 7px 0 4px; }
+.pn-example {
+  display: flex; align-items: baseline; gap: 8px; text-align: start;
+  background: var(--surf-1); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 9px; cursor: pointer; color: var(--ink-2);
+}
+.pn-example:hover { border-color: var(--cyan); }
+.pn-ex-word { font-size: 11.5px; color: var(--ink); }
+.pn-ex-ipa { font-size: 10.5px; color: var(--ink-3); margin-inline-start: auto; }
+
+.pn-progress {
+  height: 3px; border-radius: 2px; background: var(--line);
+  overflow: hidden; margin: 4px 0 6px;
+}
+.pn-progress-fill { display: block; height: 100%; background: var(--cyan); transition: width .25s ease; }
+.pn-count { margin: 0 0 7px; font-size: 9.5px; letter-spacing: .05em; color: var(--ink-3); }
+.pn-steps { display: flex; gap: 4px; margin: 6px 0 4px; }
+.pn-step {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 9px; font-weight: 700; background: var(--surf-2); color: var(--ink-3);
+  border: 1px solid var(--line);
+}
+.pn-step.on { background: var(--fill-navy); color: var(--on-fill); border-color: transparent; }
+.pn-step.past { border-color: var(--cyan); color: var(--cyan-ink); }
+.pn-lesson-meta-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.pn-question {
+  border: 1px solid var(--line); border-radius: 11px; background: var(--surf-1);
+  padding: 10px 11px; margin-bottom: 7px;
+}
+.pn-q { margin: 0 0 7px; font-size: 11.5px; line-height: 1.5; color: var(--ink); }
+.pn-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+.pn-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  background: var(--surf-2); border: 1px solid var(--line2); border-radius: 8px;
+  padding: 7px 9px; color: var(--ink-2); font-size: 11px; text-align: start; cursor: pointer;
+}
+.pn-option:hover:not(:disabled) { border-color: var(--cyan); }
+.pn-option:disabled { cursor: default; opacity: 1; }
+.pn-option.right {
+  background: color-mix(in srgb, var(--leaf) 12%, var(--surf-1));
+  border-color: var(--leaf); color: var(--ink);
+}
+.pn-option.wrong {
+  background: color-mix(in srgb, var(--red) 10%, var(--surf-1));
+  border-color: var(--red); color: var(--ink);
+}
+.pn-option-ipa { font-size: 9.5px; color: var(--ink-3); }
+.pn-feedback {
+  margin-top: 8px; padding: 7px 9px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surf-2);
+}
+.pn-feedback b { font-size: 10.5px; }
+.pn-feedback p { margin: 3px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+.pn-feedback.ok { border-color: color-mix(in srgb, var(--leaf) 38%, transparent); }
+.pn-feedback.ok b { color: var(--leaf-ink); }
+.pn-feedback.no { border-color: color-mix(in srgb, var(--red) 34%, transparent); }
+.pn-feedback.no b { color: var(--red-ink); }
+
+.pn-produce {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surf-1);
+  padding: 9px 10px; margin-bottom: 6px;
+}
+.pn-produce-stage {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--cyan-ink);
+}
+.pn-checks { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; }
+.pn-check-row {
+  display: flex; align-items: center; gap: 7px; padding: 4px 0;
+  font-size: 11px; line-height: 1.45; color: var(--ink-2);
+}
+.pn-check-row input { accent-color: var(--cyan); width: 13px; height: 13px; flex: 0 0 auto; }
+.pn-check-row .pn-speak { margin-inline-start: auto; }
+.pn-prompt {
+  margin: 6px 0 0; padding: 7px 9px; border-radius: 8px;
+  background: var(--surf-2); border-inline-start: 2px solid var(--cyan);
+  font-size: 11px; line-height: 1.55; color: var(--ink);
+}
+.pn-self { margin: 5px 0 0; padding-inline-start: 17px; }
+.pn-self li { font-size: 10.5px; line-height: 1.7; color: var(--ink-2); }
+.pn-result {
+  border: 1px solid var(--line2); border-radius: 11px; padding: 10px 11px;
+  background: var(--surf-2); margin-bottom: 8px;
+}
+.pn-result .pn-chip { margin-inline-start: 6px; }
+.pn-big { display: block; font-family: var(--font-display); font-size: 25px; color: var(--ink); }
+.pn-contrast-card {
+  margin-top: 9px; padding: 9px 10px; border-radius: 9px;
+  background: var(--surf-2); border: 1px solid var(--line);
+}
+.pn-contrast-card b { font-size: 11.5px; color: var(--ink); }
+.pn-profile { border: 1px solid var(--line2); border-radius: 12px; background: var(--surf-1); padding: 11px; }
+.pn-profile-level { display: flex; flex-direction: column; gap: 4px; }
+.pn-profile-level .pn-actions { margin-top: 5px; }
+.pn-ear .pn-q { font-size: 12.5px; }
+.pn-speak {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line2); background: var(--surf-2);
+  color: var(--cyan-ink); font-size: 9px; cursor: pointer;
+  display: inline-grid; place-items: center;
+}
+.pn-speak:hover { border-color: var(--cyan); }
+.pn-loading { padding: 18px 4px; font-size: 11px; color: var(--ink-3); }
+
+@media (max-width: 420px) {
+  .pn-title { font-size: 17px; }
+  .pn-sound-ipa { font-size: 32px; }
+  .pn-chart { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .pn-stats { margin-inline-start: 0; }
+  .pn-stat { flex: 1; }
+  .pn-options { grid-template-columns: 1fr; }
+  .pn-phase-fa { display: none; }
+}
 
 /* ==========================================================================
      FLUENTIFY KIDS
@@ -16115,9 +16570,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="phpanel">
-    <h3>The sounds that make English fluent</h3>
-    <div class="phrail" id="phrail" role="tablist" aria-label="Pronunciation topics"></div>
-    <div class="phview" id="phview"></div>
+    <h3>Pronunciation studio</h3>
+    <div id="phstage"></div>
   </div>
 
   <div id="rpanel">
@@ -19233,29 +19687,10 @@ const PanelSearch = (() => {
     // put two identical-looking inputs in one panel.
     attach('gpanel', '.gbtn',
       'Search 48 lessons… / جست‌وجوی درس‌ها…', {group: '.glevel'});
-    // Sounds shows one topic at a time in .phview, so .pgroup is empty until
-    // something is clicked and searching it would match nothing. The topic
-    // rail is the panel's index and is always there, so that is what is
-    // searched - it filters what you can reach, not just what is on screen.
-    attach('phpanel', '.phtab',
-      'Search the topics… / جست‌وجوی موضوع صداها…');
-    attach('phpanel', '.phtab',
-      'Search the topics… / جست‌وجوی موضوع صداها…',
-      {after: (shown) => {
-        // if the topic on screen was filtered out, move to the first that was
-        // not, so the panel is never showing an invisible selection
-        const rail = document.querySelector('#phpanel .prail');
-        const cur = rail?.querySelector('.phtab.on, .phtab[aria-selected="true"]');
-        if (cur && cur.hidden) {
-          const next = [...rail.querySelectorAll('.phtab')].find((t) => !t.hidden);
-          next?.click();
-        }
-      }});
-    attach('lpanel', '.lrow',
-      'Search the sentences… / جست‌وجوی جمله‌ها…',
-      {tabs: (q) => { document.querySelectorAll('#lpanel .ltab').forEach((t) => {
-        t.hidden = !!fold(q) && !fold(t.textContent).includes(fold(q));
-      }); }});
+    // The Sounds panel has no topic rail any more: the studio keeps its own
+    // search inside the chart, where it filters sounds by symbol, keyword or
+    // example word. A generic box over a selector that no longer exists would
+    // only sit in the panel matching nothing.
     // Books opens on a shelf of titles and only then shows lessons, so both
     // views get a box: the shelf filters books, the lesson view filters charts.
     attach('bpanel', '.bbook',
@@ -19646,6 +20081,7 @@ function mountMic() {
         // a button that does nothing, which is the same invisible control
         // problem in a different costume.
         if (!STT.begin()) {
+          // a system notice, not the tutor speaking
           toast('🎙 Could not start dictation — check the microphone ' +
                 'permission. / دسترسی به میکروفون را بررسی کن.', 3800);
           pressAt = 0;
@@ -19720,220 +20156,1004 @@ if ('speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = () => { Speech.voice = Speech.pickVoice(); };
 }
 
-async function loadPhonetics() {
-  const rail = document.getElementById('phrail');
-  const view = document.getElementById('phview');
-  if (!rail || !view || rail.childElementCount) return;   // already built
-  let sections;
-  try {
-    sections = await loadJSONOnce('phonetics');
-  } catch (e) {
-    view.innerHTML = '<div class="pblurb">Phonetics unavailable offline. / <bdi class="fa" lang="fa" dir="rtl">آموزش تلفظ در دسترس نیست.</bdi></div>';
-    return;
-  }
-  if (!sections.length) return;
+/* ============================================================ PRONUNCIATION
+ * A Pre-A1 to C2 pronunciation course for General American English, built for
+ * Persian speakers. The old Sounds panel was a handbook of IPA rows: it listed
+ * contrasts but never asked the learner to hear, say or use one. This module is
+ * the replacement, and the data behind it is pronunciation.json.
+ *
+ * Every lesson follows the same shape: notice, perceive, produce, prosody, use,
+ * self-check. Perception comes before production, every answer gets a reason,
+ * one contrast is taught at a time, and progress (level, mastered sounds, a
+ * spaced review queue) lives on the device. Audio is the device voice through
+ * Speech, the same engine as the rest of the app: no recordings to download and
+ * no invented timestamps.
+ */
+const Pronunciation = (() => {
+  const KEY = 'fluentify.pronunciation.v1';
+  const SPACING = [1, 3, 7, 14, 30];
+  const ORDER = ['preA1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  let data = null;
+  let box = null;
+  let view = 'home';
+  let state = null;
+  let lessonRun = null;
+  let drillRun = null;
+  let placeRun = null;
+  let band = 'consonant';
+  let chartQuery = '';
+  let confirmReset = false;
 
-  const stop = (b) => {
-    Speech.stop();
-    [...view.querySelectorAll('.pplay')].forEach((n) => {
-      n.classList.remove('playing');
-      n.textContent = '▶';
-    });
-    b.textContent = '▶';
+  const today = () => new Date().toISOString().slice(0, 10);
+  const addDays = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
   };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const fa = (text, cls) => {
+    const n = el('span', cls || 'pn-fa', text);
+    n.lang = 'fa';
+    n.dir = 'rtl';
+    return n;
+  };
+  const strip = (s) => String(s || '').replace(/[↗↘]/g, '').trim();
+  const shuffle = (list) => {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const levelOf = (id) => ORDER.indexOf(id);
+  const levelInfo = (id) => (data.levels || []).find((l) => l.id === id) || {};
+  const sound = (id) => (data.sounds || []).find((s) => s.id === id) || null;
+  const contrast = (id) => (data.contrasts || []).find((c) => c.id === id) || null;
+  const lesson = (id) => (data.lessons || []).find((l) => l.id === id) || null;
+  const lessonDone = (id) => !!(state.lessons && state.lessons[id]);
+  const nextLesson = () => (data.lessons || []).find((l) => !lessonDone(l.id)) || data.lessons[0];
+  const dueSounds = () => Object.keys(state.reviews || {})
+    .filter((id) => (state.reviews[id] || {}).due <= today());
+  const isMastered = (id) => (state.mastered || []).includes(id);
+  const isShaky = (id) => (state.shaky || []).includes(id);
 
-  /* One page of the book: the head slab, the key tip in both languages, the
-     sound cards and the two page-turn buttons. Built into .phpage so the whole
-     page can be turned in three dimensions. */
-  const build = (sec, idx) => {
-    const page = document.createElement('div');
-    page.className = 'phpage';
+  function loadState() {
+    const blank = {level: null, placement: null, mastered: [], shaky: [],
+                   lessons: {}, reviews: {}, accuracy: {seen: 0, right: 0}, focus: []};
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+      state = Object.assign(blank, saved);
+      if (!Array.isArray(state.mastered)) state.mastered = [];
+      if (!Array.isArray(state.shaky)) state.shaky = [];
+      if (!Array.isArray(state.focus)) state.focus = [];
+      if (!state.accuracy || typeof state.accuracy.seen !== 'number') state.accuracy = {seen: 0, right: 0};
+    } catch (e) { state = blank; }
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+  function stop() {
+    if (typeof Speech !== 'undefined') Speech.stop();
+  }
+  function speak(text) {
+    if (!text) return false;
+    return Speech.speak(strip(text), null, {rate: 0.9});
+  }
+  function addFocus(id) {
+    if (!id) return;
+    state.focus = [id, ...(state.focus || []).filter((x) => x !== id)].slice(0, 3);
+    saveState();
+  }
+  function schedule(id) {
+    if (!state.reviews[id]) state.reviews[id] = {stage: 0, due: addDays(SPACING[0])};
+    saveState();
+  }
+  function advanceReview(id) {
+    const r = state.reviews[id];
+    if (!r) return;
+    r.stage = Math.min((r.stage || 0) + 1, SPACING.length - 1);
+    r.due = addDays(SPACING[r.stage]);
+    if (r.stage >= SPACING.length - 1 && !isMastered(id)) state.mastered.push(id);
+    saveState();
+  }
 
-    const head = document.createElement('div');
-    head.className = 'phead phhero';
-    const crumb = document.createElement('div');
-    crumb.className = 'pcrumble';
-    crumb.textContent = 'Sound ' + (idx + 1) + ' of ' + sections.length +
-      ' · CEFR ' + sec.level;
-    const h = document.createElement('div');
-    h.className = 'ptitle';
-    const ico = document.createElement('span');
-    ico.className = 'pico';
-    ico.textContent = sec.icon;
-    ico.setAttribute('aria-hidden', 'true');
-    const name = document.createElement('span');
-    name.textContent = sec.title_en;
-    const lvl = document.createElement('span');
-    lvl.className = 'lvl';
-    lvl.textContent = 'CEFR ' + sec.level;
-    const fa = document.createElement('span');
-    fa.className = 'pfa';
-    fa.textContent = sec.title_fa;
-    h.append(ico, name, lvl, fa);
-    const blurb = document.createElement('div');
-    blurb.className = 'pblurb';
-    blurb.textContent = sec.blurb_en;
-    head.append(crumb, h, blurb);
-    page.appendChild(head);
+  function shell(title, sub) {
+    const root = el('div', 'pn');
+    const head = el('header', 'pn-head');
+    const k = el('p', 'pn-kicker', 'Pronunciation · General American');
+    const h = el('h4', 'pn-title', title);
+    head.append(k, h);
+    if (sub) head.appendChild(el('p', 'pn-sub', sub));
+    root.appendChild(head);
+    return {root, head};
+  }
+  function back(label, fn) {
+    const b = el('button', 'pn-back', '\u2190 ' + label);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+  function button(label, cls, fn, title) {
+    const b = el('button', cls || 'pn-btn', label);
+    b.type = 'button';
+    if (title) b.title = title;
+    if (fn) b.onclick = fn;
+    return b;
+  }
+  function speechBtn(text, label) {
+    const b = button(label || '▶', 'pn-speak', (ev) => {
+      if (ev) ev.stopPropagation();
+      speak(text);
+    }, 'Hear it — گوش بده');
+    b.setAttribute('aria-label', 'Hear ' + text);
+    return b;
+  }
+  function chip(text, cls) {
+    return el('span', 'pn-chip' + (cls ? ' ' + cls : ''), text);
+  }
+  function statCard(value, label, cls) {
+    const c = el('div', 'pn-stat' + (cls ? ' ' + cls : ''));
+    c.append(el('b', '', String(value)), el('span', '', label));
+    return c;
+  }
+  function levelChip(id) {
+    const info = levelInfo(id);
+    return chip(info.label || id || '—', 'lvl');
+  }
 
-    if (sec.tip_en) {
-      const tip = document.createElement('div');
-      tip.className = 'ptip';
-      const k = document.createElement('span');
-      k.className = 'pk';
-      k.textContent = '🔑';
-      k.setAttribute('aria-hidden', 'true');
-      const body = document.createElement('div');
-      body.className = 'ptbody';
-      const t = document.createElement('span');
-      t.className = 'pt';
-      t.textContent = sec.tip_en;
-      body.appendChild(t);
-      const tipFa = sec.tip_fa || (sec.tip && sec.tip.fa) || '';
-      if (tipFa) {
-        const tf = document.createElement('div');
-        tf.className = 'ptfa fa';
-        tf.dir = 'rtl';
-        tf.lang = 'fa';
-        tf.textContent = tipFa;
-        body.appendChild(tf);
+  async function open() {
+    box = document.getElementById('phstage');
+    if (!box) return;
+    if (!state) loadState();
+    if (!data) {
+      box.innerHTML = '<div class="pn-loading">Loading the pronunciation studio…</div>';
+      try {
+        data = await loadJSONOnce('pronunciation');
+      } catch (e) {
+        console.warn('pronunciation:', e);
+        box.innerHTML = '';
+        box.appendChild(el('p', 'pn-note',
+          'The pronunciation course could not be read. The rest of the app is still available.'));
+        return;
       }
-      tip.append(k, body);
-      page.appendChild(tip);
+    }
+    paintHome();
+  }
+  function closed() {
+    stop();
+    view = 'home';
+    lessonRun = null;
+    drillRun = null;
+    placeRun = null;
+  }
+
+  function paintHome() {
+    stop();
+    view = 'home';
+    box.innerHTML = '';
+    const {root} = shell('Pronunciation studio',
+      'Hear it, understand how it is made, say it, then use it. One focus at a time.');
+    const total = (data.lessons || []).length;
+    const done = Object.keys(state.lessons || {}).length;
+    const due = dueSounds().length;
+
+    const hero = el('section', 'pn-hero');
+    const top = el('div', 'pn-hero-top');
+    const who = el('div', 'pn-who');
+    who.appendChild(el('span', 'pn-label', 'Your level'));
+    who.appendChild(state.level ? levelChip(state.level) : chip('Placement needed', 'warn'));
+    top.appendChild(who);
+    const stats = el('div', 'pn-stats');
+    stats.append(
+      statCard(done + ' / ' + total, 'lessons'),
+      statCard((state.mastered || []).length, 'sounds mastered'),
+      statCard(due, due === 1 ? 'review due' : 'reviews due', due ? 'due' : '')
+    );
+    top.appendChild(stats);
+    hero.appendChild(top);
+    const goal = el('p', 'pn-goal', state.level
+      ? (levelInfo(state.level).scope || '')
+      : (data.l1 && data.l1.note) || '');
+    if (goal) hero.appendChild(goal);
+    hero.appendChild(fa(
+      'هدف: شنیده شدن راحت، نه حذف لهجه. ابتدا گوش، بعد دهان؛ یک تضاد در هر درس.',
+      'pn-fa'));
+    root.appendChild(hero);
+
+    const actions = el('div', 'pn-actions');
+    const next = nextLesson();
+    const main = button(
+      done >= total ? 'Review what you know' : (done ? 'Continue: ' + next.title.en : 'Start Lesson 1: ' + next.title.en),
+      'pn-btn primary',
+      () => paintLesson(done >= total ? (data.lessons[0] || {}).id : next.id));
+    actions.appendChild(main);
+    actions.appendChild(button('Placement test', 'pn-btn', () => paintPlacement()));
+    actions.appendChild(button('IPA chart', 'pn-btn', () => paintChart()));
+    actions.appendChild(button('Review' + (due ? ' · ' + due : ''), 'pn-btn', () => paintReview()));
+    actions.appendChild(button('My profile', 'pn-btn', () => paintProfile()));
+    root.appendChild(actions);
+
+    const roadmap = el('section', 'pn-section');
+    const rh = el('div', 'pn-sec-head');
+    rh.append(el('h5', 'pn-h', 'Roadmap'), el('p', 'pn-note',
+      'Five phases, Pre-A1 to C2. Each lesson is one focus and takes about 10 to 25 minutes.'));
+    roadmap.appendChild(rh);
+    (data.roadmap || []).forEach((phase) => {
+      const card = el('div', 'pn-phase');
+      const ph = el('div', 'pn-phase-head');
+      const pt = el('div', '');
+      pt.append(el('p', 'pn-kicker', 'Phase ' + phase.phase), el('b', 'pn-phase-title', phase.title.en));
+      ph.appendChild(pt);
+      ph.appendChild(fa(phase.title.fa, 'pn-phase-fa'));
+      card.appendChild(ph);
+      card.appendChild(el('p', 'pn-sub', phase.goal));
+      const list = el('div', 'pn-lessons');
+      (phase.lessons || []).forEach((id) => {
+        const l = lesson(id);
+        if (!l) return;
+        const row = el('button', 'pn-lesson' + (lessonDone(id) ? ' done' : ''));
+        row.type = 'button';
+        row.setAttribute('aria-label', 'Lesson ' + l.title.en);
+        const mark = el('span', 'pn-mark', lessonDone(id) ? '✓' : String(l.level));
+        const body = el('span', 'pn-lesson-body');
+        body.appendChild(el('span', 'pn-lesson-title', l.title.en));
+        body.appendChild(el('span', 'pn-lesson-meta',
+          l.level + ' · ' + l.minutes + ' min' + (l.contrast ? ' · one contrast' : '')));
+        row.append(mark, body, el('span', 'pn-go', '→'));
+        row.onclick = () => paintLesson(id);
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+      card.append(el('p', 'pn-check', 'Checkpoint: ' + phase.checkpoint));
+      roadmap.appendChild(card);
+    });
+    root.appendChild(roadmap);
+
+    const about = el('details', 'pn-about');
+    about.appendChild(el('summary', '', 'How this course works, and its sources'));
+    const p1 = el('p', 'pn-note', 'Variety: ' + data.variety.name + '. ' + data.variety.note);
+    const p2 = el('p', 'pn-note', 'First language: ' + data.l1.name + '. ' + data.l1.note);
+    const p3 = el('p', 'pn-note', 'Automatic speech is guidance, not truth. The device voice is one speaker; listening to several real speakers is part of the homework.');
+    about.append(p1, p2, p3);
+    const links = el('ul', 'pn-links');
+    (data.resources || []).forEach((r) => {
+      const li = el('li', '');
+      const a = el('a', '', r.name);
+      a.href = r.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      li.append(a, el('span', 'pn-link-why', ' — ' + r.why));
+      links.appendChild(li);
+    });
+    about.appendChild(links);
+    root.appendChild(about);
+    box.appendChild(root);
+  }
+
+  function paintChart() {
+    stop();
+    view = 'chart';
+    box.innerHTML = '';
+    const {root} = shell('The sound chart',
+      'Every sound in this course, with a keyword, a mouth cue and a Persian note.');
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+
+    const tools = el('div', 'pn-tools');
+    const tabs = el('div', 'pn-tabs');
+    ['consonant', 'vowel'].forEach((type) => {
+      const b = button(type === 'consonant' ? 'Consonants' : 'Vowels',
+        'pn-tab' + (band === type ? ' on' : ''), () => { band = type; paintChart(); });
+      b.setAttribute('aria-pressed', band === type ? 'true' : 'false');
+      tabs.appendChild(b);
+    });
+    const search = el('input', 'pn-search');
+    search.type = 'search';
+    search.placeholder = 'Search a sound, keyword or word…';
+    search.setAttribute('aria-label', 'Search sounds');
+    search.value = chartQuery;
+    search.oninput = () => { chartQuery = search.value.trim().toLowerCase(); paintGrid(); };
+    tools.append(tabs, search);
+    root.appendChild(tools);
+
+    const host = el('div', 'pn-chart-host');
+    root.appendChild(host);
+
+    function paintGrid() {
+      host.innerHTML = '';
+      const list = (data.sounds || []).filter((s) => s.type === band).filter((s) => {
+        if (!chartQuery) return true;
+        return [s.ipa, s.keyword, s.respelling, ...(s.examples || []).map((e) => e.word)]
+          .join(' ').toLowerCase().includes(chartQuery);
+      });
+      if (!list.length) {
+        host.appendChild(el('p', 'pn-note', 'No sound matches that search.'));
+        return;
+      }
+      const grid = el('div', 'pn-chart');
+      list.forEach((s) => {
+        const b = el('button', 'pn-sound');
+        b.type = 'button';
+        b.setAttribute('aria-label', s.ipa + ' as in ' + s.keyword);
+        b.append(el('span', 'pn-ipa', s.ipa), el('span', 'pn-keyword', s.keyword),
+                 el('span', 'pn-sound-level', s.level));
+        if (isMastered(s.id)) b.appendChild(el('span', 'pn-tick', '✓'));
+        b.onclick = () => paintSound(s.id);
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+    }
+    paintGrid();
+    root.appendChild(el('p', 'pn-note',
+      'Broad phonemic transcription in /slashes/ for General American. Tap a sound for the mouth cue and examples.'));
+    box.appendChild(root);
+  }
+
+  function paintSound(id) {
+    stop();
+    const s = sound(id);
+    if (!s) { paintChart(); return; }
+    view = 'sound';
+    box.innerHTML = '';
+    const {root} = shell(s.ipa + ' · ' + s.keyword, s.respelling);
+    root.insertBefore(back('Sound chart', paintChart), root.firstChild);
+
+    const big = el('section', 'pn-sound-page');
+    const top = el('div', 'pn-sound-top');
+    top.appendChild(el('span', 'pn-sound-ipa', s.ipa));
+    const meta = el('div', 'pn-sound-meta');
+    meta.append(levelChip(s.level), chip(s.type), speechBtn(s.keyword, '▶ Hear the keyword'));
+    top.appendChild(meta);
+    big.appendChild(top);
+    big.appendChild(el('p', 'pn-sub', s.mouth_en));
+    big.appendChild(fa(s.mouth_fa, 'pn-fa'));
+    const l1 = el('div', 'pn-l1');
+    l1.append(el('b', '', 'From Persian'), el('p', '', s.l1_en), fa(s.l1_fa, 'pn-fa'));
+    big.appendChild(l1);
+
+    const ex = el('div', 'pn-examples');
+    (s.examples || []).forEach((e) => {
+      const row = el('button', 'pn-example');
+      row.type = 'button';
+      row.append(el('span', 'pn-ex-word', e.word), el('span', 'pn-ex-ipa', e.ipa));
+      row.onclick = () => speak(e.word);
+      ex.appendChild(row);
+    });
+    big.appendChild(el('h5', 'pn-h', 'Hear it in words'));
+    big.appendChild(ex);
+    root.appendChild(big);
+
+    const acts = el('div', 'pn-actions');
+    acts.appendChild(button(isShaky(id) ? '✓ In your focus list' : 'Add to my focus',
+      'pn-btn' + (isShaky(id) ? ' on' : ''), () => {
+        state.shaky = isShaky(id) ? state.shaky.filter((x) => x !== id) : [...state.shaky, id];
+        addFocus(id);
+        saveState();
+        paintSound(id);
+      }));
+    acts.appendChild(button(isMastered(id) ? '✓ Mastered' : 'Mark as mastered',
+      'pn-btn' + (isMastered(id) ? ' on' : ''), () => {
+        state.mastered = isMastered(id) ? state.mastered.filter((x) => x !== id) : [...state.mastered, id];
+        saveState();
+        paintSound(id);
+      }));
+    root.appendChild(acts);
+
+    const linked = (data.contrasts || []).filter((c) => c.a === id || c.b === id);
+    if (linked.length) {
+      const sec = el('section', 'pn-section');
+      sec.appendChild(el('h5', 'pn-h', 'Practise it in a contrast'));
+      linked.forEach((c) => {
+        const b = button(c.title.en + ' · ' + c.level, 'pn-lesson', () => startDrill(c.id));
+        b.appendChild(el('span', 'pn-go', '→'));
+        sec.appendChild(b);
+      });
+      root.appendChild(sec);
+    }
+    box.appendChild(root);
+  }
+
+  function startPlacement() {
+    placeRun = {idx: 0, score: 0, answered: false, choice: -1, done: false};
+    paintPlacement();
+  }
+
+  function paintPlacement() {
+    stop();
+    if (!placeRun) placeRun = {idx: 0, score: 0, answered: false, choice: -1, done: false};
+    view = 'placement';
+    box.innerHTML = '';
+    const items = data.placement.items || [];
+    const {root} = shell(placeRun.done ? 'Your starting level' : 'Placement test',
+      placeRun.done ? 'A starting point, not a verdict. You can change it any time.' : data.placement.intro);
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+
+    if (placeRun.done) {
+      const band = (data.placement.bands || []).find(
+        (b) => placeRun.score >= b.min && placeRun.score <= b.max) || {level: 'preA1'};
+      const res = el('section', 'pn-result');
+      res.append(el('p', 'pn-kicker', 'Score ' + placeRun.score + ' / ' + items.length),
+                 levelChip(band.level),
+                 el('p', 'pn-sub', (levelInfo(band.level).scope || '')));
+      root.appendChild(res);
+      const acts = el('div', 'pn-actions');
+      acts.appendChild(button('See the roadmap', 'pn-btn primary', paintHome));
+      acts.appendChild(button('Take it again', 'pn-btn', startPlacement));
+      root.appendChild(acts);
+      box.appendChild(root);
+      return;
     }
 
-    (sec.groups || []).forEach((g) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'pgroup';
-      const gh = document.createElement('div');
-      gh.className = 'ghead';
-      gh.textContent = g.name_en;
-      wrap.appendChild(gh);
+    const item = items[placeRun.idx];
+    if (!item) { paintHome(); return; }
+    const bar = el('div', 'pn-progress');
+    const fill = el('i', 'pn-progress-fill');
+    fill.style.width = ((placeRun.idx) / items.length * 100) + '%';
+    bar.appendChild(fill);
+    root.appendChild(bar);
+    root.appendChild(el('p', 'pn-count', 'Question ' + (placeRun.idx + 1) + ' of ' + items.length));
 
-      const grid = document.createElement('div');
-      grid.className = 'prows';
-      (g.rows || []).forEach((r) => {
-        const row = document.createElement('div');
-        row.className = 'prow';
-
-        const main = document.createElement('div');
-        main.className = 'pmain';
-        const add = (cls, txt) => {
-          if (!txt) return;
-          const d = document.createElement('div');
-          d.className = cls;
-          d.textContent = txt;
-          main.appendChild(d);
+    const card = el('section', 'pn-question');
+    card.appendChild(el('p', 'pn-q', item.prompt));
+    if (item.audio) {
+      card.appendChild(button('▶ Hear it', 'pn-btn', () => speak(item.audio), 'Play the word once'));
+    }
+    const opts = el('div', 'pn-options');
+    item.options.forEach((text, i) => {
+      const b = el('button', 'pn-option', text);
+      b.type = 'button';
+      if (placeRun.answered) {
+        if (i === item.answer) b.classList.add('right');
+        if (i === placeRun.choice && i !== item.answer) b.classList.add('wrong');
+        b.disabled = true;
+      } else {
+        b.onclick = () => {
+          placeRun.choice = i;
+          placeRun.answered = true;
+          if (i === item.answer) placeRun.score += 1;
+          paintPlacement();
         };
-        add('pip', r.ip);
-        add('psub', r.sub);
-        // skip the spoken-example line when it would just repeat the symbol
-        if (r.say && r.say !== r.ip && !r.sub.includes(r.say)) add('psay', r.say);
-        add('pwords', r.words);
-        add('pnote', r.note);
-
-        const btn = document.createElement('button');
-        btn.className = 'pplay';
-        btn.textContent = '▶';
-        btn.title = 'Hear it — گوش بده';
-
-        const speak = (ev) => {
-          if (ev) ev.stopPropagation();
-          if (Speech.isPlaying(r.say)) { stop(btn); return; }
-          [...view.querySelectorAll('.pplay')].forEach((n) => {
-            n.classList.remove('playing');
-            n.textContent = '▶';
-          });
-          btn.classList.add('playing');
-          btn.textContent = '❚❚';
-          if (!Speech.speak(r.say, () => stop(btn))) {
-            stop(btn);
-            add0('🔇 No speech engine on this device — / روی این دستگاه موتور گفتار نیست.');
+      }
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    if (placeRun.answered) {
+      const ok = placeRun.choice === item.answer;
+      const fb = el('div', 'pn-feedback ' + (ok ? 'ok' : 'no'));
+      fb.append(el('b', '', ok ? 'Correct.' : 'Not quite.'), el('p', '', item.why));
+      card.appendChild(fb);
+      const next = button(placeRun.idx + 1 >= items.length ? 'See my level' : 'Next question',
+        'pn-btn primary', () => {
+          if (placeRun.idx + 1 >= items.length) {
+            placeRun.done = true;
+            const band = (data.placement.bands || []).find(
+              (b) => placeRun.score >= b.min && placeRun.score <= b.max) || {level: 'preA1'};
+            state.placement = {score: placeRun.score, level: band.level, date: today()};
+            state.level = band.level;
+            saveState();
+          } else {
+            placeRun.idx += 1;
+            placeRun.answered = false;
+            placeRun.choice = -1;
           }
-        };
-        const add0 = (msg) => add('pnote', msg);
-        btn.onclick = speak;
-        row.onclick = speak;          // the row is a bigger tap target
-        row.append(main, btn);
-        grid.appendChild(row);
-      });
-      wrap.appendChild(grid);
-      page.appendChild(wrap);
-    });
-
-    return page;
-  };
-
-  /* A page turn: the rail marks the topic, the new page comes in around its
-     binding edge. dir 1 is forward, -1 back, 0 the first draw. */
-  let at = 0;
-  function turn(sec, idx, dir) {
-    const step = (dir === undefined || dir === null)
-      ? (idx >= at ? 1 : -1) : dir;
-    at = idx;
-    [...rail.children].forEach((b, i) => {
-      const on = i === idx;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-    });
-    const page = build(sec, idx);
-    if (step) page.classList.add(step > 0 ? 'turn-next' : 'turn-prev');
-    view.replaceChildren(page);
-    view.scrollTop = 0;
+          paintPlacement();
+        });
+      card.appendChild(next);
+    }
+    root.appendChild(card);
+    box.appendChild(root);
   }
 
-  rail.innerHTML = '';
-  rail.setAttribute('role', 'tablist');
-  rail.setAttribute('aria-label', 'Sound topics');
-  sections.forEach((sec, idx) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'phtab';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-    b.tabIndex = idx === 0 ? 0 : -1;
-    b.textContent = sec.icon + ' ' + sec.title_en.split(' — ')[0].split(' &')[0];
-    b.title = sec.title_en + ' — ' + sec.title_fa;
-    const lvl = document.createElement('i');
-    lvl.textContent = sec.level;
-    b.appendChild(lvl);
-    b.onclick = () => {
-      turn(sec, idx);
-      b.scrollIntoView({block: 'nearest', inline: 'nearest',
-                        behavior: 'smooth'});
-    };
-    /* the rail is a tablist: arrows move through it, as a keyboard expects */
-    b.addEventListener('keydown', (e) => {
-      const step = e.key === 'ArrowRight' ? 1
-        : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      e.preventDefault();
-      const to = (idx + step + sections.length) % sections.length;
-      const el = rail.children[to];
-      if (el) { el.focus(); el.click(); }
+  function paintLesson(id) {
+    stop();
+    const l = lesson(id);
+    if (!l) { paintHome(); return; }
+    if (!lessonRun || lessonRun.id !== id) {
+      lessonRun = {id, step: 0, answers: {}, checks: {}, finished: lessonDone(id)};
+    }
+    view = 'lesson';
+    renderLesson();
+  }
+
+  function renderLesson() {
+    const l = lesson(lessonRun.id);
+    if (!l) { paintHome(); return; }
+    box.innerHTML = '';
+    const steps = ['Notice', 'Listen', 'Speak', 'Use', 'Summary'];
+    const {root} = shell(l.title.en, l.goal);
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+
+    const meta = el('div', 'pn-lesson-meta-row');
+    meta.append(levelChip(l.level), chip(l.minutes + ' min'), chip('Phase ' + l.phase));
+    root.appendChild(meta);
+
+    const bar = el('div', 'pn-progress');
+    const fill = el('i', 'pn-progress-fill');
+    fill.style.width = (lessonRun.step / (steps.length - 1) * 100) + '%';
+    bar.appendChild(fill);
+    root.appendChild(bar);
+    const stepRow = el('div', 'pn-steps');
+    steps.forEach((s, i) => {
+      const n = el('span', 'pn-step' + (i === lessonRun.step ? ' on' : '') + (i < lessonRun.step ? ' past' : ''), String(i + 1));
+      n.title = s;
+      stepRow.appendChild(n);
     });
-    rail.appendChild(b);
-  });
-  turn(sections[0], 0, 0);
+    root.appendChild(stepRow);
+    root.appendChild(el('p', 'pn-count', steps[lessonRun.step]));
+
+    const body = el('section', 'pn-step-body');
+    root.appendChild(body);
+    if (lessonRun.step === 0) renderNotice(l, body);
+    if (lessonRun.step === 1) renderPerceive(l, body);
+    if (lessonRun.step === 2) renderProduce(l, body);
+    if (lessonRun.step === 3) renderUse(l, body);
+    if (lessonRun.step === 4) renderSummary(l, body);
+
+    const nav = el('div', 'pn-actions pn-nav');
+    nav.appendChild(button('‹ Back', 'pn-btn', () => {
+      lessonRun.step = Math.max(0, lessonRun.step - 1);
+      renderLesson();
+    }));
+    const last = lessonRun.step >= steps.length - 1;
+    const next = button(last ? (lessonRun.finished ? 'Back to studio' : 'Finish lesson') : 'Next ›',
+      'pn-btn primary', () => {
+        if (last) {
+          if (lessonRun.finished) { paintHome(); return; }
+          finishLesson(l);
+          return;
+        }
+        lessonRun.step += 1;
+        renderLesson();
+      });
+    if (lessonRun.step === 1) {
+      const total = (l.perceive || []).length;
+      const answered = Object.keys(lessonRun.answers).length;
+      next.disabled = answered < total;
+      if (next.disabled) next.title = 'Answer every listening item first';
+    }
+    nav.appendChild(next);
+    root.appendChild(nav);
+    box.appendChild(root);
+  }
+
+  function renderNotice(l, body) {
+    body.appendChild(el('p', 'pn-sub', l.notice.en));
+    body.appendChild(fa(l.notice.fa, 'pn-fa'));
+    if ((l.sounds || []).length) {
+      const row = el('div', 'pn-chips');
+      l.sounds.forEach((sid) => {
+        const s = sound(sid);
+        if (!s) return;
+        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(sid)));
+      });
+      body.appendChild(row);
+    }
+    if (l.contrast) {
+      const c = contrast(l.contrast);
+      if (c) {
+        const card = el('div', 'pn-contrast-card');
+        card.append(el('b', '', c.title.en), el('p', 'pn-sub', c.why.en), fa(c.why.fa, 'pn-fa'));
+        card.appendChild(button('Open the contrast drill', 'pn-btn', () => startDrill(c.id)));
+        body.appendChild(card);
+      }
+    }
+    body.appendChild(el('p', 'pn-note',
+      'Perception first. In the next step you will hear one word at a time; answer before you look at the reason.'));
+  }
+
+  function renderPerceive(l, body) {
+    const items = l.perceive || [];
+    items.forEach((item, idx) => {
+      const card = el('div', 'pn-question');
+      card.appendChild(el('p', 'pn-q', (idx + 1) + '. ' + item.q));
+      if (item.audio) {
+        card.appendChild(button('▶ Hear it', 'pn-btn', () => speak(item.audio), 'Play the word'));
+      }
+      const opts = el('div', 'pn-options');
+      const answer = lessonRun.answers[idx];
+      item.options.forEach((text, i) => {
+        const b = el('button', 'pn-option', text);
+        b.type = 'button';
+        if (answer) {
+          if (i === item.answer) b.classList.add('right');
+          if (i === answer.choice && i !== item.answer) b.classList.add('wrong');
+          b.disabled = true;
+        } else {
+          b.onclick = () => {
+            const correct = i === item.answer;
+            lessonRun.answers[idx] = {choice: i, correct};
+            state.accuracy.seen += 1;
+            if (correct) state.accuracy.right += 1;
+            saveState();
+            renderLesson();
+          };
+        }
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+      if (answer) {
+        const fb = el('div', 'pn-feedback ' + (answer.correct ? 'ok' : 'no'));
+        fb.append(el('b', '', answer.correct ? 'Correct.' : 'Not quite.'), el('p', '', item.why));
+        card.appendChild(fb);
+      }
+      body.appendChild(card);
+    });
+    const total = items.length;
+    const answered = Object.keys(lessonRun.answers).length;
+    body.appendChild(el('p', 'pn-count', answered + ' / ' + total + ' answered'));
+  }
+
+  function renderProduce(l, body) {
+    body.appendChild(el('p', 'pn-sub',
+      'Say each step out loud before you tick it. Start slow; speed comes later.'));
+    (l.produce || []).forEach((stage, si) => {
+      const card = el('div', 'pn-produce');
+      card.appendChild(el('b', 'pn-produce-stage', stage.stage));
+      const list = el('div', 'pn-checks');
+      (stage.items || []).forEach((text, ii) => {
+        const key = si + ':' + ii;
+        const row = el('label', 'pn-check-row');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!lessonRun.checks[key];
+        cb.onchange = () => { lessonRun.checks[key] = cb.checked; };
+        row.append(cb, el('span', '', text));
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+      body.appendChild(card);
+    });
+  }
+
+  function renderUse(l, body) {
+    const pro = el('div', 'pn-produce');
+    pro.appendChild(el('b', 'pn-produce-stage', 'Prosody'));
+    (l.prosody.items || []).forEach((t) => {
+      const row = el('div', 'pn-check-row');
+      row.append(el('span', '', t), speechBtn(strip(t)));
+      pro.appendChild(row);
+    });
+    body.appendChild(pro);
+    const use = el('div', 'pn-produce');
+    use.appendChild(el('b', 'pn-produce-stage', 'Use it'));
+    use.appendChild(el('p', 'pn-sub', l.use.en));
+    use.appendChild(el('p', 'pn-prompt', l.use.prompt));
+    use.appendChild(button('▶ Hear the model', 'pn-btn', () => speak(l.use.prompt)));
+    body.appendChild(use);
+  }
+
+  function renderSummary(l, body) {
+    const items = l.perceive || [];
+    const right = items.filter((x, i) => (lessonRun.answers[i] || {}).correct).length;
+    const pct = items.length ? Math.round((right / items.length) * 100) : 0;
+    const res = el('div', 'pn-result');
+    res.append(el('b', '', lessonRun.finished ? 'Completed' : 'Ready to finish'),
+               el('p', 'pn-sub', right + ' of ' + items.length + ' listening items correct (' + pct + '%).'));
+    body.appendChild(res);
+    body.appendChild(el('h5', 'pn-h', 'I can…'));
+    const ul = el('ul', 'pn-self');
+    (l.selfCheck || []).forEach((line) => ul.appendChild(el('li', '', line)));
+    body.appendChild(ul);
+    body.appendChild(el('h5', 'pn-h', 'Homework'));
+    body.appendChild(el('p', 'pn-sub', l.homework));
+    if (!lessonRun.finished) {
+      body.appendChild(button('Mark this lesson complete', 'pn-btn primary', () => finishLesson(l)));
+    }
+  }
+
+  function finishLesson(l) {
+    const items = l.perceive || [];
+    const right = items.filter((x, i) => (lessonRun.answers[i] || {}).correct).length;
+    const score = items.length ? right / items.length : 1;
+    state.lessons[l.id] = {date: today(), score};
+    (l.sounds || []).forEach((sid) => {
+      if (score >= 0.8) {
+        state.shaky = state.shaky.filter((x) => x !== sid);
+        if (!isMastered(sid)) state.mastered.push(sid);
+      } else if (!isShaky(sid)) {
+        state.shaky.push(sid);
+        addFocus(sid);
+      }
+      schedule(sid);
+    });
+    if (state.level && levelOf(l.level) > levelOf(state.level)) state.level = l.level;
+    if (!state.level) state.level = l.level;
+    saveState();
+    lessonRun.finished = true;
+    lessonRun.step = 4;
+    renderLesson();
+  }
+
+  function startDrill(cid, reviewIds) {
+    const c = contrast(cid);
+    if (!c) { paintHome(); return; }
+    const ids = (reviewIds || []).filter((id) => sound(id));
+    const pool = ids.length
+      ? (data.contrasts || []).filter((x) => ids.includes(x.a) || ids.includes(x.b))
+      : [c];
+    let pairs = [];
+    pool.forEach((x) => { pairs = pairs.concat((x.pairs || []).map((p) => ({p, x}))); });
+    pairs = shuffle(pairs).slice(0, 8);
+    if (!pairs.length) { paintHome(); return; }
+    const rounds = pairs.map(({p}) => {
+      const answer = Math.random() < 0.5 ? 0 : 1;
+      return {word: answer ? p.b : p.a, options: [p.a, p.b], answer,
+              ia: p.ia, ib: p.ib};
+    });
+    drillRun = {cid, reviewIds: ids, rounds, idx: 0, score: 0,
+                answered: false, choice: -1, spoken: -1, done: false};
+    paintDrill();
+  }
+
+  function paintDrill() {
+    stop();
+    const c = contrast(drillRun.cid);
+    if (!c) { paintHome(); return; }
+    view = 'drill';
+    box.innerHTML = '';
+    const reviewing = (drillRun.reviewIds || []).length > 0;
+    const {root} = shell(reviewing ? 'Spaced review' : c.title.en,
+      reviewing ? 'Old sounds, new words. Every answer is scheduled further away when you get it right.'
+                : c.why.en);
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+    if (reviewing) root.appendChild(fa(c.why.fa, 'pn-fa'));
+
+    const bar = el('div', 'pn-progress');
+    const fill = el('i', 'pn-progress-fill');
+    fill.style.width = ((drillRun.done ? 1 : drillRun.idx / drillRun.rounds.length) * 100) + '%';
+    bar.appendChild(fill);
+    root.appendChild(bar);
+
+    if (drillRun.done) {
+      const res = el('section', 'pn-result');
+      res.append(el('p', 'pn-kicker', 'Result'),
+                 el('b', 'pn-big', drillRun.score + ' / ' + drillRun.rounds.length),
+                 el('p', 'pn-sub', drillRun.score >= drillRun.rounds.length * 0.8
+                   ? 'Strong. These sounds move to a longer review gap.'
+                   : 'Keep these in your focus list; short daily practice beats a long session.'));
+      root.appendChild(res);
+      const acts = el('div', 'pn-actions');
+      acts.appendChild(button('Practise again', 'pn-btn primary',
+        () => startDrill(drillRun.cid, drillRun.reviewIds)));
+      acts.appendChild(button('Back to studio', 'pn-btn', paintHome));
+      root.appendChild(acts);
+      box.appendChild(root);
+      return;
+    }
+
+    const round = drillRun.rounds[drillRun.idx];
+    const card = el('section', 'pn-question pn-ear');
+    card.appendChild(el('p', 'pn-count', 'Word ' + (drillRun.idx + 1) + ' of ' + drillRun.rounds.length));
+    card.appendChild(el('p', 'pn-q', 'Which word did you hear?'));
+    card.appendChild(button('▶ Play the word', 'pn-btn big', () => speak(round.word), 'Hear it again'));
+    if (!drillRun.answered) card.appendChild(el('p', 'pn-note', 'Listen first, then choose. The reason appears after your answer.'));
+
+    const opts = el('div', 'pn-options pn-options-pair');
+    round.options.forEach((text, i) => {
+      const b = el('button', 'pn-option', text);
+      b.type = 'button';
+      b.appendChild(el('span', 'pn-option-ipa', i ? round.ib : round.ia));
+      if (drillRun.answered) {
+        if (i === round.answer) b.classList.add('right');
+        if (i === drillRun.choice && i !== round.answer) b.classList.add('wrong');
+        b.disabled = true;
+      } else {
+        b.onclick = () => {
+          drillRun.choice = i;
+          drillRun.answered = true;
+          if (i === round.answer) drillRun.score += 1;
+          state.accuracy.seen += 1;
+          if (i === round.answer) state.accuracy.right += 1;
+          saveState();
+          paintDrill();
+        };
+      }
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+
+    if (drillRun.answered) {
+      const ok = drillRun.choice === round.answer;
+      const fb = el('div', 'pn-feedback ' + (ok ? 'ok' : 'no'));
+      fb.append(el('b', '', ok ? 'Correct.' : 'That was “' + round.word + '”.'),
+                el('p', '', c.why.en));
+      card.appendChild(fb);
+      card.appendChild(button(drillRun.idx + 1 >= drillRun.rounds.length ? 'See result' : 'Next word',
+        'pn-btn primary', () => {
+          if (drillRun.idx + 1 >= drillRun.rounds.length) {
+            drillRun.done = true;
+            const ids = reviewing ? drillRun.reviewIds : [c.a, c.b];
+            ids.forEach((sid) => {
+              if (reviewing) advanceReview(sid);
+              else schedule(sid);
+            });
+          } else {
+            drillRun.idx += 1;
+            drillRun.answered = false;
+            drillRun.choice = -1;
+          }
+          paintDrill();
+        }));
+    } else if (drillRun.spoken !== drillRun.idx) {
+      drillRun.spoken = drillRun.idx;
+      setTimeout(() => { if (view === 'drill') speak(round.word); }, 350);
+    }
+    root.appendChild(card);
+    box.appendChild(root);
+  }
+
+  function paintReview() {
+    stop();
+    view = 'review';
+    box.innerHTML = '';
+    const due = dueSounds();
+    const {root} = shell('Spaced review',
+      'Reviews are scheduled for day 1, 3, 7, 14 and 30 after you meet a sound.');
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+
+    if (!Object.keys(state.reviews || {}).length) {
+      root.appendChild(el('p', 'pn-sub',
+        'No reviews yet. Finish a lesson and its sounds enter the queue automatically.'));
+      root.appendChild(button('Start the first lesson', 'pn-btn primary',
+        () => paintLesson((nextLesson() || {}).id)));
+      box.appendChild(root);
+      return;
+    }
+
+    const todayList = el('div', 'pn-chips');
+    due.forEach((id) => {
+      const s = sound(id);
+      if (s) todayList.appendChild(chip(s.ipa + ' ' + s.keyword));
+    });
+    if (due.length) {
+      root.appendChild(el('h5', 'pn-h', 'Due today (' + due.length + ')'));
+      root.appendChild(todayList);
+      const first = (data.contrasts || []).find((c) => due.includes(c.a) || due.includes(c.b));
+      root.appendChild(button('Start review · ' + due.length + ' sounds', 'pn-btn primary',
+        () => startDrill(first ? first.id : (data.contrasts[0] || {}).id, due)));
+    } else {
+      root.appendChild(el('p', 'pn-sub', 'Nothing is due today. Come back tomorrow, or practise any contrast now.'));
+    }
+
+    const all = el('section', 'pn-section');
+    all.appendChild(el('h5', 'pn-h', 'Your queue'));
+    Object.keys(state.reviews || {}).forEach((id) => {
+      const s = sound(id);
+      if (!s) return;
+      const r = state.reviews[id];
+      const row = el('button', 'pn-lesson');
+      row.type = 'button';
+      const body = el('span', 'pn-lesson-body');
+      body.append(el('span', 'pn-lesson-title', s.ipa + ' · ' + s.keyword),
+                  el('span', 'pn-lesson-meta',
+                    'Stage ' + ((r.stage || 0) + 1) + ' of ' + SPACING.length + ' · due ' + r.due));
+      row.append(el('span', 'pn-mark', r.due <= today() ? '!' : String((r.stage || 0) + 1)), body);
+      row.onclick = () => paintSound(id);
+      all.appendChild(row);
+    });
+    root.appendChild(all);
+    box.appendChild(root);
+  }
+
+  function paintProfile() {
+    stop();
+    view = 'profile';
+    box.innerHTML = '';
+    const {root} = shell('Learner profile',
+      'You, your level and your next three priorities. Everything stays on this device.');
+    root.insertBefore(back('Studio', paintHome), root.firstChild);
+
+    const who = el('section', 'pn-profile');
+    const lvl = el('div', 'pn-profile-level');
+    lvl.append(el('span', 'pn-label', 'Working level'), state.level ? levelChip(state.level) : chip('Not set', 'warn'));
+    if (state.level) {
+      lvl.appendChild(el('p', 'pn-sub', levelInfo(state.level).title + ' — ' + levelInfo(state.level).scope));
+    }
+    const arrows = el('div', 'pn-actions');
+    arrows.appendChild(button('‹ Easier', 'pn-btn', () => {
+      const i = Math.max(0, levelOf(state.level) - 1);
+      state.level = ORDER[i];
+      saveState();
+      paintProfile();
+    }));
+    arrows.appendChild(button('Harder ›', 'pn-btn', () => {
+      const i = Math.min(ORDER.length - 1, (state.level ? levelOf(state.level) : 0) + 1);
+      state.level = ORDER[i];
+      saveState();
+      paintProfile();
+    }));
+    lvl.appendChild(arrows);
+    who.appendChild(lvl);
+
+    const stats = el('div', 'pn-stats');
+    const seen = state.accuracy.seen || 0;
+    const right = state.accuracy.right || 0;
+    stats.append(
+      statCard(Object.keys(state.lessons || {}).length + ' / ' + (data.lessons || []).length, 'lessons'),
+      statCard(seen ? Math.round((right / seen) * 100) + '%' : '—', 'listening accuracy'),
+      statCard((state.mastered || []).length, 'mastered')
+    );
+    who.appendChild(stats);
+    if (state.placement) {
+      who.appendChild(el('p', 'pn-note',
+        'Placement: ' + state.placement.score + ' / ' + (data.placement.items || []).length +
+        ' on ' + state.placement.date + '.'));
+    }
+    who.appendChild(fa('لهجه بخشی از هویت است؛ هدف راحتی در فهمیدن و فهماندن است.', 'pn-fa'));
+    root.appendChild(who);
+
+    const focus = el('section', 'pn-section');
+    focus.appendChild(el('h5', 'pn-h', 'Your top three'));
+    if (!(state.focus || []).length) {
+      focus.appendChild(el('p', 'pn-sub', 'Finish a lesson or add a sound from the chart and it will appear here.'));
+    } else {
+      const row = el('div', 'pn-chips');
+      state.focus.forEach((id) => {
+        const s = sound(id);
+        if (!s) return;
+        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(id)));
+      });
+      focus.appendChild(row);
+    }
+    root.appendChild(focus);
+
+    const shaky = (state.shaky || []).filter((id) => sound(id));
+    if (shaky.length) {
+      const sec = el('section', 'pn-section');
+      sec.appendChild(el('h5', 'pn-h', 'Needs another pass'));
+      const row = el('div', 'pn-chips');
+      shaky.forEach((id) => {
+        const s = sound(id);
+        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(id)));
+      });
+      sec.appendChild(row);
+      root.appendChild(sec);
+    }
+
+    const mastered = (state.mastered || []).filter((id) => sound(id));
+    if (mastered.length) {
+      const sec = el('section', 'pn-section');
+      sec.appendChild(el('h5', 'pn-h', 'Mastered'));
+      const row = el('div', 'pn-chips');
+      mastered.forEach((id) => row.appendChild(chip(sound(id).ipa + ' ' + sound(id).keyword, 'good')));
+      sec.appendChild(row);
+      root.appendChild(sec);
+    }
+
+    const acts = el('div', 'pn-actions');
+    acts.appendChild(button('Retake placement', 'pn-btn', startPlacement));
+    acts.appendChild(button(confirmReset ? 'Tap again to erase progress' : 'Reset my progress',
+      'pn-btn' + (confirmReset ? ' danger' : ''), () => {
+        if (!confirmReset) { confirmReset = true; paintProfile(); return; }
+        state = {level: null, placement: null, mastered: [], shaky: [],
+                 lessons: {}, reviews: {}, accuracy: {seen: 0, right: 0}, focus: []};
+        saveState();
+        confirmReset = false;
+        paintHome();
+      }));
+    root.appendChild(acts);
+    box.appendChild(root);
+  }
+
+  return {open, closed, home: paintHome, lesson: paintLesson, chart: paintChart,
+          profile: paintProfile, review: paintReview, drill: startDrill};
+})();
+
+async function loadPhonetics() {
+  await Pronunciation.open();
 }
 
-/* ===================================================== ADULTS LISTENING
- * Conversations first.
- *
- * The catalog is not copied: every card is a record from daily.json, joined
- * by its stable id to a topic in listen_map.json. The topic list is the
- * phrases.json order - the Everyday Sentences sequence - filtered to the
- * topics that actually have a dialogue, so a card never promises audio that
- * does not exist and no topic is invented to fill a gap.
- *
- * There are no recorded conversation files in this build. Playback is the
- * app's own Speech engine: the native offline voice in the APK, Web Speech in
- * a browser. The player therefore reports the line being spoken, not invented
- * word timestamps, and the transcript highlight moves with the real utterance.
- */
+/* The panel shell stops Speech when the section closes; the studio also
+   forgets the half-finished lesson so reopening starts from the roadmap. */
+Panels.onClose('phpanel', () => Pronunciation.closed());
+
 const Listen = (() => {
-  const KEY = 'fluentify.listen.v2';
+  const KEY = 'fluentify.listen.v3';
   const SPEEDS = [0.75, 1, 1.25, 1.5];
   let box = null;
   let map = null;
@@ -19949,18 +21169,27 @@ const Listen = (() => {
   let parts = null;
   let rate = 1;
   let showTrans = true;
+  let showFa = true;
   let statusText = '';
   let statusErr = false;
+  let heard = new Set();
+  let query = '';
+  let band = 'all';
 
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
     if (SPEEDS.includes(Number(saved.rate))) rate = Number(saved.rate);
     showTrans = saved.trans !== false;
+    showFa = saved.fa !== false;
+    heard = new Set(Array.isArray(saved.heard) ? saved.heard : []);
   } catch (e) { /* private mode: the defaults are still usable */ }
 
   const remember = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({rate, trans: showTrans})); }
-    catch (e) { /* private mode */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        rate, trans: showTrans, fa: showFa, heard: [...heard],
+      }));
+    } catch (e) { /* private mode */ }
   };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -19981,14 +21210,22 @@ const Listen = (() => {
     if (cls) n.className = cls;
     n.loading = eager ? 'eager' : 'lazy';
     n.decoding = 'async';
-    n.width = 480;
-    n.height = 270;
     return n;
   };
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const speakersOf = (c) => [...new Set(((c && c.turns) || []).map((t) => t.who))];
   const titleOf = (t) => (t && t.title) || {en: (t && (t.title_en || t.id)) || '',
-                                                fa: (t && t.title_fa) || ''};
+                                                fa: (t && (t.title_fa)) || ''};
+  const talkTitle = (row, conv) => row.title_en || (conv.topic || {}).en || '';
+  const talkImage = (row) => row.image || 'brand/listen/talk-' + row.id + '.jpg';
+  const lineCount = (c) => (((c || {}).turns) || []).filter((t) => t && t.en).length;
+  const levelOf = (talks) => {
+    const set = [...new Set(talks.map((t) => t.conv.level).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'en'));
+    if (!set.length) return '';
+    return set.length === 1 ? set[0] : set[0] + '–' + set[set.length - 1];
+  };
+  const initials = (who) => (who || '?').trim().charAt(0).toUpperCase() || '?';
 
   async function load() {
     if (map) return;
@@ -20010,12 +21247,18 @@ const Listen = (() => {
     });
     order = topics
       .filter((t) => t && t.id && placed.has(t.id))
-      .map((t) => ({
-        id: t.id,
-        title: titleOf(t),
-        meta: meta.get(t.id) || {},
-        talks: placed.get(t.id),
-      }));
+      .map((t) => {
+        const talks = placed.get(t.id);
+        const own = meta.get(t.id) || {};
+        return {
+          id: t.id,
+          title: titleOf(t),
+          meta: own,
+          talks,
+          image: own.image || 'brand/listen/topic-' + t.id + '.jpg',
+          band: levelOf(talks),
+        };
+      });
     map = m || {};
   }
 
@@ -20036,6 +21279,12 @@ const Listen = (() => {
     return b;
   }
 
+  function markHeard(id) {
+    if (heard.has(id)) return;
+    heard.add(id);
+    remember();
+  }
+
   function paintHome() {
     stop();
     view = 'home';
@@ -20048,7 +21297,8 @@ const Listen = (() => {
     const root = el('div', 'lc');
 
     const hero = el('section', 'lc-hero');
-    hero.appendChild(img('brand/journey-social.jpg', '', 'lc-hero-art', true));
+    hero.appendChild(img('brand/listen/hero.jpg',
+      'Two friends talking over coffee in a warm living room', 'lc-hero-art', true));
     const copy = el('div', 'lc-hero-copy');
     copy.append(
       el('p', 'lc-kicker', 'Adult listening'),
@@ -20057,6 +21307,18 @@ const Listen = (() => {
         'Choose a topic, then listen line by line.'),
       faLine('مکالمه‌های روزمره، همراه با متن و پخش‌کننده.', 'lc-sub-fa'),
     );
+    const stats = el('div', 'lc-stats');
+    const total = order.reduce((n, t) => n + t.talks.length, 0);
+    [
+      [order.length, 'topics'],
+      [total, 'conversations'],
+      [heard.size, 'listened'],
+    ].forEach(([n, label]) => {
+      const s = el('span', 'lc-stat');
+      s.append(el('b', '', String(n)), el('span', '', label));
+      stats.appendChild(s);
+    });
+    copy.appendChild(stats);
     hero.appendChild(copy);
     root.appendChild(hero);
 
@@ -20068,44 +21330,97 @@ const Listen = (() => {
     );
     root.appendChild(head);
 
-    if (order.length) {
+    const tools = el('div', 'lc-tools');
+    const search = el('input', 'lc-search');
+    search.type = 'search';
+    search.placeholder = 'Search topics or conversations…';
+    search.setAttribute('aria-label', 'Search topics or conversations');
+    search.value = query;
+    search.oninput = () => { query = search.value.trim().toLowerCase(); paintGrid(); };
+    tools.appendChild(search);
+
+    const bands = ['all', ...[...new Set(order.map((t) => t.band).filter(Boolean))]
+      .flatMap((b) => b.split('–')).sort((a, b) => a.localeCompare(b, 'en'))];
+    const uniqueBands = [...new Set(bands)];
+    const chips = el('div', 'lc-filters');
+    uniqueBands.forEach((b) => {
+      const c = el('button', 'lc-filter' + (band === b ? ' on' : ''), b === 'all' ? 'All' : b);
+      c.type = 'button';
+      c.setAttribute('aria-pressed', band === b ? 'true' : 'false');
+      c.onclick = () => {
+        band = b;
+        [...chips.children].forEach((x) => {
+          const on = x === c;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        paintGrid();
+      };
+      chips.appendChild(c);
+    });
+    tools.appendChild(chips);
+    root.appendChild(tools);
+
+    const gridHost = el('div', 'lc-grid-host');
+    root.appendChild(gridHost);
+
+    function matches(t) {
+      if (band !== 'all' && t.talks.every((x) => x.conv.level !== band)) return false;
+      if (!query) return true;
+      const hay = [
+        t.title.en, t.title.fa, t.meta.description_en, t.meta.description_fa,
+        ...t.talks.map((x) => talkTitle(x.row, x.conv)),
+        ...t.talks.map((x) => (x.conv.setting || {}).en || ''),
+      ].join(' ').toLowerCase();
+      return hay.includes(query);
+    }
+
+    function paintGrid() {
+      gridHost.innerHTML = '';
+      const shown = order.filter(matches);
+      if (!shown.length) {
+        gridHost.appendChild(el('p', 'lc-empty', 'Nothing matches that search. ' +
+          'Try a topic like “travel” or clear the filter.'));
+        return;
+      }
       const grid = el('div', 'lc-topics');
-      order.forEach((t) => {
+      shown.forEach((t) => {
         const n = t.talks.length;
+        const done = t.talks.filter((x) => heard.has(x.conv.id)).length;
         const card = el('button', 'lc-topic');
         card.type = 'button';
         card.setAttribute('aria-label', t.title.en + ' — ' + plural(n, 'conversation', 'conversations'));
-        card.appendChild(img(t.meta.image, t.meta.alt, '', false));
+        const shot = el('span', 'lc-shot');
+        shot.appendChild(img(t.image, t.meta.alt || t.title.en + ' scene', '', false));
+        if (t.band) shot.appendChild(el('span', 'lc-badge', t.band));
+        if (done) shot.appendChild(el('span', 'lc-done', '✓ ' + done));
+        card.appendChild(shot);
         const body = el('span', 'lc-topic-body');
         body.appendChild(el('span', 'lc-topic-name', t.title.en));
         if (t.title.fa) body.appendChild(faLine(t.title.fa, 'lc-topic-fa'));
         if (t.meta.description_en) body.appendChild(el('span', 'lc-topic-desc', t.meta.description_en));
-        body.appendChild(el('span', 'lc-count', plural(n, 'conversation', 'conversations')));
+        body.appendChild(el('span', 'lc-count',
+          plural(n, 'conversation', 'conversations') + (done ? ' · ' + done + ' listened' : '')));
         card.appendChild(body);
         card.onclick = () => paintTopic(t.id);
         grid.appendChild(card);
       });
-      root.appendChild(grid);
-    } else {
-      root.appendChild(el('p', 'lc-note', 'No conversations are mapped to these topics yet.'));
+      gridHost.appendChild(grid);
     }
+
+    paintGrid();
 
     const alts = el('div', 'lc-alts');
     const bbc = el('button', 'lc-alt');
     bbc.type = 'button';
-    bbc.append(
+    const bbcCopy = el('span', 'lc-alt-copy');
+    bbcCopy.append(
       el('b', '', 'BBC Learning English'),
       el('span', '', '6 Minute English — the full BBC catalog, audio and metadata kept as they were.'),
     );
+    bbc.append(el('span', 'lc-alt-icon', '📻'), bbcCopy, el('span', 'lc-alt-go', '→'));
     bbc.onclick = () => { stop(); loadBBC(); };
-    const drill = el('button', 'lc-alt');
-    drill.type = 'button';
-    drill.append(
-      el('b', '', 'Sentence drills A1 → C2'),
-      el('span', '', 'Short sentences for extra ear training.'),
-    );
-    drill.onclick = () => { stop(); loadSentenceDrills(); };
-    alts.append(bbc, drill);
+    alts.appendChild(bbc);
     root.appendChild(alts);
 
     box.appendChild(root);
@@ -20124,31 +21439,38 @@ const Listen = (() => {
     const root = el('div', 'lc');
     root.appendChild(back('All conversations', paintHome));
 
-    const head = el('div', 'lc-sec-head');
+    const head = el('div', 'lc-thead');
+    const kicker = el('p', 'lc-kicker', 'Topic · ' + plural(t.talks.length, 'conversation', 'conversations'));
+    head.appendChild(kicker);
     head.appendChild(el('h4', 'lc-h2', t.title.en));
     if (t.title.fa) head.appendChild(faLine(t.title.fa, 'lc-h2-fa'));
     if (t.meta.description_en) head.appendChild(el('p', 'lc-sub', t.meta.description_en));
     if (t.meta.description_fa) head.appendChild(faLine(t.meta.description_fa, 'lc-sub-fa'));
-    head.appendChild(el('p', 'lc-note', plural(t.talks.length, 'conversation', 'conversations') +
-      ' in this topic.'));
+    if (t.band) {
+      const chips = el('div', 'lc-topic-meta');
+      chips.appendChild(el('span', 'lc-chip', t.band));
+      chips.appendChild(el('span', 'lc-meta', plural(t.talks.length, 'dialogue', 'dialogues')));
+      head.appendChild(chips);
+    }
     root.appendChild(head);
 
     const list = el('div', 'lc-list');
     t.talks.forEach(({row, conv}) => {
       const card = el('button', 'lc-card');
       card.type = 'button';
-      const title = row.title_en || conv.topic.en;
+      const title = talkTitle(row, conv);
       const setting = (conv.setting || {}).en || '';
       card.setAttribute('aria-label', 'Listen: ' + title + (setting ? '. ' + setting : ''));
-      card.appendChild(img(t.meta.image, t.meta.alt, '', false));
+      card.appendChild(img(talkImage(row), row.alt || title + ' scene', '', false));
       const body = el('span', 'lc-card-body');
       body.appendChild(el('span', 'lc-card-title', title));
       if (row.title_fa) body.appendChild(faLine(row.title_fa, 'lc-card-title-fa'));
       if (setting) body.appendChild(el('span', 'lc-card-desc', setting));
       const meta = el('span', 'lc-card-meta');
       if (conv.level) meta.appendChild(el('span', 'lc-chip', conv.level));
-      const n = speakersOf(conv).length;
-      if (n) meta.appendChild(el('span', 'lc-meta', plural(n, 'speaker', 'speakers')));
+      const n = lineCount(conv);
+      if (n) meta.appendChild(el('span', 'lc-meta', plural(n, 'line', 'lines')));
+      if (heard.has(conv.id)) meta.appendChild(el('span', 'lc-heard', '✓ listened'));
       body.appendChild(meta);
       body.appendChild(el('span', 'lc-card-go', 'Listen →'));
       card.appendChild(body);
@@ -20173,23 +21495,28 @@ const Listen = (() => {
     playing = false;
     statusText = '';
     statusErr = false;
-    turns = Array.isArray(c.turns) ? c.turns : [];
+    turns = Array.isArray(c.turns) ? c.turns.filter((x) => x && x.en) : [];
     box.innerHTML = '';
     const root = el('div', 'lc');
     root.appendChild(back(t.title.en, () => paintTopic(t.id)));
 
     const stage = el('section', 'lc-stage');
-    stage.appendChild(img(t.meta.image, t.meta.alt, '', true));
+    stage.appendChild(img(talkImage(row), row.alt || talkTitle(row, c) + ' scene', 'lc-stage-art', true));
     const sbody = el('div', 'lc-stage-body');
     sbody.appendChild(el('p', 'lc-kicker', t.title.en + (c.level ? ' · ' + c.level : '')));
-    sbody.appendChild(el('h4', 'lc-h1', row.title_en || c.topic.en));
+    sbody.appendChild(el('h4', 'lc-h1', talkTitle(row, c)));
     if (row.title_fa) sbody.appendChild(faLine(row.title_fa, 'lc-h1-fa'));
     if ((c.setting || {}).en) sbody.appendChild(el('p', 'lc-sub', c.setting.en));
     if ((c.setting || {}).fa) sbody.appendChild(faLine(c.setting.fa, 'lc-sub-fa'));
     const speakers = speakersOf(c);
     if (speakers.length) {
-      sbody.appendChild(el('p', 'lc-note', plural(speakers.length, 'speaker', 'speakers') +
-        ' · ' + speakers.join(', ')));
+      const who = el('p', 'lc-speakers');
+      speakers.forEach((name) => {
+        const chip = el('span', 'lc-speaker');
+        chip.append(el('i', '', initials(name)), el('span', '', name));
+        who.appendChild(chip);
+      });
+      sbody.appendChild(who);
     }
     stage.appendChild(sbody);
     root.appendChild(stage);
@@ -20197,17 +21524,19 @@ const Listen = (() => {
     const player = el('section', 'lc-player');
     player.setAttribute('aria-label', 'Conversation player');
     const controls = el('div', 'lc-controls');
-    const play = el('button', 'lc-btn primary', 'Play conversation');
+    const play = el('button', 'lc-play');
     play.type = 'button';
     play.title = 'Play or pause — پخش یا مکث';
-    const replay = el('button', 'lc-btn', '↻ Replay');
+    play.innerHTML = '<span class="lc-ico">▶</span><span class="lc-play-label">Play conversation</span>';
+    const replay = el('button', 'lc-round', '↻');
     replay.type = 'button';
     replay.title = 'Start again from the first line';
-    const prev = el('button', 'lc-btn', '‹');
+    replay.setAttribute('aria-label', 'Replay from the first line');
+    const prev = el('button', 'lc-round', '‹');
     prev.type = 'button';
     prev.title = 'Previous line';
     prev.setAttribute('aria-label', 'Previous line');
-    const next = el('button', 'lc-btn', '›');
+    const next = el('button', 'lc-round', '›');
     next.type = 'button';
     next.title = 'Next line';
     next.setAttribute('aria-label', 'Next line');
@@ -20224,6 +21553,10 @@ const Listen = (() => {
     const pos = el('div', 'lc-pos');
     const posText = el('span', '', '0 / ' + turns.length + ' lines');
     pos.append(posText, el('span', '', 'Read aloud by this device’s English voice'));
+
+    const now = el('div', 'lc-now');
+    now.appendChild(el('span', 'lc-now-spk', 'Ready'));
+    now.appendChild(el('span', 'lc-now-text', 'Press play to hear the first line.'));
 
     const speedRow = el('div', 'lc-controls lc-speedrow');
     speedRow.appendChild(el('span', 'lc-label', 'Speed'));
@@ -20251,16 +21584,64 @@ const Listen = (() => {
       remember();
       sync();
     };
-    speedRow.appendChild(transBtn);
+    const faBtn = el('button', 'lc-btn lc-fa', 'فارسی');
+    faBtn.type = 'button';
+    faBtn.title = 'Show or hide the Persian translation';
+    faBtn.onclick = () => {
+      showFa = !showFa;
+      remember();
+      sync();
+    };
+    speedRow.append(transBtn, faBtn);
 
     const status = el('p', 'lc-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
-    player.append(controls, track, pos, speedRow, status);
+    player.append(controls, track, pos, now, speedRow, status);
     root.appendChild(player);
     root.appendChild(el('p', 'lc-note', 'No recording is streamed here: the dialogue is spoken ' +
       'by the device voice, so the progress bar follows the line rather than word timestamps. ' +
       'The voice stops at 1.5×.'));
+
+    if (Array.isArray(c.key) && c.key.length) {
+      const keys = el('section', 'lc-keys');
+      keys.appendChild(el('h5', 'lc-h3', 'Key phrases'));
+      keys.appendChild(el('p', 'lc-note', 'Tap a phrase to hear it on its own.'));
+      const kgrid = el('div', 'lc-keygrid');
+      c.key.forEach((k) => {
+        if (!k || !k.en) return;
+        const b = el('button', 'lc-key');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Hear the phrase: ' + k.en);
+        b.append(el('span', 'lc-key-en', '🔊 ' + k.en));
+        if (k.fa) b.appendChild(faLine(k.fa, 'lc-key-fa'));
+        b.onclick = () => {
+          pauseTalk();
+          statusText = 'Phrase: ' + k.en;
+          statusErr = false;
+          sync();
+          Speech.speak(k.en, null, {rate});
+        };
+        kgrid.appendChild(b);
+      });
+      keys.appendChild(kgrid);
+      root.appendChild(keys);
+    }
+
+    if (Array.isArray(c.notes) && c.notes.length) {
+      const notes = el('details', 'lc-notes');
+      notes.appendChild(el('summary', '', 'Language notes'));
+      const ul = el('ul', 'lc-notelist');
+      c.notes.forEach((n) => {
+        if (!n || !n.en) return;
+        const li = el('li', '');
+        li.appendChild(el('span', '', n.en));
+        if (n.fa) li.appendChild(faLine(n.fa, 'lc-note-fa'));
+        ul.appendChild(li);
+      });
+      notes.appendChild(ul);
+      root.appendChild(notes);
+    }
 
     const trans = el('div', 'lc-transcript');
     trans.setAttribute('aria-label', 'Transcript');
@@ -20270,11 +21651,16 @@ const Listen = (() => {
       r.type = 'button';
       r.dataset.spk = String(Math.max(0, speakers.indexOf(turn.who)) % 4);
       r.setAttribute('aria-label', 'Line ' + (i + 1) + (turn.who ? ', ' + turn.who : ''));
-      r.appendChild(el('span', 'lc-who', turn.who || 'Speaker'));
+      const av = el('span', 'lc-av', initials(turn.who));
+      av.setAttribute('aria-hidden', 'true');
       const text = el('span', 'lc-line');
+      const top = el('span', 'lc-turn-top');
+      top.appendChild(el('span', 'lc-who', turn.who || 'Speaker'));
+      top.appendChild(el('span', 'lc-num', String(i + 1)));
+      text.appendChild(top);
       text.appendChild(el('span', 'lc-en', turn.en || ''));
       if (turn.fa) text.appendChild(faLine(turn.fa, 'lc-turn-fa'));
-      r.appendChild(text);
+      r.append(av, text);
       r.onclick = () => {
         if (playing && line === i) pauseTalk();
         else playFrom(i);
@@ -20285,8 +21671,10 @@ const Listen = (() => {
     root.appendChild(trans);
     box.appendChild(root);
 
-    parts = {play, replay, prev, next, track, fill, posText, status, speeds, transBtn,
-             trans, rows};
+    parts = {play, replay, prev, next, track, fill, posText, status, speeds, transBtn, faBtn,
+             trans, rows, now, nowSpk: now.querySelector('.lc-now-spk'),
+             nowText: now.querySelector('.lc-now-text'),
+             label: play.querySelector('.lc-play-label'), icon: play.querySelector('.lc-ico')};
 
     play.onclick = () => {
       if (playing) pauseTalk();
@@ -20323,6 +21711,7 @@ const Listen = (() => {
         window.setTimeout(() => { if (mine === token) playFrom(i + 1); }, 240);
       } else {
         playing = false;
+        markHeard(talkId);
         statusText = 'Finished — replay to listen again.';
         sync();
       }
@@ -20350,7 +21739,8 @@ const Listen = (() => {
     const p = parts;
     const total = turns.length;
     const now = line < 0 ? 0 : line + 1;
-    p.play.textContent = playing ? 'Pause' : (line >= 0 ? 'Resume' : 'Play conversation');
+    p.label.textContent = playing ? 'Pause' : (line >= 0 ? 'Resume' : 'Play conversation');
+    p.icon.textContent = playing ? '❚❚' : '▶';
     p.play.setAttribute('aria-pressed', playing ? 'true' : 'false');
     p.replay.disabled = !total;
     p.prev.disabled = !total || line <= 0;
@@ -20366,8 +21756,21 @@ const Listen = (() => {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     p.trans.hidden = !showTrans;
+    p.trans.classList.toggle('nofa', !showFa);
     p.transBtn.textContent = showTrans ? 'Hide transcript' : 'Show transcript';
     p.transBtn.setAttribute('aria-expanded', showTrans ? 'true' : 'false');
+    p.faBtn.classList.toggle('on', showFa);
+    p.faBtn.setAttribute('aria-pressed', showFa ? 'true' : 'false');
+    if (line >= 0 && turns[line]) {
+      p.nowSpk.textContent = turns[line].who || 'Speaker';
+      p.nowText.textContent = turns[line].en || '';
+      p.now.dataset.spk = String(Math.max(0,
+        turns.map((t) => t.who).filter((v, i, a) => a.indexOf(v) === i).indexOf(turns[line].who)) % 4);
+    } else {
+      p.nowSpk.textContent = 'Ready';
+      p.nowText.textContent = 'Press play to hear the first line.';
+      p.now.removeAttribute('data-spk');
+    }
     p.rows.forEach((r, i) => {
       const on = i === line;
       r.classList.toggle('on', on);
@@ -20383,9 +21786,8 @@ const Listen = (() => {
     box = document.getElementById('llevels');
     if (!box) return;
     if (map) {
-      // Re-entering from BBC or the sentence drills leaves their DOM in this
-      // box while the Listen view is still "home"; only a real .lc tree is a
-      // painted home. Reopening after a closed panel also lands here.
+      // Re-entering from BBC leaves its DOM in this box while the Listen view
+      // is still "home"; only a real .lc tree is a painted home.
       if (view === 'home' && !box.querySelector('.lc')) paintHome();
       return;
     }
@@ -20395,9 +21797,8 @@ const Listen = (() => {
     } catch (e) {
       console.warn('listen conversations:', e);
       box.innerHTML = '';
-      const note = el('p', 'lc-note', 'The conversation catalog could not be read. ' +
-        'The sentence drills and BBC audio are still available.');
-      box.appendChild(note);
+      box.appendChild(el('p', 'lc-note', 'The conversation catalog could not be read. ' +
+        'BBC audio is still available.'));
       return;
     }
     paintHome();
@@ -20424,345 +21825,6 @@ Panels.onClose('lpanel', () => Listen.closed());
 async function loadListening() {
   await Listen.open();
 }
-
-/* The old CEFR sentence drills, kept whole and reachable from the new
-   conversation page. Nothing here was deleted: only its entry point moved. */
-async function loadSentenceDrills() {
-  const box = document.getElementById('llevels');
-  if (!box) return;
-  Listen.stop();
-  box.className = '';
-  try {
-    const levels = await loadJSONOnce('listening');
-    if (!levels.length) return;
-
-    /* A listening lesson is repeated across days, so what has already been
-       heard, the speed chosen and the two reading aids live on the device.
-       Setting the same speed on every visit is the small tax that stops
-       people practising. */
-    const KEY = 'fluentify.listening.v1';
-    const readStore = () => {
-      try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
-    };
-    const writeStore = (patch) => {
-      const next = Object.assign(readStore(), patch);
-      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { /* private mode */ }
-      return next;
-    };
-    let store = readStore();
-    let rate = [0.7, 1, 1.2].indexOf(Number(store.rate)) >= 0 ? Number(store.rate) : 1;
-    let blind = !!store.blind;
-    let showFa = store.fa !== false;
-    let lv = levels[Math.max(0, levels.findIndex((l) => l.id === store.level))];
-    let playAt = -1;         // the sentence the bar is on; -1 before the first
-    let loop = false;
-    let autoNext = false;
-    let rows = [];
-
-    const mk = (tag, cls, text) => {
-      const n = document.createElement(tag);
-      n.className = cls;
-      if (text != null) n.textContent = text;
-      return n;
-    };
-    const heardFor = (id) => (store.heard && store.heard[id]) || {};
-    const markHeard = (id, i) => {
-      const all = store.heard || (store.heard = {});
-      all[id] = Object.assign({}, all[id] || {});
-      all[id][i] = 1;
-      store = writeStore({heard: all, level: id});
-    };
-
-    const head = document.createElement('div');
-    head.className = 'lhead';
-    const tabs = document.createElement('div');
-    tabs.className = 'ltabs';
-    const bar = document.createElement('div');
-    bar.className = 'lbar';
-    bar.hidden = true;
-    const list = document.createElement('div');
-    list.className = 'llist';
-
-    /* The level's own page: what it is, how much of it has been heard, and the
-       four aids a listening drill needs - play-all, blind mode, the
-       translation, and speed. */
-    function paintHead() {
-      const total = lv.sentences.length;
-      const hd = heardFor(lv.id);
-      const done = Object.keys(hd).filter((k) => hd[k]).length;
-      head.innerHTML = '';
-
-      const top = mk('div', 'lh-top');
-      top.append(
-        mk('span', 'lh-band', lv.id),
-        mk('b', 'lh-name', lv.title_en),
-        mk('span', 'lh-meta', done + ' / ' + total + ' heard'),
-      );
-      const blurb = mk('div', 'lh-blurb');
-      blurb.innerHTML = renderText(lv.blurb_en + ' — ' + lv.blurb_fa);
-      const track = mk('div', 'lh-track');
-      const fill = mk('i', 'lh-fill');
-      fill.style.width = (total ? (done / total) * 100 : 0) + '%';
-      track.appendChild(fill);
-      track.setAttribute('role', 'progressbar');
-      track.setAttribute('aria-valuemin', '0');
-      track.setAttribute('aria-valuemax', String(total));
-      track.setAttribute('aria-valuenow', String(done));
-
-      const tools = mk('div', 'lh-tools');
-      const all = mk('button', 'lh-btn solid', '▶ Play all');
-      all.type = 'button';
-      all.title = 'Read every sentence in this level, one after another';
-      all.onclick = () => play(0, {auto: true, force: true});
-
-      const blindBtn = mk('button', 'lh-btn' + (blind ? ' on' : ''), '🎧 Blind');
-      blindBtn.type = 'button';
-      blindBtn.title = 'Hide the sentence until you have heard it, then look';
-      blindBtn.setAttribute('aria-pressed', blind ? 'true' : 'false');
-      blindBtn.onclick = () => {
-        blind = !blind;
-        store = writeStore({blind});
-        box.classList.toggle('lblind', blind);
-        paintHead();
-      };
-
-      const faBtn = mk('button', 'lh-btn' + (showFa ? ' on' : ''), 'فارسی');
-      faBtn.type = 'button';
-      faBtn.title = 'Show or hide the Persian translation';
-      faBtn.setAttribute('aria-pressed', showFa ? 'true' : 'false');
-      faBtn.onclick = () => {
-        showFa = !showFa;
-        store = writeStore({fa: showFa});
-        box.classList.toggle('nofa', !showFa);
-        paintHead();
-      };
-
-      const rates = mk('div', 'lr');
-      [0.7, 1, 1.2].forEach((r) => {
-        const rb = mk('button', 'lr-btn' + (r === rate ? ' on' : ''), r === 1 ? '1×' : r + '×');
-        rb.type = 'button';
-        rb.title = r === 1 ? 'Normal speed' : (r < 1 ? 'Slower — easier to hear every word' : 'Faster — closer to real conversation');
-        rb.setAttribute('aria-pressed', r === rate ? 'true' : 'false');
-        rb.onclick = () => {
-          rate = r;
-          store = writeStore({rate});
-          paintHead();
-          if (playAt >= 0) play(playAt, {force: true});
-        };
-        rates.appendChild(rb);
-      });
-
-      tools.append(all, blindBtn, faBtn, rates);
-      head.append(top, blurb, track, tools);
-    }
-
-    /* The bar under the level: one sentence, a step either way, a loop and a
-       stop. It stays on screen while the panel scrolls, so a sentence is never
-       playing from somewhere the learner cannot see. */
-    function paintBar() {
-      bar.hidden = playAt < 0;
-      bar.innerHTML = '';
-      if (playAt < 0) return;
-      const total = lv.sentences.length;
-      const s = lv.sentences[playAt];
-      const on = Speech.isPlaying(s.en);
-
-      const prev = mk('button', 'lnav', '‹');
-      prev.type = 'button';
-      prev.title = 'Previous sentence';
-      prev.disabled = playAt === 0;
-      prev.onclick = () => play(playAt - 1, {force: true});
-
-      const pp = mk('button', 'lpp', on ? '❚❚' : '▶');
-      pp.type = 'button';
-      pp.title = on ? 'Pause' : 'Play';
-      pp.onclick = () => { if (on) stopSpeech(); else play(playAt, {force: true}); };
-
-      const next = mk('button', 'lnav', '›');
-      next.type = 'button';
-      next.title = 'Next sentence';
-      next.disabled = playAt >= total - 1;
-      next.onclick = () => play(playAt + 1, {force: true});
-
-      const now = mk('div', 'lnow');
-      now.append(mk('b', '', (playAt + 1) + ' / ' + total), mk('span', '', s.en));
-
-      const rp = mk('button', 'lloop' + (loop ? ' on' : ''), '↻');
-      rp.type = 'button';
-      rp.title = 'Repeat this sentence';
-      rp.setAttribute('aria-pressed', loop ? 'true' : 'false');
-      rp.onclick = () => { loop = !loop; paintBar(); };
-
-      const stop = mk('button', 'lstop', '■');
-      stop.type = 'button';
-      stop.title = 'Stop';
-      stop.onclick = () => stopSpeech();
-
-      bar.append(prev, pp, next, now, rp, stop);
-    }
-
-    function setPlaying(i, on) {
-      rows.forEach((r, k) => {
-        const live = on && k === i;
-        r.row.classList.toggle('playing', live);
-        r.btn.textContent = live ? '❚❚' : '▶';
-      });
-    }
-
-    function paintHeard() {
-      const hd = heardFor(lv.id);
-      rows.forEach((r, i) => r.row.classList.toggle('heard', !!hd[i]));
-    }
-
-    function stopSpeech() {
-      autoNext = false;
-      Speech.stop();
-      setPlaying(playAt, false);
-      paintBar();
-    }
-
-    /* One sentence at a time, through Speech, at the chosen rate. Finishing a
-       sentence is what marks it heard - a tap that never played anything is
-       not listening. Play-all walks the level, the loop keeps one sentence
-       going, and an engine that refuses says so instead of going quiet. */
-    function play(i, opts) {
-      const o = opts || {};
-      if (!lv || !lv.sentences[i]) return;
-      if (!o.force && Speech.isPlaying(lv.sentences[i].en)) { stopSpeech(); return; }
-      playAt = i;
-      autoNext = !!o.auto;
-      setPlaying(i, true);
-      paintBar();
-      const s = lv.sentences[i];
-      const spoken = Speech.speak(s.en, (err) => {
-        setPlaying(i, false);
-        if (!err || !err.error) {
-          markHeard(lv.id, i);
-          paintHeard();
-          paintHead();
-        }
-        paintBar();
-        if (err && err.error) { autoNext = false; return; }
-        if (loop) {
-          window.setTimeout(() => { if (playAt === i) play(i, {auto: autoNext, force: true}); }, 420);
-          return;
-        }
-        if (autoNext && i + 1 < lv.sentences.length) {
-          window.setTimeout(() => { if (autoNext) play(i + 1, {auto: true}); }, 300);
-        } else {
-          autoNext = false;
-        }
-      }, {rate});
-      if (!spoken) {
-        setPlaying(i, false);
-        autoNext = false;
-        // a system notice, not the tutor speaking
-        toast('🔇 No speech engine on this device — the sentences are still ' +
-              'here to read. / روی این دستگاه صدایی در دسترس نیست.', 4000);
-      }
-    }
-
-    const render = (idx) => {
-      lv = levels[idx];
-      autoNext = false;
-      Speech.stop();
-      playAt = -1;
-      store = writeStore({level: lv.id});
-      [...tabs.children].forEach((b, i) => {
-        b.classList.toggle('on', i === idx);
-        b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
-      });
-      paintHead();
-      paintBar();
-      list.innerHTML = '';
-      rows = [];
-      lv.sentences.forEach((s, i) => {
-        const row = mk('div', 'lrow');
-        row.setAttribute('role', 'button');
-        row.tabIndex = 0;
-        row.setAttribute('aria-label', 'Play sentence ' + (i + 1) + ': ' + s.en);
-
-        const no = mk('span', 'lno', String(i + 1).padStart(2, '0'));
-        const text = mk('div', 'ltext');
-        const en = mk('div', 'en', s.en);
-        const fa = mk('div', 'fa', s.fa);
-        fa.dir = 'rtl';
-        fa.lang = 'fa';
-        text.append(en, fa);
-
-        /* Four bars that move only while the sentence is speaking: a listening
-           row should look like something making a sound, not like a table. */
-        const wave = mk('span', 'lwave');
-        wave.setAttribute('aria-hidden', 'true');
-        for (let w = 0; w < 4; w += 1) wave.appendChild(document.createElement('i'));
-
-        const reveal = mk('button', 'lreveal', 'Show');
-        reveal.type = 'button';
-        reveal.tabIndex = -1;
-        reveal.onclick = (ev) => {
-          ev.stopPropagation();
-          const open = row.classList.toggle('open');
-          reveal.textContent = open ? 'Hide' : 'Show';
-        };
-
-        const btn = mk('button', 'lplay', '▶');
-        btn.type = 'button';
-        btn.title = 'Play — پخش';
-        btn.setAttribute('aria-label', 'Play: ' + s.en);
-        btn.onclick = (ev) => { ev.stopPropagation(); play(i); };
-
-        row.append(no, text, wave, reveal, btn);
-        row.onclick = (ev) => { if (ev.target.tagName !== 'BUTTON') play(i); };
-        row.onkeydown = (ev) => {
-          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); play(i); }
-        };
-        list.appendChild(row);
-        rows.push({row, btn, reveal});
-      });
-      paintHeard();
-      box.classList.toggle('lblind', blind);
-      box.classList.toggle('nofa', !showFa);
-      // the list is rebuilt on every level change, so the search re-attaches
-      PanelSearch.attach('lpanel', '.lrow',
-        'Search ' + lv.sentences.length + ' sentences… / جست‌وجوی جمله‌ها…');
-    };
-
-    levels.forEach((level, idx) => {
-      const b = document.createElement('button');
-      b.className = 'ltab';
-      b.type = 'button';
-      b.title = level.title_en;
-      b.append(
-        document.createTextNode(level.id),
-        Object.assign(document.createElement('span'), {
-          className: 'n', textContent: level.sentences.length,
-        }),
-      );
-      b.onclick = () => render(idx);
-      tabs.appendChild(b);
-    });
-
-    const toBbc = document.createElement('button');
-    toBbc.className = 'bbc-open';
-    toBbc.textContent = '📻  BBC 6 Minute English — graded A2 → C1';
-    toBbc.title = 'Authentic British recordings from BBC Learning English, graded by listening difficulty. Our own lessons use General American.';
-    toBbc.onclick = () => loadBBC();
-
-    box.innerHTML = '';
-    const toTalks = mk('button', 'bbc-open', '← Conversations');
-    toTalks.title = 'Back to the conversation topics';
-    toTalks.onclick = () => loadListening();
-    box.append(toTalks, head, tabs, bar, list, toBbc);
-    render(Math.max(0, levels.findIndex((l) => l.id === lv.id)));
-    // the other panels may not have been attached yet when this one is opened
-    PanelSearch.attachAll();
-  } catch (e) {
-    // the panel stays empty when the data is missing, but a bug in the
-    // drawing code should not vanish without a word in the console
-    console.warn('listening panel:', e);
-  }
-}
-
 
 /* ---------- BBC 6 Minute English ----------
    An audio catalog: the mirrored clips and the episode links are what this
@@ -25028,7 +26090,7 @@ const Book = (() => {
     stbody: {pin: '.stbar, .sttools, .stsearchrow, .stlevels'},
     rdbody: {pin: '.rdbar'},
     bbooks: {pin: '.bstick, .bback, .bhead2, .bmeta'},
-    phview: {pin: ''},
+    phstage: {pin: ''},
     vbody: {pin: '.vbar'},
     gbody: {pin: '.vbar'},
   };
@@ -25217,7 +26279,7 @@ const Book = (() => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target;
       if (t && t.closest && t.closest(
-        'input, textarea, select, .phrail, [contenteditable="true"]')) return;
+        'input, textarea, select, .pn, [contenteditable="true"]')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault(); go(1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -35832,7 +36894,9 @@ const PANEL_ON_OPEN = {
     const box = document.getElementById('llevels');
     if (box && !box.firstChild) loadListening();
   },
-  phpanel: () => { if (!Experience.kids()) PanelSearch.attachAll(); },
+  // the course draws itself when its data arrives; reopening keeps the view
+  // the learner was on. Kids do their sounds work in the Kids panel.
+  phpanel: () => { if (!Experience.kids() && !document.querySelector('#phstage .pn')) Pronunciation.open(); },
   // the library loads its catalog on first open, then remembers where the
   // reader was, so reopening the panel does not walk them back to the shelf
   bpanel: () => { if (!Experience.kids()) Books.load(); },
@@ -48397,7 +49461,8 @@ class Handler(BaseHTTPRequestHandler):
             # this is the one place a path could be typed in, and the APK
             # carries the identical files.
             name = self.path[len("/brand/"):]
-            if re.fullmatch(r"journey-[a-z]+\.jpg", name):
+            if re.fullmatch(r"journey-[a-z]+\.jpg", name) or \
+                    re.fullmatch(r"listen/(?:hero|topic-[a-z0-9_]+|talk-c\d{3})\.jpg", name):
                 # One photograph per adult journey card, whitelisted as
                 # "journey-" plus a journey id, so the same rule that stops a
                 # traversal keeps a name out of the filesystem.
@@ -48439,6 +49504,12 @@ class Handler(BaseHTTPRequestHandler):
             for items in bands.values():
                 items.sort(key=lambda e: e["en"].lower())
             body = json.dumps(bands, ensure_ascii=False).encode("utf-8")
+            self._finish(body, "application/json; charset=utf-8")
+        elif self.path.startswith("/api/pronunciation"):
+            # The whole pronunciation course: levels, sounds, contrasts,
+            # placement, roadmap and lessons, straight from the JSON so a new
+            # lesson only ever means editing pronunciation.json.
+            body = (ROOT / "pronunciation.json").read_bytes()
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/phonetics"):
             # Phonetics sections for the 🗣 panel — straight from the JSON,

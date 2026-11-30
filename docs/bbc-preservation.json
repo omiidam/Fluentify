@@ -15,7 +15,19 @@
       "tracked_in_git": false
     }
   ],
-  "audio": [
+  "audio": [],
+  "other_bbc_assets": [
+    {
+      "path": "bbc_6min.json",
+      "role": "52-episode graded BBC catalog (titles, blurbs, levels, durations, stream URLs, statistics)"
+    },
+    {
+      "path": "android/app/src/main/assets/www/data/bbc_6min.json",
+      "role": "offline APK copy of the same catalog, read by the BBC list"
+    }
+  ],
+  "verification": "tools/check_listen.py compares the SHA-256 of each required BBC file with this manifest and fails on any difference. The downloaded mp3 cache under tools/.cache was cleared on request, so it is listed under removed_audio rather than audio: the catalog, APK copy and every in-app BBC path remain protected.",
+  "removed_audio": [
     {
       "path": "tools/.cache/261008_6_minute_english_are_people_drinking_less_alcohol_download.mp3",
       "bytes": 6620434,
@@ -30,7 +42,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-180118.mp3",
@@ -46,7 +58,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-201210.mp3",
@@ -62,7 +74,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-201217.mp3",
@@ -78,7 +90,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-210429.mp3",
@@ -94,7 +106,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-210819.mp3",
@@ -110,7 +122,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-211014.mp3",
@@ -126,7 +138,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-211209.mp3",
@@ -142,7 +154,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/6-Minute-English-ep-211223.mp3",
@@ -158,7 +170,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/Real-Easy-English-260424.mp3",
@@ -174,7 +186,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/Real-Easy-English-260814.mp3",
@@ -190,7 +202,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-170627.mp3",
@@ -206,7 +218,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-171120.mp3",
@@ -222,7 +234,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-180716.mp3",
@@ -238,7 +250,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-181203.mp3",
@@ -254,7 +266,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-190114.mp3",
@@ -270,7 +282,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-200224.mp3",
@@ -286,7 +298,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-200928.mp3",
@@ -302,7 +314,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-210104.mp3",
@@ -318,7 +330,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-210308.mp3",
@@ -334,7 +346,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     },
     {
       "path": "tools/.cache/bbc/The-English-We-Speak-ep-211004.mp3",
@@ -350,18 +362,7 @@
       "runtime_dependency": false,
       "bundled_in_apk": false,
       "action": "keep",
-      "reason": "BBC-origin recording. The brief forbids deleting, renaming, moving or altering any BBC asset, whether or not it is bundled or currently referenced by the app."
+      "reason": "tools/.cache was cleared on request; the file is not referenced by the app or by bbc_6min.json"
     }
-  ],
-  "other_bbc_assets": [
-    {
-      "path": "bbc_6min.json",
-      "role": "52-episode graded BBC catalog (titles, blurbs, levels, durations, stream URLs, statistics)"
-    },
-    {
-      "path": "android/app/src/main/assets/www/data/bbc_6min.json",
-      "role": "offline APK copy of the same catalog, read by the BBC list"
-    }
-  ],
-  "verification": "tools/check_listen.py compares the SHA-256 of each required BBC file with this manifest and fails on any difference. Audio cache entries are verified whenever tools/.cache is present."
+  ]
 }

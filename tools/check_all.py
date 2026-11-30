@@ -31,6 +31,10 @@ Every suite answers a different question:
                 phrases.json order filtered to real conversations, playback is
                 the device voice with no invented timestamps, and the BBC
                 catalog is byte-identical to its preservation manifest.
+  check_pronunciation  is the Sounds panel a course rather than a chart? Every
+                lesson has the nine template parts, one contrast, and sounds
+                that exist; the placement keys are in range; the page has the
+                stage, module, hooks and route; the APK bundle carries the data.
   check_spell   is the composer's spelling layer complete, offline, and wired
                 to the field? The dictionary is the file build_spell.py
                 compiles, the checker is one local script, the rules include
@@ -132,6 +136,7 @@ SUITES = [
     ("android manifest", [sys.executable, "tools/check_manifest.py"]),
     ("page wiring (static)", [sys.executable, "tools/check_ui.py"]),
     ("adult listen catalog", [sys.executable, "tools/check_listen.py"]),
+    ("pronunciation studio", [sys.executable, "tools/check_pronunciation.py"]),
     ("composer spell check", [sys.executable, "tools/check_spell.py"]),
     ("boot loading meter", [sys.executable, "tools/check_boot.py"]),
     ("level check", [sys.executable, "tools/check_level.py"]),

@@ -9,6 +9,7 @@ Keeping one source of truth means the desktop preview and the app never drift.
 """
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -25,7 +26,8 @@ DATA = OUT.parent / "data"
 # next to the code that fetches them, and checked on every build.
 BUNDLED_DATA = [
     "memory.json", "glossary.json", "grammar.json", "phrases.json",
-    "jokes.json", "listening.json", "phonetics.json", "word_arch.json",
+    "jokes.json", "listening.json", "phonetics.json", "pronunciation.json",
+    "word_arch.json",
     "distinctions.json", "idioms.json", "corrections.json",
     "stt.json", "bbc_6min.json", "register.json", "foxes.json",
     "daily.json", "slang.json",
@@ -203,16 +205,9 @@ html = sub(
     const groups = await r.json();""",
     """    const groups = vocabGroups;""",
     "loadVocabulary's fetch")
-html = sub(
-    html,
-    """    const levels = await loadJSONOnce('listening');""",
-    """    const levels = listeningLevels;""",
-    "loadListening's fetch")
-html = sub(
-    html,
-    """    sections = await loadJSONOnce('phonetics');""",
-    """    sections = phoneticSections;""",
-    "loadPhonetics's fetch")
+# loadPhonetics now reads pronunciation.json through loadJSONOnce, which the
+# offline rewrite already points at data/*.json. There is no API call left in
+# it to rewrite, so the old phonetics substitution is gone.
 # every occurrence, not just the first: loadWordArch has a second call site
 html = sub(
     html,
@@ -538,6 +533,28 @@ brand_out.mkdir(parents=True, exist_ok=True)
 for name in BRAND_FILES:
     shutil.copyfile(BRAND_DIR / name, brand_out / name)
 print(f"synced {len(BRAND_FILES)} brand files -> {brand_out}")
+
+# Adult Listen: the hero, one photograph per topic and one per conversation.
+# The map, not this script, names the paths - every image it points at has to
+# be inside the APK at the same relative path, or the section would show a
+# hole where a scene should be. The whole folder is copied so a new topic
+# picture cannot be forgotten here.
+listen_map = json.loads((ROOT / "listen_map.json").read_text(encoding="utf-8"))
+listen_images = sorted({
+    image for image in [
+        (listen_map.get("hero") or {}).get("image"),
+        *[t.get("image") for t in listen_map.get("topics") or []],
+        *[c.get("image") for c in listen_map.get("conversations") or []],
+    ] if image
+})
+missing_listen = [p for p in listen_images if not (ROOT / p).exists()]
+if missing_listen:
+    raise SystemExit("build_apk_ui: Listen images missing: " + ", ".join(missing_listen))
+listen_out = brand_out / "listen"
+listen_out.mkdir(parents=True, exist_ok=True)
+for rel in listen_images:
+    shutil.copyfile(ROOT / rel, listen_out / Path(rel).name)
+print(f"synced {len(listen_images)} Listen images -> {listen_out}")
 
 # The words panel teaches every kid word with a photograph of the thing it
 # names. Those live in kids/words/<word>.jpg and are served from /kids/ over

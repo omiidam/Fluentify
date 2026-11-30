@@ -125,8 +125,10 @@ def main() -> int:
           len(title_pairs) == len(set(title_pairs)),
           "two cards in one topic would read as the same conversation")
 
+    topic_images = []
     for t in declared_topics:
         image = t.get("image") or ""
+        topic_images.append(image)
         check(f"{t.get('id')} has an image", bool(image))
         check(f"{t.get('id')} image exists in the web/APK bundle",
               (ROOT / image).exists() and (ROOT / "android/app/src/main/assets/www" / image).exists(),
@@ -136,6 +138,37 @@ def main() -> int:
               bool(t.get("description_en")))
         check(f"{t.get('id')} has a short Persian description",
               bool(t.get("description_fa")))
+        check(f"{t.get('id')} names its own picture, not another topic's",
+              Path(image).name == f"topic-{t.get('id')}.jpg", image)
+
+    check("no two topics share a picture",
+          len(topic_images) == len(set(topic_images)),
+          "a repeated image makes unrelated topics look like the same card")
+    check("no topic borrows a journey card's stock photo",
+          all("journey-" not in image for image in topic_images),
+          "the conversation section has its own art set")
+
+    hero = (catalog_map.get("hero") or {})
+    check("the home page has a cover image of its own",
+          bool(hero.get("image")) and (ROOT / hero["image"]).exists(),
+          str(hero.get("image")))
+    check("the cover image is not one of the topic pictures",
+          hero.get("image") not in topic_images)
+
+    talk_images = []
+    for row in rows:
+        image = row.get("image") or ""
+        talk_images.append(image)
+        check(f"{row.get('id')} has its own conversation image",
+              bool(image) and (ROOT / image).exists()
+              and (ROOT / "android/app/src/main/assets/www" / image).exists(),
+              image)
+        check(f"{row.get('id')} image has alternative text", bool(row.get("alt")))
+    check("no two conversations share a picture",
+          len(talk_images) == len(set(talk_images)),
+          "cards inside one topic would repeat the same thumbnail")
+    check("a conversation does not reuse its topic's picture",
+          not (set(talk_images) & set(topic_images)))
 
     map_text = MAP_FILE.read_text(encoding="utf-8")
     check("the map declares no audio file of its own",
@@ -189,7 +222,7 @@ def main() -> int:
     # ------------------------------------------------------------- wiring ---
     src = SRC.read_text(encoding="utf-8")
     start = src.find("const Listen = (() => {")
-    end = src.find("async function loadSentenceDrills()", start)
+    end = src.find("async function loadListening()", start)
     check("the Listen module exists", start != -1 and end > start)
     region = src[start:end] if start != -1 and end > start else ""
     for needle, why in (
@@ -207,7 +240,10 @@ def main() -> int:
         ("aria-live", "a spoken status"),
         ("Panels.onClose('lpanel'", "stopping when the section closes"),
         ("loadBBC()", "the preserved BBC entry"),
-        ("loadSentenceDrills()", "the retained sentence drills"),
+        ("t.image", "the topic picture"),
+        ("talkImage(row)", "the per-conversation picture"),
+        ("lc-key", "the key phrases"),
+        ("lc-filters", "the topic filters"),
         ("Kids.listening();", "the untouched Kids branch"),
         ("SPEEDS = [0.75, 1, 1.25, 1.5]", "the four supported speeds"),
     ):
@@ -221,9 +257,11 @@ def main() -> int:
           "the page has no timing data to seek with, so it must not pretend")
     check("playback stops on navigation",
           "function stop()" in region and "Speech.stop()" in region)
-    check("the sentence drills still read their own bank",
-          "loadJSONOnce('listening')" in src[end:] and "'lrow'" in src[end:],
-          "the old drills were moved, not deleted")
+    check("the A1-C1 sentence drills are gone",
+          "loadSentenceDrills" not in src and "Sentence drills" not in src,
+          "the redundant drills were removed from this section")
+    check("the drill entry no longer appears on the Listen home page",
+          "Short sentences for extra ear training" not in src)
     check("the BBC loader still filters to playable audio",
           "const episodes = all.filter((e) => e.audio);" in src)
 
@@ -238,6 +276,15 @@ def main() -> int:
               "loadJSON('listen_map')" in built and "loadJSON('phrases')" in built)
         check("the APK page has the conversation player",
               "Play conversation" in built and "lc-transcript" in built)
+        check("the APK page carries the per-conversation pictures",
+              "talkImage(row)" in built and "brand/listen/hero.jpg" in built)
+        check("the APK page has no sentence drills left",
+              "loadSentenceDrills" not in built)
+        apk_hero = ROOT / "android/app/src/main/assets/www" / hero.get("image", "")
+        check("the APK bundle carries the Listen cover", apk_hero.exists())
+        for image in topic_images + talk_images:
+            check(f"the APK bundle carries {image}",
+                  (ROOT / "android/app/src/main/assets/www" / image).exists())
     apk_map = APK_DATA / "listen_map.json"
     check("the APK bundle carries the map", apk_map.exists())
     if apk_map.exists():

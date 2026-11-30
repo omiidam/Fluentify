@@ -150,7 +150,7 @@ The inventory and BBC hashes are verified on every run of `tools/check_listen.py
 - [x] Existing conversations, transcripts, speakers, levels and settings preserved and reused in place.
 - [x] Topics follow the actual Everyday Sentences sequence (filtered to real conversations).
 - [x] Every displayed conversation has a verified topic relationship by id.
-- [x] Every conversation has a relevant image (existing licensed journey art).
+- [x] Every topic and every conversation has its own image (see the revision below; the shared journey art was replaced).
 - [x] Transcript and playback are connected without fabricated timestamps.
 - [x] Play/pause, line seek, replay, speeds, loading/error states, one-at-a-time playback and stop-on-leave are implemented.
 - [x] BBC content and all BBC files preserved, hashed and reachable.
@@ -168,3 +168,58 @@ The inventory and BBC hashes are verified on every run of `tools/check_listen.py
 3. **2.0× is not offered.** `Speech.speak` clamps rate to 1.5 by design across the app; offering 2× would silently play at 1.5. The UI says the voice stops at 1.5×.
 4. **Volume control is absent.** The TTS API exposes no volume control here; the device's own volume keys remain the control.
 5. **APK not installed/tested.** The offline page was regenerated and checked, but WebView audio and native TTS completion timing need a real device run.
+
+
+## Revision: distinct imagery, a fixed cover, no sentence drills
+
+The first pass reused the twelve `brand/journey-*.jpg` photographs. That meant
+five topics showed the same `journey-work.jpg`, four showed `journey-social.jpg`,
+and every conversation inside a topic repeated that topic's picture: in a topic
+with four dialogues the thumbnail was the same four times. It read as a bug
+because it was one.
+
+What changed:
+
+1. **One picture per part.** `brand/listen/` now holds 44 purpose-made images:
+   `hero.jpg` for the cover, `topic-<id>.jpg` for each of the 19 topics, and
+   `talk-cNNN.jpg` for each of the 24 conversations. `listen_map.json` names
+   every path, and `tools/check_listen.py` fails if two topics share an image,
+   if two conversations share one, if a conversation reuses its topic's picture,
+   or if a named file is missing from the web or APK bundle.
+2. **The cover is laid out as a cover.** The hero image is now an absolutely
+   positioned, `object-fit: cover` layer inside a shaped banner with a fixed
+   aspect ratio (196px minimum on a phone, `16/6` from 700px up) and a gradient
+   scrim under the text. Previously a square 256px stock photo was stretched
+   across a wide, short card, so it read as a cropped smear. The banner now
+   carries a small live summary (topics, conversations, listened) instead of
+   only a headline.
+3. **The A1→C1 sentence drills are gone.** The entry card, the
+   `loadSentenceDrills()` renderer and its `#lpanel .lrow` search hook were
+   removed from the section; the new page has its own topic search, so the
+   generic panel search no longer attaches to it. The drills data file
+   (`listening.json`) is untouched and still used by the practice drills and
+   the level check elsewhere in the app.
+4. **The section was rebuilt around the dialogue.**
+   - Home: cover, search over topics and conversation titles, CEFR filter
+     chips built from the real levels, and a grid of topic cards with a level
+     badge, a listened count and a two-line description.
+   - Topic: a header panel with the topic's level range plus a responsive card
+     grid; each card carries its own image, setting, level, line count and a
+     `✓ listened` mark.
+   - Conversation: a stage with the conversation image, speaker chips, the
+     player (play/pause, line step, replay, line progress, speed, transcript
+     and Persian toggles), the dialogue's existing `key` phrases as tap-to-hear
+     buttons, its existing `notes` as a collapsible language-notes block, and
+     the transcript with speaker initials and line numbers.
+   - Listened state, speed, transcript and Persian preferences persist locally
+     (`fluentify.listen.v3`). No timestamps are invented: the voice and the
+     transcript are still line-synchronised only.
+5. **BBC and Kids are untouched.** The BBC entry still opens the preserved
+   catalog; the Kids branch never reaches this module.
+6. **Verification.** `tools/check_listen.py` passes all 369 checks (up from 246,
+   with the new uniqueness/path checks), `tools/check_ui.py` passes 456/456,
+   and the rebuilt APK page parses clean. The browser preview was checked at
+   390px and 1180px: 19 distinct topic images, all four Travel cards with four
+   distinct images, no broken images and no horizontal overflow. The STT
+   harness keeps its one pre-existing, network-only failure
+   (`URLError: Connection refused`); the Android device itself was not run.

@@ -1,0 +1,3898 @@
+{
+ "version": 1,
+ "variety": {
+  "name": "General American English",
+  "code": "GenAm",
+  "note": "Broad phonemic transcription in /slashes/. The app's voice is a US English voice.",
+  "note_fa": "تلفظ آمریکایی؛ نشانه‌ها در /اسلش/ و پهن هستند."
+ },
+ "l1": {
+  "name": "Persian (Farsi)",
+  "code": "fa",
+  "note": "Persian has no /θ ð ŋ w/; /ɪ i/ and /ɛ æ/ are not separate; final voiced consonants devoice; clusters take an extra vowel; stress is often fixed.",
+  "note_fa": "فارسی /θ ð ŋ w/ ندارد؛ /ɪ i/ و /ɛ æ/ یکی می‌شوند؛ صامت‌های واک‌دار آخر کلمه بی‌واک می‌شوند و خوشه‌ها واکه اضافه می‌گیرند."
+ },
+ "levels": [
+  {
+   "id": "preA1",
+   "label": "Pre-A1",
+   "title": "First sounds",
+   "scope": "Hear and feel voicing, airflow and the first high-impact sounds.",
+   "lessons": 2
+  },
+  {
+   "id": "A1",
+   "label": "A1",
+   "title": "Core contrasts",
+   "scope": "The consonant and vowel contrasts that change meaning most often.",
+   "lessons": 6
+  },
+  {
+   "id": "A2",
+   "label": "A2",
+   "title": "Vowels and clusters",
+   "scope": "Vowel length and quality, /r/ and /l/, /ŋ/, and final clusters.",
+   "lessons": 5
+  },
+  {
+   "id": "B1",
+   "label": "B1",
+   "title": "Rhythm and stress",
+   "scope": "Word stress, sentence stress and the schwa in weak forms.",
+   "lessons": 1
+  },
+  {
+   "id": "B2",
+   "label": "B2",
+   "title": "Intonation",
+   "scope": "Statements, questions, lists and contrastive focus.",
+   "lessons": 1
+  },
+  {
+   "id": "C1",
+   "label": "C1",
+   "title": "Connected speech",
+   "scope": "Linking, flap T, elision and fast-speech reductions.",
+   "lessons": 1
+  },
+  {
+   "id": "C2",
+   "label": "C2",
+   "title": "Self-monitoring",
+   "scope": "Shadowing, self-recording and diagnosing your own accent.",
+   "lessons": 1
+  }
+ ],
+ "placement": {
+  "intro": "Eight quick items: symbols, listening, word stress, sentence stress and connected speech. Answer honestly; this only chooses your starting point.",
+  "intro_fa": "هشت پرسش کوتاه: نشانه، شنیدن، تکیه واژه و جمله، و گفتار پیوسته. فقط نقطه شروع را تعیین می‌کند.",
+  "items": [
+   {
+    "id": "q1",
+    "kind": "symbol",
+    "prompt": "Which word begins with /θ/?",
+    "options": [
+     "think",
+     "sink",
+     "tink"
+    ],
+    "answer": 0,
+    "why": "/θ/ is the voiceless th with the tongue between the teeth: think, three, bath."
+   },
+   {
+    "id": "q2",
+    "kind": "symbol",
+    "prompt": "Which word has the vowel /ɪ/ (short, relaxed)?",
+    "options": [
+     "sheep",
+     "ship",
+     "shape"
+    ],
+    "answer": 1,
+    "why": "ship is /ʃɪp/; sheep is /ʃip/ with the longer, tenser vowel."
+   },
+   {
+    "id": "q3",
+    "kind": "listen",
+    "audio": "vest",
+    "prompt": "Listen. Which word did you hear?",
+    "options": [
+     "west",
+     "vest",
+     "best"
+    ],
+    "answer": 1,
+    "why": "/v/ is made with the top teeth on the bottom lip; /w/ uses rounded lips and no teeth."
+   },
+   {
+    "id": "q4",
+    "kind": "listen",
+    "audio": "light",
+    "prompt": "Listen. Which word did you hear?",
+    "options": [
+     "right",
+     "light",
+     "night"
+    ],
+    "answer": 1,
+    "why": "/l/ has the tongue tip on the ridge behind the top teeth; /r/ curls back without touching."
+   },
+   {
+    "id": "q5",
+    "kind": "stress",
+    "prompt": "The noun RECord (a file, a disk) is stressed…",
+    "options": [
+     "REC-ord",
+     "re-CORD"
+    ],
+    "answer": 0,
+    "why": "Noun: RECord /ˈrɛkɚd/. Verb: reCORD /rɪˈkɔrd/. Stress separates the two words."
+   },
+   {
+    "id": "q6",
+    "kind": "sentence",
+    "prompt": "\"I didn't say THAT.\" The strongest stress falls on…",
+    "options": [
+     "I",
+     "say",
+     "THAT"
+    ],
+    "answer": 2,
+    "why": "The last content word carries the main pitch movement unless the speaker contrasts something."
+   },
+   {
+    "id": "q7",
+    "kind": "connected",
+    "prompt": "In fast American speech, \"What are you doing?\" often sounds like…",
+    "options": [
+     "What are you doing? (every word clear)",
+     "Whaddaya doing?",
+     "What do you doing?"
+    ],
+    "answer": 1,
+    "why": "/t/ becomes a flap and \"what are you\" reduces to \"whaddaya\". This is normal, not lazy."
+   },
+   {
+    "id": "q8",
+    "kind": "ipa",
+    "prompt": "The symbol /ʃ/ stands for the sound in…",
+    "options": [
+     "ship",
+     "chip",
+     "sip"
+    ],
+    "answer": 0,
+    "why": "/ʃ/ = sh (ship); /tʃ/ = ch (chip); /s/ = s (sip)."
+   },
+   {
+    "id": "q9",
+    "kind": "connected",
+    "prompt": "In fast General American English, “What are you doing?” often sounds like…",
+    "options": [
+     "What are you doing? (every word clear)",
+     "Whaddaya doing?",
+     "What do you doing?"
+    ],
+    "answer": 1,
+    "why": "what are you reduces to whaddaya: /t/ flaps, are reduces to /ər/ and you to /jə/."
+   }
+  ],
+  "bands": [
+   {
+    "min": 0,
+    "max": 2,
+    "level": "preA1"
+   },
+   {
+    "min": 3,
+    "max": 3,
+    "level": "A1"
+   },
+   {
+    "min": 4,
+    "max": 4,
+    "level": "A2"
+   },
+   {
+    "min": 5,
+    "max": 5,
+    "level": "B1"
+   },
+   {
+    "min": 6,
+    "max": 6,
+    "level": "B2"
+   },
+   {
+    "min": 7,
+    "max": 7,
+    "level": "C1"
+   },
+   {
+    "min": 8,
+    "max": 8,
+    "level": "C2"
+   }
+  ]
+ },
+ "sounds": [
+  {
+   "id": "th",
+   "ipa": "/θ/",
+   "type": "consonant",
+   "keyword": "think",
+   "respelling": "th — tongue between the teeth, no voice",
+   "level": "preA1",
+   "priority": 1,
+   "mouth_en": "Put the tip of your tongue lightly between your teeth and blow air. No buzz in the throat.",
+   "mouth_fa": "نوک زبان را کمی بین دندان‌ها بگذار و هوا را بیرون بده؛ گلو نباید بلرزد.",
+   "l1_en": "Persian has no /θ/. Speakers usually replace it with /t/ or /s/, so think becomes tink or sink.",
+   "l1_fa": "فارسی /θ/ ندارد؛ معمولاً با /t/ یا /s/ جایگزین می‌شود.",
+   "examples": [
+    {
+     "word": "think",
+     "ipa": "/θɪŋk/"
+    },
+    {
+     "word": "three",
+     "ipa": "/θri/"
+    },
+    {
+     "word": "bath",
+     "ipa": "/bæθ/"
+    }
+   ]
+  },
+  {
+   "id": "dh",
+   "ipa": "/ð/",
+   "type": "consonant",
+   "keyword": "this",
+   "respelling": "th — tongue between the teeth, with voice",
+   "level": "preA1",
+   "priority": 1,
+   "mouth_en": "Same tongue position as /θ/, but let your throat buzz. It is the voiced twin of think.",
+   "mouth_fa": "همان جای /θ/، اما گلو بلرزد؛ دوقلوی واک‌دار /θ/ است.",
+   "l1_en": "Persian has no /ð/. It usually becomes /d/ or /z/, so they can sound like day.",
+   "l1_fa": "فارسی /ð/ ندارد؛ معمولاً /d/ یا /z/ می‌شود.",
+   "examples": [
+    {
+     "word": "this",
+     "ipa": "/ðɪs/"
+    },
+    {
+     "word": "they",
+     "ipa": "/ðeɪ/"
+    },
+    {
+     "word": "breathe",
+     "ipa": "/brið/"
+    }
+   ]
+  },
+  {
+   "id": "s",
+   "ipa": "/s/",
+   "type": "consonant",
+   "keyword": "see",
+   "respelling": "s — hiss like a snake",
+   "level": "preA1",
+   "priority": 2,
+   "mouth_en": "Tongue tip near the ridge behind the top teeth, teeth almost closed, air hisses without voice.",
+   "mouth_fa": "نوک زبان نزدیک لثه بالای دندان‌ها؛ هوا با سوت بیرون می‌رود، بی‌صدا.",
+   "l1_en": "Persian /s/ transfers well. Keep it distinct from /θ/ and from /ʃ/.",
+   "l1_fa": "/s/ فارسی خوب منتقل می‌شود؛ فقط با /θ/ و /ʃ/ قاطی نشود.",
+   "examples": [
+    {
+     "word": "see",
+     "ipa": "/si/"
+    },
+    {
+     "word": "sink",
+     "ipa": "/sɪŋk/"
+    },
+    {
+     "word": "pass",
+     "ipa": "/pæs/"
+    }
+   ]
+  },
+  {
+   "id": "z",
+   "ipa": "/z/",
+   "type": "consonant",
+   "keyword": "zoo",
+   "respelling": "z — a buzzing s",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Same mouth as /s/, but add voice: a bee buzz.",
+   "mouth_fa": "همان جای /s/ با لرزش گلو، مثل صدای زنبور.",
+   "l1_en": "Persian has /z/. Watch final -s: in dogs and needs it is /z/, not /s/.",
+   "l1_fa": "فارسی /z/ دارد؛ اما -s پایانی در dogs و needs صدای /z/ است.",
+   "examples": [
+    {
+     "word": "zoo",
+     "ipa": "/zu/"
+    },
+    {
+     "word": "easy",
+     "ipa": "/ˈizi/"
+    },
+    {
+     "word": "dogs",
+     "ipa": "/dɔɡz/"
+    }
+   ]
+  },
+  {
+   "id": "sh",
+   "ipa": "/ʃ/",
+   "type": "consonant",
+   "keyword": "she",
+   "respelling": "sh — quiet, lips slightly round",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Tongue a little further back than /s/, lips slightly rounded, air hisses without voice.",
+   "mouth_fa": "زبان کمی عقب‌تر از /s/، لب‌ها کمی گرد، هوا بی‌صدا بیرون می‌رود.",
+   "l1_en": "Persian /ʃ/ transfers well. Keep it long and quiet, separate from /tʃ/.",
+   "l1_fa": "/ʃ/ فارسی خوب منتقل می‌شود؛ از /tʃ/ جدا بماند.",
+   "examples": [
+    {
+     "word": "she",
+     "ipa": "/ʃi/"
+    },
+    {
+     "word": "ship",
+     "ipa": "/ʃɪp/"
+    },
+    {
+     "word": "wash",
+     "ipa": "/wɔʃ/"
+    }
+   ]
+  },
+  {
+   "id": "ch",
+   "ipa": "/tʃ/",
+   "type": "consonant",
+   "keyword": "chair",
+   "respelling": "ch — t plus sh in one puff",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Start with the tongue touching the ridge as for /t/, then release into /ʃ/ with one puff.",
+   "mouth_fa": "زبان مثل /t/ به لثه می‌چسبد و با یک دم به /ʃ/ رها می‌شود.",
+   "l1_en": "Persian چ is close. English /tʃ/ is often a little stronger at the start of a stressed syllable.",
+   "l1_fa": "چ فارسی نزدیک است؛ در هجای تکیه‌دار کمی قوی‌تر است.",
+   "examples": [
+    {
+     "word": "chair",
+     "ipa": "/tʃɛr/"
+    },
+    {
+     "word": "chip",
+     "ipa": "/tʃɪp/"
+    },
+    {
+     "word": "watch",
+     "ipa": "/wɑtʃ/"
+    }
+   ]
+  },
+  {
+   "id": "j",
+   "ipa": "/dʒ/",
+   "type": "consonant",
+   "keyword": "job",
+   "respelling": "j — d plus zh in one puff",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Voiced partner of /tʃ/: tongue at the ridge, release with voice.",
+   "mouth_fa": "جفت واک‌دار /tʃ/؛ زبان به لثه، رهاسازی با صدا.",
+   "l1_en": "Persian ج is close. Do not devoice it to /tʃ/ at the end of a word.",
+   "l1_fa": "ج فارسی نزدیک است؛ در پایان کلمه بی‌واک نشود.",
+   "examples": [
+    {
+     "word": "job",
+     "ipa": "/dʒɑb/"
+    },
+    {
+     "word": "joke",
+     "ipa": "/dʒoʊk/"
+    },
+    {
+     "word": "bridge",
+     "ipa": "/brɪdʒ/"
+    }
+   ]
+  },
+  {
+   "id": "w",
+   "ipa": "/w/",
+   "type": "consonant",
+   "keyword": "we",
+   "respelling": "w — round your lips, no teeth",
+   "level": "preA1",
+   "priority": 1,
+   "mouth_en": "Round both lips tightly and glide. The teeth never touch the lip.",
+   "mouth_fa": "هر دو لب را گرد کن و بلغز؛ دندان‌ها به لب نمی‌رسند.",
+   "l1_en": "Persian has no /w/. Speakers use /v/, so west becomes vest.",
+   "l1_fa": "فارسی /w/ ندارد؛ معمولاً /v/ می‌شود و west مثل vest.",
+   "examples": [
+    {
+     "word": "we",
+     "ipa": "/wi/"
+    },
+    {
+     "word": "west",
+     "ipa": "/wɛst/"
+    },
+    {
+     "word": "away",
+     "ipa": "/əˈweɪ/"
+    }
+   ]
+  },
+  {
+   "id": "v",
+   "ipa": "/v/",
+   "type": "consonant",
+   "keyword": "very",
+   "respelling": "v — top teeth on the bottom lip, buzzing",
+   "level": "preA1",
+   "priority": 1,
+   "mouth_en": "Touch the top teeth to the bottom lip and let your throat buzz.",
+   "mouth_fa": "دندان‌های بالا روی لب پایین و گلو بلرزد.",
+   "l1_en": "Persian و is often /v/, but many speakers use /w/ for it. English /v/ needs the teeth.",
+   "l1_fa": "و فارسی گاهی /v/ است؛ انگلیسی /v/ حتماً دندان روی لب می‌خواهد.",
+   "examples": [
+    {
+     "word": "very",
+     "ipa": "/ˈvɛri/"
+    },
+    {
+     "word": "vest",
+     "ipa": "/vɛst/"
+    },
+    {
+     "word": "love",
+     "ipa": "/lʌv/"
+    }
+   ]
+  },
+  {
+   "id": "r",
+   "ipa": "/r/",
+   "type": "consonant",
+   "keyword": "red",
+   "respelling": "r — tongue curled back, no contact",
+   "level": "A1",
+   "priority": 1,
+   "mouth_en": "Curl the tongue tip up and back without touching anything; lips slightly rounded.",
+   "mouth_fa": "نوک زبان به بالا و عقب بچرخد بی‌آنکه جایی را لمس کند؛ لب‌ها کمی گرد.",
+   "l1_en": "Persian ر is a tap with the tongue tip. English /r/ never touches; the American r is also strong at the end (car, teacher).",
+   "l1_fa": "ر فارسی ضربه‌ای است؛ /r/ انگلیسی هیچ‌جا را لمس نمی‌کند و در پایان کلمه هم شنیده می‌شود.",
+   "examples": [
+    {
+     "word": "red",
+     "ipa": "/rɛd/"
+    },
+    {
+     "word": "right",
+     "ipa": "/raɪt/"
+    },
+    {
+     "word": "car",
+     "ipa": "/kɑr/"
+    }
+   ]
+  },
+  {
+   "id": "l",
+   "ipa": "/l/",
+   "type": "consonant",
+   "keyword": "light",
+   "respelling": "l — tongue tip on the ridge",
+   "level": "A1",
+   "priority": 1,
+   "mouth_en": "Touch the ridge behind the top teeth with the tongue tip; air flows around the sides.",
+   "mouth_fa": "نوک زبان روی لثه پشت دندان‌های بالا؛ هوا از دو طرف می‌گذرد.",
+   "l1_en": "Persian ل transfers, but English has two l-sounds: clear /l/ before a vowel and dark /ɫ/ at the end (milk, full).",
+   "l1_fa": "ل فارسی خوب منتقل می‌شود؛ اما l پایانی (milk, full) تیره‌تر است.",
+   "examples": [
+    {
+     "word": "light",
+     "ipa": "/laɪt/"
+    },
+    {
+     "word": "love",
+     "ipa": "/lʌv/"
+    },
+    {
+     "word": "milk",
+     "ipa": "/mɪlk/"
+    }
+   ]
+  },
+  {
+   "id": "ng",
+   "ipa": "/ŋ/",
+   "type": "consonant",
+   "keyword": "sing",
+   "respelling": "ng — back of the tongue up, no g",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "The back of the tongue touches the soft palate; the air goes through the nose. Do not add a hard /ɡ/.",
+   "mouth_fa": "پشت زبان به نرم‌کام می‌چسبد و هوا از بینی می‌رود؛ /ɡ/ اضافه نکن.",
+   "l1_en": "Persian نگ has a /ɡ/ after it. English sing ends with /ŋ/ only: no hard g.",
+   "l1_fa": "نگ فارسی /ɡ/ دارد؛ sing انگلیسی فقط /ŋ/ است.",
+   "examples": [
+    {
+     "word": "sing",
+     "ipa": "/sɪŋ/"
+    },
+    {
+     "word": "thing",
+     "ipa": "/θɪŋ/"
+    },
+    {
+     "word": "long",
+     "ipa": "/lɔŋ/"
+    }
+   ]
+  },
+  {
+   "id": "n",
+   "ipa": "/n/",
+   "type": "consonant",
+   "keyword": "no",
+   "respelling": "n",
+   "mouth_en": "Tongue tip on the ridge, mouth closed around it, air through the nose. The tongue does not touch the teeth.",
+   "mouth_fa": "نوک زبان روی برجستگی، هوا از بینی؛ زبان به دندان‌ها نمی‌رسد.",
+   "l1_en": "Persian ن is close. English /n/ at the end of -ing words is not /ŋ/: sin ends in /n/, sing in /ŋ/.",
+   "l1_fa": "ن فارسی نزدیک است؛ /n/ پایانی با /ŋ/ یکی نیست: sin در برابر sing.",
+   "examples": [
+    {
+     "word": "no",
+     "ipa": "/noʊ/"
+    },
+    {
+     "word": "name",
+     "ipa": "/neɪm/"
+    },
+    {
+     "word": "sun",
+     "ipa": "/sʌn/"
+    }
+   ],
+   "level": "preA1",
+   "priority": "high"
+  },
+  {
+   "id": "h",
+   "ipa": "/h/",
+   "type": "consonant",
+   "keyword": "hot",
+   "respelling": "h — a soft breath before the vowel",
+   "level": "A1",
+   "priority": 3,
+   "mouth_en": "Open your mouth and breathe out gently before the vowel; the throat is relaxed.",
+   "mouth_fa": "دهان باز و یک دم نرم پیش از واکه؛ گلو شل.",
+   "l1_en": "Persian ه is similar. English /h/ is weaker and disappears in weak forms (he, her, him).",
+   "l1_fa": "ه فارسی شبیه است؛ /h/ انگلیسی ضعیف‌تر است و در he/her/him حذف می‌شود.",
+   "examples": [
+    {
+     "word": "hot",
+     "ipa": "/hɑt/"
+    },
+    {
+     "word": "hello",
+     "ipa": "/həˈloʊ/"
+    },
+    {
+     "word": "behind",
+     "ipa": "/bɪˈhaɪnd/"
+    }
+   ]
+  },
+  {
+   "id": "p",
+   "ipa": "/p/",
+   "type": "consonant",
+   "keyword": "pen",
+   "respelling": "p — with a puff of air",
+   "level": "preA1",
+   "priority": 2,
+   "mouth_en": "Close both lips, then release with a small puff. Hold paper in front of your mouth: it should move.",
+   "mouth_fa": "لب‌ها بسته و با یک دم کوچک باز شود؛ کاغذ جلوی دهان باید تکان بخورد.",
+   "l1_en": "Persian پ has less aspiration. English /p/ at the start of a stressed syllable needs the puff.",
+   "l1_fa": "پ فارسی دمش کمتر است؛ /p/ انگلیسی در آغاز هجای تکیه‌دار دم می‌خواهد.",
+   "examples": [
+    {
+     "word": "pen",
+     "ipa": "/pɛn/"
+    },
+    {
+     "word": "park",
+     "ipa": "/pɑrk/"
+    },
+    {
+     "word": "happy",
+     "ipa": "/ˈhæpi/"
+    }
+   ]
+  },
+  {
+   "id": "t",
+   "ipa": "/t/",
+   "type": "consonant",
+   "keyword": "ten",
+   "respelling": "t — tongue tip on the ridge, with a puff",
+   "level": "preA1",
+   "priority": 2,
+   "mouth_en": "Tongue tip on the ridge, release with a puff. Between vowels in American English it becomes a soft flap (water, better).",
+   "mouth_fa": "نوک زبان روی لثه و رهاسازی با دم؛ بین دو واکه در آمریکایی به فلپ نرم تبدیل می‌شود (water).",
+   "l1_en": "Persian ت is dental and has less puff. English /t/ is alveolar and aspirated at the start.",
+   "l1_fa": "ت فارسی دندانی و کم‌دم است؛ /t/ انگلیسی لثوی و در آغاز دم‌دار است.",
+   "examples": [
+    {
+     "word": "ten",
+     "ipa": "/tɛn/"
+    },
+    {
+     "word": "time",
+     "ipa": "/taɪm/"
+    },
+    {
+     "word": "water",
+     "ipa": "/ˈwɔtɚ/"
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "ipa": "/d/",
+   "type": "consonant",
+   "keyword": "day",
+   "respelling": "d",
+   "mouth_en": "Tongue tip on the ridge behind the top teeth, voice on, a short stop, then release. The voiced partner of /t/.",
+   "mouth_fa": "نوک زبان روی برجستگی پشت دندان‌های بالا، با صدا؛ نسخهٔ واک‌دار /t/.",
+   "l1_en": "Persian د is close, but English /d/ is often shorter and the tongue is further forward. At the end of a word keep it voiced: need, not neet.",
+   "l1_fa": "د فارسی نزدیک است؛ /d/ انگلیسی کوتاه‌تر و جلوتر است. در پایان واژه واک‌داری را نگه دار.",
+   "examples": [
+    {
+     "word": "day",
+     "ipa": "/deɪ/"
+    },
+    {
+     "word": "door",
+     "ipa": "/dɔr/"
+    },
+    {
+     "word": "need",
+     "ipa": "/nid/"
+    }
+   ],
+   "level": "preA1",
+   "priority": "high"
+  },
+  {
+   "id": "iy",
+   "ipa": "/i/",
+   "type": "vowel",
+   "keyword": "see",
+   "respelling": "ee — long, tense, smiling",
+   "level": "A2",
+   "priority": 1,
+   "mouth_en": "Spread your lips as in a smile and raise the front of the tongue; hold it long.",
+   "mouth_fa": "لب‌ها مثل لبخند کشیده و زبان جلو و بالا؛ صدا کشیده.",
+   "l1_en": "Persian /i/ is shorter and looser. English /i/ is long and tense: seat, feel, need.",
+   "l1_fa": "/i/ فارسی کوتاه‌تر است؛ /i/ انگلیسی کشیده و پرتنش است.",
+   "examples": [
+    {
+     "word": "see",
+     "ipa": "/si/"
+    },
+    {
+     "word": "seat",
+     "ipa": "/sit/"
+    },
+    {
+     "word": "need",
+     "ipa": "/nid/"
+    }
+   ]
+  },
+  {
+   "id": "ih",
+   "ipa": "/ɪ/",
+   "type": "vowel",
+   "keyword": "sit",
+   "respelling": "i — short and relaxed",
+   "level": "A2",
+   "priority": 1,
+   "mouth_en": "Lips relaxed, tongue a little lower and further back than /i/; short.",
+   "mouth_fa": "لب شل، زبان کمی پایین‌تر و عقب‌تر از /i/؛ کوتاه.",
+   "l1_en": "Persian does not separate /i/ and /ɪ/. ship and sheep become the same word.",
+   "l1_fa": "فارسی /i/ و /ɪ/ را جدا نمی‌کند؛ ship و sheep یکی می‌شوند.",
+   "examples": [
+    {
+     "word": "sit",
+     "ipa": "/sɪt/"
+    },
+    {
+     "word": "ship",
+     "ipa": "/ʃɪp/"
+    },
+    {
+     "word": "live",
+     "ipa": "/lɪv/"
+    }
+   ]
+  },
+  {
+   "id": "ey",
+   "ipa": "/eɪ/",
+   "type": "vowel",
+   "keyword": "say",
+   "respelling": "ay — a glide from e to ee",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Start at /ɛ/ and glide up toward /i/ in one syllable.",
+   "mouth_fa": "از /ɛ/ شروع کن و در یک هجا به سمت /i/ بلغز.",
+   "l1_en": "Persian /e/ is a single short vowel. English /eɪ/ is a diphthong and needs the glide.",
+   "l1_fa": "/e/ فارسی تک‌واکه است؛ /eɪ/ انگلیسی دوتایی است و باید بلغزد.",
+   "examples": [
+    {
+     "word": "say",
+     "ipa": "/seɪ/"
+    },
+    {
+     "word": "name",
+     "ipa": "/neɪm/"
+    },
+    {
+     "word": "day",
+     "ipa": "/deɪ/"
+    }
+   ]
+  },
+  {
+   "id": "eh",
+   "ipa": "/ɛ/",
+   "type": "vowel",
+   "keyword": "bed",
+   "respelling": "e — short and open",
+   "level": "A1",
+   "priority": 1,
+   "mouth_en": "Open the mouth a little more than for /e/; the tongue is mid-front and the sound is short.",
+   "mouth_fa": "دهان کمی بازتر از /e/؛ زبان وسط-جلو و صدا کوتاه.",
+   "l1_en": "Persian /e/ is close, but English /ɛ/ is more open. Keep it separate from /æ/.",
+   "l1_fa": "/e/ فارسی نزدیک است؛ /ɛ/ انگلیسی بازتر است و با /æ/ قاطی نشود.",
+   "examples": [
+    {
+     "word": "bed",
+     "ipa": "/bɛd/"
+    },
+    {
+     "word": "said",
+     "ipa": "/sɛd/"
+    },
+    {
+     "word": "pen",
+     "ipa": "/pɛn/"
+    }
+   ]
+  },
+  {
+   "id": "ae",
+   "ipa": "/æ/",
+   "type": "vowel",
+   "keyword": "cat",
+   "respelling": "a — wide mouth, short",
+   "level": "A1",
+   "priority": 1,
+   "mouth_en": "Open the mouth wide, spread the lips and keep the tongue low and front.",
+   "mouth_fa": "دهان باز و پهن، لب‌ها کشیده و زبان پایین-جلو.",
+   "l1_en": "Persian /a/ sits between /æ/ and /ɑ/. In English, bad and bed must differ.",
+   "l1_fa": "/a/ فارسی بین /æ/ و /ɑ/ است؛ bad و bed باید فرق کنند.",
+   "examples": [
+    {
+     "word": "cat",
+     "ipa": "/kæt/"
+    },
+    {
+     "word": "bad",
+     "ipa": "/bæd/"
+    },
+    {
+     "word": "man",
+     "ipa": "/mæn/"
+    }
+   ]
+  },
+  {
+   "id": "aa",
+   "ipa": "/ɑ/",
+   "type": "vowel",
+   "keyword": "father",
+   "respelling": "ah — mouth open, tongue low and back",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Drop the jaw, keep the tongue low and back; the lips are unrounded.",
+   "mouth_fa": "فک پایین بیاید، زبان پایین و عقب؛ لب‌ها گرد نشوند.",
+   "l1_en": "Persian /ɑ/ transfers. Watch /ɑ/ versus /ʌ/: cop and cup are different words.",
+   "l1_fa": "/ɑ/ فارسی خوب منتقل می‌شود؛ اما /ɑ/ و /ʌ/ فرق دارند (cop/cup).",
+   "examples": [
+    {
+     "word": "father",
+     "ipa": "/ˈfɑðɚ/"
+    },
+    {
+     "word": "hot",
+     "ipa": "/hɑt/"
+    },
+    {
+     "word": "car",
+     "ipa": "/kɑr/"
+    }
+   ]
+  },
+  {
+   "id": "uh",
+   "ipa": "/ʌ/",
+   "type": "vowel",
+   "keyword": "cup",
+   "respelling": "u — short, central, relaxed",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Relaxed, slightly open mouth; the tongue is central and short.",
+   "mouth_fa": "دهان کمی باز و شل؛ زبان وسط و کوتاه.",
+   "l1_en": "Persian /a/ often replaces both /ʌ/ and /æ/. luck must not sound like lack.",
+   "l1_fa": "/a/ فارسی جای /ʌ/ و /æ/ می‌نشیند؛ luck نباید مثل lack شود.",
+   "examples": [
+    {
+     "word": "cup",
+     "ipa": "/kʌp/"
+    },
+    {
+     "word": "luck",
+     "ipa": "/lʌk/"
+    },
+    {
+     "word": "but",
+     "ipa": "/bʌt/"
+    }
+   ]
+  },
+  {
+   "id": "ow",
+   "ipa": "/oʊ/",
+   "type": "vowel",
+   "keyword": "go",
+   "respelling": "oh — a glide from o to oo",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Start with rounded lips at /o/ and glide to /ʊ/ in one syllable.",
+   "mouth_fa": "با لب گرد از /o/ شروع کن و در یک هجا به /ʊ/ بلغز.",
+   "l1_en": "Persian /o/ is short and flat. English /oʊ/ glides, and it is not the same as /ɔ/ in law.",
+   "l1_fa": "/o/ فارسی کوتاه است؛ /oʊ/ انگلیسی می‌لغزد و با /ɔ/ در law یکی نیست.",
+   "examples": [
+    {
+     "word": "go",
+     "ipa": "/ɡoʊ/"
+    },
+    {
+     "word": "coat",
+     "ipa": "/koʊt/"
+    },
+    {
+     "word": "low",
+     "ipa": "/loʊ/"
+    }
+   ]
+  },
+  {
+   "id": "uw",
+   "ipa": "/u/",
+   "type": "vowel",
+   "keyword": "food",
+   "respelling": "oo — long, tense, rounded",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Round the lips strongly and raise the back of the tongue; hold it long.",
+   "mouth_fa": "لب‌ها را گرد و زبان عقب را بالا ببر؛ صدا کشیده.",
+   "l1_en": "Persian /u/ is shorter. English /u/ is long: pool, food, June.",
+   "l1_fa": "/u/ فارسی کوتاه‌تر است؛ /u/ انگلیسی کشیده است.",
+   "examples": [
+    {
+     "word": "food",
+     "ipa": "/fud/"
+    },
+    {
+     "word": "pool",
+     "ipa": "/pul/"
+    },
+    {
+     "word": "June",
+     "ipa": "/dʒun/"
+    }
+   ]
+  },
+  {
+   "id": "uhh",
+   "ipa": "/ʊ/",
+   "type": "vowel",
+   "keyword": "book",
+   "respelling": "uu — short, relaxed, rounded",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Round the lips loosely; the tongue is high-back but relaxed and the sound is short.",
+   "mouth_fa": "لب‌ها شل و گرد؛ زبان بالا-عقب اما شل و صدا کوتاه.",
+   "l1_en": "Persian has one /u/. English separates short book /ʊ/ from long food /u/.",
+   "l1_fa": "فارسی یک /u/ دارد؛ انگلیسی book /ʊ/ و food /u/ را جدا می‌کند.",
+   "examples": [
+    {
+     "word": "book",
+     "ipa": "/bʊk/"
+    },
+    {
+     "word": "pull",
+     "ipa": "/pʊl/"
+    },
+    {
+     "word": "good",
+     "ipa": "/ɡʊd/"
+    }
+   ]
+  },
+  {
+   "id": "er",
+   "ipa": "/ɚ/",
+   "type": "vowel",
+   "keyword": "teacher",
+   "respelling": "er — the American r-colour",
+   "level": "A2",
+   "priority": 1,
+   "mouth_en": "A central, relaxed vowel with the tongue curled for /r/ at the same time. Stressed: /ɝ/ in bird.",
+   "mouth_fa": "واکه‌ای مرکزی و شل همراه با حالت /r/؛ در هجای تکیه‌دار /ɝ/ مثل bird.",
+   "l1_en": "Persian has no r-coloured vowel. Do not drop the r: teacher, water, car all keep it in American English.",
+   "l1_fa": "فارسی واکه r-دار ندارد؛ r را حذف نکن: teacher, water, car.",
+   "examples": [
+    {
+     "word": "teacher",
+     "ipa": "/ˈtitʃɚ/"
+    },
+    {
+     "word": "bird",
+     "ipa": "/bɝd/"
+    },
+    {
+     "word": "water",
+     "ipa": "/ˈwɔtɚ/"
+    }
+   ]
+  },
+  {
+   "id": "schwa",
+   "ipa": "/ə/",
+   "type": "vowel",
+   "keyword": "about",
+   "respelling": "uh — the weakest vowel",
+   "level": "B1",
+   "priority": 1,
+   "mouth_en": "Completely relaxed, short and central. It is the most common vowel in English.",
+   "mouth_fa": "کاملاً شل، کوتاه و مرکزی؛ رایج‌ترین واکه انگلیسی.",
+   "l1_en": "Persian writes every vowel clearly. English reduces unstressed vowels to /ə/: banana, problem, support.",
+   "l1_fa": "فارسی همه واکه‌ها را واضح می‌گوید؛ انگلیسی واکه بی‌تکیه را به /ə/ کم می‌کند.",
+   "examples": [
+    {
+     "word": "about",
+     "ipa": "/əˈbaʊt/"
+    },
+    {
+     "word": "banana",
+     "ipa": "/bəˈnænə/"
+    },
+    {
+     "word": "problem",
+     "ipa": "/ˈprɑbləm/"
+    }
+   ]
+  },
+  {
+   "id": "ay",
+   "ipa": "/aɪ/",
+   "type": "vowel",
+   "keyword": "my",
+   "respelling": "eye — a glide from ah to ee",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Start low and open, then glide up to /ɪ/.",
+   "mouth_fa": "از پایین و باز شروع کن و به /ɪ/ بالا بلغز.",
+   "l1_en": "Persian /aɪ/ exists in words like /ai/. Keep the second half short and high.",
+   "l1_fa": "/aɪ/ در فارسی هم هست؛ نیمه دوم کوتاه و بالا باشد.",
+   "examples": [
+    {
+     "word": "my",
+     "ipa": "/maɪ/"
+    },
+    {
+     "word": "time",
+     "ipa": "/taɪm/"
+    },
+    {
+     "word": "right",
+     "ipa": "/raɪt/"
+    }
+   ]
+  },
+  {
+   "id": "aw",
+   "ipa": "/aʊ/",
+   "type": "vowel",
+   "keyword": "now",
+   "respelling": "ow — a glide from ah to oo",
+   "level": "A1",
+   "priority": 2,
+   "mouth_en": "Start open and central, then round the lips and glide to /ʊ/.",
+   "mouth_fa": "باز و مرکزی شروع کن، لب‌ها را گرد کن و به /ʊ/ بلغز.",
+   "l1_en": "Persian /ow/ is close, but English /aʊ/ starts more open: now, house, about.",
+   "l1_fa": "/ow/ فارسی نزدیک است؛ /aʊ/ بازتر شروع می‌شود.",
+   "examples": [
+    {
+     "word": "now",
+     "ipa": "/naʊ/"
+    },
+    {
+     "word": "house",
+     "ipa": "/haʊs/"
+    },
+    {
+     "word": "about",
+     "ipa": "/əˈbaʊt/"
+    }
+   ]
+  },
+  {
+   "id": "oy",
+   "ipa": "/ɔɪ/",
+   "type": "vowel",
+   "keyword": "boy",
+   "respelling": "oy — a glide from aw to ee",
+   "level": "A2",
+   "priority": 3,
+   "mouth_en": "Start rounded at /ɔ/ and glide to /ɪ/ in one syllable.",
+   "mouth_fa": "با لب گرد از /ɔ/ شروع و به /ɪ/ بلغز.",
+   "l1_en": "Persian /oy/ is close. Keep the glide; do not flatten it to /o/.",
+   "l1_fa": "/oy/ فارسی نزدیک است؛ بلغزد و به /o/ تخت نشود.",
+   "examples": [
+    {
+     "word": "boy",
+     "ipa": "/bɔɪ/"
+    },
+    {
+     "word": "voice",
+     "ipa": "/vɔɪs/"
+    },
+    {
+     "word": "choice",
+     "ipa": "/tʃɔɪs/"
+    }
+   ]
+  },
+  {
+   "id": "ao",
+   "ipa": "/ɔ/",
+   "type": "vowel",
+   "keyword": "law",
+   "respelling": "aw — rounded, long, jaw open",
+   "level": "A2",
+   "priority": 2,
+   "mouth_en": "Round the lips, drop the jaw and keep the tongue low-back.",
+   "mouth_fa": "لب گرد، فک پایین و زبان پایین-عقب.",
+   "l1_en": "Many American speakers merge /ɔ/ and /ɑ/ (cot-caught). Either is fine; keep the vowel long and rounded here.",
+   "l1_fa": "بعضی آمریکایی‌ها /ɔ/ و /ɑ/ را یکی می‌کنند؛ هر دو پذیرفته است.",
+   "examples": [
+    {
+     "word": "law",
+     "ipa": "/lɔ/"
+    },
+    {
+     "word": "saw",
+     "ipa": "/sɔ/"
+    },
+    {
+     "word": "talk",
+     "ipa": "/tɔk/"
+    }
+   ]
+  }
+ ],
+ "contrasts": [
+  {
+   "id": "th_s",
+   "a": "th",
+   "b": "s",
+   "level": "preA1",
+   "title": {
+    "en": "think vs sink",
+    "fa": "think در برابر sink"
+   },
+   "why": {
+    "en": "/θ/ keeps the tongue visible between the teeth; /s/ keeps it behind the teeth. Replacing /θ/ with /s/ changes the word.",
+    "fa": "/θ/ زبان بین دندان‌هاست و /s/ پشت دندان‌ها؛ جایگزینی معنی را عوض می‌کند."
+   },
+   "pairs": [
+    {
+     "a": "think",
+     "b": "sink",
+     "ia": "/θɪŋk/",
+     "ib": "/sɪŋk/"
+    },
+    {
+     "a": "thick",
+     "b": "sick",
+     "ia": "/θɪk/",
+     "ib": "/sɪk/"
+    },
+    {
+     "a": "path",
+     "b": "pass",
+     "ia": "/pæθ/",
+     "ib": "/pæs/"
+    },
+    {
+     "a": "math",
+     "b": "mass",
+     "ia": "/mæθ/",
+     "ib": "/mæs/"
+    },
+    {
+     "a": "mouth",
+     "b": "mouse",
+     "ia": "/maʊθ/",
+     "ib": "/maʊs/"
+    },
+    {
+     "a": "thin",
+     "b": "sin",
+     "ia": "/θɪn/",
+     "ib": "/sɪn/"
+    }
+   ],
+   "sentences": [
+    "I think it is the third one.",
+    "Pass the salt, please.",
+    "She has a thin voice."
+   ]
+  },
+  {
+   "id": "th_t",
+   "a": "th",
+   "b": "t",
+   "level": "A1",
+   "title": {
+    "en": "thin vs tin",
+    "fa": "thin در برابر tin"
+   },
+   "why": {
+    "en": "/t/ stops the air at the ridge; /θ/ lets it hiss between the teeth. Persian speakers often use /t/ for th.",
+    "fa": "/t/ هوا را پشت لثه می‌بندد؛ /θ/ بین دندان‌ها سوت می‌زند."
+   },
+   "pairs": [
+    {
+     "a": "thin",
+     "b": "tin",
+     "ia": "/θɪn/",
+     "ib": "/tɪn/"
+    },
+    {
+     "a": "thought",
+     "b": "taught",
+     "ia": "/θɔt/",
+     "ib": "/tɔt/"
+    },
+    {
+     "a": "three",
+     "b": "tree",
+     "ia": "/θri/",
+     "ib": "/tri/"
+    },
+    {
+     "a": "bath",
+     "b": "bat",
+     "ia": "/bæθ/",
+     "ib": "/bæt/"
+    },
+    {
+     "a": "thank",
+     "b": "tank",
+     "ia": "/θæŋk/",
+     "ib": "/tæŋk/"
+    },
+    {
+     "a": "thick",
+     "b": "tick",
+     "ia": "/θɪk/",
+     "ib": "/tɪk/"
+    }
+   ],
+   "sentences": [
+    "Three trees grow by the path.",
+    "I thought you taught there.",
+    "Thank you for the ticket."
+   ]
+  },
+  {
+   "id": "dh_d",
+   "a": "dh",
+   "b": "d",
+   "level": "A1",
+   "title": {
+    "en": "they vs day",
+    "fa": "they در برابر day"
+   },
+   "why": {
+    "en": "/ð/ keeps voicing and friction between the teeth; /d/ stops the air at the ridge.",
+    "fa": "/ð/ با لرزش بین دندان‌ها؛ /d/ با بستن هوا در لثه."
+   },
+   "pairs": [
+    {
+     "a": "they",
+     "b": "day",
+     "ia": "/ðeɪ/",
+     "ib": "/deɪ/"
+    },
+    {
+     "a": "then",
+     "b": "den",
+     "ia": "/ðɛn/",
+     "ib": "/dɛn/"
+    },
+    {
+     "a": "there",
+     "b": "dare",
+     "ia": "/ðɛr/",
+     "ib": "/dɛr/"
+    },
+    {
+     "a": "breathe",
+     "b": "breed",
+     "ia": "/brið/",
+     "ib": "/brid/"
+    },
+    {
+     "a": "soothe",
+     "b": "sued",
+     "ia": "/suð/",
+     "ib": "/sud/"
+    },
+    {
+     "a": "loathe",
+     "b": "load",
+     "ia": "/loʊð/",
+     "ib": "/loʊd/"
+    }
+   ],
+   "sentences": [
+    "They said the weather was better.",
+    "Breathe in, then breathe out.",
+    "There is another one over there."
+   ]
+  },
+  {
+   "id": "w_v",
+   "a": "w",
+   "b": "v",
+   "level": "preA1",
+   "title": {
+    "en": "west vs vest",
+    "fa": "west در برابر vest"
+   },
+   "why": {
+    "en": "/w/ is lips only; /v/ needs the top teeth on the bottom lip. Persian speakers often use /v/ for both.",
+    "fa": "/w/ فقط با لب است؛ /v/ دندان بالا روی لب پایین می‌خواهد."
+   },
+   "pairs": [
+    {
+     "a": "west",
+     "b": "vest",
+     "ia": "/wɛst/",
+     "ib": "/vɛst/"
+    },
+    {
+     "a": "wine",
+     "b": "vine",
+     "ia": "/waɪn/",
+     "ib": "/vaɪn/"
+    },
+    {
+     "a": "worse",
+     "b": "verse",
+     "ia": "/wɝs/",
+     "ib": "/vɝs/"
+    },
+    {
+     "a": "wet",
+     "b": "vet",
+     "ia": "/wɛt/",
+     "ib": "/vɛt/"
+    },
+    {
+     "a": "went",
+     "b": "vent",
+     "ia": "/wɛnt/",
+     "ib": "/vɛnt/"
+    },
+    {
+     "a": "whale",
+     "b": "veil",
+     "ia": "/weɪl/",
+     "ib": "/veɪl/"
+    }
+   ],
+   "sentences": [
+    "We went west in a white van.",
+    "The vet was very kind.",
+    "Wine is not vinegar."
+   ]
+  },
+  {
+   "id": "r_l",
+   "a": "r",
+   "b": "l",
+   "level": "A1",
+   "title": {
+    "en": "right vs light",
+    "fa": "right در برابر light"
+   },
+   "why": {
+    "en": "/r/ never touches the mouth; /l/ touches the ridge. Both exist in Persian, but the English /r/ is not a tap.",
+    "fa": "/r/ هیچ‌جا را لمس نمی‌کند؛ /l/ لثه را لمس می‌کند."
+   },
+   "pairs": [
+    {
+     "a": "right",
+     "b": "light",
+     "ia": "/raɪt/",
+     "ib": "/laɪt/"
+    },
+    {
+     "a": "red",
+     "b": "led",
+     "ia": "/rɛd/",
+     "ib": "/lɛd/"
+    },
+    {
+     "a": "road",
+     "b": "load",
+     "ia": "/roʊd/",
+     "ib": "/loʊd/"
+    },
+    {
+     "a": "rice",
+     "b": "lice",
+     "ia": "/raɪs/",
+     "ib": "/laɪs/"
+    },
+    {
+     "a": "grass",
+     "b": "glass",
+     "ia": "/ɡræs/",
+     "ib": "/ɡlæs/"
+    },
+    {
+     "a": "fry",
+     "b": "fly",
+     "ia": "/fraɪ/",
+     "ib": "/flaɪ/"
+    }
+   ],
+   "sentences": [
+    "Turn right at the light.",
+    "The red light means stop.",
+    "We had rice and salad."
+   ]
+  },
+  {
+   "id": "ae_eh",
+   "a": "ae",
+   "b": "eh",
+   "level": "A1",
+   "title": {
+    "en": "bad vs bed",
+    "fa": "bad در برابر bed"
+   },
+   "why": {
+    "en": "/æ/ is wide and low; /ɛ/ is a little closer and shorter. Persian /a/ and /e/ can blur here.",
+    "fa": "/æ/ پهن و پایین؛ /ɛ/ کمی بالاتر و کوتاه‌تر."
+   },
+   "pairs": [
+    {
+     "a": "bad",
+     "b": "bed",
+     "ia": "/bæd/",
+     "ib": "/bɛd/"
+    },
+    {
+     "a": "man",
+     "b": "men",
+     "ia": "/mæn/",
+     "ib": "/mɛn/"
+    },
+    {
+     "a": "sat",
+     "b": "set",
+     "ia": "/sæt/",
+     "ib": "/sɛt/"
+    },
+    {
+     "a": "pan",
+     "b": "pen",
+     "ia": "/pæn/",
+     "ib": "/pɛn/"
+    },
+    {
+     "a": "sad",
+     "b": "said",
+     "ia": "/sæd/",
+     "ib": "/sɛd/"
+    },
+    {
+     "a": "lad",
+     "b": "led",
+     "ia": "/læd/",
+     "ib": "/lɛd/"
+    }
+   ],
+   "sentences": [
+    "The man sat on the bed.",
+    "That was a bad day.",
+    "She said the pan was clean."
+   ]
+  },
+  {
+   "id": "i_ih",
+   "a": "iy",
+   "b": "ih",
+   "level": "A2",
+   "title": {
+    "en": "sheep vs ship",
+    "fa": "sheep در برابر ship"
+   },
+   "why": {
+    "en": "/i/ is long and tense; /ɪ/ is short and relaxed. This single difference carries many word pairs.",
+    "fa": "/i/ کشیده و پرتنش؛ /ɪ/ کوتاه و شل؛ همین تفاوت معنی عوض می‌کند."
+   },
+   "pairs": [
+    {
+     "a": "sheep",
+     "b": "ship",
+     "ia": "/ʃip/",
+     "ib": "/ʃɪp/"
+    },
+    {
+     "a": "feel",
+     "b": "fill",
+     "ia": "/fil/",
+     "ib": "/fɪl/"
+    },
+    {
+     "a": "seat",
+     "b": "sit",
+     "ia": "/sit/",
+     "ib": "/sɪt/"
+    },
+    {
+     "a": "leave",
+     "b": "live",
+     "ia": "/liv/",
+     "ib": "/lɪv/"
+    },
+    {
+     "a": "beat",
+     "b": "bit",
+     "ia": "/bit/",
+     "ib": "/bɪt/"
+    },
+    {
+     "a": "cheap",
+     "b": "chip",
+     "ia": "/tʃip/",
+     "ib": "/tʃɪp/"
+    }
+   ],
+   "sentences": [
+    "The sheep is on the ship.",
+    "Please sit in that seat.",
+    "I feel a bit tired."
+   ]
+  },
+  {
+   "id": "u_uh",
+   "a": "uw",
+   "b": "uhh",
+   "level": "A2",
+   "title": {
+    "en": "pool vs pull",
+    "fa": "pool در برابر pull"
+   },
+   "why": {
+    "en": "/u/ is long and tense; /ʊ/ is short and relaxed. Persian has only one /u/, so this pair needs deliberate length.",
+    "fa": "/u/ کشیده و پرتنش؛ /ʊ/ کوتاه و شل؛ فارسی فقط یک /u/ دارد."
+   },
+   "pairs": [
+    {
+     "a": "pool",
+     "b": "pull",
+     "ia": "/pul/",
+     "ib": "/pʊl/"
+    },
+    {
+     "a": "fool",
+     "b": "full",
+     "ia": "/ful/",
+     "ib": "/fʊl/"
+    },
+    {
+     "a": "Luke",
+     "b": "look",
+     "ia": "/luk/",
+     "ib": "/lʊk/"
+    },
+    {
+     "a": "cooed",
+     "b": "could",
+     "ia": "/kud/",
+     "ib": "/kʊd/"
+    },
+    {
+     "a": "wooed",
+     "b": "wood",
+     "ia": "/wud/",
+     "ib": "/wʊd/"
+    },
+    {
+     "a": "suit",
+     "b": "soot",
+     "ia": "/sut/",
+     "ib": "/sʊt/"
+    }
+   ],
+   "sentences": [
+    "The pool was full.",
+    "Pull the blue door.",
+    "Look at Luke's new suit."
+   ]
+  },
+  {
+   "id": "ah_uh",
+   "a": "aa",
+   "b": "uh",
+   "level": "A2",
+   "title": {
+    "en": "cop vs cup",
+    "fa": "cop در برابر cup"
+   },
+   "why": {
+    "en": "/ɑ/ is long, low and back; /ʌ/ is short and central. Both can sound like Persian /a/.",
+    "fa": "/ɑ/ کشیده، پایین و عقب؛ /ʌ/ کوتاه و مرکزی؛ هر دو شبیه /a/ فارسی."
+   },
+   "pairs": [
+    {
+     "a": "cop",
+     "b": "cup",
+     "ia": "/kɑp/",
+     "ib": "/kʌp/"
+    },
+    {
+     "a": "lock",
+     "b": "luck",
+     "ia": "/lɑk/",
+     "ib": "/lʌk/"
+    },
+    {
+     "a": "hot",
+     "b": "hut",
+     "ia": "/hɑt/",
+     "ib": "/hʌt/"
+    },
+    {
+     "a": "gone",
+     "b": "gun",
+     "ia": "/ɡɔn/",
+     "ib": "/ɡʌn/"
+    },
+    {
+     "a": "rob",
+     "b": "rub",
+     "ia": "/rɑb/",
+     "ib": "/rʌb/"
+    },
+    {
+     "a": "not",
+     "b": "nut",
+     "ia": "/nɑt/",
+     "ib": "/nʌt/"
+    }
+   ],
+   "sentences": [
+    "The cop drank from the cup.",
+    "It is not a nut.",
+    "We had good luck with the lock."
+   ]
+  },
+  {
+   "id": "ow_aw",
+   "a": "ow",
+   "b": "ao",
+   "level": "A2",
+   "title": {
+    "en": "low vs law",
+    "fa": "low در برابر law"
+   },
+   "why": {
+    "en": "/oʊ/ glides and ends rounded; /ɔ/ stays open and long. Persian /o/ is closer to the first half of /oʊ/.",
+    "fa": "/oʊ/ می‌لغزد؛ /ɔ/ باز و کشیده می‌ماند."
+   },
+   "pairs": [
+    {
+     "a": "low",
+     "b": "law",
+     "ia": "/loʊ/",
+     "ib": "/lɔ/"
+    },
+    {
+     "a": "coat",
+     "b": "caught",
+     "ia": "/koʊt/",
+     "ib": "/kɔt/"
+    },
+    {
+     "a": "bowl",
+     "b": "ball",
+     "ia": "/boʊl/",
+     "ib": "/bɔl/"
+    },
+    {
+     "a": "sole",
+     "b": "saw",
+     "ia": "/soʊl/",
+     "ib": "/sɔ/"
+    },
+    {
+     "a": "coal",
+     "b": "call",
+     "ia": "/koʊl/",
+     "ib": "/kɔl/"
+    },
+    {
+     "a": "mode",
+     "b": "mawed",
+     "ia": "/moʊd/",
+     "ib": "/mɔd/"
+    }
+   ],
+   "sentences": [
+    "The law is low on the list.",
+    "Call me when you catch the ball.",
+    "I saw a bowl on the sole."
+   ]
+  },
+  {
+   "id": "sh_ch",
+   "a": "sh",
+   "b": "ch",
+   "level": "A2",
+   "title": {
+    "en": "ship vs chip",
+    "fa": "ship در برابر chip"
+   },
+   "why": {
+    "en": "/ʃ/ is a continuous hiss; /tʃ/ starts with a stop. Persian چ is close to /tʃ/, so /ʃ/ must stay quiet and long.",
+    "fa": "/ʃ/ سوت پیوسته است؛ /tʃ/ با بستن شروع می‌شود."
+   },
+   "pairs": [
+    {
+     "a": "ship",
+     "b": "chip",
+     "ia": "/ʃɪp/",
+     "ib": "/tʃɪp/"
+    },
+    {
+     "a": "share",
+     "b": "chair",
+     "ia": "/ʃɛr/",
+     "ib": "/tʃɛr/"
+    },
+    {
+     "a": "wash",
+     "b": "watch",
+     "ia": "/wɔʃ/",
+     "ib": "/wɑtʃ/"
+    },
+    {
+     "a": "shop",
+     "b": "chop",
+     "ia": "/ʃɑp/",
+     "ib": "/tʃɑp/"
+    },
+    {
+     "a": "sheep",
+     "b": "cheap",
+     "ia": "/ʃip/",
+     "ib": "/tʃip/"
+    },
+    {
+     "a": "shoe",
+     "b": "chew",
+     "ia": "/ʃu/",
+     "ib": "/tʃu/"
+    }
+   ],
+   "sentences": [
+    "She bought a cheap chip.",
+    "Wash the watch, please.",
+    "The ship is in the shop."
+   ]
+  },
+  {
+   "id": "dzh_ch",
+   "a": "j",
+   "b": "ch",
+   "level": "A2",
+   "title": {
+    "en": "joke vs choke",
+    "fa": "joke در برابر choke"
+   },
+   "why": {
+    "en": "/dʒ/ is the voiced partner of /tʃ/. Persian ج is close; keep the voice at the end of words.",
+    "fa": "/dʒ/ جفت واک‌دار /tʃ/ است؛ در پایان کلمه واک‌دار بماند."
+   },
+   "pairs": [
+    {
+     "a": "joke",
+     "b": "choke",
+     "ia": "/dʒoʊk/",
+     "ib": "/tʃoʊk/"
+    },
+    {
+     "a": "jane",
+     "b": "chain",
+     "ia": "/dʒeɪn/",
+     "ib": "/tʃeɪn/"
+    },
+    {
+     "a": "jeer",
+     "b": "cheer",
+     "ia": "/dʒɪr/",
+     "ib": "/tʃɪr/"
+    },
+    {
+     "a": "gin",
+     "b": "chin",
+     "ia": "/dʒɪn/",
+     "ib": "/tʃɪn/"
+    },
+    {
+     "a": "junk",
+     "b": "chunk",
+     "ia": "/dʒʌŋk/",
+     "ib": "/tʃʌŋk/"
+    },
+    {
+     "a": "jeep",
+     "b": "cheap",
+     "ia": "/dʒip/",
+     "ib": "/tʃip/"
+    }
+   ],
+   "sentences": [
+    "Jane told a joke.",
+    "Cheer for the cheap jeep.",
+    "My chin and my gin are not the same."
+   ]
+  },
+  {
+   "id": "ng_n",
+   "a": "ng",
+   "b": "n",
+   "level": "A2",
+   "title": {
+    "en": "sing vs sin",
+    "fa": "sing در برابر sin"
+   },
+   "why": {
+    "en": "/ŋ/ is made at the back of the mouth with air through the nose; /n/ is made at the ridge. Persian نگ adds a /ɡ/, English does not.",
+    "fa": "/ŋ/ پشت دهان و از بینی؛ /n/ در لثه؛ نگ فارسی /ɡ/ اضافه می‌کند."
+   },
+   "pairs": [
+    {
+     "a": "sing",
+     "b": "sin",
+     "ia": "/sɪŋ/",
+     "ib": "/sɪn/"
+    },
+    {
+     "a": "thing",
+     "b": "thin",
+     "ia": "/θɪŋ/",
+     "ib": "/θɪn/"
+    },
+    {
+     "a": "wing",
+     "b": "win",
+     "ia": "/wɪŋ/",
+     "ib": "/wɪn/"
+    },
+    {
+     "a": "rang",
+     "b": "ran",
+     "ia": "/ræŋ/",
+     "ib": "/ræn/"
+    },
+    {
+     "a": "sung",
+     "b": "sun",
+     "ia": "/sʌŋ/",
+     "ib": "/sʌn/"
+    },
+    {
+     "a": "king",
+     "b": "kin",
+     "ia": "/kɪŋ/",
+     "ib": "/kɪn/"
+    }
+   ],
+   "sentences": [
+    "The king can sing.",
+    "That thing is thin.",
+    "We ran when the bell rang."
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "l01",
+   "level": "preA1",
+   "phase": 1,
+   "minutes": 10,
+   "title": {
+    "en": "Voice on, voice off",
+    "fa": "صدا روشن، صدا خاموش"
+   },
+   "goal": "Today you will feel voicing and the puff of air in /p/ and /t/.",
+   "sounds": [
+    "p",
+    "t"
+   ],
+   "contrast": [],
+   "notice": {
+    "en": "English consonants come in pairs. /p t k/ are voiceless: no buzz, plus a puff. /b d g/ are voiced: your throat buzzes. Persian has the same pairs, but English keeps the voice at the end of a word. Put two fingers on your throat: it should buzz through 'bad', not stop at 'ba-'.",
+    "fa": "صامت‌ها جفت‌اند: /p t k/ بی‌واک با دم هوا، /b d g/ واک‌دار با لرزش گلو. در پایان کلمه صدای واک‌دار را نگه دار."
+   },
+   "perceive": [
+    {
+     "audio": "pen",
+     "q": "Which word did you hear?",
+     "options": [
+      "pen",
+      "Ben"
+     ],
+     "answer": 0,
+     "why": "/p/ is voiceless and has a puff; /b/ is voiced."
+    },
+    {
+     "audio": "bad",
+     "q": "Which word did you hear?",
+     "options": [
+      "bat",
+      "bad"
+     ],
+     "answer": 1,
+     "why": "The final /d/ keeps its voice in English."
+    },
+    {
+     "q": "Which word ends with a voiced sound?",
+     "options": [
+      "back",
+      "bag"
+     ],
+     "answer": 1,
+     "why": "bag ends in /ɡ/, which buzzes; back ends in /k/."
+    },
+    {
+     "audio": "ten",
+     "q": "Which word did you hear?",
+     "options": [
+      "ten",
+      "den"
+     ],
+     "answer": 0,
+     "why": "/t/ is voiceless; /d/ is its voiced partner."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "p — b (hand on throat: no buzz, then buzz)",
+      "t — d",
+      "k — g"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "pen",
+      "Ben",
+      "ten",
+      "den",
+      "cap",
+      "gap"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a big pen",
+      "a bad day",
+      "a good book"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "Ben has a big bag.",
+      "Take the black bag.",
+      "Kate got a good grade."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Tap the first beat in PENcil and TAble, then say the whole word without adding a beat.",
+    "items": [
+     "PENcil",
+     "TAble",
+     "DOCtor"
+    ]
+   },
+   "use": {
+    "en": "Introduce two people using at least three words with /p/, /b/, /t/ or /d/.",
+    "prompt": "Say: This is Ben. He has a big bag."
+   },
+   "selfCheck": [
+    "I can feel my throat buzz on /b/ and stay quiet on /p/.",
+    "I keep the final /d/ in bad.",
+    "I can hear the puff of air in pen."
+   ],
+   "homework": "Record six words (pen, Ben, ten, den, cap, gap) and compare the pairs."
+  },
+  {
+   "id": "l02",
+   "level": "A1",
+   "phase": 1,
+   "minutes": 12,
+   "title": {
+    "en": "The beat of a word",
+    "fa": "ضرب‌آهنگ واژه"
+   },
+   "goal": "Today you will hear and place word stress, and see how it changes meaning.",
+   "sounds": [],
+   "contrast": [],
+   "notice": {
+    "en": "Every English word with more than one syllable has one strong beat. The other syllables are weaker, and their vowels often become /ə/. Stress can change the word itself: PREsent (noun) and preSENT (verb). Persian stress is often predictable; English stress is part of the word and must be learned with it.",
+    "fa": "هر واژه چند هجایی یک ضرب قوی دارد؛ هجای ضعیف اغلب /ə/ می‌شود. تکیه می‌تواند معنی را عوض کند: PREsent / preSENT."
+   },
+   "perceive": [
+    {
+     "audio": "record",
+     "q": "You heard the noun 'record'. Where is the stress?",
+     "options": [
+      "REC-ord",
+      "re-CORD"
+     ],
+     "answer": 0,
+     "why": "Noun /ˈrɛkɚd/; verb /rɪˈkɔrd/."
+    },
+    {
+     "audio": "banana",
+     "q": "Which syllable is strongest?",
+     "options": [
+      "BA-na-na",
+      "ba-NA-na",
+      "ba-na-NA"
+     ],
+     "answer": 1,
+     "why": "banana is /bəˈnænə/: the middle syllable carries the beat."
+    },
+    {
+     "q": "Which is the usual stress for 'photograph'?",
+     "options": [
+      "PHO-to-graph",
+      "pho-TO-graph"
+     ],
+     "answer": 0,
+     "why": "PHOtograph, but phoTOgraphy moves the beat."
+    },
+    {
+     "q": "A weak syllable usually has which vowel?",
+     "options": [
+      "/ə/",
+      "/i/",
+      "/æ/"
+     ],
+     "answer": 0,
+     "why": "Unstressed vowels reduce to /ə/, the most common English vowel."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Listen and tap",
+     "items": [
+      "TAble",
+      "aBOUT",
+      "comPUter",
+      "BEAUtiful"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "PREsent (noun)",
+      "preSENT (verb)",
+      "REcord (noun)",
+      "reCORD (verb)"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a PREsent for you",
+      "to preSENT an idea",
+      "a REcord player"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "I bought a PREsent.",
+      "They will preSENT the plan.",
+      "She set a new REcord."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Mark the strong syllable, then say the sentence with one clear beat per content word.",
+    "items": [
+     "I NEED a NEW comPUter.",
+     "The DOCtor is BUSy."
+    ]
+   },
+   "use": {
+    "en": "Say one sentence about your day and tap the strong beat on the table.",
+    "prompt": "I WENT to the OFfice and HAD a LONG MEETing."
+   },
+   "selfCheck": [
+    "I can hear which syllable is strongest.",
+    "I can reduce a weak vowel to /ə/.",
+    "I can use stress to separate PREsent and preSENT."
+   ],
+   "homework": "Choose five long words you use at work and mark their stress."
+  },
+  {
+   "id": "l03",
+   "level": "A1",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Think, don't sink",
+    "fa": "think بگو، نه sink"
+   },
+   "goal": "Today you will hear and say /θ/ against /s/ in words and sentences.",
+   "sounds": [
+    "th",
+    "s"
+   ],
+   "contrast": "th_s",
+   "notice": {
+    "en": "/θ/ is the only English sound with the tongue between the teeth. /s/ keeps the tongue behind the teeth. Say both in a mirror: the tongue must be visible for th. Persian has no /θ/, so the first job is to stop the tongue hiding.",
+    "fa": "/θ/ تنها صدای انگلیسی است که زبان بین دندان‌هاست؛ /s/ زبان پشت دندان‌ها. در آینه ببین زبان برای th دیده شود."
+   },
+   "perceive": [
+    {
+     "audio": "think",
+     "q": "Which word did you hear?",
+     "options": [
+      "think",
+      "sink"
+     ],
+     "answer": 0,
+     "why": "The hiss between the teeth is /θ/."
+    },
+    {
+     "audio": "sink",
+     "q": "Which word did you hear?",
+     "options": [
+      "think",
+      "sink"
+     ],
+     "answer": 1,
+     "why": "/s/ is made behind the teeth, with no tongue visible."
+    },
+    {
+     "q": "Which word ends with /θ/?",
+     "options": [
+      "pass",
+      "path"
+     ],
+     "answer": 1,
+     "why": "path /pæθ/; pass /pæs/."
+    },
+    {
+     "q": "Which word begins with /s/?",
+     "options": [
+      "thin",
+      "sin"
+     ],
+     "answer": 1,
+     "why": "sin starts with /s/; thin starts with /θ/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "θ — hold the tongue and blow",
+      "s — keep the tongue inside",
+      "θ — s — θ — s"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "think",
+      "sink",
+      "thick",
+      "sick",
+      "path",
+      "pass"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "I think so",
+      "a thick book",
+      "pass the path"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "I think it is the third one.",
+      "Pass the salt, please.",
+      "She has a thin voice."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep the /θ/ in the middle and at the end of a phrase, not only at the start.",
+    "items": [
+     "something",
+     "birthday",
+     "both things"
+    ]
+   },
+   "use": {
+    "en": "Ask for three things politely, using think, three and both.",
+    "prompt": "I think I need three of both, please."
+   },
+   "selfCheck": [
+    "I can see my tongue in the mirror for /θ/.",
+    "I hear the difference between think and sink.",
+    "I keep /θ/ at the end of bath."
+   ],
+   "homework": "Read the six word pairs aloud and record them."
+  },
+  {
+   "id": "l04",
+   "level": "A1",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Three trees",
+    "fa": "three و tree"
+   },
+   "goal": "Today you will stop replacing /θ/ with /t/ at the start of a word.",
+   "sounds": [
+    "th",
+    "t"
+   ],
+   "contrast": "th_t",
+   "notice": {
+    "en": "Persian speakers often use /t/ for th, so three becomes tree. /t/ stops the air at the ridge; /θ/ lets it escape between the teeth. The trick is the tongue: for /θ/ it must come forward, not press the ridge.",
+    "fa": "جای /θ/ اغلب /t/ گفته می‌شود و three مثل tree می‌شود. برای /θ/ زبان باید جلو بیاید، نه روی لثه."
+   },
+   "perceive": [
+    {
+     "audio": "three",
+     "q": "Which word did you hear?",
+     "options": [
+      "three",
+      "tree"
+     ],
+     "answer": 0,
+     "why": "/θr/ starts with the tongue between the teeth."
+    },
+    {
+     "audio": "tree",
+     "q": "Which word did you hear?",
+     "options": [
+      "three",
+      "tree"
+     ],
+     "answer": 1,
+     "why": "/t/ stops at the ridge; no tongue between the teeth."
+    },
+    {
+     "q": "Which word begins with /θ/?",
+     "options": [
+      "thank",
+      "tank"
+     ],
+     "answer": 0,
+     "why": "thank /θæŋk/; tank /tæŋk/."
+    },
+    {
+     "q": "Which word has /t/?",
+     "options": [
+      "thought",
+      "taught"
+     ],
+     "answer": 1,
+     "why": "taught /tɔt/ starts with /t/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "θ — t (slowly, in a mirror)",
+      "three — tree",
+      "thin — tin"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "three",
+      "tree",
+      "thin",
+      "tin",
+      "thank",
+      "tank"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "three trees",
+      "a thin tin",
+      "thank the team"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "Three trees grow by the path.",
+      "I thought you taught there.",
+      "Thank you for the ticket."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep the tongue forward through the whole /θr/ cluster, then release into the vowel.",
+    "items": [
+     "three",
+     "through",
+     "threw"
+    ]
+   },
+   "use": {
+    "en": "Say what you are thankful for in one sentence with three th-words.",
+    "prompt": "I am thankful for three things."
+   },
+   "selfCheck": [
+    "I can say three without turning it into tree.",
+    "I can feel the difference between /θ/ and /t/.",
+    "I can keep /θ/ in thank and thought."
+   ],
+   "homework": "Record three/tree, thin/tin and thank/tank, then listen back."
+  },
+  {
+   "id": "l05",
+   "level": "A1",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "This, not dis",
+    "fa": "this نه dis"
+   },
+   "goal": "Today you will hear and say /ð/ against /d/ inside real sentences.",
+   "sounds": [
+    "dh",
+    "d"
+   ],
+   "contrast": "dh_d",
+   "notice": {
+    "en": "/ð/ is the voiced th: tongue between the teeth, throat buzzing. /d/ stops the air at the ridge and releases it. Persian has no /ð/, so this usually becomes /d/. The mirror test works here too: for this, the tongue must show.",
+    "fa": "/ð/ همان th واک‌دار است: زبان بین دندان‌ها و گلو می‌لرزد؛ /d/ هوا را در لثه می‌بندد."
+   },
+   "perceive": [
+    {
+     "audio": "they",
+     "q": "Which word did you hear?",
+     "options": [
+      "they",
+      "day"
+     ],
+     "answer": 0,
+     "why": "/ð/ keeps the tongue between the teeth."
+    },
+    {
+     "audio": "day",
+     "q": "Which word did you hear?",
+     "options": [
+      "they",
+      "day"
+     ],
+     "answer": 1,
+     "why": "/d/ touches the ridge and releases."
+    },
+    {
+     "q": "Which word has /ð/?",
+     "options": [
+      "there",
+      "dare"
+     ],
+     "answer": 0,
+     "why": "there /ðɛr/; dare /dɛr/."
+    },
+    {
+     "q": "Which word ends with /ð/?",
+     "options": [
+      "breathe",
+      "breed"
+     ],
+     "answer": 0,
+     "why": "breathe /brið/ has the voiced th at the end."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "ð — d",
+      "this — dis (nonsense)",
+      "those — dose"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "they",
+      "day",
+      "then",
+      "den",
+      "breathe",
+      "breed"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "this day",
+      "those days",
+      "then and there"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "They said the weather was better.",
+      "Breathe in, then breathe out.",
+      "There is another one over there."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep /ð/ voiced in the middle of a sentence, where it is weakest.",
+    "items": [
+     "Is this the one?",
+     "Neither of them."
+    ]
+   },
+   "use": {
+    "en": "Point to three things near you and name them with this/these.",
+    "prompt": "This is my phone, these are my keys, that is the door."
+   },
+   "selfCheck": [
+    "I can feel my tongue between my teeth for /ð/.",
+    "I hear they and day differently.",
+    "I keep the voice in breathe."
+   ],
+   "homework": "Record they/day, then/den and breathe/breed; check the tongue in a mirror."
+  },
+  {
+   "id": "l06",
+   "level": "preA1",
+   "phase": 2,
+   "minutes": 12,
+   "title": {
+    "en": "West or vest?",
+    "fa": "west یا vest؟"
+   },
+   "goal": "Today you will separate /w/ from /v/, the pair Persian speakers merge most.",
+   "sounds": [
+    "w",
+    "v"
+   ],
+   "contrast": "w_v",
+   "notice": {
+    "en": "/w/ uses both lips and no teeth. /v/ puts the top teeth on the bottom lip. Persian has no /w/, so west becomes vest. Watch your teeth in a mirror: if they touch the lip, it is /v/.",
+    "fa": "/w/ با دو لب و بی‌دندان؛ /v/ با دندان بالا روی لب پایین. اگر دندان لب را لمس کند، /v/ است."
+   },
+   "perceive": [
+    {
+     "audio": "west",
+     "q": "Which word did you hear?",
+     "options": [
+      "west",
+      "vest"
+     ],
+     "answer": 0,
+     "why": "/w/ is lips only; no teeth."
+    },
+    {
+     "audio": "vest",
+     "q": "Which word did you hear?",
+     "options": [
+      "west",
+      "vest"
+     ],
+     "answer": 1,
+     "why": "/v/ needs the teeth on the lip."
+    },
+    {
+     "q": "Which word starts with /v/?",
+     "options": [
+      "wine",
+      "vine"
+     ],
+     "answer": 1,
+     "why": "vine /vaɪn/; wine /waɪn/."
+    },
+    {
+     "q": "Which word starts with /w/?",
+     "options": [
+      "wet",
+      "vet"
+     ],
+     "answer": 0,
+     "why": "wet /wɛt/ begins with rounded lips."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "w — v (mirror: teeth off, then on)",
+      "woo — view",
+      "we — vee"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "west",
+      "vest",
+      "wine",
+      "vine",
+      "wet",
+      "vet"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a wet vest",
+      "white wine",
+      "very wet weather"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "We went west in a white van.",
+      "The vet was very kind.",
+      "Wine is not vinegar."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Round the lips before /w/ so the teeth cannot touch.",
+    "items": [
+     "we would",
+     "what a view",
+     "very warm water"
+    ]
+   },
+   "use": {
+    "en": "Describe the weather with two /w/ words and one /v/ word.",
+    "prompt": "It is warm and wet, but the view is very nice."
+   },
+   "selfCheck": [
+    "I can keep my teeth off my lip for /w/.",
+    "I hear west and vest differently.",
+    "I can say very with the teeth on the lip."
+   ],
+   "homework": "Say ten /w/ words and ten /v/ words in a mirror."
+  },
+  {
+   "id": "l07",
+   "level": "A1",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Right, not light",
+    "fa": "right نه light"
+   },
+   "goal": "Today you will hear and say /r/ against /l/ in words and sentences.",
+   "sounds": [
+    "r",
+    "l"
+   ],
+   "contrast": "r_l",
+   "notice": {
+    "en": "/r/ never touches the mouth: curl the tongue tip back and keep it free. /l/ touches the ridge behind the top teeth. Persian ر is a quick tap; English /r/ is a smooth glide. In American English the r is strong at the end too: car, teacher.",
+    "fa": "/r/ هیچ‌جا را لمس نمی‌کند؛ /l/ لثه را لمس می‌کند. r آمریکایی در پایان کلمه هم قوی است."
+   },
+   "perceive": [
+    {
+     "audio": "right",
+     "q": "Which word did you hear?",
+     "options": [
+      "right",
+      "light"
+     ],
+     "answer": 0,
+     "why": "/r/ has no contact; /l/ touches the ridge."
+    },
+    {
+     "audio": "light",
+     "q": "Which word did you hear?",
+     "options": [
+      "right",
+      "light"
+     ],
+     "answer": 1,
+     "why": "/l/ starts with the tongue on the ridge."
+    },
+    {
+     "q": "Which word starts with /r/?",
+     "options": [
+      "red",
+      "led"
+     ],
+     "answer": 0,
+     "why": "red /rɛd/; led /lɛd/."
+    },
+    {
+     "q": "Which word ends with /l/?",
+     "options": [
+      "car",
+      "call"
+     ],
+     "answer": 1,
+     "why": "call ends in dark /l/; car ends in /r/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "r — l (tongue free, then touching)",
+      "ra — la",
+      "ar — al"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "right",
+      "light",
+      "red",
+      "led",
+      "road",
+      "load"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "turn right",
+      "a red light",
+      "load the road"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "Turn right at the light.",
+      "The red light means stop.",
+      "We had rice and salad."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep the tongue still and free for /r/; do not tap it like Persian ر.",
+    "items": [
+     "around",
+     "really",
+     "another road"
+    ]
+   },
+   "use": {
+    "en": "Give two directions using right, left and road.",
+    "prompt": "Go right at the light, then left on the road."
+   },
+   "selfCheck": [
+    "I can feel my tongue touching the ridge for /l/.",
+    "I hear right and light differently.",
+    "I keep the r at the end of car."
+   ],
+   "homework": "Record right/light, red/led and road/load; listen for the tongue tap."
+  },
+  {
+   "id": "l08",
+   "level": "A1",
+   "phase": 2,
+   "minutes": 12,
+   "title": {
+    "en": "Bad or bed?",
+    "fa": "bad یا bed؟"
+   },
+   "goal": "Today you will hear and say /æ/ against /ɛ/.",
+   "sounds": [
+    "ae",
+    "eh"
+   ],
+   "contrast": "ae_eh",
+   "notice": {
+    "en": "/æ/ is wide and low; /ɛ/ is a little closer and shorter. Persian /a/ and /e/ can blur in this area. Open the jaw more for bad than for bed, and spread the lips slightly for /æ/.",
+    "fa": "/æ/ پهن و پایین؛ /ɛ/ کمی بالاتر و کوتاه‌تر. برای bad فک را بیشتر باز کن."
+   },
+   "perceive": [
+    {
+     "audio": "bad",
+     "q": "Which word did you hear?",
+     "options": [
+      "bad",
+      "bed"
+     ],
+     "answer": 0,
+     "why": "/æ/ is wider and lower."
+    },
+    {
+     "audio": "bed",
+     "q": "Which word did you hear?",
+     "options": [
+      "bad",
+      "bed"
+     ],
+     "answer": 1,
+     "why": "/ɛ/ is closer and shorter."
+    },
+    {
+     "q": "Which word has /æ/?",
+     "options": [
+      "men",
+      "man"
+     ],
+     "answer": 1,
+     "why": "man /mæn/; men /mɛn/."
+    },
+    {
+     "q": "Which word has /ɛ/?",
+     "options": [
+      "sat",
+      "set"
+     ],
+     "answer": 1,
+     "why": "set /sɛt/ has /ɛ/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "æ — ɛ (jaw wide, then less)",
+      "ba — be",
+      "sa — se"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "bad",
+      "bed",
+      "man",
+      "men",
+      "sat",
+      "set"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a bad bed",
+      "that man",
+      "said and sad"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "The man sat on the bed.",
+      "That was a bad day.",
+      "She said the pan was clean."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep /æ/ wide even in fast speech; do not reduce it to /ɛ/.",
+    "items": [
+     "a black bag",
+     "that matters",
+     "Thanks a lot."
+    ]
+   },
+   "use": {
+    "en": "Describe a bad day and a good day in two short sentences.",
+    "prompt": "I had a bad day, but the bed was comfortable."
+   },
+   "selfCheck": [
+    "I open my jaw wider for /æ/ than /ɛ/.",
+    "I hear bad and bed differently.",
+    "I can say man and men clearly."
+   ],
+   "homework": "Record bad/bed, man/men, sat/set and compare the jaw."
+  },
+  {
+   "id": "l09",
+   "level": "A2",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Sheep or ship?",
+    "fa": "sheep یا ship؟"
+   },
+   "goal": "Today you will hear and say the long /i/ against the short /ɪ/.",
+   "sounds": [
+    "iy",
+    "ih"
+   ],
+   "contrast": "i_ih",
+   "notice": {
+    "en": "/i/ is long and tense with spread lips. /ɪ/ is short and relaxed, with the tongue a little lower and back. Persian has one /i/, so sheep and ship can sound the same. Length and tension are the whole difference.",
+    "fa": "/i/ کشیده و پرتنش؛ /ɪ/ کوتاه و شل. فارسی یک /i/ دارد و sheep/ship یکی می‌شود."
+   },
+   "perceive": [
+    {
+     "audio": "sheep",
+     "q": "Which word did you hear?",
+     "options": [
+      "sheep",
+      "ship"
+     ],
+     "answer": 0,
+     "why": "The long tense vowel is /i/."
+    },
+    {
+     "audio": "ship",
+     "q": "Which word did you hear?",
+     "options": [
+      "sheep",
+      "ship"
+     ],
+     "answer": 1,
+     "why": "The short relaxed vowel is /ɪ/."
+    },
+    {
+     "q": "Which word has /i/?",
+     "options": [
+      "sit",
+      "seat"
+     ],
+     "answer": 1,
+     "why": "seat /sit/; sit /sɪt/."
+    },
+    {
+     "q": "Which word has /ɪ/?",
+     "options": [
+      "leave",
+      "live"
+     ],
+     "answer": 1,
+     "why": "live /lɪv/; leave /liv/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "i — ɪ (hold, then cut short)",
+      "see — sit",
+      "feel — fill"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "sheep",
+      "ship",
+      "seat",
+      "sit",
+      "leave",
+      "live"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a cheap ship",
+      "sit in the seat",
+      "feel the fill"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "The sheep is on the ship.",
+      "Please sit in that seat.",
+      "I feel a bit tired."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep the long /i/ long at the end of a phrase; do not shorten it to /ɪ/.",
+    "items": [
+     "I agree with me.",
+     "Three green trees."
+    ]
+   },
+   "use": {
+    "en": "Compare two things you own with cheap/chip-style words.",
+    "prompt": "This seat is cheap, but that chip is cheaper."
+   },
+   "selfCheck": [
+    "I can hold /i/ longer than /ɪ/.",
+    "I hear sheep and ship differently.",
+    "I can say seat and sit clearly."
+   ],
+   "homework": "Record sheep/ship, seat/sit and leave/live; measure the length by ear."
+  },
+  {
+   "id": "l10",
+   "level": "A2",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Pool or pull?",
+    "fa": "pool یا pull؟"
+   },
+   "goal": "Today you will hear and say the long /u/ against the short /ʊ/.",
+   "sounds": [
+    "uw",
+    "uhh"
+   ],
+   "contrast": "u_uh",
+   "notice": {
+    "en": "/u/ is long and tense with strongly rounded lips. /ʊ/ is short and relaxed. Persian has one /u/, so the two English vowels merge. Keep the lips rounded for both, but hold /u/.",
+    "fa": "/u/ کشیده و پرتنش با لب گرد؛ /ʊ/ کوتاه و شل. فارسی یک /u/ دارد."
+   },
+   "perceive": [
+    {
+     "audio": "pool",
+     "q": "Which word did you hear?",
+     "options": [
+      "pool",
+      "pull"
+     ],
+     "answer": 0,
+     "why": "The long /u/ is held longer."
+    },
+    {
+     "audio": "pull",
+     "q": "Which word did you hear?",
+     "options": [
+      "pool",
+      "pull"
+     ],
+     "answer": 1,
+     "why": "The short /ʊ/ is relaxed."
+    },
+    {
+     "q": "Which word has /u/?",
+     "options": [
+      "full",
+      "fool"
+     ],
+     "answer": 1,
+     "why": "fool /ful/; full /fʊl/."
+    },
+    {
+     "q": "Which word has /ʊ/?",
+     "options": [
+      "Luke",
+      "look"
+     ],
+     "answer": 1,
+     "why": "look /lʊk/; Luke /luk/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "u — ʊ (hold, then short)",
+      "pool — pull",
+      "food — foot"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "pool",
+      "pull",
+      "fool",
+      "full",
+      "Luke",
+      "look"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a full pool",
+      "look at Luke",
+      "pull the food"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "The pool was full.",
+      "Pull the blue door.",
+      "Look at Luke's new suit."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep /u/ long in the middle of a sentence, not only at the end.",
+    "items": [
+     "a new school",
+     "two blue shoes"
+    ]
+   },
+   "use": {
+    "en": "Describe your lunch with food, full and good.",
+    "prompt": "The food was good and I am full."
+   },
+   "selfCheck": [
+    "I hold /u/ longer than /ʊ/.",
+    "I hear pool and pull differently.",
+    "I can say full and fool clearly."
+   ],
+   "homework": "Record pool/pull, fool/full and Luke/look."
+  },
+  {
+   "id": "l11",
+   "level": "A2",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Low or law?",
+    "fa": "low یا law؟"
+   },
+   "goal": "Today you will hear and say the gliding /oʊ/ against the open /ɔ/.",
+   "sounds": [
+    "ow",
+    "ao"
+   ],
+   "contrast": "ow_aw",
+   "notice": {
+    "en": "/oʊ/ moves: it starts rounded and glides to /ʊ/. /ɔ/ stays open, long and rounded. Persian /o/ is short and flat, closer to the first half of /oʊ/. Do not flatten /oʊ/ into /o/.",
+    "fa": "/oʊ/ می‌لغزد؛ /ɔ/ باز و کشیده می‌ماند. /o/ فارسی تخت است و به /oʊ/ نزدیک."
+   },
+   "perceive": [
+    {
+     "audio": "low",
+     "q": "Which word did you hear?",
+     "options": [
+      "low",
+      "law"
+     ],
+     "answer": 0,
+     "why": "/oʊ/ glides upward at the end."
+    },
+    {
+     "audio": "law",
+     "q": "Which word did you hear?",
+     "options": [
+      "low",
+      "law"
+     ],
+     "answer": 1,
+     "why": "/ɔ/ stays open and long."
+    },
+    {
+     "q": "Which word has /oʊ/?",
+     "options": [
+      "call",
+      "coal"
+     ],
+     "answer": 1,
+     "why": "coal /koʊl/; call /kɔl/."
+    },
+    {
+     "q": "Which word has /ɔ/?",
+     "options": [
+      "bowl",
+      "ball"
+     ],
+     "answer": 1,
+     "why": "ball /bɔl/; bowl /boʊl/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "oʊ — ɔ (glide, then hold open)",
+      "low — law",
+      "coat — caught"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "low",
+      "law",
+      "coat",
+      "caught",
+      "bowl",
+      "ball"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a low wall",
+      "the ball I caught",
+      "call the coal"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "The law is low on the list.",
+      "Call me when you catch the ball.",
+      "I saw a bowl on the sole."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Give /oʊ/ its glide even in a fast list.",
+    "items": [
+     "go, so, no",
+     "I don't know."
+    ]
+   },
+   "use": {
+    "en": "Talk about a rule at work using law, call and know.",
+    "prompt": "I know the law, so I will call you."
+   },
+   "selfCheck": [
+    "I can hear the glide in /oʊ/.",
+    "I keep /ɔ/ open and long.",
+    "I can say low and law differently."
+   ],
+   "homework": "Record low/law, coat/caught and bowl/ball."
+  },
+  {
+   "id": "l12",
+   "level": "A2",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Ship or chip?",
+    "fa": "ship یا chip؟"
+   },
+   "goal": "Today you will hear and say /ʃ/ against /tʃ/.",
+   "sounds": [
+    "sh",
+    "ch"
+   ],
+   "contrast": "sh_ch",
+   "notice": {
+    "en": "/ʃ/ is a continuous quiet hiss. /tʃ/ starts with a stop, then releases into the hiss. Persian چ is close to /tʃ/, so /ʃ/ must stay long and quiet. Put your hand in front of your mouth: /tʃ/ gives one puff, /ʃ/ gives a steady stream.",
+    "fa": "/ʃ/ سوت پیوسته و آرام؛ /tʃ/ با بستن و سپس رهاسازی. چ فارسی نزدیک /tʃ/ است."
+   },
+   "perceive": [
+    {
+     "audio": "ship",
+     "q": "Which word did you hear?",
+     "options": [
+      "ship",
+      "chip"
+     ],
+     "answer": 0,
+     "why": "/ʃ/ has no stop at the start."
+    },
+    {
+     "audio": "chip",
+     "q": "Which word did you hear?",
+     "options": [
+      "ship",
+      "chip"
+     ],
+     "answer": 1,
+     "why": "/tʃ/ begins with a stop and a puff."
+    },
+    {
+     "q": "Which word has /ʃ/?",
+     "options": [
+      "chair",
+      "share"
+     ],
+     "answer": 1,
+     "why": "share /ʃɛr/; chair /tʃɛr/."
+    },
+    {
+     "q": "Which word has /tʃ/?",
+     "options": [
+      "wash",
+      "watch"
+     ],
+     "answer": 1,
+     "why": "watch /wɑtʃ/ ends in /tʃ/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "ʃ — tʃ (steady, then one puff)",
+      "ship — chip",
+      "she — chee"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "ship",
+      "chip",
+      "share",
+      "chair",
+      "wash",
+      "watch"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a cheap ship",
+      "share a chair",
+      "wash the watch"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "She bought a cheap chip.",
+      "Wash the watch, please.",
+      "The ship is in the shop."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep /ʃ/ long in the middle of a word; keep /tʃ/ short with one puff.",
+    "items": [
+     "ocean",
+     "question",
+     "special"
+    ]
+   },
+   "use": {
+    "en": "Offer someone a seat and something to eat using share, chair and chips.",
+    "prompt": "Share this chair and have some chips."
+   },
+   "selfCheck": [
+    "I can feel the stop in /tʃ/.",
+    "I hear ship and chip differently.",
+    "I can keep /ʃ/ quiet and long."
+   ],
+   "homework": "Record ship/chip, share/chair and wash/watch."
+  },
+  {
+   "id": "l13",
+   "level": "A2",
+   "phase": 2,
+   "minutes": 15,
+   "title": {
+    "en": "Sing, not sing-g",
+    "fa": "sing نه sing-g"
+   },
+   "goal": "Today you will hear and say /ŋ/ without adding a hard /ɡ/.",
+   "sounds": [
+    "ng",
+    "n"
+   ],
+   "contrast": "ng_n",
+   "notice": {
+    "en": "/ŋ/ is made with the back of the tongue on the soft palate and air through the nose. Persian نگ adds a /ɡ/ after it; English sing ends with /ŋ/ alone. Try to hum the end of the word and keep the tongue back.",
+    "fa": "/ŋ/ با پشت زبان و هوای بینی ساخته می‌شود؛ نگ فارسی /ɡ/ اضافه می‌کند، انگلیسی نه."
+   },
+   "perceive": [
+    {
+     "audio": "sing",
+     "q": "Which word did you hear?",
+     "options": [
+      "sing",
+      "sin"
+     ],
+     "answer": 0,
+     "why": "/ŋ/ is nasal and made at the back."
+    },
+    {
+     "audio": "sin",
+     "q": "Which word did you hear?",
+     "options": [
+      "sing",
+      "sin"
+     ],
+     "answer": 1,
+     "why": "/n/ is made at the ridge."
+    },
+    {
+     "q": "Which word ends with /ŋ/?",
+     "options": [
+      "thin",
+      "thing"
+     ],
+     "answer": 1,
+     "why": "thing /θɪŋ/; thin /θɪn/."
+    },
+    {
+     "q": "Which word ends with /n/?",
+     "options": [
+      "wing",
+      "win"
+     ],
+     "answer": 1,
+     "why": "win ends in /n/, wing in /ŋ/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Isolation",
+     "items": [
+      "ŋ — nnn (hum, keep the tongue back)",
+      "sing — sin",
+      "wing — win"
+     ]
+    },
+    {
+     "stage": "Words",
+     "items": [
+      "sing",
+      "sin",
+      "thing",
+      "thin",
+      "wing",
+      "win"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "sing a song",
+      "that thin thing",
+      "win a wing"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "The king can sing.",
+      "That thing is thin.",
+      "We ran when the bell rang."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Keep the tongue back and the /ɡ/ off at the end of the word.",
+    "items": [
+     "going",
+     "singing",
+     "something"
+    ]
+   },
+   "use": {
+    "en": "Describe what you are doing with three -ing words and no extra g.",
+    "prompt": "I am going walking and singing something."
+   },
+   "selfCheck": [
+    "I can hum /ŋ/ without a /ɡ/.",
+    "I hear sing and sin differently.",
+    "I can say thing without thing-g."
+   ],
+   "homework": "Record sing/sin, thing/thin and wing/win."
+  },
+  {
+   "id": "l14",
+   "level": "B1",
+   "phase": 3,
+   "minutes": 20,
+   "title": {
+    "en": "The weak beat",
+    "fa": "ضرب ضعیف"
+   },
+   "goal": "Today you will stress the right word in a sentence and reduce the rest to /ə/.",
+   "sounds": [
+    "schwa"
+   ],
+   "contrast": [],
+   "notice": {
+    "en": "English rhythm is stress-timed: content words (nouns, verbs, adjectives) are strong; function words (a, the, to, of, and, can) are weak and reduce. The weak vowel is /ə/. Persian gives every syllable a clearer vowel, which makes English sound choppy and hard to follow.",
+    "fa": "انگلیسی تکیه‌زمان است: واژه‌های محتوایی قوی و واژه‌های دستوری ضعیف و با /ə/ گفته می‌شوند."
+   },
+   "perceive": [
+    {
+     "audio": "I can go",
+     "q": "Which words carry the beat?",
+     "options": [
+      "I — can — go",
+      "can — GO",
+      "I — GO"
+     ],
+     "answer": 2,
+     "why": "Content words carry the beat; can reduces to /kən/."
+    },
+    {
+     "q": "Which vowel is the weak form of 'to'?",
+     "options": [
+      "/tu/",
+      "/tə/",
+      "/toʊ/"
+     ],
+     "answer": 1,
+     "why": "Unstressed to is /tə/: I want to go."
+    },
+    {
+     "q": "Which sentence sounds most natural?",
+     "options": [
+      "I WANT to GO to the SHOP.",
+      "I want to go to the shop. (every word equal)",
+      "I want TO go TO the shop."
+     ],
+     "answer": 0,
+     "why": "Content words are strong; the rest is weak."
+    },
+    {
+     "q": "In 'a cup of tea', which syllable reduces?",
+     "options": [
+      "cup",
+      "of",
+      "tea"
+     ],
+     "answer": 1,
+     "why": "of reduces to /əv/ or /ə/."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Mark the beat",
+     "items": [
+      "I WANT to GO to the SHOP.",
+      "She CAN SWIM but I CAN'T."
+     ]
+    },
+    {
+     "stage": "Weak forms",
+     "items": [
+      "to → /tə/",
+      "of → /əv/",
+      "and → /ən/",
+      "can → /kən/"
+     ]
+    },
+    {
+     "stage": "Phrases",
+     "items": [
+      "a cup of tea",
+      "I want to go",
+      "bread and butter"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "I want to go to the shop.",
+      "A cup of tea and a piece of cake.",
+      "She can swim but I can't."
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Tap only the strong beats; let the weak words shrink between them.",
+    "items": [
+     "I NEED a CUP of TEA.",
+     "We WENT to the PARK and SAT down."
+    ]
+   },
+   "use": {
+    "en": "Say what you did today in one sentence with only the content words strong.",
+    "prompt": "I went to work and had a long meeting."
+   },
+   "selfCheck": [
+    "I can hear which words are strong.",
+    "I can reduce to to /tə/.",
+    "I can say a whole sentence without stressing every word."
+   ],
+   "homework": "Shadow one minute of a podcast and mark every weak form."
+  },
+  {
+   "id": "l15",
+   "level": "B2",
+   "phase": 3,
+   "minutes": 20,
+   "title": {
+    "en": "Melody: statements and questions",
+    "fa": "آهنگ جمله"
+   },
+   "goal": "Today you will use falling and rising pitch to signal meaning.",
+   "sounds": [],
+   "contrast": [],
+   "notice": {
+    "en": "English uses pitch movement at the end of a thought. Statements usually fall: I live in Tehran. Yes/no questions usually rise: Are you ready? Wh-questions usually fall: Where do you live? Lists rise on each item and fall on the last. Persian uses similar movements, but the final fall is often stronger in English.",
+    "fa": "جمله خبری معمولاً افت دارد؛ پرسش بله/خیر بالا می‌رود؛ پرسش wh- افت دارد؛ فهرست تاitem آخر بالا و آخر افت."
+   },
+   "perceive": [
+    {
+     "q": "Which ending fits 'Are you coming?'",
+     "options": [
+      "fall ↘",
+      "rise ↗"
+     ],
+     "answer": 1,
+     "why": "Yes/no questions usually rise."
+    },
+    {
+     "q": "Which ending fits 'Where are you going?'",
+     "options": [
+      "fall ↘",
+      "rise ↗"
+     ],
+     "answer": 0,
+     "why": "Wh-questions usually fall."
+    },
+    {
+     "q": "In 'apples, pears, and bananas', the last item usually…",
+     "options": [
+      "rises",
+      "falls"
+     ],
+     "answer": 1,
+     "why": "List items rise; the last one falls to close the list."
+    },
+    {
+     "q": "'I didn't say THAT.' The high pitch on THAT signals…",
+     "options": [
+      "a question",
+      "contrast",
+      "a list"
+     ],
+     "answer": 1,
+     "why": "Contrastive focus gets the strongest pitch movement."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Statements",
+     "items": [
+      "I live in Tehran. ↘",
+      "She works downtown. ↘",
+      "We are ready. ↘"
+     ]
+    },
+    {
+     "stage": "Yes/no",
+     "items": [
+      "Are you ready? ↗",
+      "Do you like it? ↗",
+      "Can you help me? ↗"
+     ]
+    },
+    {
+     "stage": "Wh-",
+     "items": [
+      "Where do you live? ↘",
+      "What time is it? ↘",
+      "Why did you leave? ↘"
+     ]
+    },
+    {
+     "stage": "Lists",
+     "items": [
+      "apples ↗, pears ↗, and bananas ↘",
+      "red ↗, blue ↗, and green ↘"
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Hold the final word long enough for the pitch movement to be heard.",
+    "items": [
+     "I think so. ↘",
+     "Really? ↗"
+    ]
+   },
+   "use": {
+    "en": "Ask for directions with one wh-question and one yes/no question.",
+    "prompt": "Where is the station? Is it far?"
+   },
+   "selfCheck": [
+    "I can hear a fall and a rise.",
+    "I use a rise for yes/no questions.",
+    "I close a list with a fall."
+   ],
+   "homework": "Record three questions and three statements; check the final pitch."
+  },
+  {
+   "id": "l16",
+   "level": "C1",
+   "phase": 4,
+   "minutes": 20,
+   "title": {
+    "en": "Fast speech: linking and flap T",
+    "fa": "گفتار سریع"
+   },
+   "goal": "Today you will hear and produce linking, flap T and elision at natural speed.",
+   "sounds": [
+    "t"
+   ],
+   "contrast": [],
+   "notice": {
+    "en": "In American English, a /t/ between vowels becomes a flap that sounds like a quick /d/: water, better, city. Words link across boundaries: an apple sounds like a-napple. /t/ and /d/ often disappear between consonants: next day sounds like nexday. This is normal connected speech, not careless speech.",
+    "fa": "در آمریکایی /t/ بین دو واکه فلپ می‌شود (water)؛ واژه‌ها به هم می‌چسبند و /t د/ بین صامت‌ها حذف می‌شود."
+   },
+   "perceive": [
+    {
+     "q": "In American English, 'water' is usually…",
+     "options": [
+      "/ˈwɔtɚ/ with a clear t",
+      "/ˈwɔɾɚ/ with a flap",
+      "/ˈwaɾer/"
+     ],
+     "answer": 1,
+     "why": "A /t/ between vowels becomes a flap, close to a quick d."
+    },
+    {
+     "q": "'an apple' links as…",
+     "options": [
+      "a-napple",
+      "an-apple (separate)",
+      "a-nap-ple"
+     ],
+     "answer": 0,
+     "why": "A final consonant links to the next vowel."
+    },
+    {
+     "q": "'next day' often loses…",
+     "options": [
+      "the n",
+      "the t",
+      "the d"
+     ],
+     "answer": 1,
+     "why": "/t/ between two consonants is often elided."
+    },
+    {
+     "q": "'Whaddaya doing?' is a reduction of…",
+     "options": [
+      "What do you doing?",
+      "What are you doing?",
+      "What did you do?"
+     ],
+     "answer": 1,
+     "why": "what are you → whaddaya in fast speech."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Flap T",
+     "items": [
+      "water",
+      "better",
+      "city",
+      "later"
+     ]
+    },
+    {
+     "stage": "Linking",
+     "items": [
+      "an apple",
+      "turn it off",
+      "in an hour"
+     ]
+    },
+    {
+     "stage": "Elision",
+     "items": [
+      "next day",
+      "best friend",
+      "locked door"
+     ]
+    },
+    {
+     "stage": "Sentences",
+     "items": [
+      "I need a glass of water.",
+      "Turn it off in an hour.",
+      "What are you doing next day?"
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Say the same sentence slowly, then at natural speed; keep the linking, not the gaps.",
+    "items": [
+     "Take it easy.",
+     "I will be there in an hour."
+    ]
+   },
+   "use": {
+    "en": "Leave a short voice message using two linked phrases.",
+    "prompt": "Hi, I am calling about an order. I will be there in an hour."
+   },
+   "selfCheck": [
+    "I can hear the flap in water.",
+    "I link a consonant to the next vowel.",
+    "I can say next day without a full t."
+   ],
+   "homework": "Shadow 30 seconds of an American podcast and mark every flap."
+  },
+  {
+   "id": "l17",
+   "level": "C2",
+   "phase": 5,
+   "minutes": 25,
+   "title": {
+    "en": "Hear yourself",
+    "fa": "خودت را بشنو"
+   },
+   "goal": "Today you will record, diagnose one priority error, and fix it on a retry.",
+   "sounds": [],
+   "contrast": [],
+   "notice": {
+    "en": "Automatic scores are guidance, not truth. Record 30 seconds, listen once for meaning, once for one sound, once for stress. Name one priority error, apply one mouth fix, and record again. Keep the same text so the two recordings are comparable.",
+    "fa": "نمره خودکار راهنماست نه حقیقت. ۳۰ ثانیه ضبط کن، یک خطای اولویت‌دار را نام ببر، یک اصلاح دهانی بده و دوباره ضبط کن."
+   },
+   "perceive": [
+    {
+     "q": "What is the first listening pass for?",
+     "options": [
+      "every sound",
+      "meaning and flow",
+      "grammar"
+     ],
+     "answer": 1,
+     "why": "First pass: did the message come across?"
+    },
+    {
+     "q": "How many priority errors should you fix at once?",
+     "options": [
+      "one",
+      "three",
+      "all"
+     ],
+     "answer": 0,
+     "why": "One main correction at a time keeps the task manageable."
+    },
+    {
+     "q": "A good second recording…",
+     "options": [
+      "uses a new text",
+      "uses the same text",
+      "is slower only"
+     ],
+     "answer": 1,
+     "why": "Same text makes the comparison meaningful."
+    }
+   ],
+   "produce": [
+    {
+     "stage": "Record",
+     "items": [
+      "30 seconds about your day",
+      "read the same text twice"
+     ]
+    },
+    {
+     "stage": "Listen",
+     "items": [
+      "pass 1: meaning",
+      "pass 2: one sound",
+      "pass 3: stress"
+     ]
+    },
+    {
+     "stage": "Fix",
+     "items": [
+      "name the error type",
+      "choose one mouth action",
+      "say the target word 5 times"
+     ]
+    },
+    {
+     "stage": "Retry",
+     "items": [
+      "record the same text again",
+      "compare the two recordings"
+     ]
+    }
+   ],
+   "prosody": {
+    "en": "Mark the sentence stress in the text before you record.",
+    "items": [
+     "I WANT to GET BETter at SPEAKing."
+    ]
+   },
+   "use": {
+    "en": "Describe your top priority and the fix in one sentence.",
+    "prompt": "My priority is /θ/; I will keep my tongue forward in think."
+   },
+   "selfCheck": [
+    "I can name one priority error.",
+    "I can describe the mouth fix.",
+    "I can hear the difference in my second recording."
+   ],
+   "homework": "Repeat this routine once a week and keep the recordings in one folder."
+  }
+ ],
+ "roadmap": [
+  {
+   "phase": 1,
+   "title": {
+    "en": "Foundations",
+    "fa": "پایه‌ها"
+   },
+   "goal": "How speech is made, how to read the IPA, and where the beat falls.",
+   "levels": [
+    "preA1",
+    "A1"
+   ],
+   "lessons": [
+    "l01",
+    "l02"
+   ],
+   "checkpoint": "Feel voicing and place a stress without looking at a dictionary."
+  },
+  {
+   "phase": 2,
+   "title": {
+    "en": "High-impact sounds",
+    "fa": "صداهای پرتأثیر"
+   },
+   "goal": "The consonant and vowel contrasts that change meaning most often for Persian speakers.",
+   "levels": [
+    "A1",
+    "A2"
+   ],
+   "lessons": [
+    "l03",
+    "l04",
+    "l05",
+    "l06",
+    "l07",
+    "l08",
+    "l09",
+    "l10",
+    "l11",
+    "l12",
+    "l13"
+   ],
+   "checkpoint": "Hear and say every contrast at 80% or better."
+  },
+  {
+   "phase": 3,
+   "title": {
+    "en": "Rhythm and melody",
+    "fa": "آهنگ و ریتم"
+   },
+   "goal": "Sentence stress, weak forms and intonation.",
+   "levels": [
+    "B1",
+    "B2"
+   ],
+   "lessons": [
+    "l14",
+    "l15"
+   ],
+   "checkpoint": "Mark stress and pitch on a new sentence unaided."
+  },
+  {
+   "phase": 4,
+   "title": {
+    "en": "Connected speech",
+    "fa": "گفتار پیوسته"
+   },
+   "goal": "Linking, flap T, elision and fast-speech reductions.",
+   "levels": [
+    "C1"
+   ],
+   "lessons": [
+    "l16"
+   ],
+   "checkpoint": "Understand and produce a reduced sentence at natural speed."
+  },
+  {
+   "phase": 5,
+   "title": {
+    "en": "Transfer",
+    "fa": "انتقال به گفتار"
+   },
+   "goal": "Shadowing, self-recording and diagnosing your own accent.",
+   "levels": [
+    "C2"
+   ],
+   "lessons": [
+    "l17"
+   ],
+   "checkpoint": "Record one minute, name your top error, and fix it on the retry."
+  }
+ ],
+ "resources": [
+  {
+   "name": "Seeing Speech",
+   "url": "https://seeingspeech.ac.uk/",
+   "why": "Ultrasound and MRI videos of the tongue for every IPA sound."
+  },
+  {
+   "name": "Sounds of Speech (University of Iowa)",
+   "url": "https://soundsofspeech.uiowa.edu/",
+   "why": "Animated side views of English articulation."
+  },
+  {
+   "name": "Interactive IPA chart",
+   "url": "https://www.internationalphoneticassociation.org/IPAcharts/inter_chart_2018/IPA_2018.html",
+   "why": "The official chart: click a symbol to hear it."
+  },
+  {
+   "name": "Cambridge English phonetics",
+   "url": "https://dictionary.cambridge.org/",
+   "why": "Check a word's IPA and hear both US and UK voices."
+  },
+  {
+   "name": "Forvo",
+   "url": "https://forvo.com/",
+   "why": "Hear the same word from several real speakers."
+  },
+  {
+   "name": "Praat",
+   "url": "https://www.praat.org/",
+   "why": "Free software to see pitch, formants and spectrograms of your own recording."
+  }
+ ]
+}
