@@ -257,8 +257,11 @@ def main() -> int:
     check("the chip painter went with the chips",
           "paintWordArch" not in src and "wd-chips" not in src,
           "a painter with no slots is dead code")
-    check("no panel search is attached to the removed sentence banks",
-          "attach('fpanel'" not in src,
+    # The panel does have a search now, but it filters the journey cards that
+    # are actually on screen - not the removed sentence banks.
+    check("the Sentences search filters the journey cards, not the removed banks",
+          "attach('fpanel', '.jn-entry'" in src
+          and "attach('fpanel', '.ftopic'" not in src,
           "a search box over nothing is a broken control")
     check("the Sentences heading no longer promises a CEFR ladder",
           "<h3>Everyday sentences</h3>" in src

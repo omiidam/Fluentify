@@ -20814,11 +20814,11 @@ const Pronunciation = (() => {
   function shell(title, sub) {
     const root = el('div', 'pn');
     const head = el('header', 'pn-head');
-    const k = el('p', 'pn-kicker', 'Pronunciation · General American');
-    const h = el('h4', 'pn-title', title);
-    head.append(k, h);
+    // The panel heading already says what this is, so the home view starts at
+    // the level card. Subviews keep their own title and one line of guidance.
+    if (title) head.appendChild(el('h4', 'pn-title', title));
     if (sub) head.appendChild(el('p', 'pn-sub', sub));
-    root.appendChild(head);
+    if (head.childElementCount) root.appendChild(head);
     return {root, head};
   }
   function back(label, fn) {
@@ -20871,6 +20871,10 @@ const Pronunciation = (() => {
         return;
       }
     }
+    if (typeof Panels !== 'undefined' && Panels.addSearch) {
+      Panels.addSearch('phpanel', 'Search sounds, keywords or lessons…',
+        (v) => search(v));
+    }
     paintHome();
   }
   function closed() {
@@ -20879,14 +20883,26 @@ const Pronunciation = (() => {
     lessonRun = null;
     drillRun = null;
     placeRun = null;
+    // A filter whose field is collapsed on close is a filter nobody can see.
+    // Clear both the query and the header input, so reopening starts whole.
+    chartQuery = '';
+    const box = document.querySelector('#phpanel .psearch');
+    if (box) {
+      const input = box.querySelector('input');
+      if (input) input.value = '';
+      box.classList.remove('open');
+      box.querySelector('.pstoggle')?.setAttribute('aria-expanded', 'false');
+    }
+    // Repaint the home view while the panel is hidden: reopening it must not
+    // show the filtered chart from last time with an empty, collapsed field.
+    if (data && box) paintHome();
   }
 
   function paintHome() {
     stop();
     view = 'home';
     box.innerHTML = '';
-    const {root} = shell('Pronunciation studio',
-      'Hear it, understand how it is made, say it, then use it. One focus at a time.');
+    const {root} = shell();
     const total = (data.lessons || []).length;
     const done = Object.keys(state.lessons || {}).length;
     const due = dueSounds().length;
@@ -20984,6 +21000,17 @@ const Pronunciation = (() => {
     box.appendChild(root);
   }
 
+  /* The header search (the magnifier added by Panels.addSearch) finds a sound
+     by symbol, keyword, respelling or example word. Typing from any view lands
+     on the chart, where the results can actually be seen; clearing the field
+     leaves the full chart on screen. */
+  function search(value) {
+    chartQuery = String(value || '').trim().toLowerCase();
+    if (!data) return;
+    if (chartQuery || view === 'chart') paintChart();
+    else if (view === 'home') paintHome();
+  }
+
   function paintChart() {
     stop();
     view = 'chart';
@@ -21000,13 +21027,7 @@ const Pronunciation = (() => {
       b.setAttribute('aria-pressed', band === type ? 'true' : 'false');
       tabs.appendChild(b);
     });
-    const search = el('input', 'pn-search');
-    search.type = 'search';
-    search.placeholder = 'Search a sound, keyword or word…';
-    search.setAttribute('aria-label', 'Search sounds');
-    search.value = chartQuery;
-    search.oninput = () => { chartQuery = search.value.trim().toLowerCase(); paintGrid(); };
-    tools.append(tabs, search);
+    tools.appendChild(tabs);
     root.appendChild(tools);
 
     const host = el('div', 'pn-chart-host');
@@ -21689,7 +21710,7 @@ const Pronunciation = (() => {
   }
 
   return {open, closed, home: paintHome, lesson: paintLesson, chart: paintChart,
-          profile: paintProfile, review: paintReview, drill: startDrill};
+          profile: paintProfile, review: paintReview, drill: startDrill, search};
 })();
 
 async function loadPhonetics() {
@@ -21722,6 +21743,9 @@ const Listen = (() => {
   let statusErr = false;
   let heard = new Set();
   let query = '';
+  /* Set by paintHome: the header search filters the catalog in place instead
+     of repainting the hero on every keystroke. */
+  let repaintGrid = null;
   let band = 'all';
 
   try {
@@ -21879,13 +21903,6 @@ const Listen = (() => {
     root.appendChild(head);
 
     const tools = el('div', 'lc-tools');
-    const search = el('input', 'lc-search');
-    search.type = 'search';
-    search.placeholder = 'Search topics or conversations…';
-    search.setAttribute('aria-label', 'Search topics or conversations');
-    search.value = query;
-    search.oninput = () => { query = search.value.trim().toLowerCase(); paintGrid(); };
-    tools.appendChild(search);
 
     const bands = ['all', ...[...new Set(order.map((t) => t.band).filter(Boolean))]
       .flatMap((b) => b.split('–')).sort((a, b) => a.localeCompare(b, 'en'))];
@@ -21922,6 +21939,8 @@ const Listen = (() => {
       ].join(' ').toLowerCase();
       return hay.includes(query);
     }
+
+    repaintGrid = paintGrid;
 
     function paintGrid() {
       gridHost.innerHTML = '';
@@ -22330,9 +22349,23 @@ const Listen = (() => {
     }
   }
 
+  /* The header magnifier (Panels.addSearch) writes here. A search always ends
+     on the catalog, because a conversation page has nothing to filter and the
+     learner came to the panel to find one. */
+  function search(value) {
+    query = String(value || '').trim().toLowerCase();
+    if (!map) return;
+    if (view === 'home' && repaintGrid) repaintGrid();
+    else paintHome();
+  }
+
   async function open() {
     box = document.getElementById('llevels');
     if (!box) return;
+    if (typeof Panels !== 'undefined' && Panels.addSearch) {
+      Panels.addSearch('lpanel', 'Search topics or conversations…',
+        (v) => search(v));
+    }
     if (map) {
       // Re-entering from BBC leaves its DOM in this box while the Listen view
       // is still "home"; only a real .lc tree is a painted home.
@@ -22355,6 +22388,15 @@ const Listen = (() => {
   function closed() {
     stop();
     view = 'home';
+    query = '';
+    repaintGrid = null;
+    const box = document.querySelector('#lpanel .psearch');
+    if (box) {
+      const input = box.querySelector('input');
+      if (input) input.value = '';
+      box.classList.remove('open');
+      box.querySelector('.pstoggle')?.setAttribute('aria-expanded', 'false');
+    }
     topicId = null;
     talkId = null;
     parts = null;
@@ -22362,7 +22404,8 @@ const Listen = (() => {
     if (map && box) paintHome();
   }
 
-  return {open, closed, stop, paintHome, paintTopic, paintTalk, view: () => view};
+  return {open, closed, stop, paintHome, paintTopic, paintTalk,
+          view: () => view, search};
 })();
 
 /* Closing the section, switching to another one, or the Escape key already
@@ -22887,6 +22930,12 @@ async function loadPhrases() {
   /* Work, careers and business: professions, interviews and CVs, meetings and
      presentations, negotiation, finance and the etiquette of an office. */
   box.appendChild(Journey.card('work', false));
+  /* The header magnifier filters these journey cards. Attached after the
+     cards exist, and re-attached on every open because loadPhrases rebuilds
+     the list, so the search can never hold nodes that left the document. */
+  if (typeof PanelSearch !== 'undefined') {
+    PanelSearch.attach('fpanel', '.jn-entry', 'Search sentence journeys…');
+  }
 }
 
 /* vocabulary panel — grouped, one compact pill per domain */

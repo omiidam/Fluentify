@@ -241,6 +241,12 @@ def main() -> int:
     # A drill needs a run: paintDrill reads drillRun.cid, so a card that calls
     # it directly throws before the first round renders. This shipped once.
     check("drills start a run", "paintDrill(c.id)" not in src)
+    # One header, one search. The panel heading already names the studio, and
+    # a second copy of the name plus a sentence above the level card was noise.
+    check("no repeated studio header", "Pronunciation · General American" not in src)
+    check("sounds search is the header toggle", "Panels.addSearch('phpanel'" in src)
+    check("listen search is the header toggle", "Panels.addSearch('lpanel'" in src)
+    check("say search is attached", "PanelSearch.attach('fpanel', '.jn-entry'" in src)
 
     # ---- offline bundle ----------------------------------------------
     builder = read(BUILDER)
