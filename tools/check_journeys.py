@@ -769,6 +769,53 @@ def main() -> int:
           and "Journey.card('work'" not in
           span_between(src, "async function phrases()", "/* ---- the chat ----"))
 
+    # ------------------------------------- banking, money & finance --
+    mon = by_id.get("money") or {"stages": []}
+    monStage = mon.get("stages") or []
+    monWords = [w for st in monStage for w in (st.get("words") or [])]
+    monExprs = [x for st in monStage for x in (st.get("expressions") or [])]
+    for st in monStage:
+        check_stage(st["id"], st, needs_refs=False, needs_words=True)
+    check("the money journey covers the seven subjects it was asked for",
+          [st.get("id") for st in monStage] ==
+          ["accounts", "payments", "cards", "loans", "savings", "online",
+           "statements"],
+          str([st.get("id") for st in monStage]))
+    check("every money stage is adult-only",
+          all(set(st.get("audiences") or []) == {"adults"} for st in monStage))
+    check("the money journey teaches a full glossary", len(monWords) >= 50,
+          str(len(monWords)))
+    check("every money word carries a reading, a class, a Persian and an example",
+          all(IPA.search(w.get("ipa") or "") and w.get("pos") and w.get("fa")
+              and w.get("def_en") and w.get("level")
+              and w.get("example_en") and w.get("example_fa") for w in monWords),
+          str([w.get("en") for w in monWords
+               if not IPA.search(w.get("ipa") or "")][:4]))
+    check("no money word is defined twice with a different meaning",
+          len({w.get("en") for w in monWords}) == len(monWords),
+          str([w.get("en") for w in monWords
+               if [x.get("en") for x in monWords].count(w.get("en")) > 1][:4]))
+    check("the money journey uses all four expression kinds",
+          len(monExprs) >= 40 and
+          {x.get("kind") for x in monExprs} >=
+          {"expression", "collocation", "phrasal_verb", "idiom"},
+          str(sorted({x.get("kind") for x in monExprs})))
+    check("every money expression explains itself in both languages",
+          all(x.get("meaning_en") and x.get("meaning_fa")
+              and x.get("example_en") and x.get("example_fa")
+              and x.get("register") for x in monExprs))
+    monstats = mon.get("stats") or {}
+    check("the money journey counts its own statistics",
+          monstats.get("stages") == len(monStage)
+          and monstats.get("words") == len(monWords)
+          and monstats.get("expressions") == len(monExprs), str(monstats))
+    check("the money card is offered in the adult sentence panel",
+          "Journey.card('money', false)" in src)
+    check("the kid sentence panel never offers money",
+          "Journey.card('money', true)" not in src
+          and "Journey.card('money'" not in
+          span_between(src, "async function phrases()", "/* ---- the chat ----"))
+
     check("the technology card names its own picture",
           "chip" in src[src.index("const ART = {"):src.index("function art(key, label)")])
     check("the technology stage page has its own chat prompt",
@@ -994,7 +1041,7 @@ def main() -> int:
               "social": "journey-social.jpg",
               "nature": "journey-nature.jpg",
               "health": "journey-health.jpg", "home": "journey-home.jpg",
-              "work": "journey-work.jpg"}
+              "work": "journey-work.jpg", "money": "journey-money.jpg"}
     for key, name in photos.items():
         path = brand / name
         check(f"the {key} card has its photograph", path.exists(), str(path))
@@ -1110,6 +1157,9 @@ def main() -> int:
     notes.append(f"entertainment: {len(estages)} stages, {len(ewords)} glossary "
                  f"words with IPA, {len(eexprs)} expressions and idioms "
                  f"({len(eidioms)} idioms), adult-only, photographed card")
+    notes.append(f"money: {len(monStage)} stages, {len(monWords)} glossary "
+                 f"words with IPA, {len(monExprs)} expressions and idioms, "
+                 f"adult-only, photographed card")
     notes.append(f"food: {len(fstages)} stages, {len(fwords)} glossary words "
                  f"with IPA, {len(fexprs)} expressions and idioms "
                  f"({len(fidioms)} idioms), adult-only, photographed card")

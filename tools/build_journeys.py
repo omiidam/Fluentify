@@ -293,6 +293,26 @@ JOURNEYS = [
         "uses_refs": False,
         "needs_words": True,
     },
+    {
+        "id": "money",
+        "topic": "money",
+        # Adults only: accounts, debt, interest and fraud are grown-up subject
+        # matter, so the kid experience never offers this card.
+        "title_en": "Banking, Money Management & Financial Services Journey",
+        "title_fa": "بانک، مدیریت پول و خدمات مالی: از حساب تا صورت‌حساب",
+        "icon": "💳",
+        "art": "receipt",
+        "audiences": ["adults"],
+        "blurb_en": ("Opening an account, moving money, cards and payments, "
+                     "loans and credit, saving and budgeting, online banking "
+                     "and security, and reading a statement or an invoice."),
+        "blurb_fa": ("باز کردن حساب، جابه‌جایی پول، کارت و پرداخت، وام و "
+                     "اعتبار، پس‌انداز و بودجه، بانکداری آنلاین و امنیت، و "
+                     "خواندن صورت‌حساب و فاکتور."),
+        "sources": ["tools/journeys_money.txt"],
+        "uses_refs": False,
+        "needs_words": True,
+    },
 ]
 
 

@@ -5399,6 +5399,498 @@
     }
    ],
    "id": "c024"
+  },
+  {
+   "id": "c025",
+   "topic": {
+    "en": "Depositing money",
+    "fa": "واریز پول"
+   },
+   "level": "A2",
+   "setting": {
+    "en": "A customer deposits a check, sends money to a relative and takes out some cash.",
+    "fa": "مشتری چکی واریز می‌کند، برای یکی از نزدیکانش پول می‌فرستد و کمی نقد برمی‌دارد."
+   },
+   "turns": [
+    {
+     "who": "Clerk",
+     "en": "Good morning. What can I do for you?",
+     "fa": "صبح بخیر. چه کاری برایتان انجام دهم؟"
+    },
+    {
+     "who": "Omar",
+     "en": "I'd like to deposit this check and send some money to my brother.",
+     "fa": "می‌خواهم این چک را واریز کنم و کمی پول برای برادرم بفرستم."
+    },
+    {
+     "who": "Clerk",
+     "en": "Is his account at this bank?",
+     "fa": "حسابش در همین بانک است؟"
+    },
+    {
+     "who": "Omar",
+     "en": "No, it's at another bank. How long will the transfer take?",
+     "fa": "نه، در بانک دیگری است. انتقال چقدر طول می‌کشد؟"
+    },
+    {
+     "who": "Clerk",
+     "en": "One working day, and there is a small fee for a wire transfer.",
+     "fa": "یک روز کاری، و برای انتقال بانکی کارمزد کمی هست."
+    },
+    {
+     "who": "Omar",
+     "en": "That's fine. Could I also withdraw fifty dollars in cash?",
+     "fa": "اشکالی ندارد. می‌شود پنجاه دلار هم نقد برداشت کنم؟"
+    },
+    {
+     "who": "Clerk",
+     "en": "Of course. Please count it here before you leave.",
+     "fa": "البته. لطفاً قبل از رفتن همین‌جا بشمارید."
+    },
+    {
+     "who": "Omar",
+     "en": "Thank you. I'll keep the receipt for the transfer.",
+     "fa": "ممنون. رسید انتقال را نگه می‌دارم."
+    }
+   ],
+   "key": [
+    {
+     "en": "deposit a check",
+     "fa": "چک واریز کردن"
+    },
+    {
+     "en": "a wire transfer",
+     "fa": "انتقال بانکی"
+    },
+    {
+     "en": "one working day",
+     "fa": "یک روز کاری"
+    },
+    {
+     "en": "withdraw cash",
+     "fa": "برداشت نقد"
+    }
+   ],
+   "notes": [
+    {
+     "en": "'A working day' leaves out Saturday and Sunday, so a Friday transfer may land on Monday.",
+     "fa": "«روز کاری» شنبه و یکشنبه را حساب نمی‌کند، پس انتقال جمعه ممکن است دوشنبه برسد."
+    },
+    {
+     "en": "'Send money' is neutral; 'wire' names the bank-to-bank method and warns that a fee follows.",
+     "fa": "«send money» خنثی است؛ «wire» روش بانک به بانک را می‌گوید و هشدار می‌دهد کارمزد دارد."
+    }
+   ]
+  },
+  {
+   "id": "c026",
+   "topic": {
+    "en": "A payment at the counter",
+    "fa": "پرداخت در فروشگاه"
+   },
+   "level": "A2",
+   "setting": {
+    "en": "A shopper's card is declined at the supermarket checkout.",
+    "fa": "کارت خریدار در صندوق سوپرمارکت رد می‌شود."
+   },
+   "turns": [
+    {
+     "who": "Cashier",
+     "en": "That comes to thirty-eight dollars. How would you like to pay?",
+     "fa": "می‌شود سی‌وهشت دلار. چطور پرداخت می‌کنید؟"
+    },
+    {
+     "who": "Shopper",
+     "en": "By card, please. I'll tap.",
+     "fa": "با کارت، لطفاً. ضربه می‌زنم."
+    },
+    {
+     "who": "Cashier",
+     "en": "It says declined. Would you like to try again?",
+     "fa": "می‌گوید رد شد. می‌خواهید دوباره امتحان کنید؟"
+    },
+    {
+     "who": "Shopper",
+     "en": "Yes, with the chip this time.",
+     "fa": "بله، این بار با چیپ."
+    },
+    {
+     "who": "Cashier",
+     "en": "Still declined. Do you have another card?",
+     "fa": "باز هم رد شد. کارت دیگری دارید؟"
+    },
+    {
+     "who": "Shopper",
+     "en": "I do, but I'd rather check my balance first.",
+     "fa": "دارم، اما اول ترجیح می‌دهم موجودی‌ام را چک کنم."
+    },
+    {
+     "who": "Cashier",
+     "en": "Take your time. I can hold the basket here.",
+     "fa": "راحت باشید. سبد را همین‌جا نگه می‌دارم."
+    },
+    {
+     "who": "Shopper",
+     "en": "Thanks. The app says my daily limit was reached, so I'll pay in cash.",
+     "fa": "ممنون. برنامه می‌گوید به سقف روزانه رسیده‌ام، پس نقد پرداخت می‌کنم."
+    }
+   ],
+   "key": [
+    {
+     "en": "tap to pay",
+     "fa": "ضربه زدن برای پرداخت"
+    },
+    {
+     "en": "the card was declined",
+     "fa": "کارت رد شد"
+    },
+    {
+     "en": "check my balance",
+     "fa": "موجودی‌ام را چک کردن"
+    },
+    {
+     "en": "daily limit",
+     "fa": "سقف روزانه"
+    }
+   ],
+   "notes": [
+    {
+     "en": "A decline is not always an empty account: a daily limit or a blocked card gives the same message.",
+     "fa": "رد شدن همیشه یعنی حساب خالی نیست: سقف روزانه یا مسدود بودن کارت هم همین پیام را می‌دهد."
+    },
+    {
+     "en": "'Tap' and 'swipe' name two different card readers; say which one you tried when you call the bank.",
+     "fa": "«tap» و «swipe» دو دستگاه خواندن متفاوت‌اند؛ وقتی به بانک زنگ می‌زنی بگو کدام را امتحان کردی."
+    }
+   ]
+  },
+  {
+   "id": "c027",
+   "topic": {
+    "en": "Talking to a lender",
+    "fa": "گفت‌وگو با وام‌دهنده"
+   },
+   "level": "B2",
+   "setting": {
+    "en": "A customer asks what a loan will really cost before signing.",
+    "fa": "مشتری پیش از امضا می‌پرسد وام واقعاً چقدر هزینه دارد."
+   },
+   "turns": [
+    {
+     "who": "Advisor",
+     "en": "How much would you like to borrow, and for how long?",
+     "fa": "چقدر می‌خواهید قرض بگیرید و برای چه مدت؟"
+    },
+    {
+     "who": "Customer",
+     "en": "Ten thousand over four years, for a new kitchen.",
+     "fa": "ده هزار در چهار سال، برای آشپزخانهٔ تازه."
+    },
+    {
+     "who": "Advisor",
+     "en": "The rate would be eight percent, fixed for the whole term.",
+     "fa": "نرخ هشت درصد می‌شود، برای تمام مدت ثابت."
+    },
+    {
+     "who": "Customer",
+     "en": "What is the total repayment, including fees?",
+     "fa": "کل بازپرداخت با کارمزدها چقدر می‌شود؟"
+    },
+    {
+     "who": "Advisor",
+     "en": "About twelve thousand one hundred. There is also a one-time arrangement fee.",
+     "fa": "حدود دوازده هزار و صد. یک کارمزد یک‌بارهٔ ترتیب هم هست."
+    },
+    {
+     "who": "Customer",
+     "en": "Can I pay it off early without a penalty?",
+     "fa": "می‌توانم بدون جریمه زودتر تسویه کنم؟"
+    },
+    {
+     "who": "Advisor",
+     "en": "Yes, after the first year. Before that there is a small charge.",
+     "fa": "بله، بعد از سال اول. پیش از آن کارمزد کمی هست."
+    },
+    {
+     "who": "Customer",
+     "en": "Then please send me the schedule in writing before I decide.",
+     "fa": "پس لطفاً پیش از تصمیم من برنامه را کتبی بفرستید."
+    }
+   ],
+   "key": [
+    {
+     "en": "fixed rate",
+     "fa": "نرخ ثابت"
+    },
+    {
+     "en": "total repayment",
+     "fa": "کل بازپرداخت"
+    },
+    {
+     "en": "arrangement fee",
+     "fa": "کارمزد ترتیب"
+    },
+    {
+     "en": "pay off early",
+     "fa": "زودتر تسویه کردن"
+    }
+   ],
+   "notes": [
+    {
+     "en": "The monthly payment hides the price; the total repayment and the fee are the numbers to compare.",
+     "fa": "پرداخت ماهانه قیمت را پنهان می‌کند؛ کل بازپرداخت و کارمزد اعدادی هستند که باید مقایسه شوند."
+    },
+    {
+     "en": "'Fixed' means the rate cannot rise during the term; a variable rate can.",
+     "fa": "«ثابت» یعنی نرخ در طول مدت بالا نمی‌رود؛ نرخ متغیر می‌تواند."
+    }
+   ]
+  },
+  {
+   "id": "c028",
+   "topic": {
+    "en": "Making a monthly budget",
+    "fa": "ساختن بودجهٔ ماهانه"
+   },
+   "level": "B1",
+   "setting": {
+    "en": "Two friends look at one month's spending and decide what to change.",
+    "fa": "دو دوست خرج یک ماه را بررسی می‌کنند و تصمیم می‌گیرند چه چیزی را عوض کنند."
+   },
+   "turns": [
+    {
+     "who": "Neda",
+     "en": "I wrote down everything I spent last month. It's more than I thought.",
+     "fa": "هر چیزی که ماه پیش خرج کردم نوشتم. بیشتر از آن است که فکر می‌کردم."
+    },
+    {
+     "who": "Ali",
+     "en": "What were the three biggest expenses?",
+     "fa": "سه هزینهٔ بزرگ چه بودند؟"
+    },
+    {
+     "who": "Neda",
+     "en": "Rent, food and takeaway coffee. The coffee is the easiest to cut.",
+     "fa": "اجاره، غذا و قهوهٔ بیرون. قهوه ساده‌ترین چیزی است که می‌شود کم کرد."
+    },
+    {
+     "who": "Ali",
+     "en": "How much would that save?",
+     "fa": "چقدر صرفه‌جویی می‌شود؟"
+    },
+    {
+     "who": "Neda",
+     "en": "About sixty a month if I make it at home.",
+     "fa": "اگر خانه درست کنم ماهی حدود شصت."
+    },
+    {
+     "who": "Ali",
+     "en": "Put that straight into your emergency fund. Then you won't notice it.",
+     "fa": "همان را مستقیم بریز در صندوق اضطراری. آن‌وقت متوجهش نمی‌شوی."
+    },
+    {
+     "who": "Neda",
+     "en": "Good idea. My goal is three months of expenses by June.",
+     "fa": "فکر خوبی است. هدفم تا ژوئن سه ماه هزینه است."
+    },
+    {
+     "who": "Ali",
+     "en": "That's realistic. Review the numbers again next month.",
+     "fa": "واقع‌بینانه است. ماه بعد دوباره اعداد را بررسی کن."
+    }
+   ],
+   "key": [
+    {
+     "en": "cut an expense",
+     "fa": "هزینه‌ای را کم کردن"
+    },
+    {
+     "en": "put money into savings",
+     "fa": "پول را پس‌انداز کردن"
+    },
+    {
+     "en": "emergency fund",
+     "fa": "صندوق اضطراری"
+    },
+    {
+     "en": "a realistic goal",
+     "fa": "هدف واقع‌بینانه"
+    }
+   ],
+   "notes": [
+    {
+     "en": "A budget that names three changes is easier to keep than one that names twenty.",
+     "fa": "بودجه‌ای که سه تغییر را نام می‌برد از بودجه‌ای با بیست تغییر راحت‌تر نگه داشته می‌شود."
+    },
+    {
+     "en": "'Save' is the amount you keep; 'cut' is the spending you remove to get there.",
+     "fa": "«save» مبلغی است که نگه می‌داری؛ «cut» خرجی است که حذف می‌کنی تا به آن برسی."
+    }
+   ]
+  },
+  {
+   "id": "c029",
+   "topic": {
+    "en": "A message that isn't the bank",
+    "fa": "پیامی که از بانک نیست"
+   },
+   "level": "B1",
+   "setting": {
+    "en": "A customer receives a text asking for a code and calls the bank to check.",
+    "fa": "مشتری پیامی می‌گیرد که کد می‌خواهد و برای بررسی به بانک زنگ می‌زند."
+   },
+   "turns": [
+    {
+     "who": "Agent",
+     "en": "Good afternoon. How can I help?",
+     "fa": "بعدازظهر بخیر. چطور کمک کنم؟"
+    },
+    {
+     "who": "Customer",
+     "en": "I got a text saying my account is locked and asking for the code you just sent.",
+     "fa": "پیامی گرفتم که می‌گوید حسابم قفل شده و کدی را که همین حالا فرستادید می‌خواهد."
+    },
+    {
+     "who": "Agent",
+     "en": "We never ask for that code by text or phone. Did you reply?",
+     "fa": "ما هرگز آن کد را با پیام یا تلفن نمی‌خواهیم. پاسخ دادید؟"
+    },
+    {
+     "who": "Customer",
+     "en": "No, the link looked wrong, so I stopped.",
+     "fa": "نه، لینکش درست نبود، پس متوقف شدم."
+    },
+    {
+     "who": "Agent",
+     "en": "Good. Your account is not locked. That message is phishing.",
+     "fa": "خوب است. حسابتان قفل نیست. آن پیام فیشینگ است."
+    },
+    {
+     "who": "Customer",
+     "en": "Should I change my password?",
+     "fa": "باید رمزم را عوض کنم؟"
+    },
+    {
+     "who": "Agent",
+     "en": "Yes, and turn on two-factor authentication if it is off.",
+     "fa": "بله، و اگر احراز هویت دو مرحله‌ای خاموش است روشنش کنید."
+    },
+    {
+     "who": "Customer",
+     "en": "I'll do that now. Thank you for checking with me.",
+     "fa": "همین حالا انجام می‌دهم. ممنون که با من بررسی کردید."
+    }
+   ],
+   "key": [
+    {
+     "en": "a one-time code",
+     "fa": "کد یک‌بارمصرف"
+    },
+    {
+     "en": "that message is phishing",
+     "fa": "آن پیام فیشینگ است"
+    },
+    {
+     "en": "two-factor authentication",
+     "fa": "احراز هویت دو مرحله‌ای"
+    },
+    {
+     "en": "your account is not locked",
+     "fa": "حسابت قفل نیست"
+    }
+   ],
+   "notes": [
+    {
+     "en": "A real bank never asks for a one-time code: the code exists to keep other people out.",
+     "fa": "بانک واقعی هرگز کد یک‌بارمصرف نمی‌خواهد: کد برای بیرون نگه داشتن دیگران است."
+    },
+    {
+     "en": "Do not use the number in the message; call the number on your card.",
+     "fa": "از شمارهٔ داخل پیام استفاده نکن؛ با شمارهٔ روی کارتت تماس بگیر."
+    }
+   ]
+  },
+  {
+   "id": "c030",
+   "topic": {
+    "en": "Two charges on one statement",
+    "fa": "دو هزینه در یک صورت‌حساب"
+   },
+   "level": "B2",
+   "setting": {
+    "en": "A customer disputes a duplicate charge on the monthly statement.",
+    "fa": "مشتری به یک هزینهٔ تکراری در صورت‌حساب ماهانه اعتراض می‌کند."
+   },
+   "turns": [
+    {
+     "who": "Clerk",
+     "en": "How can I help you today?",
+     "fa": "امروز چطور کمک کنم؟"
+    },
+    {
+     "who": "Customer",
+     "en": "My statement shows the same hotel charge twice on the third.",
+     "fa": "صورت‌حسابم هزینهٔ هتل را سوم ماه دو بار نشان می‌دهد."
+    },
+    {
+     "who": "Clerk",
+     "en": "One is settled and the other is still pending.",
+     "fa": "یکی تسویه شده و دیگری هنوز در انتظار است."
+    },
+    {
+     "who": "Customer",
+     "en": "So will the pending one disappear?",
+     "fa": "پس آن یکی در انتظار حذف می‌شود؟"
+    },
+    {
+     "who": "Clerk",
+     "en": "Usually within three days. If it settles, we can open a dispute.",
+     "fa": "معمولاً تا سه روز. اگر تسویه شود، می‌توانیم شکایت باز کنیم."
+    },
+    {
+     "who": "Customer",
+     "en": "What do you need from me to start a dispute?",
+     "fa": "برای شروع شکایت چه چیزی از من لازم دارید؟"
+    },
+    {
+     "who": "Clerk",
+     "en": "The statement, the date and the amount. I'll email you a form.",
+     "fa": "صورت‌حساب، تاریخ و مبلغ. فرم را ایمیل می‌کنم."
+    },
+    {
+     "who": "Customer",
+     "en": "Thanks. I'll send it back today and keep the confirmation.",
+     "fa": "ممنون. امروز برش می‌گردانم و تأییدش را نگه می‌دارم."
+    }
+   ],
+   "key": [
+    {
+     "en": "the same charge twice",
+     "fa": "همان هزینه دو بار"
+    },
+    {
+     "en": "still pending",
+     "fa": "هنوز در انتظار"
+    },
+    {
+     "en": "open a dispute",
+     "fa": "شکایت باز کردن"
+    },
+    {
+     "en": "keep the confirmation",
+     "fa": "تأیید را نگه داشتن"
+    }
+   ],
+   "notes": [
+    {
+     "en": "A pending authorization is a hold, not a payment; it can look like a duplicate until it clears.",
+     "fa": "مجوز در انتظار یک بلوکه است، نه پرداخت؛ تا پاک نشود ممکن است تکراری به نظر برسد."
+    },
+    {
+     "en": "Ask for the dispute in writing so the date and the amount are on record.",
+     "fa": "شکایت را کتبی بخواه تا تاریخ و مبلغ ثبت شود."
+    }
+   ]
   }
  ]
 }

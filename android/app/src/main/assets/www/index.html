@@ -9877,11 +9877,18 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
    #phpanel, so the shared panel shell and the Kids experience are untouched.
    One accent (--cyan) marks the thing to do next; success is --leaf and a
    wrong answer is --red, both at low strength so feedback reads calmly. */
-#phpanel #phstage { flex: 1 1 auto; min-height: 0; display: flex; }
+/* The stage is the Book shell's host (it gets .bk-host at attach time), so it
+   must be the same column every other book section is: a row here made the
+   page grow to its content (2076px inside a 393px stage on a phone) while the
+   panel clipped it, so the section looked stuck and would not scroll. The
+   .bkview inside is the scroller - the course body must not add a second one. */
+#phpanel #phstage {
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+}
 .pn {
-  width: 100%; max-width: 760px; margin-inline: auto; min-height: 0;
-  overflow-y: auto; overscroll-behavior: contain;
-  padding-bottom: 22px; color: var(--ink-2); scrollbar-width: thin;
+  width: 100%; max-width: 760px; margin-inline: auto;
+  padding-bottom: 22px; color: var(--ink-2);
 }
 .pn * { box-sizing: border-box; }
 .pn button { font: inherit; }
@@ -22930,6 +22937,10 @@ async function loadPhrases() {
   /* Work, careers and business: professions, interviews and CVs, meetings and
      presentations, negotiation, finance and the etiquette of an office. */
   box.appendChild(Journey.card('work', false));
+  /* Banking, money management and financial services: accounts and payments,
+     cards, loans and credit, saving, online security, and statements and
+     invoices. Adult-only, like the journeys above it. */
+  box.appendChild(Journey.card('money', false));
   /* The header magnifier filters these journey cards. Attached after the
      cards exist, and re-attached on every open because loadPhrases rebuilds
      the list, so the search can never hold nodes that left the document. */
@@ -32534,6 +32545,7 @@ const Journey = (() => {
     health: { en: 'Health & Well-being', fa: 'سلامت و تندرستی', sub: 'Symptoms, appointments and pharmacies, exercise and sleep, mental well-being, and describing pain.', subFa: 'نشانه‌ها، نوبت پزشک و داروخانه، ورزش و خواب، سلامت روان، و توصیف درد.', art: 'heart', photo: 'health' },
     home: { en: 'Home & Everyday Life', fa: 'خانه و زندگی روزمره', sub: 'Rooms and furniture, cleaning and repairs, renting and moving, daily routines, and the neighbours.', subFa: 'اتاق‌ها و مبلمان، تمیزکاری و تعمیرات، اجاره و اسباب‌کشی، برنامهٔ روز، و همسایه‌ها.', art: 'house', photo: 'home' },
     work: { en: 'Work, Careers & Business', fa: 'کار، حرفه و کسب‌وکار', sub: 'Professions, interviews and CVs, meetings and presentations, negotiation, business and finance, and email etiquette.', subFa: 'حرفه‌ها، مصاحبه و رزومه، جلسه و ارائه، مذاکره، کسب‌وکار و امور مالی، و آداب ایمیل.', art: 'suit', photo: 'work' },
+    money: { en: 'Banking, Money Management & Financial Services', fa: 'بانک، مدیریت پول و خدمات مالی', sub: 'Opening accounts, moving money, cards and payments, loans and credit, saving and budgeting, online security, and reading statements and invoices.', subFa: 'باز کردن حساب، جابه‌جایی پول، کارت و پرداخت، وام و اعتبار، پس‌انداز و بودجه، امنیت آنلاین، و خواندن صورت‌حساب و فاکتور.', art: 'receipt', photo: 'money' },
   };
   /* A photograph where the adult card leads with a picture of the subject.
      Empty alt: the card's own aria-label already names the journey, and a

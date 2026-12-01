@@ -520,6 +520,7 @@ BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png",
                "journey-social.jpg", "journey-nature.jpg",
                "journey-fashion.jpg",
                "journey-health.jpg", "journey-home.jpg", "journey-work.jpg",
+               "journey-money.jpg",
                # The signatory's own hand, re-inked from the scan so the
                # certificate prints the strokes, not a script font.
                "signature.png"]

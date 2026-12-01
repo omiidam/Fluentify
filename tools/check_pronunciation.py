@@ -247,6 +247,19 @@ def main() -> int:
     check("sounds search is the header toggle", "Panels.addSearch('phpanel'" in src)
     check("listen search is the header toggle", "Panels.addSearch('lpanel'" in src)
     check("say search is attached", "PanelSearch.attach('fpanel', '.jn-entry'" in src)
+    # The Book paginator turns #phstage into its host, so the stage must be the
+    # same column every other book section is. As a row it let the page grow to
+    # its content inside a shorter stage and the panel clipped it: the course
+    # looked stuck and would not scroll on a phone.
+    stage_css = src.split('#phpanel #phstage {', 1)[1].split('}', 1)[0]
+    check("sounds stage is the book shell's column",
+          'display: flex' in stage_css and 'flex-direction: column' in stage_css
+          and 'overflow: hidden' in stage_css,
+          "a row stage clips the course instead of scrolling it")
+    course_css = src.split('.pn {', 1)[1].split('}', 1)[0]
+    check("the course body carries no second scrollbar",
+          'overflow-y: auto' not in course_css and 'height: 100%' not in course_css,
+          "the page inside the stage is the only scroller")
 
     # ---- offline bundle ----------------------------------------------
     builder = read(BUILDER)

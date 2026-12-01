@@ -979,21 +979,29 @@
   },
   "banking": {
    "title": {
-    "en": "Banking & Money",
-    "fa": "بانک و پول"
+    "en": "Banking, Money Management & Financial Services",
+    "fa": "بانکداری، مدیریت پول و خدمات مالی"
    },
    "keywords": {
     "en": [
      "bank sentences",
-     "money sentences",
+     "money management",
      "banking phrases",
-     "withdraw money",
-     "payments"
+     "open an account",
+     "loans and interest",
+     "budgeting",
+     "online banking security",
+     "bank statement"
     ],
     "fa": [
      "جملات بانک",
-     "جملات پول",
-     "برداشت پول"
+     "مدیریت پول",
+     "عبارت‌های بانکی",
+     "باز کردن حساب",
+     "وام و بهره",
+     "بودجه‌بندی",
+     "امنیت بانکداری آنلاین",
+     "صورت‌حساب"
     ]
    },
    "phrases": [
@@ -1028,6 +1036,38 @@
     {
      "en": "I'd like to complain about a charge.",
      "fa": "می‌خواهم بابت یه هزینه شکایت کنم."
+    },
+    {
+     "en": "I would like to open a savings account.",
+     "fa": "می‌خواهم یک حساب پس‌انداز باز کنم."
+    },
+    {
+     "en": "Is there a monthly fee?",
+     "fa": "کارمزد ماهانه دارد؟"
+    },
+    {
+     "en": "I need to send money to this account.",
+     "fa": "باید به این حساب پول بفرستم."
+    },
+    {
+     "en": "My card was declined at the store.",
+     "fa": "کارتم در فروشگاه رد شد."
+    },
+    {
+     "en": "What is the interest rate on this loan?",
+     "fa": "نرخ بهرهٔ این وام چقدر است؟"
+    },
+    {
+     "en": "I am saving up for an emergency fund.",
+     "fa": "دارم برای صندوق اضطراری پس‌انداز می‌کنم."
+    },
+    {
+     "en": "That charge on my statement is not mine.",
+     "fa": "آن هزینه در صورت‌حساب من نیست."
+    },
+    {
+     "en": "Could you lock my card, please?",
+     "fa": "می‌شود کارتم را مسدود کنید؟"
     }
    ],
    "level": "A1"
