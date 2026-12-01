@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var web: WebView? = null
+    private val secure by lazy { SecureStore(applicationContext) }
 
     /* Callbacks handed to the STT bridge for this one recognition. */
     private var sttPartial: ((String) -> Unit)? = null
@@ -322,6 +323,7 @@ class MainActivity : AppCompatActivity() {
             addJavascriptInterface(TtsBridge(), "AndroidTTS")
             addJavascriptInterface(SttBridge(), "AndroidSTT")
             addJavascriptInterface(PrintBridge(), "AndroidPrint")
+            addJavascriptInterface(SecureBridge(), "AndroidSecure")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
@@ -484,6 +486,35 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+        }
+    }
+
+    /**
+     * The session refresh token only. The bridge refuses every other key and
+     * refuses calls when the loaded page is not the bundled application, so a
+     * navigated-away page cannot read or replace the credential. The value is
+     * encrypted by SecureStore with a Keystore key.
+     */
+    inner class SecureBridge {
+        private fun trusted(): Boolean =
+            web?.url?.startsWith(PAGE_URL) == true
+
+        @JavascriptInterface
+        fun set(name: String?, value: String?) {
+            if (!trusted() || name == null || value == null || value.length > 4096) return
+            secure.put(name, value)
+        }
+
+        @JavascriptInterface
+        fun get(name: String?): String? {
+            if (!trusted() || name == null) return null
+            return secure.get(name)
+        }
+
+        @JavascriptInterface
+        fun clear(name: String?) {
+            if (!trusted() || name == null) return
+            secure.clear(name)
         }
     }
 

@@ -15,6 +15,23 @@ from urllib.parse import parse_qs, urlparse
 
 from chatbot import ChatBot
 
+# The central service (accounts, configuration, content, releases, sync and
+# the admin panel) is a package beside this file. It is optional at runtime:
+# if its database cannot be opened the app still serves its offline content.
+try:
+    from server import api as cloud_api
+    from server import config as cloud_config
+    from server import db as cloud_db
+    from server.admin_ui import ADMIN_HTML
+    # The web process is the central service too: apply any pending schema
+    # migrations before the first request, not only when the CLI is used.
+    cloud_db.migrate()
+except Exception as _cloud_error:  # pragma: no cover - reported, not swallowed
+    cloud_api = None
+    cloud_config = None
+    ADMIN_HTML = ""
+    print(f"central service unavailable: {_cloud_error}")
+
 PORT = int(os.environ.get("FLUENTIFY_PORT", "8765"))
 # Loopback by default, because this is also the developer's preview. A deployed
 # backend sets FLUENTIFY_HOST=0.0.0.0 (behind TLS) so the phone can reach it.
@@ -73,6 +90,21 @@ def boot_part(kind: str) -> str:
                 'aria-label="Loading Fluentify"></div>')
 
 
+def cloud_client() -> str:
+    """The browser API client, read from its own source file.
+
+    Keeping it in web/cloud/cloud.js means the page and the APK inline exactly
+    the file that was reviewed, and the module can be read without scrolling
+    through the template.
+    """
+    try:
+        return (ROOT / "web" / "cloud" / "cloud.js").read_text(encoding="utf-8")
+    except OSError:
+        return "/* web/cloud/cloud.js is missing - the online layer is off */\n" \
+               "window.Cloud = {enabled:false, start(){}, cached(){return null;}," \
+               "content:{cached(){return Promise.resolve(null);}, check(){return Promise.resolve({});}}};"
+
+
 def render_page() -> str:
     """Fill the page template.
 
@@ -81,9 +113,23 @@ def render_page() -> str:
     offline APK build gets the exact same block with no special case.
     """
     cfg = json.dumps(stt_config(), ensure_ascii=False)
+    # The client learns where its API lives from the server, never from a
+    # hardcoded address scattered through the page. An empty base means the
+    # same origin, which is the web build's normal shape.
+    cloud = json.dumps({
+        "enabled": bool(cloud_api),
+        "apiBase": os.environ.get("FLUENTIFY_API_BASE", "").rstrip("/"),
+        "version": os.environ.get("FLUENTIFY_APP_VERSION", "1.0.0"),
+        "platform": "web",
+        "environment": (cloud_config.environment() if cloud_config else "development"),
+        "graceDays": (cloud_config.OFFLINE_GRACE_DAYS if cloud_config else 14),
+    }, ensure_ascii=False)
     return HTML_TEMPLATE.replace(
         "/*__STT_CONFIG__*/",
         f"window.STT_CONFIG = {cfg};").replace(
+        "/*__CLOUD_CONFIG__*/",
+        f"window.CLOUD_CONFIG = {cloud};").replace(
+        "/*__CLOUD_JS__*/", cloud_client()).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
         "/*__BOOT_CSS__*/", boot_part("stylesheet")).replace(
         "<!--__BOOT_MARKUP__-->", boot_part("markup"))
@@ -16380,31 +16426,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.4 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.4l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3.4Z"/></svg></i><span>Review</span></button>
       <button class="hbtn tint-amber" id="dtoggle" aria-expanded="false" title="Today's English — انگلیسی امروز" aria-label="Today — word, expression and conversation of the day">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/><path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2"/><path d="M7.6 13.4h3.2v3.2H7.6z"/></svg></i><span>Today</span><span class="rbadge" id="dbadge" hidden>0</span></button>
-      <button class="hbtn tint-teal" id="vtoggle" aria-expanded="false" title="Vocabulary — واژگان" aria-label="Vocabulary">
+      <button class="hbtn tint-teal" id="vtoggle" data-cloud-feature="vocabulary" aria-expanded="false" title="Vocabulary — واژگان" aria-label="Vocabulary">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3.2" width="12.4" height="13.6" rx="2.2"/><path d="M15.4 19.4h.6a2 2 0 0 0 2-2V8"/><path d="M16 20.8H5.6a2 2 0 0 1-2-2V8.4"/></svg></i><span>Vocab</span></button>
-      <button class="hbtn tint-violet" id="gtoggle" aria-expanded="false" title="Grammar — گرامر" aria-label="Grammar">
+      <button class="hbtn tint-violet" id="gtoggle" data-cloud-feature="vocabulary" aria-expanded="false" title="Grammar — گرامر" aria-label="Grammar">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 19.4V5.6a1.8 1.8 0 0 1 1.8-1.8h8.6l4.6 4.6v11a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M14.2 3.8v4.8h4.6"/><path d="M8 12.4h7M8 16.2h4.6"/></svg></i><span>Grammar</span></button>
-      <button class="hbtn tint-cyan" id="ltoggle" aria-expanded="false" title="Listening — real conversations · شنیدن" aria-label="Listening">
+      <button class="hbtn tint-cyan" id="ltoggle" data-cloud-feature="listening" aria-expanded="false" title="Listening — real conversations · شنیدن" aria-label="Listening">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 15.2v-3.4a7.6 7.6 0 0 1 15.2 0v3.4"/><rect x="2.6" y="13.8" width="4.4" height="6.6" rx="2.2"/><rect x="17" y="13.8" width="4.4" height="6.6" rx="2.2"/></svg></i><span>Listen</span></button>
-      <button class="hbtn tint-rose" id="ftoggle" aria-expanded="false" title="Sentences — جملات کاربردی" aria-label="Say — everyday sentences / جملات کاربردی">
+      <button class="hbtn tint-rose" id="ftoggle" data-cloud-feature="vocabulary" aria-expanded="false" title="Sentences — جملات کاربردی" aria-label="Say — everyday sentences / جملات کاربردی">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg></i><span>Say</span></button>
-      <button class="hbtn tint-indigo" id="phtoggle" aria-expanded="false" title="Phonetics — تلفظ و آهنگ" aria-label="Sounds — pronunciation and rhythm / تلفظ و آهنگ">
+      <button class="hbtn tint-indigo" id="phtoggle" data-cloud-feature="listening" aria-expanded="false" title="Phonetics — تلفظ و آهنگ" aria-label="Sounds — pronunciation and rhythm / تلفظ و آهنگ">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12h1.4M7.2 7.6v8.8M11.4 4.6v14.8M15.6 8.6v6.8M19.8 10.6v2.8"/></svg></i><span>Sounds</span></button>
-      <button class="hbtn tint-leaf" id="rdtoggle" aria-expanded="false" title="Reading strategies — راهبردهای خواندن" aria-label="Reading — strategies, a passage and questions">
+      <button class="hbtn tint-leaf" id="rdtoggle" data-cloud-feature="reading" aria-expanded="false" title="Reading strategies — راهبردهای خواندن" aria-label="Reading — strategies, a passage and questions">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.4 5.2 8.2 4.6 5 4.8v13.4c3.2-.2 5.4.4 7 1.6 1.6-1.2 3.8-1.8 7-1.6V4.8c-3.2-.2-5.4.4-7 1.8Z"/><path d="M12 6.6v13.2"/><path d="M8 8.6h1.6M8 11.6h1.6M14.4 8.6H16M14.4 11.6H16"/></svg></i><span>Reading</span></button>
-      <button class="hbtn tint-violet" id="stoggle" aria-expanded="false" title="Mini stories — داستان‌های کوتاه" aria-label="Mini stories — an English story, its Persian, and questions">
+      <button class="hbtn tint-violet" id="stoggle" data-cloud-feature="reading" aria-expanded="false" title="Mini stories — داستان‌های کوتاه" aria-label="Mini stories — an English story, its Persian, and questions">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 5.4a1.6 1.6 0 0 1 1.6-1.6h5.2v16.4H6.2a1.6 1.6 0 0 1-1.6-1.6Z"/><path d="M19.4 5.4a1.6 1.6 0 0 0-1.6-1.6h-5.2v16.4h5.2a1.6 1.6 0 0 0 1.6-1.6Z"/><path d="M14.8 7.4h2M14.8 10.4h2"/><path d="m8.6 7.6.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6L6.3 9.3l1.6-.2Z"/></svg></i><span>Stories</span></button>
-      <button class="hbtn tint-navy" id="btoggle" aria-expanded="false" title="Books — کتاب‌ها" aria-label="Books — lesson words from the course books">
+      <button class="hbtn tint-navy" id="btoggle" data-cloud-feature="reading" aria-expanded="false" title="Books — کتاب‌ها" aria-label="Books — lesson words from the course books">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 5.2a1.8 1.8 0 0 1 1.8-1.8h3.2A1.8 1.8 0 0 1 11.2 5.2v13.4H6.2a1.8 1.8 0 0 0-1.8 1.8Z"/><path d="M19.6 5.2a1.8 1.8 0 0 0-1.8-1.8h-3.2a1.8 1.8 0 0 0-1.8 1.8v13.4h5a1.8 1.8 0 0 1 1.8 1.8Z"/></svg></i><span>Books</span></button>
       <button class="hbtn tint-violet" id="ntoggle" aria-expanded="false" title="Analyze a sentence — تحلیل گرامری جمله" aria-label="Analyze a sentence">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.6" r="5.8"/><path d="M15.2 15.2 20 20"/><path d="M8 12.4V9.2M10.8 12.4V7.4M13.6 12.4v-3"/></svg></i><span>Analyze</span></button>
-      <button class="hbtn tint-indigo" id="lvltoggle" aria-expanded="false" title="Level check — سنجش سطح" aria-label="Level check — a monthly assessment across grammar, vocabulary, reading, listening, writing and speaking"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2"/><path d="M11 15.6V7.6"/><path d="M15.6 15.6v-3"/><path d="M20.2 15.6V4.6"/></svg></i><span>Level</span><span class="rbadge" id="lvlbadge" hidden>B1</span></button>
+      <button class="hbtn tint-indigo" id="lvltoggle" data-cloud-feature="assessments" aria-expanded="false" title="Level check — سنجش سطح" aria-label="Level check — a monthly assessment across grammar, vocabulary, reading, listening, writing and speaking"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2"/><path d="M11 15.6V7.6"/><path d="M15.6 15.6v-3"/><path d="M20.2 15.6V4.6"/></svg></i><span>Level</span><span class="rbadge" id="lvlbadge" hidden>B1</span></button>
       <button class="hbtn tint-leaf" id="pathtoggle" aria-expanded="false" hidden
               title="Learning path — مسیر یادگیری" aria-label="Learning path — seven CEFR levels, from Pre-A1 to C2">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg></i><span>Path</span><span class="rbadge" id="pathbadge" hidden></span></button>
       <button class="hbtn tint-amber" id="actoggle" aria-expanded="false" title="Account — حساب" aria-label="Account — your name, session and sign out">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></i><span>Account</span></button>
-      <button class="hbtn tint-navy" id="hqtoggle" aria-expanded="false"
+      <button class="hbtn tint-navy" id="hqtoggle" data-cloud-feature="kids_games" aria-expanded="false"
               title="Hero Quest — سفر قهرمان" aria-label="Hero Quest — the adventure game">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2 9.6 4l4.8 2.2L19.8 4v13.8L14.4 20l-4.8-2.2L4.2 20Z"/><path d="M9.6 4v13.8M14.4 6.2V20"/></svg></i><span>Quest</span></button>
       <button class="hbtn tint-mint" id="wrqtoggle" aria-expanded="false"
@@ -16764,10 +16810,20 @@ const MASCOT =
    the picker never opened at all: the call threw, the module caught the throw,
    and the composer's emoji button hid itself rather than sit there dead. */
 const _json = {};
-const loadJSON = (name) => (_json[name] ||= fetch('/api/' + name).then((r) => {
+const loadJSON = (name) => (_json[name] ||= (async () => {
+  /* A verified content package, if one has been downloaded, is the copy to
+     read. It only ever contains fully hash-checked files, and the bundled or
+     server copy remains the fallback. */
+  try {
+    if (window.Cloud && Cloud.enabled && Cloud.content) {
+      const cached = await Cloud.content.cached(name);
+      if (cached) return cached;
+    }
+  } catch (e) { /* fall through to the normal source */ }
+  const r = await fetch('/api/' + name);
   if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
   return r.json();
-}));
+})());
 
 /* The same read, shared while it is in the air.
 
@@ -18617,6 +18673,8 @@ const Speech = {
   onchange: null,
   emit() { if (this.onchange) this.onchange(this.playing); },
 };
+/*__CLOUD_CONFIG__*/
+/*__CLOUD_JS__*/
 /*__STT_CONFIG__*/
 
 
@@ -29112,7 +29170,43 @@ const Auth = (() => {
   function sessionLeft(st, now) {
     return st && typeof st.seen === 'number' ? Math.max(0, st.seen + DAYS * DAY - now) : 0;
   }
-  const isOpen = (st, now) => sessionLeft(st, now) > 0;
+  /* A server-authenticated session also has an offline boundary. The local
+     sliding window keeps the app usable on a plane; once the account has not
+     been confirmed by the server for the configured grace period, the app
+     stops treating the device as signed in and asks for the network again. */
+  function graceLeft(st, now) {
+    if (!st || !st.server) return Infinity;
+    const days = (window.Cloud && Cloud.CFG ? Cloud.CFG.graceDays : 14) || 14;
+    const at = Number(st.verifiedAt) || 0;
+    return at ? Math.max(0, at + days * DAY - now) : 0;
+  }
+  const isOpen = (st, now) => sessionLeft(st, now) > 0 && graceLeft(st, now) > 0;
+  const online = () => !!(window.Cloud && Cloud.enabled);
+
+  /* Server error codes translated into the two-language voice of this card. */
+  function cloudPair(err) {
+    const code = (err && err.code) || 'network';
+    const pairs = {
+      network: ['The server cannot be reached. Connect to the internet and try again.',
+                'سرور در دسترس نیست؛ اتصال اینترنت را بررسی کن.'],
+      invalid_credentials: ['Wrong username or password.', 'نام کاربری یا گذرواژه نادرست است.'],
+      account_suspended: ['This account is suspended. Contact support.',
+                          'این حساب معلق شده است؛ با پشتیبانی تماس بگیر.'],
+      account_disabled: ['This account is not available.', 'این حساب در دسترس نیست.'],
+      account_unverified: ['Verify your email before signing in.',
+                           'پیش از ورود، ایمیلت را تأیید کن.'],
+      account_exists: ['That username or email already has an account.',
+                       'این نام کاربری یا ایمیل از قبل حساب دارد.'],
+      rate_limited: ['Too many attempts. Wait a few minutes and try again.',
+                     'تلاش‌ها زیاد شد؛ چند دقیقه بعد دوباره امتحان کن.'],
+      session_expired: ['Your session expired. Sign in again.', 'نشست تمام شد؛ دوباره وارد شو.'],
+      invalid_token: ['That reset link is invalid or expired.', 'این پیوند بازیابی نامعتبر یا منقضی است.'],
+      weak_password: ['The server rejected that password. Choose another.',
+                      'سرور این گذرواژه را نپذیرفت؛ یکی دیگر انتخاب کن.'],
+    };
+    return pairs[code] || [String((err && err.message) || 'The request failed.'),
+                           'درخواست انجام نشد.'];
+  }
 
   /* ---- the password rule ------------------------------------------------
      Four requirements, and they are requirements rather than hints: eight
@@ -29505,7 +29599,74 @@ const Auth = (() => {
     }
   }
 
+  /* Recovery on a connected account asks the server to issue a one-time
+     token. In production no token is returned to the page: it is delivered
+     out of band by the operator's mail service, so the card says only that
+     the request was accepted and never whether the account exists. */
+  let resetToken = '';
+
+  async function onlineResetSubmit() {
+    resetError(null);
+    if (resetStep === 0) {
+      const typedUser = String(($('resetuser') || {}).value || '').trim();
+      if (!typedUser) {
+        resetError(['Enter your username or email.', 'نام کاربری یا ایمیل را وارد کن.']);
+        return;
+      }
+      const go = $('resetsubmit');
+      const label = go ? go.textContent : '';
+      if (go) { go.disabled = true; go.textContent = 'Working…'; }
+      try {
+        const data = await Cloud.request('/auth/password/forgot', {
+          method: 'POST', auth: false, body: {email: typedUser}});
+        if (data && data.reset_token) {
+          resetToken = data.reset_token;
+          resetWho = {user: typedUser, name: typedUser};
+          resetStep = 1;
+          paintResetStep();
+          const next = $('resetpass');
+          if (next) setTimeout(() => next.focus({preventScroll: true}), 40);
+        } else {
+          resetError(['If that account exists, reset instructions have been sent. ' +
+                      'Ask an administrator if no email arrives.',
+                      'اگر چنین حسابی وجود داشته باشد، راهنمای بازیابی فرستاده شد.']);
+        }
+      } catch (err) {
+        resetError(cloudPair(err));
+      } finally {
+        if (go) { go.disabled = false; go.textContent = label; }
+      }
+      return;
+    }
+    const pass = $('resetpass').value;
+    const pass2 = $('resetpass2').value;
+    const problems = passwordProblems(pass, resetWho ? resetWho.user : '', '');
+    if (problems.length) { resetError(problems[0]); return; }
+    if (pass !== pass2) {
+      resetError(['The two passwords do not match.', 'دو گذرواژه یکسان نیستند.']);
+      return;
+    }
+    const go = $('resetsubmit');
+    const label = go ? go.textContent : '';
+    if (go) { go.disabled = true; go.textContent = 'Working…'; }
+    try {
+      await Cloud.request('/auth/password/reset', {
+        method: 'POST', auth: false,
+        body: {token: resetToken, password: pass}});
+      resetToken = '';
+      showReset(false);
+      setTab('signin');
+      error(['Password changed. Sign in with the new one.',
+             'گذرواژه عوض شد؛ با گذرواژهٔ تازه وارد شو.'], true);
+    } catch (err) {
+      resetError(cloudPair(err));
+    } finally {
+      if (go) { go.disabled = false; go.textContent = label; }
+    }
+  }
+
   async function resetSubmit() {
+    if (online()) return onlineResetSubmit();
     resetError(null);
     if (resetStep === 0) {
       const stored = read(ACCOUNT, null);
@@ -29596,6 +29757,63 @@ const Auth = (() => {
        pass: fields.pass, pass2: fields.pass2, age: fields.age}, has);
     if (!ok) { error(errors[0]); return; }
 
+    /* Online first: the server is the authority for a connected account.
+       An account created before this server existed is proven with the hash
+       already on the device, then moved across once, so nobody loses their
+       progress to the migration. */
+    if (online()) {
+      if (submitBtn.disabled) return;
+      submitBtn.disabled = true;
+      const onlineLabel = submitBtn.textContent;
+      submitBtn.textContent = 'Working…';
+      try {
+        let who = null;
+        if (has) {
+          try {
+            who = await Cloud.login(user, pass);
+          } catch (loginErr) {
+            const stored = read(ACCOUNT, null);
+            const legacy = stored && stored.hash && canHash() &&
+              stored.user.toLowerCase() === user.toLowerCase() &&
+              (await derive(pass, stored.salt, stored.iter || ITER)) === stored.hash;
+            if (!legacy) throw loginErr;
+            try {
+              who = await Cloud.register({name: stored.name, username: stored.user,
+                email: stored.email, password: pass, age: stored.age});
+            } catch (migErr) {
+              if (migErr.code === 'account_exists') who = await Cloud.login(user, pass);
+              else throw migErr;
+            }
+          }
+        } else {
+          who = await Cloud.register({name, username: user, email, password: pass, age});
+        }
+        /* No password material is written: the account record is what the
+           page needs offline, and the refresh credential is an HttpOnly
+           cookie (web) or Keystore-protected (Android). */
+        account = {name: who.name, user: who.username, email: who.email,
+                   age: who.age, band: who.audience === 'kids' ? 'kids' : 'adults',
+                   id: who.id, at: new Date().toISOString(), verified: true};
+        write(ACCOUNT, account);
+        session = {at: Date.now(), seen: Date.now(), user: account.user,
+                   server: true, verifiedAt: Date.now()};
+        write(SESSION, session);
+        lastTouch = Date.now();
+        hide();
+        Experience.onSignedIn();
+        document.dispatchEvent(new CustomEvent('fluentify:signed-in', {detail: {name: account.name}}));
+        if (document.getElementById('acbody')) paintAccount();
+        try { await Cloud.syncNow(); } catch (syncErr) { /* stays queued */ }
+      } catch (err) {
+        console.error('auth:', err);
+        error(cloudPair(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = onlineLabel;
+      }
+      return;
+    }
+
     if (!canHash()) {
       error(['This browser cannot store a password securely. Open Fluentify over https or localhost.',
              'این مرورگر نمی‌تواند گذرواژه را امن نگه دارد. برنامه را روی https یا localhost باز کن.']);
@@ -29653,6 +29871,7 @@ const Auth = (() => {
   }
 
   function signOut() {
+    if (online()) { try { Cloud.logout(); } catch (e) { /* local sign-out still happens */ } }
     drop(SESSION);
     session = null;
     /* No session, no experience: the kids class comes off with the account it
@@ -30023,7 +30242,7 @@ const Auth = (() => {
           <div class="ac-fact"><span>Status</span><b>${left > 0 ? 'Open' : 'Expired'}</b></div>
           <div class="ac-fact"><span>Last used</span><b>${signed ? signed.toLocaleString('en-US', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—'}</b></div>
           <div class="ac-fact"><span>Length</span><b>7 days</b></div>
-          <div class="ac-fact"><span>Storage</span><b>This device only</b></div>
+          <div class="ac-fact"><span>Storage</span><b>${online() && session && session.server ? 'Server + this device' : 'This device only'}</b></div>
         </div>
         <div class="ac-actions" style="margin-top:10px">
           <button class="lv-btn ghost" data-ac="signout">Sign out</button>
@@ -30072,6 +30291,28 @@ const Auth = (() => {
     const stored = read(ACCOUNT, null);
     if (!stored) return;
     passError(null);
+    if (online()) {
+      const problems = passwordProblems(next, stored.user, stored.name);
+      if (!cur) {
+        passError(['Type the password you are using now.', 'گذرواژهٔ کنونی را بنویسید.']);
+        return;
+      }
+      if (problems.length) { passError(problems[0]); return; }
+      if (next !== again) {
+        passError(['The two new passwords do not match.', 'دو گذرواژهٔ تازه یکی نیستند.']);
+        return;
+      }
+      try {
+        await Cloud.request('/me/password', {method: 'POST',
+          body: {current_password: cur, new_password: next}});
+        passNotice = 'Password changed — گذرواژه عوض شد.';
+        paintAccount();
+        passNotice = '';
+      } catch (err) {
+        passError(cloudPair(err));
+      }
+      return;
+    }
     if (!canHash()) {
       passError(['This browser cannot hash a password, so nothing was changed.',
                  'این مرورگر نمی‌تواند گذرواژه را ذخیره کند؛ چیزی تغییر نکرد.']);
@@ -30212,6 +30453,10 @@ const Auth = (() => {
           account = read(ACCOUNT, null);
           account.name = name;
           write(ACCOUNT, account);
+          if (online()) {
+            Cloud.request('/me', {method: 'PATCH', body: {name}})
+              .catch((err) => console.warn('profile name was kept locally:', err && err.code));
+          }
           paintAccount();
         }
       });
@@ -30248,6 +30493,16 @@ const Auth = (() => {
 
   function init() {
     bind();
+    /* A successful server call is what renews the offline grace boundary; the
+       local clock alone can never do it. */
+    document.addEventListener('fluentify:net', (e) => {
+      const live = read(SESSION, null);
+      if (live && live.server && e.detail && e.detail.status === 'online') {
+        live.verifiedAt = Date.now();
+        write(SESSION, live);
+        session = live;
+      }
+    });
     /* Any restart this document asked for has been honoured by the time we
        are here again, so the guard is cleared before it can block a later,
        genuine switch. */
@@ -37036,6 +37291,9 @@ Level.paintBadge();
    lifts, because the overlay sits under the boot screen. */
 Study.mount();
 Auth.init();
+/* The central service starts opportunistically: a slow or missing server must
+   never hold up the local app, so nothing awaits this. */
+try { if (window.Cloud) Cloud.start(); } catch (e) { /* offline build */ }
 Cert.bind();
 /* the four book sections page themselves; adults only */
 Book.boot();
@@ -49407,8 +49665,55 @@ class Handler(BaseHTTPRequestHandler):
         self._finish(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                      "application/json; charset=utf-8", cache_seconds)
 
+    def _cloud(self) -> bool:
+        """Hand a request to the central service when it owns the path."""
+        if not cloud_api:
+            return False
+        try:
+            return cloud_api.handle(self)
+        except Exception as exc:  # never take the page down with the API
+            print(f"central service route failed: {exc}")
+            return False
+
+    def _admin_page(self) -> None:
+        """The control panel: same origin, its own CSP, never cached."""
+        body = ADMIN_HTML.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                         "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                         "connect-src 'self'; frame-ancestors 'none'") 
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        if self._cloud():
+            return
+        self._send_text("", "text/plain; charset=utf-8", status=204)
+
+    def do_PUT(self):
+        if self._cloud():
+            return
+        self._send_text("not found", "text/plain; charset=utf-8", status=404)
+
+    def do_PATCH(self):
+        if self._cloud():
+            return
+        self._send_text("not found", "text/plain; charset=utf-8", status=404)
+
+    def do_DELETE(self):
+        if self._cloud():
+            return
+        self._send_text("not found", "text/plain; charset=utf-8", status=404)
+
     def do_POST(self):
-        """The one write the page makes: a child's finished missions.
+        """The one write the page makes: a child's finished missions.""
 
         There is no account server here, so this stores by an anonymous key
         the page generates once and keeps. It is deliberately not a source of
@@ -49417,6 +49722,8 @@ class Handler(BaseHTTPRequestHandler):
         unreachable server (the APK, a plane) just leaves the queue where it
         is, which is why nothing here is required to play.
         """
+        if self._cloud():
+            return
         if not self.path.startswith("/api/quest/sync"):
             return self._send_text("not found", "text/plain; charset=utf-8",
                                    status=404)
@@ -49452,6 +49759,10 @@ class Handler(BaseHTTPRequestHandler):
         return self._send_json({"events": events}, cache_seconds=0)
 
     def do_GET(self):
+        if self.path.split("?")[0] in ("/admin", "/admin/"):
+            return self._admin_page()
+        if self._cloud():
+            return
         # Lighthouse flagged robots.txt as invalid because the 404 page was
         # being parsed as one. This app is a personal tool and has nothing to
         # index, so say so explicitly rather than leaving a 404 to be read.

@@ -116,6 +116,30 @@ def sub(text: str, old: str, new: str, what: str,
 # becomes a plain fetch-free assignment filled from that file at boot
 html = sub(html, "/*__STT_CONFIG__*/", "", "the STT config marker")
 
+# The APK talks to the same central service when a build supplies its address.
+# Without one the cloud layer is present but disabled, so an offline install
+# behaves exactly as before instead of waiting on an address that cannot exist.
+API_BASE = os.environ.get("FLUENTIFY_API_BASE", "").rstrip("/")
+try:
+    APP_VERSION = (ROOT / "android" / "version.properties").read_text(encoding="utf-8")
+    APP_VERSION = re.search(r"versionName=([0-9.]+)", APP_VERSION).group(1)
+except (OSError, AttributeError):
+    APP_VERSION = "1.0.0"
+cloud_cfg = {
+    "enabled": bool(API_BASE),
+    "apiBase": API_BASE,
+    "version": APP_VERSION,
+    "platform": "android",
+    "environment": os.environ.get("FLUENTIFY_ENV", "development"),
+    "graceDays": int(os.environ.get("FLUENTIFY_OFFLINE_GRACE_DAYS", "14")),
+}
+html = sub(html, "/*__CLOUD_CONFIG__*/",
+           "window.CLOUD_CONFIG = " + json.dumps(cloud_cfg) + ";",
+           "the cloud config marker")
+html = sub(html, "/*__CLOUD_JS__*/",
+           (ROOT / "web" / "cloud" / "cloud.js").read_text(encoding="utf-8"),
+           "the cloud client")
+
 # The boot screen is TypeScript: web/boot/boot.ts is the source and
 # tools/build_boot.py compiles it to web/boot/boot.js, which is what both the
 # page and the APK inline. Required, not optional: a template whose marker
@@ -233,16 +257,35 @@ html = sub(
 html = sub(
     html,
     """const _json = {};
-const loadJSON = (name) => (_json[name] ||= fetch('/api/' + name).then((r) => {
+const loadJSON = (name) => (_json[name] ||= (async () => {
+  /* A verified content package, if one has been downloaded, is the copy to
+     read. It only ever contains fully hash-checked files, and the bundled or
+     server copy remains the fallback. */
+  try {
+    if (window.Cloud && Cloud.enabled && Cloud.content) {
+      const cached = await Cloud.content.cached(name);
+      if (cached) return cached;
+    }
+  } catch (e) { /* fall through to the normal source */ }
+  const r = await fetch('/api/' + name);
   if (!r.ok) throw new Error(name + ' could not be read (HTTP ' + r.status + ')');
   return r.json();
-}));""",
+})());""",
     """const _json = {};
-const loadJSON = (name) => (_json[name] ||= fetch('data/' + name + '.json').then((r) => {
+const loadJSON = (name) => (_json[name] ||= (async () => {
+  /* A downloaded, hash-checked package wins over the bundled copy; the
+     bundle is complete, so an unavailable cache still boots the app. */
+  try {
+    if (window.Cloud && Cloud.enabled && Cloud.content) {
+      const cached = await Cloud.content.cached(name);
+      if (cached) return cached;
+    }
+  } catch (e) { /* use the bundled file */ }
+  const r = await fetch('data/' + name + '.json');
   if (!r.ok) throw new Error(name + '.json could not be read (HTTP ' + r.status + ')');
   return r.json();
-}));""",
-    "the emoji data loader")
+})());""",
+    "the data loader")
 
 # 3) boot: read every bundled file, build the engine, then fill the panels
 #

@@ -72,3 +72,6 @@ kbchat/out/
 
 # The website is built, not committed. `python3 website/build.py` writes it.
 website/dist/
+
+# The central service's development database, signing key and content copies.
+var/
