@@ -75,3 +75,9 @@ website/dist/
 
 # The central service's development database, signing key and content copies.
 var/
+
+# Real environment files hold secrets; only the blank template is committed.
+.env
+.env.local
+.env.*
+!.env.example

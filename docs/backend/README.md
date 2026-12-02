@@ -219,19 +219,26 @@ contract, configuration, three operating modes, retrieval, allowlisted tools,
 controlled actions, CEFR evaluation, security detection, token accounting and
 fallback behaviour. The provider key lives only in the backend environment;
 the browser and APK call authenticated `/api/v1/intelligence/*` routes.
+Put the ArvanCloud key in the project-root `.env` (git-ignored) after
+`ARVAN_AI_API_KEY=`, or export it from the service manager; a real exported
+variable wins over `.env`. The blank placeholder is in `.env.example`.
 Operators run `python3 -m server.cli ai-check` and `ai-index`; the admin panel
 has a read-only **Copilot** tab with live reports, alerts, usage and a
-prepare → preview → confirm flow for sensitive actions.
+prepare → preview → confirm flow for sensitive actions. Streaming is disabled
+because ArvanCloud's documented AIaaS contract is non-streaming; see
+`docs/backend/intelligence.md` before enabling anything else.
 
 ## 11. Verification performed
 
-* `python3 -m unittest tests.test_server tests.test_intelligence` – 26 tests.
-* `tests/test_intelligence.py` (12): verified ArvanCloud route/header/body via a
+* `python3 -m unittest tests.test_server tests.test_intelligence` – 30 tests.
+* `tests/test_intelligence.py` (16): verified ArvanCloud route/header/body via a
   fake transport, key redaction, dictionary routing with no model call, prompt
   injection flags, learner/admin tool isolation,   deterministic admin facts when
   the provider is unavailable, one-time action confirmation and permission
   rechecks, assessment schema validation and target-level capping, malformed
-  output rejection, and daily budget enforcement. No API credit is spent.
+  output rejection, daily budget enforcement, missing-key refusal, timeout
+  handling, transient retry, and `.env` loading that cannot override real
+  environment variables. No API credit is spent.
 * `tests/test_server.py` – 14 backend tests: hashing/tokens,
   registration, duplicate and weak-password rejection, login/refresh rotation/
   revocation, kids audience, suspension blocks login and refresh, role denial,

@@ -19,6 +19,7 @@ os.environ["FLUENTIFY_DB"] = str(TMP / "test.sqlite3")
 os.environ["FLUENTIFY_SECRET"] = "test-secret-that-is-long-enough-for-hmac-000"
 os.environ["FLUENTIFY_ENV"] = "development"
 os.environ["FLUENTIFY_CONTENT_DIR"] = str(TMP / "content")
+os.environ["FLUENTIFY_NO_DOTENV"] = "1"  # never load a developer's real secrets
 
 from server import admin, appdata, auth, config, db, security, sync  # noqa: E402
 

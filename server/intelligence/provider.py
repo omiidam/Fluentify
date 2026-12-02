@@ -174,4 +174,7 @@ def health() -> dict:
         "auth": "Authorization: apikey (backend only)",
         "native_tools": bool(config.AI_NATIVE_TOOLS),
         "json_mode": bool(config.AI_JSON_MODE),
+        # AIaaS documentation shows non-streaming chat completions only.
+        "streaming": False,
+        "streaming_note": "Enable only after a controlled call proves the endpoint streams.",
     }

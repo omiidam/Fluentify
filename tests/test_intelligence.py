@@ -22,6 +22,7 @@ os.environ["FLUENTIFY_DB"] = str(TMP / "test.sqlite3")
 os.environ["FLUENTIFY_SECRET"] = "test-secret-that-is-long-enough-for-hmac-111"
 os.environ["FLUENTIFY_ENV"] = "development"
 os.environ["FLUENTIFY_CONTENT_DIR"] = str(TMP / "content")
+os.environ["FLUENTIFY_NO_DOTENV"] = "1"  # isolated tests must not use a real key
 os.environ.pop("ARVAN_AI_API_KEY", None)
 
 from server import admin, auth, config, db, security  # noqa: E402
@@ -74,6 +75,46 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result.text, "ready")
         self.assertEqual((result.input_tokens, result.output_tokens), (7, 2))
 
+    def test_missing_key_never_attempts_a_request(self):
+        class Probe(provider.ArvanCloudProvider):
+            def _post(self, *args, **kwargs):
+                raise AssertionError("must not send a request without a key")
+
+        client = Probe(endpoint="https://api.arvancloudai.ir/DeepSeek-V4-Flash",
+                       model="DeepSeek-V4-Flash", api_key="")
+        self.assertFalse(client.configured)
+        with self.assertRaises(provider.LlmError) as caught:
+            client.complete([{"role": "user", "content": "hi"}])
+        self.assertEqual(caught.exception.code, "not_configured")
+
+    def test_timeout_is_safe_and_redacted(self):
+        client = provider.ArvanCloudProvider(
+            endpoint="https://api.arvancloudai.ir/DeepSeek-V4-Flash",
+            model="DeepSeek-V4-Flash", api_key="timeout-secret-key")
+        with mock.patch.object(provider.urllib.request, "urlopen",
+                               side_effect=TimeoutError("timed out")):
+            with self.assertRaises(provider.LlmError) as caught:
+                client.complete([{"role": "user", "content": "hi"}])
+        self.assertEqual(caught.exception.code, "provider_unreachable")
+        self.assertNotIn("timeout-secret-key", str(caught.exception))
+
+    def test_retries_a_transient_server_error_once(self):
+        calls = []
+
+        class Probe(provider.ArvanCloudProvider):
+            def _post(self, url, body, headers, timeout):
+                calls.append(url)
+                if len(calls) == 1:
+                    return 503, b'{"message":"busy"}'
+                return 200, json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+
+        client = Probe(endpoint="https://api.arvancloudai.ir/DeepSeek-V4-Flash",
+                       model="DeepSeek-V4-Flash", api_key="k")
+        with mock.patch.object(provider.time, "sleep", lambda *_: None):
+            result = client.complete([{"role": "user", "content": "hi"}])
+        self.assertEqual(result.text, "ok")
+        self.assertEqual(len(calls), 2)
+
     def test_append_route_once_and_auth_error_is_clean(self):
         class Probe(provider.ArvanCloudProvider):
             def _post(self, url, body, headers, timeout):
@@ -86,6 +127,31 @@ class AdapterTests(unittest.TestCase):
             client.complete([{"role": "user", "content": "x"}])
         self.assertEqual(caught.exception.code, "provider_auth")
         self.assertNotIn("top-secret-value", str(caught.exception))
+
+
+class EnvFileTests(unittest.TestCase):
+    def test_dotenv_loads_without_overriding_real_environment(self):
+        import tempfile
+        from server.config import _load_env_file
+        path = Path(tempfile.mkdtemp(prefix="fluentify-env-")) / ".env"
+        path.write_text("FLUENTIFY_TEST_DOTENV=new-value\n"
+                        "FLUENTIFY_TEST_DOTENV_EXISTING=file-value\n"
+                        "# comment\n"
+                        "export FLUENTIFY_TEST_QUOTED='quoted-value'\n", encoding="utf-8")
+        os.environ["FLUENTIFY_TEST_DOTENV_EXISTING"] = "environment-value"
+        os.environ.pop("FLUENTIFY_TEST_DOTENV", None)
+        os.environ.pop("FLUENTIFY_TEST_QUOTED", None)
+        try:
+            _load_env_file(path)
+            self.assertEqual(os.environ["FLUENTIFY_TEST_DOTENV"], "new-value")
+            self.assertEqual(os.environ["FLUENTIFY_TEST_DOTENV_EXISTING"],
+                             "environment-value")
+            self.assertEqual(os.environ["FLUENTIFY_TEST_QUOTED"], "quoted-value")
+        finally:
+            for key in ("FLUENTIFY_TEST_DOTENV", "FLUENTIFY_TEST_DOTENV_EXISTING",
+                        "FLUENTIFY_TEST_QUOTED"):
+                os.environ.pop(key, None)
+            shutil.rmtree(path.parent, ignore_errors=True)
 
 
 class IntelligenceTests(unittest.TestCase):

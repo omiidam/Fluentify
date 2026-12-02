@@ -4,15 +4,50 @@ Secrets never live in the repository. In development the signing key is
 generated once into var/secret.key (git-ignored); production must supply
 FLUENTIFY_SECRET or mount the same file. Nothing here is ever inlined into the
 page or the APK.
+
+The optional .env file at the project root is read with the standard library
+only. Real environment variables always win, so systemd/Docker configuration
+is never overridden by a checked-out file. .env is git-ignored; only
+.env.example (with blank values) is committed.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_env_file(path: Path) -> None:
+    """Read KEY=VALUE lines without a dependency and without logging values."""
+    try:
+        if not path.is_file():
+            return
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[7:].strip()
+            key, sep, value = line.partition("=")
+            key = key.strip()
+            if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                continue
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            # An explicitly exported variable is authoritative.
+            os.environ.setdefault(key, value)
+    except OSError:
+        return
+
+
+if os.environ.get("FLUENTIFY_NO_DOTENV") != "1":
+    _load_env_file(Path(os.environ.get("FLUENTIFY_ENV_FILE", ROOT / ".env")))
+
 VAR = Path(os.environ.get("FLUENTIFY_VAR", ROOT / "var"))
 DB_PATH = Path(os.environ.get("FLUENTIFY_DB", VAR / "fluentify.sqlite3"))
 SECRET_FILE = Path(os.environ.get("FLUENTIFY_SECRET_FILE", VAR / "secret.key"))

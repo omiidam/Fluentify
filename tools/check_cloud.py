@@ -73,17 +73,32 @@ def main() -> int:
     check("totp_verify" in (ROOT / "server/security.py").read_text(encoding="utf-8"),
           "administrator MFA is implemented")
 
-    templates = [webapp, admin, build]
+    templates = [webapp, admin, build, client]
     leaked = []
     for text in templates:
-        for pattern in (r"FLUENTIFY_SECRET\s*=\s*['\"][^'\"]{8,}", r"-----BEGIN [A-Z ]+PRIVATE KEY-----"):
+        for pattern in (r"FLUENTIFY_SECRET\s*=\s*['\"][^'\"]{8,}",
+                        r"ARVAN_AI_API_KEY\s*=\s*['\"][^'\"]+",
+                        r"-----BEGIN [A-Z ]+PRIVATE KEY-----"):
             if re.search(pattern, text):
                 leaked.append(pattern)
-    check(not leaked, "no secret or private key appears in a template")
-    check("FLUENTIFY_SECRET=" in (ROOT / ".env.example").read_text(encoding="utf-8"),
+    check(not leaked, "no secret or provider key appears in a template")
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    check("FLUENTIFY_SECRET=" in env_example,
           "the environment template leaves the secret blank")
+    check(re.search(r"^ARVAN_AI_API_KEY=\s*$", env_example, re.M) is not None,
+          "the environment template leaves the ArvanCloud key blank")
     ignored = (ROOT / ".gitignore").read_text(encoding="utf-8")
     check("\nvar/\n" in ignored, "the local database, key and content are ignored")
+    check(re.search(r"^\.env$", ignored, re.M) is not None,
+          "real .env files are git-ignored")
+    check("!.env.example" in ignored, "the blank .env.example stays tracked")
+    config_text = (ROOT / "server/config.py").read_text(encoding="utf-8")
+    check("_load_env_file" in config_text and "setdefault" in config_text,
+          "the backend loads .env without overriding real environment variables")
+    check("ARVAN_AI_API_KEY" in config_text and "ai_configured" in config_text,
+          "the provider key is backend-only configuration")
+    check("intelligence/learning/chat" in api and "intelligence/admin/chat" in api,
+          "intelligence routes are mounted")
     check((ROOT / "server/migrations/001_initial.sql").exists(),
           "a versioned schema migration is present")
     check((ROOT / "tests/test_server.py").exists(), "backend acceptance tests are present")

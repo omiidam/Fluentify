@@ -21,6 +21,13 @@ Checked against ArvanCloud's AIaaS documentation on **2026-12-01**
 | SDK compatibility | OpenAI SDK is documented for AIaaS with a custom base URL |
 | Streaming / native tools / `response_format` | **not documented** for AIaaS; disabled by default |
 
+Streaming is deliberately **not implemented**: ArvanCloud's published AIaaS
+contract shows non-streaming chat completions only. The adapter returns that
+verified shape and never appends `/stream` or sends `stream: true` on an
+assumption. If a controlled `ai-check` against the operator's endpoint proves
+SSE support, add a streaming method behind an explicit capability flag rather
+than changing the default request.
+
 The adapter (`server/intelligence/provider.py`) appends `/chat/completions`
 exactly once, sends the documented `apikey` header (not a guessed `Bearer`),
 and only sends `response_format` or native tools when
@@ -54,6 +61,20 @@ The key is read only by the Python process. It is never written to the page,
 the APK, logs, usage rows, audit rows or error responses (the adapter redacts it
 from provider errors). Missing credentials do not stop the service: AI routes
 fall back to verified backend data.
+
+**Where to paste the key:** put it in the project-root `.env` file (git-ignored,
+created for you with a blank value) after `ARVAN_AI_API_KEY=`, or export the same
+variable from the service manager. `server/config.py` reads `.env` with the
+standard library; a real exported variable always takes precedence, so systemd
+or container configuration is never overridden. Restart `webapp.py` afterwards.
+`.env.example` contains only the blank placeholder and is the committed
+reference. Do not put the key in `android/`, `web/`, the page, or any build
+artifact.
+
+The running service never attempts a request when the key is blank: the adapter
+reports `not_configured` before opening a socket. Transport timeouts, 401/403,
+429 and 5xx responses become safe typed errors; the key is redacted from every
+message.
 
 Connectivity check (private CLI, no HTTP endpoint):
 
