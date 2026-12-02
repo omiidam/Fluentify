@@ -37,9 +37,15 @@ def check_budget(subject_id: str, limit_per_hour: int = 60) -> None:
 def record(*, subject_type: str, subject_id: str, mode: str, operation: str,
            completion=None, success: bool = True, error_code: str = "",
            tool_calls: int = 0, latency_ms: int = 0,
-           input_estimate: int = 0, output_estimate: int = 0) -> str:
+           input_estimate: int = 0, output_estimate: int = 0,
+           assessment_id: str = "", validity: str = "",
+           schema_valid: bool = False, budget=None) -> str:
     input_tokens = getattr(completion, "input_tokens", 0) or input_estimate
     output_tokens = getattr(completion, "output_tokens", 0) or output_estimate
+    if completion is None and budget is not None:
+        # Failed/empty completions still carry provider usage in the budget.
+        input_tokens = budget.input_tokens or input_tokens
+        output_tokens = budget.output_tokens or output_tokens
     cached = getattr(completion, "cached_tokens", 0) or 0
     latency = getattr(completion, "latency_ms", 0) or latency_ms
     model = getattr(completion, "model", "") or config.ARVAN_AI_MODEL
@@ -47,15 +53,27 @@ def record(*, subject_type: str, subject_id: str, mode: str, operation: str,
     # extension point rather than an invented cost.
     cost = 0.0
     usage_id = security.new_id("usg")
+    diag = budget.as_dict() if budget is not None else {}
     with db.db() as conn:
         conn.execute(
             "INSERT INTO ai_usage(id, subject_type, subject_id, mode, operation, model,"
             " input_tokens, cached_tokens, output_tokens, tool_calls, latency_ms,"
-            " estimated_cost, success, error_code, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " estimated_cost, success, error_code, created_at, assessment_id,"
+            " validity, schema_valid, interaction_id, input_estimate, output_estimate,"
+            " input_remaining, output_remaining, local_hits, fallback_reason,"
+            " budget_violation, calls)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (usage_id, subject_type, subject_id, mode, operation, model,
              int(input_tokens), int(cached), int(output_tokens), int(tool_calls),
-             int(latency), cost, 1 if success else 0, error_code[:60], iso()))
+             int(latency), cost, 1 if success else 0, error_code[:60], iso(),
+             assessment_id[:80], validity[:20], 1 if schema_valid else 0,
+             str(diag.get("interaction_id") or "")[:80],
+             int(diag.get("input_estimate") or 0), int(diag.get("output_estimate") or 0),
+             int(diag.get("input_remaining") or 0), int(diag.get("output_remaining") or 0),
+             int(diag.get("local_hits") or 0),
+             str(diag.get("fallback_reason") or "")[:60],
+             1 if diag.get("violations") else 0,
+             int(diag.get("calls") or 0)))
     return usage_id
 
 
@@ -75,7 +93,9 @@ def summary(days: int = 7) -> dict:
             " FROM ai_usage WHERE created_at>=? GROUP BY mode", (since,)).fetchall()
         recent = conn.execute(
             "SELECT mode, operation, model, input_tokens, output_tokens, tool_calls,"
-            " latency_ms, success, error_code, created_at FROM ai_usage"
+            " latency_ms, success, error_code, created_at, interaction_id,"
+            " input_estimate, output_estimate, input_remaining, output_remaining,"
+            " local_hits, fallback_reason, budget_violation, calls FROM ai_usage"
             " ORDER BY created_at DESC LIMIT 30").fetchall()
     return {
         "window_days": days,

@@ -43,7 +43,7 @@ class FakeProvider:
         self.calls = []
 
     def complete(self, messages, max_tokens=300, temperature=0.2,
-                 json_mode=False, reasoning_effort=None):
+                 json_mode=False, reasoning_effort=None, retries=1):
         self.calls.append({"messages": messages, "max_tokens": max_tokens,
                            "json_mode": json_mode})
         return provider.Completion(text=self.text, model="DeepSeek-V4-Flash",
@@ -189,6 +189,21 @@ class IntelligenceTests(unittest.TestCase):
         self.assertEqual(answer["route"], "dictionary")
         self.assertIn("نعمت", answer["answer"])
         self.assertEqual(fake.calls, [])
+
+    def test_grammar_answer_is_local_and_spends_no_tokens(self):
+        fake = FakeProvider("should not be called")
+        with mock.patch.object(provider, "provider", fake):
+            answer = service.learning_chat(
+                self.user_row, {"question": "How do I use the present perfect?"})
+        self.assertFalse(answer["ai"])
+        self.assertEqual(answer["route"], "grammar")
+        self.assertEqual(answer["budget"]["calls"], 0)
+        self.assertEqual(fake.calls, [])
+
+    def test_question_larger_than_interaction_is_rejected_not_truncated(self):
+        with self.assertRaises(ApiError) as caught:
+            service.learning_chat(self.user_row, {"question": "x " * 400})
+        self.assertEqual(caught.exception.code, "question_too_long")
 
     def test_learning_llm_receives_guard_and_usage(self):
         fake = FakeProvider("Use the present simple for habits.")

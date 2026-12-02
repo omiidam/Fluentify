@@ -14,6 +14,7 @@ import re
 
 from .. import appdata, config, db, security
 from ..auth import ApiError, iso
+from . import budget as token_budget
 from . import knowledge, prompts, provider, security_intel, tools, usage
 
 WORD_Q = re.compile(
@@ -22,18 +23,26 @@ WORD_Q = re.compile(
 
 
 def _question(payload: dict) -> str:
-    question = " ".join(str(payload.get("question") or "").split())[:config.AI_MAX_QUESTION]
-    if len(question) < 2:
+    raw = " ".join(str(payload.get("question") or "").split())
+    if len(raw) < 2:
         raise ApiError(400, "empty_question", "Ask a question.")
-    flags = prompts.injection_flags(question)
-    return question, flags
+    # Do not silently truncate the learner's words. A question that cannot fit
+    # the 300-token interaction is rejected with a shorter-input message.
+    if len(raw) > min(config.AI_MAX_QUESTION, 600):
+        raise ApiError(413, "question_too_long",
+                       "Please ask a shorter question (about 600 characters maximum).")
+    flags = prompts.injection_flags(raw)
+    return raw, flags
 
 
-def _context(rows: list[dict]) -> str:
+def _context(rows: list[dict], max_chars: int = 650) -> str:
+    """Only the top matching records, clipped at a sentence boundary."""
     blocks = []
-    for row in rows:
-        blocks.append(f"[{row['source']}] {row['title']}\n{row['content']}")
-    return "\n\n".join(blocks)[:config.AI_CONTEXT_CHARS]
+    per_row = max(160, max_chars // max(1, min(len(rows), 2)))
+    for row in rows[:2]:
+        content = token_budget.compact_text(row["content"], per_row)
+        blocks.append(f"[{row['source']}] {row['title']}\n{content}")
+    return token_budget.compact_text("\n\n".join(blocks), max_chars)
 
 
 def _citations(rows: list[dict]) -> list[dict]:
@@ -70,11 +79,13 @@ def _save_turn(conversation_id: str, question: str, answer: str, citations: list
 
 
 def _model(mode: str, question: str, context: str, facts: dict | None,
+           budget: token_budget.InteractionBudget,
            *, max_tokens: int | None = None) -> tuple[str, object]:
-    facts_text = json.dumps(facts, ensure_ascii=False, default=str)[:6000] if facts else ""
+    facts_text = json.dumps(facts, ensure_ascii=False, default=str)[:4000] if facts else ""
     messages = prompts.messages(mode, question, context, facts=facts_text)
-    completion = provider.provider.complete(
-        messages, max_tokens=max_tokens or prompts.MAX_OUTPUT.get(mode, 400),
+    completion = budget.complete(
+        provider.provider, messages,
+        max_tokens=max_tokens or prompts.MAX_OUTPUT.get(mode, 300),
         temperature=0.1)
     return completion.text, completion
 
@@ -86,6 +97,23 @@ def _deterministic_learning(entry: dict) -> str:
     return "\n".join(lines)
 
 
+def _deterministic_grammar(topic: dict) -> str:
+    title = str((topic.get("title") or {}).get("en") or "Grammar")
+    lines = [f"{title} ({topic.get('level', '')}):"]
+    for row in (topic.get("structure") or [])[:3]:
+        text = str((row or {}).get("en") or "").strip()
+        if text:
+            lines.append("- " + text)
+    tip = str((topic.get("tip") or {}).get("en") or "").strip()
+    if tip:
+        lines.append("Tip: " + tip)
+    for row in (topic.get("examples") or [])[:2]:
+        text = str((row or {}).get("en") or "").strip()
+        if text:
+            lines.append("Example: " + text)
+    return "\n".join(lines)
+
+
 def learning_chat(user, payload: dict) -> dict:
     if user["audience"] != "adult":
         raise ApiError(403, "audience_restricted",
@@ -93,6 +121,7 @@ def learning_chat(user, payload: dict) -> dict:
     if not config.AI_ENABLED:
         raise ApiError(503, "ai_disabled", "Learning intelligence is turned off.")
     question, flags = _question(payload)
+    budget = token_budget.InteractionBudget()
     usage.check_budget(user["id"])
     with db.db() as conn:
         sub = conn.execute("SELECT plan, status FROM subscriptions WHERE user_id=?",
@@ -111,16 +140,35 @@ def learning_chat(user, payload: dict) -> dict:
             answer = _deterministic_learning(entry)
             conv = _conversation("learning", user["id"])
             _save_turn(conv, question, answer, [{"source": "senses.json", "title": entry["word"]}])
+            budget.local_hits = 1
             return {"mode": "learning", "answer": answer, "ai": False,
                     "route": "dictionary", "citations": [{"source": "senses.json",
                     "title": entry["word"]}], "conversation_id": conv,
-                    "injection_flags": flags}
+                    "injection_flags": flags, "budget": budget.as_dict()}
 
-    rows = knowledge.search(question, domain=None, audience="adult", limit=5)
-    context = _context(rows)
+    # A rule lookup is deterministic and should not spend a model call. If the
+    # question contains an injection attempt, keep the guarded model path so
+    # the attempt is handled explicitly rather than silently reinterpreted.
+    grammar = knowledge.lookup_grammar(question) if not flags else None
+    if grammar:
+        answer = _deterministic_grammar(grammar)
+        conv = _conversation("learning", user["id"])
+        _save_turn(conv, question, answer,
+                   [{"source": "grammar.json", "title": str((grammar.get("title") or {}).get("en") or "Grammar")}])
+        budget.local_hits = 1
+        return {"mode": "learning", "answer": answer, "ai": False,
+                "route": "grammar", "citations": [{"source": "grammar.json",
+                "title": str((grammar.get("title") or {}).get("en") or "Grammar")}],
+                "conversation_id": conv, "injection_flags": flags,
+                "budget": budget.as_dict()}
+
+    rows = knowledge.search(question, domain=None, audience="adult", limit=3)
+    context = _context(rows, max_chars=300)
     citations = _citations(rows)
+    budget.local_hits = len(rows)
     conv = _conversation("learning", user["id"])
     if not provider.provider.configured:
+        budget.stop("provider_unavailable")
         if rows:
             answer = ("The AI tutor is offline. From the approved knowledge base:\n\n"
                       + rows[0]["content"][:1200])
@@ -130,15 +178,29 @@ def learning_chat(user, payload: dict) -> dict:
         _save_turn(conv, question, answer, citations)
         return {"mode": "learning", "answer": answer, "ai": False,
                 "route": "knowledge-fallback", "citations": citations,
-                "conversation_id": conv, "injection_flags": flags}
+                "conversation_id": conv, "injection_flags": flags,
+                "budget": budget.as_dict()}
     try:
-        answer, completion = _model("learning", question, context, None,
+        answer, completion = _model("learning", question, context, None, budget,
                                     max_tokens=prompts.MAX_OUTPUT["learning"])
         usage.record(subject_type="user", subject_id=user["id"], mode="learning",
-                     operation="chat", completion=completion)
-    except provider.LlmError as exc:
+                     operation="chat", completion=completion, budget=budget)
+    except token_budget.BudgetError as exc:
         usage.record(subject_type="user", subject_id=user["id"], mode="learning",
-                     operation="chat", success=False, error_code=exc.code)
+                     operation="chat", success=False, error_code=exc.code, budget=budget)
+        if rows:
+            answer = ("The token budget cannot fit a model answer. Approved note:\n\n"
+                      + rows[0]["content"][:1200])
+            _save_turn(conv, question, answer, citations)
+            return {"mode": "learning", "answer": answer, "ai": False,
+                    "route": "budget-fallback", "citations": citations,
+                    "conversation_id": conv, "injection_flags": flags,
+                    "budget": budget.as_dict(), "limitation": exc.message}
+        raise ApiError(413, "input_budget", exc.message)
+    except provider.LlmError as exc:
+        budget.stop("provider_" + exc.code)
+        usage.record(subject_type="user", subject_id=user["id"], mode="learning",
+                     operation="chat", success=False, error_code=exc.code, budget=budget)
         if rows:
             answer = ("The provider is unavailable. Verified knowledge:\n\n"
                       + rows[0]["content"][:1200])
@@ -146,12 +208,13 @@ def learning_chat(user, payload: dict) -> dict:
             return {"mode": "learning", "answer": answer, "ai": False,
                     "route": "knowledge-fallback", "citations": citations,
                     "conversation_id": conv, "injection_flags": flags,
-                    "provider_error": exc.code}
+                    "provider_error": exc.code, "budget": budget.as_dict()}
         raise ApiError(503, "ai_unavailable", "The AI provider is unavailable. Try again later.")
     _save_turn(conv, question, answer, citations)
     return {"mode": "learning", "answer": answer, "ai": True, "route": "llm",
             "citations": citations, "conversation_id": conv,
-            "prompt_version": prompts.VERSIONS["learning"], "injection_flags": flags}
+            "prompt_version": prompts.VERSIONS["learning"], "injection_flags": flags,
+            "budget": budget.as_dict()}
 
 
 def _fact(principal, name: str, args: dict | None = None) -> dict | None:
@@ -246,32 +309,38 @@ def admin_chat(principal: dict, payload: dict) -> dict:
     from .. import admin as admin_service
     admin_service.require(principal, "dashboard.read")
     question, flags = _question(payload)
+    budget = token_budget.InteractionBudget()
     usage.check_budget(principal["id"], limit_per_hour=120)
     facts, mode = _admin_facts(principal, question)
+    budget.local_hits = len(facts)
     conv = _conversation(mode, principal["id"])
     if not provider.provider.configured:
+        budget.stop("provider_unavailable")
         answer = _deterministic_admin(facts, question)
         _save_turn(conv, question, answer, [])
         return {"mode": mode, "answer": answer, "ai": False, "facts": facts,
                 "route": "deterministic-fallback", "conversation_id": conv,
-                "injection_flags": flags,
+                "injection_flags": flags, "budget": budget.as_dict(),
                 "note": "Read-only. No action was taken."}
-    context = _context(knowledge.search(question, domain="application", limit=3))
+    context = _context(knowledge.search(question, domain="application", limit=2),
+                       max_chars=180)
     try:
-        answer, completion = _model(mode, question, context, facts,
-                                    max_tokens=prompts.MAX_OUTPUT.get(mode, 400))
+        answer, completion = _model(mode, question, context, facts, budget,
+                                    max_tokens=prompts.MAX_OUTPUT.get(mode, 300))
         usage.record(subject_type="admin", subject_id=principal["id"], mode=mode,
-                     operation="chat", completion=completion,
+                     operation="chat", completion=completion, budget=budget,
                      tool_calls=len(facts))
-    except provider.LlmError as exc:
+    except (provider.LlmError, token_budget.BudgetError) as exc:
+        budget.stop("provider_" + exc.code if isinstance(exc, provider.LlmError) else exc.code)
         usage.record(subject_type="admin", subject_id=principal["id"], mode=mode,
                      operation="chat", success=False, error_code=exc.code,
-                     tool_calls=len(facts))
+                     tool_calls=len(facts), budget=budget)
         answer = _deterministic_admin(facts, question)
         _save_turn(conv, question, answer, [])
         return {"mode": mode, "answer": answer, "ai": False, "facts": facts,
                 "route": "deterministic-fallback", "conversation_id": conv,
                 "injection_flags": flags, "provider_error": exc.code,
+                "budget": budget.as_dict(),
                 "note": "Read-only. No action was taken."}
     citations = [{"source": item["data"].get("source", item["tool"]),
                   "tool": item["tool"], "at": item["data"].get("at", "")}
@@ -281,7 +350,7 @@ def admin_chat(principal: dict, payload: dict) -> dict:
     return {"mode": mode, "answer": answer, "ai": True, "facts": facts,
             "route": "llm", "citations": citations, "conversation_id": conv,
             "prompt_version": prompts.VERSIONS.get(mode),
-            "injection_flags": flags,
+            "injection_flags": flags, "budget": budget.as_dict(),
             "note": "Read-only. Prepare any change as an action and confirm it separately."}
 
 
@@ -292,22 +361,34 @@ def developer_chat(principal: dict, payload: dict) -> dict:
         raise ApiError(403, "mode_restricted",
                        "Developer Intelligence is disabled in production.")
     question, flags = _question(payload)
+    budget = token_budget.InteractionBudget()
     usage.check_budget(principal["id"], limit_per_hour=120)
-    rows = knowledge.search(question, domain="code", limit=4)
-    context = _context(rows)
+    rows = knowledge.search(question, domain="code", limit=2)
+    context = _context(rows, max_chars=300)
+    budget.local_hits = len(rows)
     if not provider.provider.configured:
+        budget.stop("provider_unavailable")
         return {"mode": "developer", "ai": False, "answer": context or
                 "No indexed code documentation matches.", "citations": _citations(rows),
-                "injection_flags": flags}
-    answer, completion = _model("developer", question, context, None,
-                                max_tokens=prompts.MAX_OUTPUT["developer"])
+                "injection_flags": flags, "budget": budget.as_dict()}
+    try:
+        answer, completion = _model("developer", question, context, None, budget,
+                                    max_tokens=prompts.MAX_OUTPUT["developer"])
+    except (provider.LlmError, token_budget.BudgetError) as exc:
+        budget.stop("provider_" + exc.code if isinstance(exc, provider.LlmError) else exc.code)
+        usage.record(subject_type="admin", subject_id=principal["id"], mode="developer",
+                     operation="chat", success=False, error_code=exc.code, budget=budget)
+        return {"mode": "developer", "ai": False,
+                "answer": context or "No indexed code documentation matches.",
+                "citations": _citations(rows), "injection_flags": flags,
+                "budget": budget.as_dict(), "provider_error": exc.code}
     usage.record(subject_type="admin", subject_id=principal["id"], mode="developer",
-                 operation="chat", completion=completion)
+                 operation="chat", completion=completion, budget=budget)
     conv = _conversation("developer", principal["id"])
     _save_turn(conv, question, answer, _citations(rows))
     return {"mode": "developer", "ai": True, "answer": answer,
             "citations": _citations(rows), "conversation_id": conv,
-            "injection_flags": flags}
+            "injection_flags": flags, "budget": budget.as_dict()}
 
 
 def reports(principal: dict) -> dict:

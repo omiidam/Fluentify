@@ -26,12 +26,15 @@ from .. import config
 
 
 class LlmError(Exception):
-    def __init__(self, code: str, message: str, status: int = 0, retryable: bool = False):
+    def __init__(self, code: str, message: str, status: int = 0, retryable: bool = False,
+                 input_tokens: int = 0, output_tokens: int = 0):
         super().__init__(message)
         self.code = code
         self.message = message
         self.status = status
         self.retryable = retryable
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
 
 
 @dataclass
@@ -86,7 +89,8 @@ class ArvanCloudProvider:
 
     def complete(self, messages: list[dict], *, max_tokens: int = 300,
                  temperature: float = 0.2, json_mode: bool = False,
-                 reasoning_effort: str | None = None) -> Completion:
+                 reasoning_effort: str | None = None,
+                 retries: int = 1) -> Completion:
         if not self.configured:
             raise LlmError("not_configured",
                            "The intelligence provider is not configured on this server.")
@@ -120,7 +124,7 @@ class ArvanCloudProvider:
                               or error.get("message") or "")[:300]
             except (ValueError, AttributeError):
                 message = raw.decode("utf-8", "replace")[:200]
-            if status in (429, 500, 502, 503, 504) and attempts <= 2:
+            if status in (429, 500, 502, 503, 504) and attempts <= retries:
                 # Safe: a chat completion without side effects is idempotent.
                 delay = (1.5 ** attempts) + 0.25
                 retry_after = 0.0
@@ -137,14 +141,20 @@ class ArvanCloudProvider:
                     if status in (401, 403, 429) else "The provider rejected the request.")
             raise LlmError(code, hint, status, retryable=status >= 500)
         latency = int((time.monotonic() - started) * 1000)
+        data = {}
+        usage = {}
         try:
             data = json.loads(raw.decode("utf-8"))
+            usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
             content = data["choices"][0]["message"]["content"]
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("empty content")
         except (ValueError, KeyError, IndexError, TypeError):
-            raise LlmError("malformed_response",
-                           "The provider returned a response this server could not read.")
+            raise LlmError(
+                "malformed_response",
+                "The provider returned a response this server could not read.",
+                input_tokens=int(usage.get("prompt_tokens") or 0),
+                output_tokens=int(usage.get("completion_tokens") or 0))
         usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
         return Completion(
             text=content.strip(),

@@ -18,6 +18,8 @@ from . import appdata, auth, config, db, security, sync
 from .auth import ApiError, iso, utc_now
 from .intelligence import actions as ai_actions
 from .intelligence import assessment as ai_assessment
+from .intelligence import assessment_engine as ai_assessment_engine
+from .intelligence import assessment_sessions as ai_assessment_sessions
 from .intelligence import knowledge as ai_knowledge
 from .intelligence import prompts as ai_prompts
 from .intelligence import provider as ai_provider
@@ -370,6 +372,37 @@ class Router:
         if path == f"{API_PREFIX}/intelligence/learning/chat" and method == "POST":
             user = self.user()
             return self.ok(ai_service.learning_chat(user, self.body()))
+        if path == f"{API_PREFIX}/intelligence/assessment/blueprint" and method == "GET":
+            self.user()
+            bank = ai_assessment_engine.bank()
+            return self.ok({
+                "version": bank.get("version"),
+                "blueprint": bank.get("blueprint"),
+                "bands": bank.get("bands"),
+                "skills": bank.get("skills"),
+                "writing_scale": bank.get("writingScale"),
+                "rubric": bank.get("rubric"),
+                "caveat": bank.get("caveat"),
+                "scoring": "Objective answers are scored in Python; placement is the engine's.",
+            })
+        if path == f"{API_PREFIX}/intelligence/assessment/sessions" and method == "POST":
+            user = self.user()
+            return self.ok(ai_assessment_sessions.create(user, self.body()), 201)
+        match = re.fullmatch(
+            rf"{API_PREFIX}/intelligence/assessment/sessions/([A-Za-z0-9_-]+)", path)
+        if match and method == "GET":
+            user = self.user()
+            return self.ok(ai_assessment_sessions.get(user, match.group(1)))
+        match = re.fullmatch(
+            rf"{API_PREFIX}/intelligence/assessment/sessions/([A-Za-z0-9_-]+)/answer", path)
+        if match and method == "POST":
+            user = self.user()
+            return self.ok(ai_assessment_sessions.answer(user, match.group(1), self.body()))
+        match = re.fullmatch(
+            rf"{API_PREFIX}/intelligence/assessment/sessions/([A-Za-z0-9_-]+)/finish", path)
+        if match and method == "POST":
+            user = self.user()
+            return self.ok(ai_assessment_sessions.finish(user, match.group(1)))
         if path == f"{API_PREFIX}/intelligence/assessment/evaluate" and method == "POST":
             user = self.user()
             return self.ok(ai_assessment.evaluate(user, self.body(), admin=False))

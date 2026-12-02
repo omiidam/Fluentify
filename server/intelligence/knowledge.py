@@ -258,8 +258,20 @@ def build_index(force: bool = False) -> dict:
     return {"indexed": len(docs), "rebuilt": True}
 
 
+STOP = {"a", "an", "and", "are", "as", "at", "be", "by", "do", "does",
+        "for", "from", "how", "i", "in", "is", "it", "me", "my", "of",
+        "on", "or", "please", "the", "this", "to", "use", "what", "when",
+        "where", "which", "who", "why", "with", "you", "your"}
+
+
+def _terms(text: str) -> list[str]:
+    return [t.lower() for t in WORD_RE.findall(text or "") if len(t) >= 2]
+
+
 def _fts_query(text: str) -> str:
-    tokens = [t.lower() for t in WORD_RE.findall(text) if len(t) >= 2][:20]
+    tokens = _terms(text)
+    significant = [t for t in tokens if t not in STOP]
+    tokens = (significant or tokens)[:20]
     return " OR ".join('"' + t.replace('"', "") + '"' for t in tokens)
 
 
@@ -295,6 +307,9 @@ def search(query: str, *, domain: str | None = None, audience: str = "adult",
                 params.append(domain)
             rows = conn.execute(sql + " LIMIT 40", params).fetchall()
     qvec = _vector(query)
+    qterms = set(_terms(query)) - STOP
+    qsig = " ".join(t for t in _terms(query) if t not in STOP)
+    qphrase = " ".join(query.lower().split())
     candidates: dict[str, dict] = {}
     for row in rows:
         if row["audience"] not in ("all", audience):
@@ -305,7 +320,15 @@ def search(query: str, *, domain: str | None = None, audience: str = "adult",
             dvec = []
         cosine = sum(a * b for a, b in zip(qvec, dvec)) if dvec else 0.0
         lexical = 1.0 / (1.0 + max(0.0, float(row["rank"] or 0)))
-        title_hit = 1.0 if query.lower() in row["title"].lower() else 0.0
+        title_hit = 1.0 if qphrase in row["title"].lower() else 0.0
+        doc_terms = set(_terms(row["content"])) | set(_terms(row["title"]))
+        coverage = len(qterms & doc_terms) / len(qterms) if qterms else 0.0
+        title_terms = set(_terms(row["title"]))
+        title_overlap = len(qterms & title_terms) / len(qterms) if qterms else 0.0
+        title_exact = 1.0 if qterms and qterms == title_terms else 0.0
+        title_phrase = 1.0 if qsig and qsig in row["title"].lower() else 0.0
+        specificity = 1.0 / (1.0 + len(title_terms - qterms))
+        phrase = 1.0 if qphrase and qphrase in (row["title"] + " " + row["content"]).lower() else 0.0
         candidates[row["id"]] = {
             "id": row["id"], "domain": row["domain"], "title": row["title"],
             "topic": row["topic"], "source": row["source"],
@@ -313,15 +336,59 @@ def search(query: str, *, domain: str | None = None, audience: str = "adult",
             "audience": row["audience"], "version": row["source_version"],
             "content": row["content"][:context_chars or config.AI_CONTEXT_CHARS],
             "lexical": lexical, "cosine": max(0.0, cosine), "title_hit": title_hit,
+            "coverage": coverage, "title_overlap": title_overlap,
+            "title_exact": title_exact, "title_phrase": title_phrase,
+            "specificity": specificity, "phrase": phrase,
         }
-    # Reciprocal-rank fusion style score; deterministic and explainable.
-    ranked = sorted(candidates.values(),
-                    key=lambda d: (0.55 * d["lexical"] + 0.30 * d["cosine"]
-                                   + 0.15 * d["title_hit"]), reverse=True)
+    # Deterministic fusion: an exact title/query match wins over a longer
+    # related title, while incidental one-word matches are de-emphasised.
+    ranked = sorted(candidates.values(), key=lambda d: (
+        0.18 * d["lexical"] + 0.08 * d["cosine"] + 0.05 * d["title_hit"]
+        + 0.15 * d["coverage"] + 0.12 * d["title_overlap"]
+        + 0.10 * d["title_exact"] + 0.14 * d["title_phrase"]
+        + 0.13 * d["specificity"] + 0.05 * d["phrase"]), reverse=True)
     for item in ranked:
-        item["score"] = round(0.55 * item.pop("lexical") + 0.30 * item.pop("cosine")
-                              + 0.15 * item.pop("title_hit"), 4)
+        item["score"] = round(0.18 * item.pop("lexical") + 0.08 * item.pop("cosine")
+                              + 0.05 * item.pop("title_hit") + 0.15 * item.pop("coverage")
+                              + 0.12 * item.pop("title_overlap")
+                              + 0.10 * item.pop("title_exact")
+                              + 0.14 * item.pop("title_phrase")
+                              + 0.13 * item.pop("specificity")
+                              + 0.05 * item.pop("phrase"), 4)
     return ranked[:max(1, min(limit, 10))]
+
+
+def lookup_grammar(query: str) -> dict | None:
+    """Exact local grammar topic; no model needed for a rule lookup."""
+    terms = set(_terms(query)) - STOP
+    if not terms:
+        return None
+    topics = _json(ROOT / "grammar.json").get("topics", {})
+    best = None
+    best_score = 0.0
+    for key, topic in topics.items():
+        if not isinstance(topic, dict):
+            continue
+        title = str((topic.get("title") or {}).get("en") or key)
+        title_terms = set(_terms(title))
+        keywords = set()
+        for value in (topic.get("keywords") or {}).values():
+            if isinstance(value, list):
+                keywords |= set(_terms(" ".join(str(v) for v in value)))
+        overlap = len(terms & (title_terms | keywords))
+        if not overlap:
+            continue
+        phrase = " ".join(t for t in _terms(query) if t not in STOP)
+        score = overlap / len(terms)
+        if phrase and phrase in title.lower():
+            score += 1.0
+        # At least half of the significant question words must match the topic;
+        # one incidental shared word is not a grammar answer.
+        if score < 0.5:
+            continue
+        if score > best_score:
+            best, best_score = (key, topic), score
+    return best[1] if best else None
 
 
 def lookup_word(word: str) -> dict | None:

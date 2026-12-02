@@ -157,16 +157,47 @@ only summarises alert evidence; risk scores and detection are Python's.
 
 ## 7. Assessment
 
-The evaluator receives the task, response, target CEFR level and the approved
-rubric from `level_test.json`. It must return a strict JSON object with four
-criterion scores (0–5), evidence quotes, errors, strengths, development areas,
-confidence and human-review flag. The backend validates and clamps it, computes
-a weighted score, maps it to a CEFR band and **caps the result at the target**.
-Placement remains the assessment engine's; low confidence forces human review.
-Every evaluation is stored in `ai_assessments`.
+The existing `level_test.json` bank and browser assessment engine remain the
+authority. The Python mirror in `server/intelligence/assessment_engine.py`
+reproduces the approved rules without a model call: 60 objective items + five
+writing tasks, A1–C1 route, core share ≥0.65 opens B2, B2 share ≥0.6 opens C1,
+exact answer keys, the four-point writing rubric and the full-bank cutoffs
+`[0.16, 0.34, 0.52, 0.7, 0.88]`. Pre-A1 is the below-cutoff band; C2 requires
+evidence beyond the A1–C1 paper and is never claimed from this test alone.
 
-If the model output is malformed, nothing is stored and the API returns a
-retryable `assessment_failed`; objective scoring is unaffected.
+Adaptive sessions (`/assessment/sessions`) store only compact state: normalized
+answers, writing text, route and timestamps. Objective answers are marked in
+Python and the learner can resume on another device. A short route still uses
+full-bank denominators, so it cannot inflate a level. An unfinished or
+unopened upper route returns `provisional` (or `insufficient`) with missing
+evidence and no invented placement.
+
+The writing evaluator receives only the target descriptor, the target writing
+scale and the compact four-point rubric. Its budget mode asks for a short flat
+JSON shape: four scores (0–5), optional exact evidence, level, confidence and
+review flag. Python:
+
+* rejects invented evidence (the excerpt must occur in the response),
+* flags an evaluation with no verifiable evidence for human review,
+* maps weighted criteria to a band and **caps it at the target**,
+* keeps final placement with the assessment engine,
+* returns a deterministic insufficient-evidence result without calling the
+  model when the sample is too short,
+* when the 300-token interaction cannot produce a usable model JSON (DeepSeek
+  reasoning tokens count toward the cap), returns a local four-point rubric
+  result with low confidence and human review instead of an unvalidated model
+  answer. It never substitutes a model result that was not received,
+* rejects an oversized task (>600 chars), response (>5,000 chars) or speaking
+  transcript (>800 chars) with 413 `assessment_input_too_long` instead of
+  silently truncating assessment evidence.
+
+Identical task + response + target + rubric version reuse a validated stored
+evaluation (`cached: true`) with zero provider tokens. Malformed output stores
+nothing. Every `ai_assessments` row records the response hash, prompt version,
+schema validity, validity, token counts, latency, calls and feedback. `ai_usage`
+also stores assessment id, validity, schema status, interaction id and budget
+diagnostics. Learners can only read their own sessions; routes use the
+authenticated user id.
 
 ## 8. Controlled administrative actions
 
@@ -180,17 +211,70 @@ admin service functions as the panel, then records `ai.action_execute` in the
 audit log. No SQL, shell or arbitrary code is accepted. The copilot itself is
 read-only and cannot execute an action.
 
-## 9. Token control
+## 9. Token control: hard 300/300 interaction budget
 
-* Stable system prefix per mode (`prompts.py`, hashed versions).
-* Compact evidence JSON (≤6,000 chars) + top knowledge (≤8,000 chars).
-* Task-specific output caps: 500–1,600 tokens. DeepSeek-V4-Flash counts
-  reasoning tokens toward `max_tokens`, so assessment has enough headroom for
-  the complete JSON object.
-* No whole-repository or whole-database prompts.
-* `ai_usage` records model, operation, input/output/cached tokens, tool calls,
-  latency, success and error code. Cost is left at 0 because no ArvanCloud
-  price is configured — it is not invented.
+`server/intelligence/budget.py` owns one `InteractionBudget` per user
+interaction. All LLM modes call through it:
+
+* **One model call maximum** per interaction. A second internal call receives
+  `call_limit`; it cannot reset the counters or use a fresh budget.
+* **Input ceiling 300**: the conservative preflight estimate includes system
+  prompt, user message, notes/facts, retrieval, history and chat-template
+  overhead. If it exceeds 300, no call is made and the local answer/limitation
+  is returned.
+* **Output ceiling 300**: `max_tokens` is clamped to the remaining output
+  budget and the provider's reported `completion_tokens` is accumulated. A
+  provider-reported overspend is withheld and recorded as a violation.
+* **No transport retries inside budget**: guarded calls use `retries=0`, so a
+  5xx cannot silently become a second billed completion. Repeated user
+  interactions need a new interaction id.
+
+ArvanCloud AIaaS exposes usage but **no tokenizer endpoint**; no local
+DeepSeek tokenizer is installed. The backend therefore uses a conservative
+UTF-8 estimator (bytes/3.8 plus a non-ASCII allowance, template overhead and
+an 8% JSON/schema margin) for the preflight, then treats provider
+`prompt_tokens`/`completion_tokens` as
+authoritative and records the discrepancy. This is not a claim of exact local
+tokenization; it is a guard with a margin, and an overshoot is never silently
+accepted.
+
+Prompt/context reduction:
+
+* Compact versioned prompts; no verbose mode preambles.
+* Learning sends at most two short local records (300 chars total).
+* Admin facts/context and developer context are capped before the budget gate.
+* No conversation transcript is resent; only the current question and a short
+  summary of the existing turn are stored locally.
+* Assessment sends one target descriptor, the target scale and four short
+  rubric points.
+* Local dictionary, grammar rules, objective scoring, routing and placement
+  are Python-only. A grammar rule lookup now goes through `grammar.json`
+  without a model call.
+* ArvanCloud exposes no verified reasoning-effort control, so none is sent.
+
+Diagnostics (`ai_usage`): interaction id, calls, input/output tokens,
+estimates, remaining budgets, local hits, fallback reason, provider-reported
+usage, discrepancy and budget violation. No prompt text, response text, API key
+or password is logged in these rows. Cost stays 0 because no ArvanCloud price
+is configured.
+
+Measured on 2026-12-02 on the live endpoint (not a statistical benchmark):
+
+| Interaction | Before | After |
+|---|---:|---:|
+| Grammar question | local retrieval still called the LLM; prior live equivalent used 1,719 input / 333 output | 0 / 0, route `grammar` |
+| Ambiguous learning question | — | 194 input / 197 output, 1 call, no violation |
+| Assessment writing sample | prior 596 input / 593 output | 268 input / 300 output, one call; empty content because reasoning consumed the cap, so local rubric fallback with human review |
+
+This is deliberately conservative: some assessment model responses cannot fit
+300 output tokens because DeepSeek counts reasoning tokens. The deterministic
+level engine remains authoritative, and the local rubric is labelled low
+confidence. No answer is silently truncated.
+
+Other controls:
+
+* `ai_usage` also records model, operation, cached tokens, tool calls, latency,
+  success and error code.
 * Daily token budget (`FLUENTIFY_AI_DAILY_TOKENS`) and per-hour request limits.
 * No LLM for arithmetic, expiry, payment status or objective scoring.
 
@@ -203,6 +287,11 @@ read-only and cannot execute an action.
 | POST | `/api/v1/intelligence/developer/chat` | non-production developer mode |
 | POST | `/api/v1/intelligence/assessment/evaluate` | learner writing evaluation |
 | POST | `/api/v1/intelligence/assessment/admin/evaluate` | staff evaluation for an account |
+| GET | `/api/v1/intelligence/assessment/blueprint` | approved bank metadata/rubric |
+| POST | `/api/v1/intelligence/assessment/sessions` | start adaptive assessment |
+| GET | `/api/v1/intelligence/assessment/sessions/{id}` | resume own session |
+| POST | `/api/v1/intelligence/assessment/sessions/{id}/answer` | score next item |
+| POST | `/api/v1/intelligence/assessment/sessions/{id}/finish` | provisional/confirmed result |
 | GET | `/api/v1/intelligence/usage` | token/latency usage |
 | GET | `/api/v1/intelligence/admin/reports` | live reports bundle |
 | GET | `/api/v1/intelligence/admin/health` | provider/knowledge/prompt health |
@@ -216,7 +305,24 @@ read-only and cannot execute an action.
 All responses are `no-store`; every route requires authentication and
 permission, and admin routes reject non-admin sessions.
 
-## 11. Admin panel
+## 11. Benchmark
+
+`docs/backend/assessment_benchmark.json` is a seven-case **seed** fixture across
+Pre-A1–C1, including weak, strong, short and insufficient samples. It is not
+human-certified and must not be presented as official CEFR validation.
+
+```bash
+python3 tools/benchmark_assessment.py --live --out results.json
+python3 tools/benchmark_assessment.py --results results.json
+```
+
+The report includes exact agreement, within-one-band agreement, mean absolute
+band error, quadratic weighted kappa, per-criterion score MAE, total and average
+tokens. `--live` spends provider credit; the default command only describes the
+fixture. Replace the seed labels with independent qualified examiner ratings
+before making accuracy claims.
+
+## 12. Admin panel
 
 The **Copilot** tab provides: chat with suggested operational questions, a live
 report button, security alerts with triage, usage/token cards, and a
@@ -224,14 +330,18 @@ prepare→preview→confirm flow for sensitive actions. It shows the timestamp a
 source of live data and labels read-only facts separately from interpretation.
 The copilot cannot silently change anything.
 
-## 12. Testing and limitations
+## 13. Testing and limitations
 
-`tests/test_intelligence.py` uses a fake transport to verify the adapter's
-route/header/body, usage accounting, deterministic routing, tool permissions,
-assessment validation/capping, action confirmation, retrieval and prompt
+`tests/test_intelligence.py` and `tests/test_assessment_engine.py` use a fake
+transport to verify the adapter's route/header/body, usage accounting,
+deterministic routing, objective marking, adaptive session ownership,
+assessment validation/capping, invented-evidence rejection, cache reuse,
+benchmark metrics, tool permissions, action confirmation, retrieval and prompt
 injection handling without spending API credit.
 
-Not verified here: a live ArvanCloud response (no credential), native tool
-calling/response_format (disabled), and embedding-quality parity with a real
-vector database. The adapter's contract is the one documented by ArvanCloud and
-must be re-checked with `ai-check` in each deployed environment.
+Not verified here: an official CEFR/human-examiner validation (the seed
+benchmark is not certified), native tool calling/response_format (disabled),
+and embedding-quality parity with a real vector database. The adapter contract
+is the documented ArvanCloud one; `ai-check` verifies the configured endpoint
+in each deployed environment. A live assessment run is a smoke test, not
+statistical evidence of examiner accuracy.
