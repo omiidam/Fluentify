@@ -460,6 +460,264 @@
   }
 
 
+  /* ==========================================================================
+   HOME — the adult learner's dashboard
+   A dashboard, not a lesson page. Every number comes from a record the
+   learner already made: today's set, the level check, the learning path.
+   ========================================================================== */
+body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
+#hpanel { --home-ink: var(--ink-1); --home-soft: var(--surf-2); }
+#hpanel .phead h3 { font-size: 20px; }
+#hbody { max-width: 1120px; margin: 0 auto; padding-bottom: 8px; }
+.hwrap { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---- hero: who you are, where you are, and the next sensible move ---- */
+.hhero {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, .75fr);
+  gap: 20px; align-items: center;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line); border-radius: 22px;
+  background:
+    radial-gradient(90% 140% at 100% 0%, var(--gold-soft), transparent 62%),
+    linear-gradient(135deg, var(--surf-1), var(--surf-2));
+}
+.hhero::after {
+  content: ''; position: absolute; width: 280px; height: 280px; right: -120px;
+  bottom: -180px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--ice2), transparent 70%); opacity: .55;
+}
+.hkick {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-family: var(--font-display); font-size: 10px; font-weight: 800;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--gold-ink);
+}
+.hkick i { width: 20px; height: 2px; border-radius: 2px; background: var(--gold2); }
+.hhero h2 {
+  margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.12; letter-spacing: -.45px; color: var(--ink-1);
+}
+.hhero .hsub {
+  margin: 9px 0 0; max-width: 58ch; color: var(--ink-3);
+  font-size: 14px; line-height: 1.65;
+}
+.hactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hbtn {
+  min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+  border: 1px solid transparent; font: 700 13px/1.1 var(--font-display);
+  transition: transform .15s var(--motion-ease), background .15s, box-shadow .15s;
+}
+.hbtn.primary {
+  color: var(--on-fill); background: linear-gradient(135deg, var(--fill-navy), var(--fill-slate));
+  box-shadow: 0 8px 18px -10px rgba(34,55,94,.55);
+}
+.hbtn.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(34,55,94,.65); }
+.hbtn.ghost {
+  color: var(--navy-ink); background: var(--surf-1); border-color: var(--line2);
+}
+.hbtn.ghost:hover { background: var(--ice); }
+.hbtn:active { transform: scale(.98); }
+.hbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hbtn[disabled] { opacity: .55; cursor: default; }
+.hhero-side { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+.hlevelring {
+  --band: var(--band-b1);
+  position: relative; flex: 0 0 112px; width: 112px; height: 112px; border-radius: 50%;
+  display: grid; place-items: center; text-align: center;
+  background: conic-gradient(var(--band) calc(var(--p, 0) * 1%), var(--line) 0);
+}
+.hlevelring::before {
+  content: ''; position: absolute; inset: 7px; border-radius: 50%;
+  background: var(--surf-1); border: 1px solid var(--line);
+}
+.hlevelring > span { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.hlevelring b { font-family: var(--font-display); font-size: 24px; color: var(--ink-1); line-height: 1; }
+.hlevelring small { font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-4); }
+.hhero-side .hleveltxt { max-width: 14ch; }
+.hhero-side .hleveltxt b { display: block; font-size: 12px; color: var(--ink-2); }
+.hhero-side .hleveltxt span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+
+/* ---- the two-column body: work first, evidence second ---- */
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .85fr); gap: 14px; align-items: start; }
+.hstack { display: grid; gap: 14px; }
+.hcard {
+  background: var(--surf-1); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 17px; min-width: 0;
+}
+.hhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.hhead .hicon {
+  flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 10px; color: var(--navy-ink); background: var(--ice);
+}
+.hhead .hicon svg { width: 17px; height: 17px; }
+.hhead h3 { margin: 1px 0 0; font-family: var(--font-display); font-size: 15px; color: var(--ink-1); }
+.hhead p { margin: 2px 0 0; font-size: 11px; color: var(--ink-4); }
+.hhead .hspacer { flex: 1 1 auto; }
+.hlink {
+  border: 0; background: transparent; color: var(--navy-ink); cursor: pointer;
+  font: 700 11px/1.2 var(--font-display); padding: 5px 2px; border-radius: 7px;
+}
+.hlink:hover { text-decoration: underline; }
+.hlink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- Today: actionable rows, not three miniature billboards ---- */
+.htasks { display: flex; flex-direction: column; gap: 7px; }
+.htask {
+  display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px;
+  align-items: center; padding: 9px 10px; border-radius: 12px;
+  background: var(--surf-2); border: 1px solid var(--line);
+  transition: border-color .15s, background .15s;
+}
+.htask:hover { border-color: var(--line2); background: var(--raise-2); }
+.htask.done { opacity: .72; }
+.htick {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--line2); background: var(--surf-1); color: transparent;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  transition: background .15s, color .15s, border-color .15s, transform .15s;
+}
+.htick:hover { border-color: var(--leaf); }
+.htask.done .htick { color: var(--on-fill); background: var(--leaf); border-color: var(--leaf); }
+.htick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.htaskmain { min-width: 0; cursor: pointer; border: 0; background: transparent; text-align: start; padding: 0; color: inherit; font: inherit; }
+.htaskmain b { display: block; font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htaskmain span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
+.htask.done .htaskmain b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.htaskgo { border: 0; background: transparent; color: var(--navy-ink); cursor: pointer; font-size: 16px; padding: 5px; border-radius: 8px; }
+.htaskgo:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.hprogressline { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.hprogressline .hbar { flex: 1 1 auto; height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.hprogressline .hbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold2), var(--leaf)); transition: width .35s var(--motion-ease); }
+.hprogressline b { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hnote { margin: 9px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-4); }
+
+/* ---- week + streak + goal ---- */
+.hweeknum { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; }
+.hweeknum b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--ink-1); }
+.hweeknum span { font-size: 11px; color: var(--ink-4); }
+.hdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; }
+.hday { text-align: center; }
+.hday i {
+  display: block; height: 28px; border-radius: 8px; background: var(--surf-3);
+  border: 1px solid var(--line);
+}
+.hday.on i { background: var(--leaf-soft); border-color: color-mix(in srgb, var(--leaf) 40%, transparent); }
+.hday.on i::after { content: '✓'; display: grid; place-items: center; height: 100%; font-style: normal; font-size: 11px; color: var(--leaf-ink); font-weight: 800; }
+.hday.today i { outline: 2px solid var(--gold2); outline-offset: 1px; }
+.hday span { display: block; margin-top: 3px; font-size: 9px; color: var(--ink-4); }
+.hstreak { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.hstreak .hflame { font-size: 19px; }
+.hstreak b { font-family: var(--font-display); font-size: 14px; color: var(--ink-1); }
+.hstreak small { display: block; font-size: 10.5px; color: var(--ink-4); margin-top: 1px; }
+.hgoalrow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 10px; }
+.hgoalrow b { font-size: 12px; color: var(--ink-1); }
+.hgoalrow span { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.hgoalform { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); }
+.hgoalform label { display: grid; gap: 4px; font-size: 10px; color: var(--ink-4); }
+.hgoalform input { width: 68px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--surf-1); color: var(--text); font: inherit; }
+.hgoalform .hbtn { min-height: 34px; padding: 0 11px; font-size: 11px; }
+
+/* ---- skills ---- */
+.hskills { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px 14px; }
+.hskill { min-width: 0; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.hskill:last-child, .hskill:nth-last-child(2) { border-bottom: 0; }
+.hskill .hsrow { display: flex; align-items: center; gap: 7px; }
+.hskill .hsrow b { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hband { flex: none; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; letter-spacing: .04em; background: var(--ice); color: var(--blue-ink); }
+.hband.weak { background: var(--wash-amber); color: var(--gold-ink); }
+.hband.none { background: var(--surf-3); color: var(--ink-4); }
+.hsbar { height: 5px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.hsbar i { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.hsbar.practice i { background: var(--gold2); }
+.hskill small { display: block; margin-top: 4px; font-size: 9.5px; color: var(--ink-4); }
+.hgain { color: var(--leaf-ink); font-weight: 800; }
+
+/* ---- recommendation: the one thing to start ---- */
+.hrec {
+  position: relative; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold2) 36%, var(--line));
+  background: linear-gradient(145deg, var(--gold-soft), var(--surf-1) 58%);
+}
+.hrec .hrskill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9.5px; font-weight: 800; color: var(--gold-ink); text-transform: uppercase; letter-spacing: .06em; }
+.hrec h4 { margin: 10px 0 5px; font-family: var(--font-display); font-size: 18px; line-height: 1.25; color: var(--ink-1); }
+.hrec p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.hrec .hmeta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: 10px; color: var(--ink-4); }
+.hrec .hbtn { margin-top: 13px; width: 100%; }
+
+/* ---- continue / mission / insights / quick ---- */
+.hcontinue { display: flex; align-items: center; gap: 12px; }
+.hcontinue .hcont-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--ice); color: var(--navy-ink); }
+.hcontinue .hcont-body { min-width: 0; flex: 1 1 auto; }
+.hcontinue b { display: block; font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcontinue span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
+.hinsights { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.hinsight { background: var(--surf-1); border: 1px solid var(--line); border-radius: 15px; padding: 13px 14px; min-width: 0; }
+.hinsight .hik { font-size: 9px; letter-spacing: .11em; text-transform: uppercase; font-weight: 800; color: var(--gold-ink); }
+.hinsight b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 15px; color: var(--ink-1); }
+.hinsight p { margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-4); }
+.hquick { display: flex; flex-wrap: wrap; gap: 7px; }
+.hquick button {
+  border: 1px solid var(--line); background: var(--surf-2); color: var(--ink-2);
+  border-radius: 999px; padding: 8px 12px; cursor: pointer; font: 700 11px/1 var(--font-display);
+  min-height: 34px;
+}
+.hquick button:hover { background: var(--ice); border-color: var(--line2); }
+.hquick button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hempty { padding: 16px; text-align: center; border: 1px dashed var(--line2); border-radius: 12px; color: var(--ink-4); font-size: 11.5px; line-height: 1.6; background: var(--surf-2); }
+.hskel { border-radius: 14px; background: linear-gradient(90deg, var(--surf-2), var(--surf-1), var(--surf-2)); background-size: 200% 100%; animation: hshimmer 1.1s linear infinite; min-height: 86px; }
+@keyframes hshimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .hskel { animation: none; } .hbtn, .htask, .hsbar i, .hprogressline .hbar i { transition: none; } }
+
+@media (max-width: 920px) {
+  .hhero { grid-template-columns: minmax(0,1fr); }
+  .hhero-side { justify-content: flex-start; }
+  .hgrid { grid-template-columns: minmax(0,1fr); }
+  .hinsights { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  #hpanel { padding-inline: 14px; --secpad: 14px; }
+  .hhero { padding: 16px; border-radius: 17px; }
+  .hhero-side { gap: 10px; }
+  .hlevelring { flex-basis: 88px; width: 88px; height: 88px; }
+  .hlevelring b { font-size: 20px; }
+  .hcard { padding: 14px; border-radius: 15px; }
+  .hskills { grid-template-columns: minmax(0,1fr); }
+  .hskill:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  .hinsights { grid-template-columns: minmax(0,1fr); }
+  .htask { grid-template-columns: 28px minmax(0,1fr) auto; padding: 8px; }
+  .htick { width: 28px; height: 28px; }
+  .hcontinue { align-items: flex-start; }
+}
+
+/* ---- Chat is a destination of its own ----
+   The transcript used to be the landing page. It is now a section with a
+   header that says what it is for; the header is a child of .chatwrap, so it
+   leaves with the transcript when a dashboard section opens. */
+.chathead {
+  flex: none; display: flex; align-items: center; gap: 11px;
+  padding: 10px clamp(14px, 2.4vw, 24px) 9px;
+  border-bottom: 1px solid var(--line); background: var(--surf-2);
+  margin: 0 16px;
+}
+.chathead .chid { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; overflow: hidden; background: var(--tile-bot); border: 1px solid var(--tile-bot-edge); }
+.chathead .chid img, .chathead .chid svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chathead .chid svg { width: 20px; height: 20px; margin: 7px auto; color: var(--navy-ink); }
+.chathead .chtxt { min-width: 0; flex: 1 1 auto; }
+.chathead .chtxt b { display: block; font-family: var(--font-display); font-size: 13.5px; color: var(--ink-1); }
+.chathead .chtxt span { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chathead .chstate { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green-ink); }
+.chathead .chstate i { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
+.chathead .chnew { flex: none; min-height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-1); color: var(--navy-ink); cursor: pointer; font: 700 10.5px/1 var(--font-display); }
+.chathead .chnew:hover { background: var(--ice); }
+.chathead .chnew:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 620px) {
+  .chathead { margin: 0 8px; padding: 8px 8px 7px; gap: 8px; }
+  .chathead .chstate { display: none; }
+  .chathead .chtxt span { max-width: 46vw; }
+  .chathead .chnew { padding: 0 8px; font-size: 9.5px; }
+}
+
   
   /* ---- the boot screen ----
      Shown on every cold start, before anything else paints. It is in the
@@ -1452,7 +1710,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      which PanelSearch appends to and so is not stable. */
   #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel {
+  #pathpanel, #hpanel {
     box-shadow: inset 0 -16px 16px -16px rgba(74,58,30,.62);
   }
 
@@ -1660,7 +1918,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      it from the start. */
   #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
+  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
     display: none; padding: 14px var(--secpad) 30px;
     /* The page gutter, named once: the header band has to reach exactly the
        panel's edges, and a second copy of this number was two pixels wider on
@@ -1680,7 +1938,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   #vpanel.open, #gpanel.open, #fpanel.open, #lpanel.open,
   #dpanel.open, #npanel.open, #bpanel.open, #stpanel.open,
   #lvlpanel.open, #wqpanel.open, #prpanel.open, #pathpanel.open,
-  #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open { display: block; }
+  #hpanel.open, #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open { display: block; }
   #rdpanel.open { display: block; max-height: none; overflow-y: auto; }
   /* The transcript and the composer belong to the conversation, not to a
      section page. Opening a section is a change of destination, so they are
@@ -1696,7 +1954,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      caption someone forgot to finish. */
   #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
-  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3 {
+  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3, #hpanel h3 {
     font-size: 19px; color: var(--ink); margin-bottom: 4px; font-weight: 700;
     font-family: var(--font-display); letter-spacing: -.2px; line-height: 1.28;
   }
@@ -8179,7 +8437,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .app { background: var(--surf-1); }
     header { background: var(--surf-1); }
-    #vpanel, #gpanel, #fpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel { background: var(--surf-1); }
+    #vpanel, #gpanel, #fpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { background: var(--surf-1); }
     .msg.bot { background: var(--surf-1); }
     #input { background: var(--surf-1); }
     .hb { display: none; }
@@ -8280,7 +8538,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
 
   /* ---- panels: edge-to-edge, own scroll area, the height of the column ---- */
-  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel {
+  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel {
     padding: 10px calc(var(--pad) + var(--sar)) 24px calc(var(--pad) + var(--sal));
     --secpad: calc(var(--pad) + var(--sar));
     max-height: none;
@@ -8289,7 +8547,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
-  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3 {
+  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #hpanel h3 {
     margin-bottom: 4px; line-height: 1.28;
   }
   /* The chip cloud is the panel's own content now: the page scroller does the
@@ -8916,7 +9174,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     .mav { width: 32px; height: 32px; border-radius: 11px; }
     .mav svg, .mav img { width: 26px; height: 26px; }
     .msg { padding: 12px 16px; font-size: 16px; }
-    #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
+    #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
     .domains { max-height: none; }
     form { padding: 14px 20px 18px; --fgap: 8px; gap: var(--fgap); }
     #input { padding: 10px 14px; font-size: 15.5px; }
@@ -16910,12 +17168,18 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     </div>
     <div>
       <h1>Fluentify</h1>
-      <p>English &amp; Persian, one chat at a time</p>
+      <p>Your English course, in one place</p>
     </div>
     <div class="spacer"></div>
     <div id="seedmeter" title="Daily seed"></div>
     <div class="status"><i></i> online</div>
     <nav class="tools" aria-label="Study panels">
+      <button class="hbtn tint-navy" id="hometoggle" aria-expanded="false"
+              title="Home — خانه" aria-label="Home — your progress, today and next step">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10v9.4h11.6V10"/><path d="M10 19.4v-5h4v5"/></svg></i><span>Home</span></button>
+      <button class="hbtn tint-teal" id="chattoggle" aria-expanded="false"
+              title="Chat — گفتگو" aria-label="Chat — ask the tutor anything">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg></i><span>Chat</span></button>
       <button class="hbtn tint-amber" id="kidstoggle" aria-expanded="false"
               title="My home — خانهٔ من" aria-label="My home — words, games and today's word">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10v9.4h11.6V10"/><path d="M10 19.4v-5h4v5"/></svg></i><span>Home</span></button>
@@ -16995,6 +17259,11 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     </div>
     <div class="nexamples" id="nexamples"></div>
     <div class="nresult" id="nresult" aria-live="polite"></div>
+  </div>
+
+  <div id="hpanel">
+    <h3>Home — <bdi class="fa" lang="fa" dir="rtl">خانه</bdi></h3>
+    <div id="hbody" aria-live="polite"></div>
   </div>
 
   <div id="kpanel">
@@ -17131,6 +17400,17 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   </div>
 
   <div class="chatwrap">
+    <div class="chathead" id="chathead">
+      <div class="chid" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg>
+      </div>
+      <div class="chtxt">
+        <b>Your English tutor</b>
+        <span>Ask anything · examples, corrections and explanations</span>
+      </div>
+      <span class="chstate"><i></i> ready</span>
+      <button type="button" class="chnew" id="chnew" title="Start a new conversation">New chat</button>
+    </div>
     <div id="chat" role="log" aria-live="polite"
          aria-relevant="additions" aria-label="Conversation"></div>
     <button id="jump" class="jump" aria-label="Scroll to the latest message"
@@ -20456,6 +20736,8 @@ const Panels = (() => {
     // the learning path has a tile, but it stays hidden until the level check
     // has produced a placement
     pathpanel: 'pathtoggle',
+    // Home is the adult landing view. Kids draw their own home instead.
+    hpanel: 'hometoggle',
   };
   let openId = null;
   /* Panels that lead somewhere when they close, rather than back to the
@@ -22371,8 +22653,36 @@ const Pronunciation = (() => {
     box.appendChild(root);
   }
 
+  /* Home's view of the studio. Accuracy is shown only once the learner has
+     actually been heard: an empty record is "not practised", not 0%. */
+  function progress() {
+    loadState();
+    const seen = state.accuracy.seen || 0;
+    const next = nextLesson();
+    return {
+      seen, right: state.accuracy.right || 0,
+      accuracy: seen ? Math.round((state.accuracy.right || 0) * 100 / seen) : null,
+      lessons: Object.keys(state.lessons || {}).length,
+      total: (data && data.lessons || []).length,
+      next: next ? {id: next.id, title: (next.title || {}).en || '',
+        level: next.level || '', minutes: next.minutes || 0} : null,
+    };
+  }
+  function catalog() {
+    return (data && data.lessons || []).map((l) => ({
+      id: l.id, level: l.level || '', minutes: l.minutes || 0,
+      title_en: (l.title || {}).en || '', title_fa: (l.title || {}).fa || '',
+    }));
+  }
+  async function openLesson(id) {
+    Panels.set('phpanel', true);
+    await open();
+    if (data && data.lessons.some((l) => l.id === id)) paintLesson(id);
+  }
+
   return {open, closed, home: paintHome, lesson: paintLesson, chart: paintChart,
-          profile: paintProfile, review: paintReview, drill: startDrill, search};
+          profile: paintProfile, review: paintReview, drill: startDrill, search,
+          progress, catalog, openLesson};
 })();
 
 async function loadPhonetics() {
@@ -28402,7 +28712,31 @@ const Stories = (() => {
     if (doc) renderList();
   }
 
-  return {mount, load, openLevel};
+  /* Home reads the same shelf and the same marks: a story is started when
+     any of its three question sets has been checked, finished when all three
+     have. No progress is inferred from opening the page. */
+  function catalog() {
+    if (!doc) return [];
+    return doc.stories.map((s) => ({
+      id: s.id, level: s.level, minutes: s.minutes || 0,
+      title_en: (s.title || {}).en || '', title_fa: (s.title || {}).fa || '',
+      blurb_en: (s.blurb || {}).en || '',
+    }));
+  }
+  function progress(id) {
+    const sets = marked(id);
+    return {sets, total: GROUPS.length, started: sets > 0,
+            finished: sets === GROUPS.length,
+            right: rightOf(id)};
+  }
+  function openStory(id) {
+    if (!doc || !doc.stories.some((s) => s.id === id)) return false;
+    Panels.set('stpanel', true);
+    open(id);
+    return true;
+  }
+
+  return {mount, load, openLevel, openStory, catalog, progress};
 })();
 
 /* ==========================================================================
@@ -38382,6 +38716,17 @@ const PANEL_ON_OPEN = {
   // in the APK with the same seven puzzles it has online
   cwpanel: () => { if (Experience.kids()) Crossword.open(); },
 };
+/* Home is a destination, not a fold: clicking it always opens the dashboard,
+   even when it is already behind an open section. Chat is the transcript
+   itself, so its control closes whatever section is covering it. */
+document.getElementById('hometoggle').onclick = () => {
+  if (typeof Home !== 'undefined' && Home.open) Home.open();
+  else togglePanel('hpanel', 'hometoggle');
+};
+document.getElementById('chattoggle').onclick = () => {
+  if (typeof Home !== 'undefined' && Home.openChat) Home.openChat();
+  else Panels.closeAll();
+};
 document.getElementById('kidstoggle').onclick = () => togglePanel('kpanel', 'kidstoggle');
 document.getElementById('hqtoggle').onclick = () => togglePanel('hqpanel', 'hqtoggle');
 document.getElementById('wrqtoggle').onclick = () => togglePanel('wrqpanel', 'wrqtoggle');
@@ -40152,7 +40497,9 @@ const Weekly = (() => {
   }
 
   function mountWeek() {
-    if (off()) { removeCard(); return; }
+    /* The week's review is offered by Home now, not laid over the tutor. */
+    removeCard();
+    return;
     const chatEl = document.getElementById('chat');
     const old = document.getElementById('weeklyquiz');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -40609,8 +40956,24 @@ const Weekly = (() => {
     timer = setTimeout(() => { mountWeek(); arm(); }, wait + 1000);
   }
 
+  /* The Home dashboard's week: the same period, eligible items and saved
+     record the quiz uses, without opening the paper. */
+  function summary() {
+    const snap = snapshot();
+    const c = counts(snap.items);
+    return {
+      period: snap.period,
+      items: snap.items.length, words: c.words, expressions: c.expressions,
+      minimum: WeeklyQuiz.MIN_ITEMS,
+      enough: snap.items.length >= WeeklyQuiz.MIN_ITEMS,
+      open: WeeklyQuiz.isOpen(new Date()),
+      status: snap.rec ? snap.rec.status : 'available',
+      result: snap.rec && snap.rec.result ? snap.rec.result : null,
+    };
+  }
+
   return {init, mountCard: mountWeek, start, open, skip, refresh: mountWeek,
-          removeCard, PANEL: PANEL};
+          removeCard, summary, PANEL: PANEL};
 })();
 /* ============================================================================
  * PRACTICE
@@ -42657,6 +43020,77 @@ const Path = (() => {
     }
   }
 
+  /* ------------------------------------------------------------ Home ---- */
+
+  /* The dashboard's read of the course: every lesson record with its date,
+     the most recent one, and what was practised in the last seven days. It
+     reads the same path progress the course writes, so Home cannot invent a
+     lesson the learner never finished. */
+  async function homeSummary() {
+    await load();
+    if (!bank) return null;
+    const a = all();
+    const flat = [];
+    ((bank.levels) || []).forEach((lv) => {
+      const c = course(lv.id);
+      if (!c) return;
+      const p = a.levels[lv.id] || {};
+      PathModel.lessons(c).forEach((row) => {
+        const rec = p.lessons && p.lessons[row.lesson.id];
+        if (!rec || !rec.done) return;
+        const at = rec.at ? Date.parse(rec.at) : 0;
+        flat.push({
+          id: row.lesson.id, level: lv.id, levelLabel: lv.label || lv.id,
+          skill: row.lesson.skill || '', unit: (row.unit.title || {}).en || '',
+          title: (row.lesson.title || {}).en || row.lesson.id,
+          at: Number.isFinite(at) ? at : 0,
+        });
+      });
+    });
+    flat.sort((x, y) => y.at - x.at);
+    const cutoff = Date.now() - 7 * 86400000;
+    const bySkill = {};
+    flat.forEach((r) => {
+      if (!r.at || r.at < cutoff || !r.skill) return;
+      bySkill[r.skill] = (bySkill[r.skill] || 0) + 1;
+    });
+
+    /* Where Continue Learning goes: the assessed level's course, or the
+       nearest written one above it, and the first lesson not yet passed. */
+    const here = start();
+    const target = course(here) ? here : (nearestOffer(here) || here);
+    const c = course(target);
+    let resume = null;
+    if (c) {
+      const rows = PathModel.lessons(c);
+      const p = a.levels[target] || {};
+      const next = rows.find((row) => !(p.lessons && p.lessons[row.lesson.id] &&
+        p.lessons[row.lesson.id].done)) || rows[0];
+      if (next) {
+        resume = {
+          levelId: target, levelLabel: (levelRow(target) || {}).label || target,
+          lessonId: next.lesson.id, title: (next.lesson.title || {}).en ||
+            next.lesson.id, unit: (next.unit.title || {}).en || '',
+          skill: next.lesson.skill || '',
+          done: rows.filter((row) => PathModel.done(p, row.lesson.id)).length,
+          total: rows.length,
+        };
+      }
+    }
+    return {lessons: flat, latest: flat[0] || null, bySkill, resume, level: target};
+  }
+
+  /* Open the course at the lesson Home offered. The panel is opened first so
+     the shell's own level screen is painted, then the lesson replaces it. */
+  async function resume() {
+    Panels.set(PANEL, true);
+    const sum = await homeSummary();
+    if (!sum || !sum.resume) return false;
+    levelId = sum.resume.levelId;
+    begin(sum.resume.lessonId);
+    return true;
+  }
+
   /* --------------------------------------------------------------- boot */
 
   function init() {
@@ -42664,7 +43098,8 @@ const Path = (() => {
     sync();
   }
 
-  return {init, open, sync, render, PANEL: PANEL, begin: begin};
+  return {init, open, sync, render, PANEL: PANEL, begin: begin,
+          homeSummary, resume};
 })();
 
 
@@ -43085,7 +43520,10 @@ const Daily = (() => {
      rather than a panel over it. Nothing is drawn when the feature has been
      switched off, and the panel's own button is the way back. */
   function mountCard() {
-    if (off()) { removeCard(); return; }
+    /* The day belongs on Home now. The panel keeps the full detail and the
+       card's own controls; the transcript is the tutor, not a dashboard. */
+    removeCard();
+    return;
     const chatEl = document.getElementById('chat');
     const existing = document.getElementById('dailyset');
     if (!chatEl || !cat) return;
@@ -43369,8 +43807,38 @@ const Daily = (() => {
     schedule();
   }
 
+  /* A read-only view of today for the Home dashboard: the same three items,
+     the same tick records, never a second calculation. */
+  async function snapshot() {
+    await load();
+    if (!cat) return null;
+    const key = dayKey(new Date());
+    ensurePicked(key);
+    const state = DailyStore.read();
+    const items = ORDER.map((kind) => {
+      const entry = picked[kind];
+      if (!entry) return null;
+      const title = kind === 'conversations'
+        ? ((entry.topic || {}).en || '')
+        : (entry.en || '');
+      const fa = kind === 'conversations'
+        ? ((entry.topic || {}).fa || '')
+        : (entry.fa || '');
+      return {
+        id: entry.id, kind, title, fa, level: entry.level || '',
+        done: DailyStore.isDone(state, key, entry.id),
+      };
+    }).filter(Boolean);
+    return {
+      date: key, label: dayLabel(key), items,
+      done: progress(key), total: items.length,
+      streak: streakOf(state),
+      finished: DailyStore.isFinished(DailyStore.readCard(), key),
+    };
+  }
+
   return {load, paint, refresh, init, mountCard, removeCard,
-          paintCardToggle, skipToday, setHidden};
+          paintCardToggle, skipToday, setHidden, snapshot, toggleDone};
 })();
 
 async function loadDaily() {
@@ -44542,9 +45010,918 @@ const Grammar = (() => {
   /* the drill's own length, so the shelf and the lesson's button agree */
   function count(topic) { return items(topic, 'practice').length; }
 
-  return {open, openFor, reference, forStructure, remember, start, done,
-          goShelf, dashboard, count};
+  /* The Home dashboard reads the shelf, never a second copy of it. TOPICS
+     holds each lesson twice, by id and by gid, so de-duplicate by object. */
+  function list() {
+    const seen = new Set();
+    const out = [];
+    TOPICS.forEach((t) => {
+      if (!t || seen.has(t)) return;
+      seen.add(t);
+      out.push({
+        id: t.id, gid: t.gid || t.id, level: t.level || '',
+        title_en: t.title_en || '', title_fa: t.title_fa || '',
+        minutes: t.minutes || 0,
+      });
+    });
+    return out;
+  }
+
+  /* Open one lesson by the id Home was given. */
+  function openById(id) {
+    const topic = TOPICS.get(String(id == null ? '' : id));
+    if (!topic) return false;
+    Panels.set('gpanel', true);
+    open(topic);
+    return true;
+  }
+
+  return {open, openFor, openById, reference, forStructure, remember, start, done,
+          goShelf, dashboard, count, list};
 })();
+
+/* ==========================================================================
+   HOME — the adult dashboard, and Chat as its own view
+   Every figure is read from a store the learner already writes: the daily
+   set, the level check, path.json progress, story marks, pronunciation
+   accuracy. Nothing here is generated, sampled or inferred from a page view.
+   ========================================================================== */
+const Home = (() => {
+  const GOAL_KEY = 'fluentify.home.goal.v1';
+  const LEVEL_KEY = 'fluentify.level.v2.result';
+  const HISTORY_KEY = 'fluentify.level.v2.history';
+  const ACCOUNT_KEY = 'fluentify.auth.account';
+  const BANDS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const RANK = Object.fromEntries(BANDS.map((b, i) => [b, i]));
+  const CACHE_MS = 15000;
+
+  let lastRender = 0;
+  let busy = null;
+  let editingGoal = false;
+  let lastData = null;
+  const handlers = new WeakSet();
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const body = () => document.getElementById('hbody');
+  const read = (k, d) => {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }
+    catch (e) { return d; }
+  };
+  const write = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ }
+  };
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const bandName = (b) => String(b || '').toUpperCase() === 'PRE' ? 'Pre-A1' : String(b || '');
+  const rankOf = (b) => RANK[String(b || '').toUpperCase()] ?? -1;
+  const pad = (n) => String(n).padStart(2, '0');
+  const keyOf = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dateOfKey = (k) => {
+    const p = String(k || '').split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const todayKey = () => keyOf(new Date());
+  const shortDate = (iso) => {
+    const d = iso ? new Date(iso) : null;
+    if (!d || Number.isNaN(d.getTime())) return 'no date';
+    return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  };
+  const minutesText = (n) => n ? n + ' min' : 'short';
+
+  /* ---- the goal is the one thing Home owns: a target, not a record ------ */
+  function goal() {
+    const raw = read(GOAL_KEY, null) || {};
+    return {
+      daily: clamp(Number(raw.daily) || 3, 1, 12),
+      days: clamp(Number(raw.days) || 5, 1, 7),
+    };
+  }
+
+  function accountName() {
+    const a = read(ACCOUNT_KEY, null) || {};
+    const name = String(a.name || '').trim();
+    return name ? name.split(/\s+/)[0] : 'there';
+  }
+
+  /* ---- activity: dated evidence only ----------------------------------- */
+  function dailyDays() {
+    try { return (DailyStore.read().days) || {}; }
+    catch (e) { return {}; }
+  }
+
+  function activity() {
+    const dates = new Set();
+    const days = dailyDays();
+    Object.keys(days).forEach((k) => {
+      if (Array.isArray(days[k]) && days[k].length) dates.add(k);
+    });
+    const path = lastData && lastData.path;
+    ((path && path.lessons) || []).forEach((r) => {
+      if (r.at) dates.add(keyOf(new Date(r.at)));
+    });
+    const history = read(HISTORY_KEY, []);
+    (Array.isArray(history) ? history : []).forEach((h) => {
+      const at = h && h.at ? new Date(h.at) : null;
+      if (at && !Number.isNaN(at.getTime())) dates.add(keyOf(at));
+    });
+    return dates;
+  }
+
+  function streak(dates) {
+    const today = new Date();
+    let at = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!dates.has(keyOf(at))) at = addDays(at, -1);
+    let current = 0;
+    while (dates.has(keyOf(at)) && current < 4000) {
+      current += 1;
+      at = addDays(at, -1);
+    }
+    let best = 0;
+    const sorted = [...dates].sort();
+    let run = 0;
+    let prev = null;
+    sorted.forEach((k) => {
+      const d = dateOfKey(k);
+      run = prev && (d - prev) === 86400000 ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = d;
+    });
+    return {current, best};
+  }
+
+  function weekDates() {
+    const out = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i -= 1) out.push(addDays(now, -i));
+    return out;
+  }
+
+  function weekStats(dates) {
+    const week = weekDates();
+    const keys = week.map(keyOf);
+    const active = keys.filter((k) => dates.has(k)).length;
+    const daily = dailyDays();
+    let items = 0;
+    keys.forEach((k) => { items += (daily[k] || []).length; });
+    const path = lastData && lastData.path;
+    const lessons = ((path && path.lessons) || [])
+      .filter((r) => r.at && keys.indexOf(keyOf(new Date(r.at))) >= 0).length;
+    return {active, items, lessons, actions: items + lessons, keys, week};
+  }
+
+  /* ---- level + skills --------------------------------------------------- */
+  function levelState() {
+    const result = read(LEVEL_KEY, null);
+    const history = read(HISTORY_KEY, []);
+    const overall = result && (result.overall || result.band) || null;
+    return {
+      result, history: Array.isArray(history) ? history : [],
+      overall, rank: rankOf(overall),
+    };
+  }
+
+  function skillRows(level, pron) {
+    const res = level.result || {};
+    const skills = res.skills || {};
+    const previous = level.history.length > 1 ? (level.history[1].skills || {}) : {};
+    const rows = [];
+    const add = (id, label, panel, band, share, state, note, improved) => {
+      rows.push({id, label, panel, band: band || null, share: share == null ? null : share,
+        state, note, improved: !!improved});
+    };
+    const objective = [
+      ['grammar', 'Grammar', 'gpanel'],
+      ['vocabulary', 'Vocabulary', 'vpanel'],
+      ['reading', 'Reading', 'rdpanel'],
+      ['listening', 'Listening', 'lpanel'],
+    ];
+    objective.forEach(([id, label, panel]) => {
+      const s = skills[id];
+      if (!s || !s.asked) {
+        add(id, label, panel, null, null, 'none', 'not asked in the last check');
+        return;
+      }
+      const gain = previous[id] && level.overall &&
+        rankOf(s.band) > rankOf(previous[id]);
+      add(id, label, panel, s.band, s.share,
+        s.band ? 'assessed' : 'none',
+        s.band ? (s.share || 0) + '% of the bank · ' + s.asked + ' asked'
+          : 'answered ' + s.asked + ' · band not settled',
+        gain);
+    });
+
+    /* Writing is rubric-marked only when text was actually written. A blank
+       writing section is not evidence of anything. */
+    const writing = skills.writing;
+    const written = writing && Array.isArray(writing.marks) &&
+      writing.marks.filter((m) => String(m.text || '').trim()).length;
+    if (written) {
+      add('writing', 'Writing', 'pathpanel', writing.band || null,
+        writing.total ? writing.share : null, 'practice',
+        'rubric-marked · ' + written + ' task' + (written === 1 ? '' : 's'),
+        previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing));
+    } else {
+      add('writing', 'Writing', 'pathpanel', null, null, 'none',
+        'no written task in the last check');
+    }
+
+    if (pron && pron.seen) {
+      add('pronunciation', 'Pronunciation', 'phpanel', null, null, 'practice',
+        pron.seen + ' sounds heard · ' + pron.accuracy + '% recognised');
+    } else {
+      add('pronunciation', 'Pronunciation', 'phpanel', null, null, 'none',
+        'not practised yet');
+    }
+
+    /* Speaking is a rating against a rubric, not a CEFR band. Say so. */
+    const speaking = res.practice && res.practice.speaking;
+    if (speaking && speaking.rated) {
+      add('speaking', 'Speaking', 'fpanel', null, null, 'practice',
+        speaking.rated + ' task' + (speaking.rated === 1 ? '' : 's') + ' self-rated');
+    } else {
+      add('speaking', 'Speaking', 'fpanel', null, null, 'none',
+        'not assessed · self-rating only');
+    }
+    return rows;
+  }
+
+  /* ---- recommendation --------------------------------------------------- */
+  function findGrammar(level, grammar) {
+    const want = Math.max(0, level.rank);
+    const open = grammar.filter((t) => !Grammar.done(t.id));
+    const near = open.filter((t) => rankOf(t.level) <= want);
+    const pool = near.length ? near : open;
+    pool.sort((a, b) => (rankOf(b.level) - rankOf(a.level)) ||
+      String(a.title_en).localeCompare(String(b.title_en)));
+    return pool[0] || null;
+  }
+
+  function storyFor(band, stories) {
+    const map = {PRE: ['VE', 'E'], A1: ['VE', 'E'], A2: ['E', 'M'],
+      B1: ['M'], B2: ['H', 'M'], C1: ['VH', 'H'], C2: ['VH']};
+    const wants = map[String(band || '').toUpperCase()] || ['VE', 'E', 'M'];
+    const scored = stories.map((s) => {
+      const i = wants.indexOf(s.level);
+      const p = Stories.progress(s.id);
+      return {s, score: (i < 0 ? 9 : i) + (p.finished ? 6 : p.started ? 3 : 0)};
+    }).sort((a, b) => a.score - b.score || a.s.title_en.localeCompare(b.s.title_en));
+    return scored.length ? scored[0].s : null;
+  }
+
+  function recommend(level, daily, path, skills, aux) {
+    const checked = skills.filter((s) => s.state === 'assessed' && s.band);
+    if (!level.result) {
+      return {
+        skill: 'starting point', title: 'Find your level in five minutes',
+        why: 'Without a level check, any recommendation would be a guess. The check measures grammar, vocabulary, reading and listening, and asks you to rate one piece of writing and one speaking task.',
+        action: {type: 'panel', panel: 'lvlpanel'}, cta: 'Take the level check',
+        meta: ['about 5 minutes', 'no preparation'],
+      };
+    }
+    const weak = checked.slice().sort((a, b) => (a.share ?? 100) - (b.share ?? 100))[0];
+    const rank = level.rank;
+    if (weak && weak.id === 'grammar') {
+      const t = findGrammar(level, aux.grammar);
+      if (t) return {
+        skill: 'grammar', title: t.title_en,
+        why: 'Your last level check put grammar at ' + bandName(weak.band) +
+          ' (' + (weak.share || 0) + '% of that bank). This lesson sits at or below your assessed level, so it is a next step rather than a stretch.',
+        action: {type: 'grammar', id: t.id}, cta: 'Open the lesson',
+        meta: [t.level, minutesText(t.minutes), 'not completed'],
+      };
+    }
+    if (weak && weak.id === 'vocabulary') {
+      const word = daily && daily.items.find((i) => i.kind === 'words' && !i.done);
+      if (word) return {
+        skill: 'vocabulary', title: word.title,
+        why: 'Vocabulary was the lowest assessed area in your last check (' +
+          (weak.share || 0) + '% of the bank). Today’s word is already chosen and waiting; ticking it also starts today’s set.',
+        action: {type: 'today'}, cta: 'Open today’s English',
+        meta: ['word of the day', 'one tick'],
+      };
+      return {
+        skill: 'vocabulary', title: 'Build a word set you will meet again',
+        why: 'Vocabulary was the lowest assessed area in your last check. The vocabulary shelf groups words by level and keeps the ones you save in Review.',
+        action: {type: 'panel', panel: 'vpanel'}, cta: 'Open vocabulary',
+        meta: [bandName(weak.band), 'word lists'],
+      };
+    }
+    if (weak && weak.id === 'reading') {
+      const s = storyFor(weak.band, aux.stories);
+      if (s) return {
+        skill: 'reading', title: s.title_en,
+        why: 'Reading came out at ' + bandName(weak.band) + ' in your last check. This story is at the nearest shelf level and has three question sets, so the reading can be checked rather than assumed.',
+        action: {type: 'story', id: s.id}, cta: 'Read the story',
+        meta: [s.level, minutesText(s.minutes), 'questions included'],
+      };
+    }
+    if (weak && weak.id === 'listening') {
+      return {
+        skill: 'listening', title: 'Train your ear at ' + bandName(weak.band),
+        why: 'Listening was the lowest assessed area (' + (weak.share || 0) +
+          '% of the bank). The listening shelf plays real conversations at your band, with the transcript available after the first pass.',
+        action: {type: 'panel', panel: 'lpanel'}, cta: 'Open listening',
+        meta: [bandName(weak.band), 'audio + transcript'],
+      };
+    }
+    if (weak && weak.id === 'writing') {
+      if (path && path.resume) return {
+        skill: 'writing', title: path.resume.title,
+        why: 'Writing was marked by rubric at ' + bandName(weak.band) +
+          '. The course lesson includes a written exercise, which is the only kind of practice that produces writing evidence.',
+        action: {type: 'path'}, cta: 'Continue the course',
+        meta: [path.resume.levelLabel, 'includes writing'],
+      };
+    }
+    if (weak && weak.id === 'pronunciation' && aux.pron.next) {
+      return {
+        skill: 'pronunciation', title: aux.pron.next.title,
+        why: 'Your last ' + aux.pron.seen + ' pronunciation checks recognised ' +
+          aux.pron.accuracy + '%. This is the next lesson in the studio; it is practice, not a CEFR judgement.',
+        action: {type: 'pron', id: aux.pron.next.id}, cta: 'Open the lesson',
+        meta: [minutesText(aux.pron.next.minutes), 'practice'],
+      };
+    }
+
+    /* No weak area is claimable: the next honest step is the course. */
+    if (path && path.resume) {
+      return {
+        skill: 'your course', title: path.resume.title,
+        why: checked.length
+          ? 'No assessed area is clearly behind the others. Continue at ' +
+            (path.resume.levelLabel || bandName(level.overall)) +
+            ' — the next lesson not yet passed in your course.'
+          : 'The level check is complete. Continue at ' +
+            (path.resume.levelLabel || bandName(level.overall)) + '.',
+        action: {type: 'path'}, cta: 'Continue learning',
+        meta: [path.resume.levelLabel, path.resume.done + ' of ' + path.resume.total + ' lessons'],
+      };
+    }
+    const t = findGrammar(level, aux.grammar);
+    if (t) return {
+      skill: 'next step', title: t.title_en,
+      why: 'A short lesson at your assessed level, chosen because it is not yet complete.',
+      action: {type: 'grammar', id: t.id}, cta: 'Open the lesson',
+      meta: [t.level, minutesText(t.minutes)],
+    };
+    return {
+      skill: 'today', title: 'Start with today’s English',
+      why: 'One word, one expression and one short conversation, all at a level you can read today.',
+      action: {type: 'today'}, cta: 'Open today',
+      meta: ['three short items'],
+    };
+  }
+
+  /* ---- small renderers -------------------------------------------------- */
+  const ICON = {
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/><path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2"/></svg>',
+    week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.4V9.2M9.3 19.4V5.4M14.7 19.4v-6.2M20 19.4V7.2"/><path d="M3 21h18"/></svg>',
+    skills: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2M11 15.6V7.6M15.6 15.6v-3M20.2 15.6V4.6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></svg>',
+    path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
+  };
+
+  function head(icon, title, sub, action) {
+    return '<div class="hhead"><span class="hicon" aria-hidden="true">' + icon +
+      '</span><div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') +
+      '</div><span class="hspacer"></span>' + (action || '') + '</div>';
+  }
+
+  function greeting() {
+    const h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+
+  function hero(s) {
+    const lv = s.level;
+    const band = bandName(lv.overall) || 'not yet';
+    const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
+    const colour = lv.overall ? 'var(--band-' +
+      (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
+    const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : 'not yet assessed';
+    let sub;
+    if (!s.week.actions && !s.daily.done) {
+      sub = 'Your dashboard is ready. Nothing is assumed: start with the level check, or open today’s three short items.';
+    } else if (s.goal.done) {
+      sub = 'Today’s goal is complete. You have ' + s.daily.done + ' of ' +
+        s.daily.total + ' Today items and ' + s.week.lessons + ' course lesson' +
+        (s.week.lessons === 1 ? '' : 's') + ' this week.';
+    } else {
+      sub = 'You have worked on ' + s.week.active + ' of the last seven days. ' +
+        (lv.overall ? 'Your last level check placed you at ' + band + '. '
+          : 'No level check yet, so the skill map stays empty until you take one. ') +
+        'The next useful step is on the right.';
+    }
+    const rec = s.rec;
+    return '<section class="hhero" aria-labelledby="hgreet">' +
+      '<div><p class="hkick"><i></i> your dashboard</p>' +
+      '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
+      '<p class="hsub">' + esc(sub) + '</p>' +
+      '<div class="hactions">' +
+      '<button type="button" class="hbtn primary" data-home="rec">' + esc(rec.cta) + '</button>' +
+      '<button type="button" class="hbtn ghost" data-home="today">Today’s English</button>' +
+      '</div></div>' +
+      '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
+        ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
+      '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
+      '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band) : 'No level yet') +
+      '</b><span>' + esc(last) + '</span></div></div></section>';
+  }
+
+  function todayCard(s) {
+    const items = s.daily.items.length ? s.daily.items.map((it) => {
+      const kind = it.kind === 'words' ? 'Word' : it.kind === 'expressions' ? 'Expression' : 'Conversation';
+      return '<div class="htask' + (it.done ? ' done' : '') + '">' +
+        '<button type="button" class="htick" data-home="tick" data-id="' + esc(it.id) +
+        '" aria-pressed="' + (it.done ? 'true' : 'false') +
+        '" aria-label="Mark ' + esc(it.title) + ' as done">✓</button>' +
+        '<button type="button" class="htaskmain" data-home="today">' +
+        '<b>' + esc(it.title) + '</b><span>' + kind +
+        (it.level ? ' · ' + esc(it.level) : '') +
+        (it.fa ? ' · ' + esc(it.fa) : '') + '</span></button>' +
+        '<button type="button" class="htaskgo" data-home="today" aria-label="Open today’s English">→</button>' +
+        '</div>';
+    }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
+    const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
+    return '<section class="hcard">' +
+      head(ICON.today, 'Today’s English', s.daily.label || 'your daily set',
+        '<button type="button" class="hlink" data-home="today">Open section →</button>') +
+      '<div class="htasks">' + items + '</div>' +
+      '<div class="hprogressline"><div class="hbar"><i style="width:' + pct + '%"></i></div>' +
+      '<b>' + s.daily.done + ' / ' + s.daily.total + '</b></div>' +
+      (s.daily.done === s.daily.total && s.daily.total
+        ? '<p class="hnote">Today’s set is complete. The ticks are the same record the Today panel reads.</p>'
+        : '<p class="hnote">A tick records that you met the item. The word also enters Review.</p>') +
+      '</section>';
+  }
+
+  function weekCard(s) {
+    const days = s.week.week.map((d, i) => {
+      const k = s.week.keys[i];
+      const on = s.week.active && s.activity.has(k);
+      return '<div class="hday' + (on ? ' on' : '') +
+        (k === todayKey() ? ' today' : '') + '"><i aria-hidden="true"></i><span>' +
+        d.toLocaleDateString(undefined, {weekday: 'narrow'}) + '</span></div>';
+    }).join('');
+    let quiz;
+    if (!s.weekly || !s.weekly.enough) {
+      quiz = '<p class="hnote">Weekly review: ' + (s.weekly ? s.weekly.items : 0) +
+        ' of ' + (s.weekly ? s.weekly.minimum : 5) + ' learned items. It needs five.</p>';
+    } else if (s.weekly.status === 'completed') {
+      quiz = '<p class="hnote">This week’s review is complete' +
+        (s.weekly.result ? ': ' + s.weekly.result.right + ' of ' + s.weekly.result.total : '') +
+        '. <button type="button" class="hlink" data-home="weekly" data-view="result">See it →</button></p>';
+    } else if (s.weekly.open) {
+      quiz = '<p class="hnote">The review is open now. <button type="button" class="hlink" data-home="weekly" data-view="quiz">' +
+        (s.weekly.status === 'started' ? 'Resume it →' : 'Start it →') + '</button></p>';
+    } else {
+      quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>';
+    }
+    const dayPct = Math.round(s.week.active * 100 / 7);
+    return '<section class="hcard">' +
+      head(ICON.week, 'This week', 'last seven days',
+        '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
+      '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
+      (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
+      '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
+      '<div class="hgoalrow"><b>Weekly goal</b><span>' + s.week.active + ' / ' + s.goal.days + ' days</span></div>' +
+      '<div class="hprogressline"><div class="hbar"><i style="width:' +
+      Math.min(100, Math.round(s.week.active * 100 / s.goal.days)) + '%"></i></div></div>' +
+      '<div class="hstreak"><span class="hflame" aria-hidden="true">🔥</span><div><b>' +
+      s.streak.current + '-day streak</b><small>' +
+      (s.streak.best > s.streak.current
+        ? 'best run: ' + s.streak.best + ' days'
+        : s.streak.current ? 'longest run so far' : 'a streak starts with one dated action') +
+      '</small></div></div>' +
+      '<div class="hgoalrow"><b>Today’s goal</b><span>' + s.todayActions + ' / ' +
+      s.goal.daily + ' activities</span></div>' +
+      '<div class="hprogressline"><div class="hbar"><i style="width:' +
+      Math.min(100, Math.round(s.todayActions * 100 / s.goal.daily)) + '%"></i></div></div>' +
+      (editingGoal ? goalForm(s) : '') +
+      quiz + '</section>';
+  }
+
+  function goalForm(s) {
+    return '<form class="hgoalform" data-home="goalsave">' +
+      '<label>Activities a day<input type="number" name="daily" min="1" max="12" value="' +
+      s.goal.daily + '" inputmode="numeric"></label>' +
+      '<label>Active days a week<input type="number" name="days" min="1" max="7" value="' +
+      s.goal.days + '" inputmode="numeric"></label>' +
+      '<button type="submit" class="hbtn primary">Save</button>' +
+      '<button type="button" class="hbtn ghost" data-home="goal">Cancel</button></form>';
+  }
+
+  function skillsCard(s) {
+    if (!s.level.result) {
+      return '<section class="hcard">' +
+        head(ICON.skills, 'Skill map', 'needs a level check',
+          '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Take it →</button>') +
+        '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
+    }
+    const rows = s.skills.map((r) => {
+      const cls = r.state === 'assessed' ? '' : r.state === 'practice' ? ' weak' : ' none';
+      const bar = r.share == null ? 0 : clamp(r.share, 0, 100);
+      const label = r.state === 'assessed' ? bandName(r.band) :
+        r.state === 'practice' ? 'practice' : '—';
+      return '<button type="button" class="hskill" data-home="panel" data-panel="' +
+        esc(r.panel) + '" style="border:0;background:transparent;text-align:start;cursor:pointer;color:inherit;font:inherit;width:100%">' +
+        '<span class="hsrow"><b>' + esc(r.label) + '</b>' +
+        (r.improved ? '<span class="hgain" title="higher band than the previous check">↑</span>' : '') +
+        '<span class="hband' + cls + '">' + esc(label) + '</span></span>' +
+        (r.share == null ? '' : '<span class="hsbar' + (r.state === 'practice' ? ' practice' : '') +
+          '"><i style="width:' + bar + '%"></i></span>') +
+        '<small>' + esc(r.note) + '</small></button>';
+    }).join('');
+    const assessed = s.skills.filter((r) => r.state === 'assessed').length;
+    return '<section class="hcard">' +
+      head(ICON.skills, 'Skill map', assessed + ' assessed · ' +
+        (s.level.result.at ? shortDate(s.level.result.at) : 'last check'),
+        '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Retake →</button>') +
+      '<div class="hskills">' + rows + '</div>' +
+      '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
+  }
+
+  function recCard(s) {
+    const r = s.rec;
+    return '<section class="hcard hrec">' +
+      '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) + '</span>' +
+      '<h4>' + esc(r.title) + '</h4><p>' + esc(r.why) + '</p>' +
+      '<div class="hmeta">' + (r.meta || []).filter(Boolean).map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' +
+      '<button type="button" class="hbtn primary" data-home="rec">' + esc(r.cta) + '</button>' +
+      '</section>';
+  }
+
+  function continueCard(s) {
+    const p = s.path && s.path.resume;
+    /* Without a level check the path falls back to its first course, and
+       calling that "continue" would be inventing a starting point. Only a
+       placement, or an actual lesson record, makes this card a continuation. */
+    const earned = !!(s.level.result || (s.path && s.path.lessons.length));
+    if (!p || !earned) {
+      return '<section class="hcard">' + head(ICON.path, 'Continue learning', 'no course record yet') +
+        '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
+        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="panel" data-panel="lvlpanel">Take the level check</button></section>';
+    }
+    return '<section class="hcard">' + head(ICON.path, 'Continue learning', p.levelLabel) +
+      '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
+      '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
+      ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
+      '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
+  }
+
+  function missionCard(s) {
+    const next = s.daily.items.find((i) => !i.done);
+    if (next) {
+      return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
+        '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
+        esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
+          ? 'Read the word, its meaning and one example, then tick it.'
+          : next.kind === 'expressions'
+            ? 'Read the expression in context, then tick it if you could use it.'
+            : 'Read the short conversation and tick it. It is reading material, not a test.') +
+        '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
+    }
+    return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'today') +
+      '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
+      (s.path && s.path.resume
+        ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
+        : '') + '</section>';
+  }
+
+  function achievements(s) {
+    const list = [];
+    const anyDaily = Object.values(dailyDays()).some((a) => Array.isArray(a) && a.length);
+    if (anyDaily || s.daily.done) list.push({id: 'first', label: 'First daily item', note: 'a real tick in Today'});
+    if (s.streak.best >= 5) list.push({id: 'streak', label: '5-day streak', note: 'dated activity, five days running'});
+    if (s.storiesStarted) list.push({id: 'story', label: 'Story started', note: 'a story opened and questions checked'});
+    if (s.storiesFinished) list.push({id: 'storydone', label: 'Story finished', note: 'all three question sets checked'});
+    if (s.path && s.path.lessons.length >= 10) list.push({id: 'lessons', label: '10 course lessons', note: 'passed in the learning path'});
+    if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
+    if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
+    const shown = list.slice(0, 3);
+    return '<section class="hcard">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
+      (shown.length
+        ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
+          '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
+          '<b style="font-size:10.5px">' + esc(x.label) + '</b><span style="color:var(--ink-4)">' +
+          esc(x.note) + '</span></span>').join('') + '</div>'
+        : '<div class="hempty">No milestone yet. They are recorded from completed work — the first tick is enough to start.</div>') +
+      '</section>';
+  }
+
+  function insights(s) {
+    const by = (s.path && s.path.bySkill) || {};
+    const counts = Object.keys(by).sort((a, b) => by[b] - by[a]);
+    const most = counts[0];
+    const names = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
+      listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
+    let focus, focusText;
+    if (s.week.actions) {
+      focus = most ? names[most] || most : 'Daily English';
+      focusText = most
+        ? by[most] + ' course lesson' + (by[most] === 1 ? '' : 's') + ' in the last seven days.'
+        : s.week.items + ' daily item' + (s.week.items === 1 ? '' : 's') +
+          '; no dated course lesson yet.';
+    } else {
+      focus = 'No recorded work yet';
+      focusText = 'This week is empty so far. Home will not call it progress.';
+    }
+    let balance, balanceText;
+    if (s.week.lessons >= 3) {
+      const wanted = ['grammar', 'vocabulary', 'reading', 'listening', 'speaking'];
+      const missing = wanted.filter((k) => !by[k]);
+      balance = missing.length ? missing.length + ' skills untouched' : 'All five skills touched';
+      balanceText = missing.length
+        ? 'No dated lesson in ' + missing.map((x) => names[x]).join(', ') + ' this week.'
+        : 'Every core skill has at least one dated lesson this week.';
+    } else {
+      balance = 'Not enough to judge';
+      balanceText = 'Balance needs at least three dated course lessons; judging it from fewer would be a guess.';
+    }
+    const checked = s.skills.filter((r) => r.state === 'assessed').length;
+    const evidence = s.level.result
+      ? bandName(s.level.overall) + ' overall'
+      : 'Not assessed';
+    return '<div class="hinsights">' +
+      '<div class="hinsight"><span class="hik">This week</span><b>' + esc(focus) + '</b><p>' +
+      esc(focusText) + '</p></div>' +
+      '<div class="hinsight"><span class="hik">Balance</span><b>' + esc(balance) + '</b><p>' +
+      esc(balanceText) + '</p></div>' +
+      '<div class="hinsight"><span class="hik">Evidence</span><b>' + esc(evidence) + '</b><p>' +
+      (s.level.result
+        ? esc(checked + ' assessed skills · ' + (s.level.result.right || 0) + ' of ' +
+          (s.level.result.total || 0) + ' machine-marked points')
+        : 'Take the level check before Home makes a claim about your level.') +
+      '</p></div></div>';
+  }
+
+  function quick(s) {
+    return '<section class="hcard hflat"><div class="hquick">' +
+      '<button type="button" data-home="panel" data-panel="gpanel">Grammar</button>' +
+      '<button type="button" data-home="panel" data-panel="vpanel">Vocabulary</button>' +
+      '<button type="button" data-home="panel" data-panel="lpanel">Listening</button>' +
+      '<button type="button" data-home="panel" data-panel="stpanel">Stories</button>' +
+      '<button type="button" data-home="panel" data-panel="phpanel">Sounds</button>' +
+      '<button type="button" data-home="panel" data-panel="fpanel">Say it</button>' +
+      (s && s.level.result
+        ? '<button type="button" data-home="panel" data-panel="pathpanel">Learning path</button>'
+        : '') +
+      '</div></section>';
+  }
+
+  /* ---- load + paint ----------------------------------------------------- */
+  async function collect() {
+    const daily = (typeof Daily !== 'undefined' && Daily.snapshot)
+      ? await Daily.snapshot() : null;
+    const path = (typeof Path !== 'undefined' && Path.homeSummary)
+      ? await Path.homeSummary() : null;
+    const pron = (typeof Pronunciation !== 'undefined' && Pronunciation.progress)
+      ? Pronunciation.progress() : {seen: 0, accuracy: null, next: null};
+    let grammar = [];
+    try {
+      if (typeof Grammar !== 'undefined' && Grammar.list) grammar = Grammar.list();
+      if (!grammar.length && typeof loadGrammar === 'function') {
+        await loadGrammar();
+        if (Grammar.list) grammar = Grammar.list();
+      }
+    } catch (e) { /* the shelf is optional to Home */ }
+    let stories = [];
+    try {
+      if (typeof Stories !== 'undefined') {
+        await Stories.load();
+        stories = Stories.catalog();
+      }
+    } catch (e) { /* same */ }
+    let listening = [];
+    try {
+      if (typeof loadJSON === 'function') {
+        const d = await loadJSON('listening');
+        listening = (d && d.levels) || [];
+      }
+    } catch (e) { /* same */ }
+    return {daily, path, pron, grammar, stories, listening};
+  }
+
+  async function refresh(force) {
+    const box = body();
+    if (!box) return null;
+    if (!force && lastRender && Date.now() - lastRender < CACHE_MS && lastData) {
+      return lastData;
+    }
+    if (busy) return busy;
+    if (!lastData) {
+      box.innerHTML = '<div class="hwrap"><div class="hskel" style="min-height:150px"></div>' +
+        '<div class="hgrid"><div class="hskel"></div><div class="hskel"></div></div></div>';
+    }
+    busy = (async () => {
+      let aux;
+      try { aux = await collect(); }
+      catch (e) {
+        console.warn('home:', e);
+        aux = {daily: null, path: null, pron: {}, grammar: [], stories: [], listening: []};
+      }
+      const level = levelState();
+      const skills = skillRows(level, aux.pron);
+      const daily = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
+      const goalRow = goal();
+      const dates = activity();
+      const wk = weekStats(dates);
+      const path = aux.path;
+      const todayLessons = ((path && path.lessons) || []).filter((r) =>
+        r.at && keyOf(new Date(r.at)) === todayKey()).length;
+      const todayActions = daily.done + todayLessons;
+      const rec = recommend(level, daily, path, skills, aux);
+      const weekly = (typeof Weekly !== 'undefined' && Weekly.summary)
+        ? Weekly.summary() : null;
+      const st = streak(dates);
+      const history = level.history;
+      const levelUp = history.length > 1 &&
+        rankOf(history[0].overall) > rankOf(history[1].overall);
+      const storyProgress = aux.stories.map((x) => Stories.progress(x.id));
+      const data = {
+        daily, path, level, skills, rec, weekly, streak: st, week: wk,
+        goal: Object.assign({}, goalRow, {done: todayActions >= goalRow.daily}),
+        todayActions, activity: dates, storiesStarted: storyProgress.some((p) => p.started),
+        storiesFinished: storyProgress.some((p) => p.finished), levelUp,
+      };
+      lastData = data;
+      const html = '<div class="hwrap">' + hero(data) +
+        '<div class="hgrid"><div class="hstack">' + todayCard(data) + skillsCard(data) +
+        '</div><div class="hstack">' + recCard(data) + weekCard(data) +
+        continueCard(data) + missionCard(data) + achievements(data) +
+        '</div></div>' + insights(data) + quick(data) + '</div>';
+      box.innerHTML = html;
+      bind(box);
+      lastRender = Date.now();
+      busy = null;
+      return data;
+    })();
+    try { return await busy; }
+    catch (e) {
+      busy = null;
+      box.innerHTML = '<div class="hempty">Home could not read your records just now. Your sections still work; reopen Home to try again.</div>';
+      throw e;
+    }
+  }
+
+  function bind(root) {
+    if (handlers.has(root)) return;
+    handlers.add(root);
+    root.addEventListener('click', (ev) => {
+      const el = ev.target.closest('[data-home]');
+      if (!el || !root.contains(el)) return;
+      const what = el.dataset.home;
+      if (what === 'goal') {
+        editingGoal = !editingGoal;
+        refresh(true);
+        return;
+      }
+      if (what === 'tick') {
+        if (typeof Daily.toggleDone !== 'function') return;
+        Daily.toggleDone(el.dataset.id);
+        refresh(true);
+        return;
+      }
+      if (what === 'today') {
+        Panels.set('dpanel', true);
+        return;
+      }
+      if (what === 'weekly') {
+        if (typeof Weekly === 'undefined' || !Weekly.open) return;
+        Weekly.open(el.dataset.view === 'result' ? 'result' : 'quiz');
+        return;
+      }
+      if (what === 'panel') {
+        const p = el.dataset.panel;
+        if (!p) return;
+        Panels.set(p, true);
+        return;
+      }
+      if (what === 'continue') {
+        if (typeof Path !== 'undefined' && Path.resume) Path.resume();
+        else Panels.set('pathpanel', true);
+        return;
+      }
+      if (what === 'rec') {
+        start(lastData && lastData.rec);
+      }
+    });
+    root.addEventListener('submit', (ev) => {
+      const form = ev.target.closest('form[data-home="goalsave"]');
+      if (!form) return;
+      ev.preventDefault();
+      const fd = new FormData(form);
+      write(GOAL_KEY, {
+        daily: clamp(Number(fd.get('daily')) || 3, 1, 12),
+        days: clamp(Number(fd.get('days')) || 5, 1, 7),
+      });
+      editingGoal = false;
+      refresh(true);
+    });
+  }
+
+  async function start(rec) {
+    if (!rec || !rec.action) return;
+    const a = rec.action;
+    if (a.type === 'panel') { Panels.set(a.panel, true); return; }
+    if (a.type === 'today') { Panels.set('dpanel', true); return; }
+    if (a.type === 'grammar') {
+      if (typeof Grammar !== 'undefined' && Grammar.openById) {
+        Panels.set('gpanel', true);
+        Grammar.openById(a.id);
+      } else Panels.set('gpanel', true);
+      return;
+    }
+    if (a.type === 'story') {
+      if (typeof Stories !== 'undefined' && Stories.openStory) Stories.openStory(a.id);
+      else Panels.set('stpanel', true);
+      return;
+    }
+    if (a.type === 'path') {
+      if (typeof Path !== 'undefined' && Path.resume) Path.resume();
+      else Panels.set('pathpanel', true);
+      return;
+    }
+    if (a.type === 'pron') {
+      if (typeof Pronunciation !== 'undefined' && Pronunciation.openLesson) {
+        Pronunciation.openLesson(a.id);
+      } else Panels.set('phpanel', true);
+    }
+  }
+
+  /* ---- views ------------------------------------------------------------ */
+  function open() {
+    if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+    if (typeof Panels === 'undefined') return;
+    if (Panels.isOpen() === 'hpanel') {
+      refresh(true);
+      return;
+    }
+    Panels.set('hpanel', true, () => refresh(true));
+  }
+
+  function openChat() {
+    if (typeof Panels !== 'undefined') Panels.closeAll();
+    const tile = document.getElementById('chattoggle');
+    if (tile) tile.classList.add('on');
+    const input = document.getElementById('input');
+    if (input && window.matchMedia('(min-width: 700px)').matches) input.focus();
+  }
+
+  function paintChatTile() {
+    const tile = document.getElementById('chattoggle');
+    if (!tile || typeof Panels === 'undefined') return;
+    const on = !Panels.isOpen();
+    tile.classList.toggle('on', on);
+    tile.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  function init() {
+    const box = body();
+    if (!box) return;
+    if (typeof Panels !== 'undefined') {
+      Panels.onClose('hpanel', paintChatTile);
+    }
+    const app = document.querySelector('.app');
+    if (app && window.MutationObserver) {
+      new MutationObserver(paintChatTile).observe(app, {attributes: true, attributeFilter: ['class']});
+    }
+    const fresh = document.getElementById('chnew');
+    if (fresh) {
+      fresh.addEventListener('click', () => {
+        const clear = document.getElementById('clear');
+        if (clear) clear.click();
+        openChat();
+      });
+    }
+    paintChatTile();
+
+    /* Home is the adult landing view. It is opened once the shell is ready
+       and again after a sign-in or a band change, but never over a section
+       the learner has already opened. */
+    const land = (force) => {
+      try {
+        if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+        if (!force && typeof Panels !== 'undefined' && Panels.isOpen()) return;
+        open();
+      } catch (e) { /* the auth card may still be up */ }
+    };
+    setTimeout(() => land(false), 450);
+    document.addEventListener('fluentify:signed-in', () => land(false));
+    document.addEventListener('fluentify:experience', () => {
+      if (typeof Panels !== 'undefined' && Panels.isOpen() === 'hpanel') refresh(true);
+      else land(false);
+    });
+  }
+
+  window.Home = {init, open, openChat, refresh, start};
+  return window.Home;
+})();
+
+Home.init();
+
 
 var Boot = (() => {
   const noop = { say() {}, step() {}, ready() {}, hide() {} };

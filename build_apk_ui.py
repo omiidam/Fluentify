@@ -147,6 +147,11 @@ html = sub(html, "/*__CLOUD_JS__*/",
 # the overlay that never comes down.
 BOOT_DIR = ROOT / "web" / "boot"
 for path, marker, what in (
+        # The adult dashboard and the Chat view are their own source files, like
+        # the cloud client and the boot screen: the page and the APK inline the
+        # exact files that were reviewed, not a copy that can drift.
+        (ROOT / "web" / "home.js", "/*__HOME_JS__*/", "the Home dashboard"),
+        (ROOT / "web" / "home.css", "/*__HOME_CSS__*/", "the Home stylesheet"),
         (BOOT_DIR / "boot.js", "/*__BOOT__*/", "the boot module"),
         (BOOT_DIR / "boot.css", "/*__BOOT_CSS__*/", "the boot stylesheet"),
         (BOOT_DIR / "boot.html", "<!--__BOOT_MARKUP__-->", "the boot markup")):

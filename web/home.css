@@ -1,0 +1,257 @@
+/* ==========================================================================
+   HOME — the adult learner's dashboard
+   A dashboard, not a lesson page. Every number comes from a record the
+   learner already made: today's set, the level check, the learning path.
+   ========================================================================== */
+body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
+#hpanel { --home-ink: var(--ink-1); --home-soft: var(--surf-2); }
+#hpanel .phead h3 { font-size: 20px; }
+#hbody { max-width: 1120px; margin: 0 auto; padding-bottom: 8px; }
+.hwrap { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---- hero: who you are, where you are, and the next sensible move ---- */
+.hhero {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, .75fr);
+  gap: 20px; align-items: center;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line); border-radius: 22px;
+  background:
+    radial-gradient(90% 140% at 100% 0%, var(--gold-soft), transparent 62%),
+    linear-gradient(135deg, var(--surf-1), var(--surf-2));
+}
+.hhero::after {
+  content: ''; position: absolute; width: 280px; height: 280px; right: -120px;
+  bottom: -180px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--ice2), transparent 70%); opacity: .55;
+}
+.hkick {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-family: var(--font-display); font-size: 10px; font-weight: 800;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--gold-ink);
+}
+.hkick i { width: 20px; height: 2px; border-radius: 2px; background: var(--gold2); }
+.hhero h2 {
+  margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.12; letter-spacing: -.45px; color: var(--ink-1);
+}
+.hhero .hsub {
+  margin: 9px 0 0; max-width: 58ch; color: var(--ink-3);
+  font-size: 14px; line-height: 1.65;
+}
+.hactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hbtn {
+  min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+  border: 1px solid transparent; font: 700 13px/1.1 var(--font-display);
+  transition: transform .15s var(--motion-ease), background .15s, box-shadow .15s;
+}
+.hbtn.primary {
+  color: var(--on-fill); background: linear-gradient(135deg, var(--fill-navy), var(--fill-slate));
+  box-shadow: 0 8px 18px -10px rgba(34,55,94,.55);
+}
+.hbtn.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(34,55,94,.65); }
+.hbtn.ghost {
+  color: var(--navy-ink); background: var(--surf-1); border-color: var(--line2);
+}
+.hbtn.ghost:hover { background: var(--ice); }
+.hbtn:active { transform: scale(.98); }
+.hbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hbtn[disabled] { opacity: .55; cursor: default; }
+.hhero-side { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+.hlevelring {
+  --band: var(--band-b1);
+  position: relative; flex: 0 0 112px; width: 112px; height: 112px; border-radius: 50%;
+  display: grid; place-items: center; text-align: center;
+  background: conic-gradient(var(--band) calc(var(--p, 0) * 1%), var(--line) 0);
+}
+.hlevelring::before {
+  content: ''; position: absolute; inset: 7px; border-radius: 50%;
+  background: var(--surf-1); border: 1px solid var(--line);
+}
+.hlevelring > span { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.hlevelring b { font-family: var(--font-display); font-size: 24px; color: var(--ink-1); line-height: 1; }
+.hlevelring small { font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-4); }
+.hhero-side .hleveltxt { max-width: 14ch; }
+.hhero-side .hleveltxt b { display: block; font-size: 12px; color: var(--ink-2); }
+.hhero-side .hleveltxt span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+
+/* ---- the two-column body: work first, evidence second ---- */
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .85fr); gap: 14px; align-items: start; }
+.hstack { display: grid; gap: 14px; }
+.hcard {
+  background: var(--surf-1); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 17px; min-width: 0;
+}
+.hhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.hhead .hicon {
+  flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 10px; color: var(--navy-ink); background: var(--ice);
+}
+.hhead .hicon svg { width: 17px; height: 17px; }
+.hhead h3 { margin: 1px 0 0; font-family: var(--font-display); font-size: 15px; color: var(--ink-1); }
+.hhead p { margin: 2px 0 0; font-size: 11px; color: var(--ink-4); }
+.hhead .hspacer { flex: 1 1 auto; }
+.hlink {
+  border: 0; background: transparent; color: var(--navy-ink); cursor: pointer;
+  font: 700 11px/1.2 var(--font-display); padding: 5px 2px; border-radius: 7px;
+}
+.hlink:hover { text-decoration: underline; }
+.hlink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- Today: actionable rows, not three miniature billboards ---- */
+.htasks { display: flex; flex-direction: column; gap: 7px; }
+.htask {
+  display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px;
+  align-items: center; padding: 9px 10px; border-radius: 12px;
+  background: var(--surf-2); border: 1px solid var(--line);
+  transition: border-color .15s, background .15s;
+}
+.htask:hover { border-color: var(--line2); background: var(--raise-2); }
+.htask.done { opacity: .72; }
+.htick {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--line2); background: var(--surf-1); color: transparent;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  transition: background .15s, color .15s, border-color .15s, transform .15s;
+}
+.htick:hover { border-color: var(--leaf); }
+.htask.done .htick { color: var(--on-fill); background: var(--leaf); border-color: var(--leaf); }
+.htick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.htaskmain { min-width: 0; cursor: pointer; border: 0; background: transparent; text-align: start; padding: 0; color: inherit; font: inherit; }
+.htaskmain b { display: block; font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htaskmain span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
+.htask.done .htaskmain b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.htaskgo { border: 0; background: transparent; color: var(--navy-ink); cursor: pointer; font-size: 16px; padding: 5px; border-radius: 8px; }
+.htaskgo:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.hprogressline { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.hprogressline .hbar { flex: 1 1 auto; height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.hprogressline .hbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold2), var(--leaf)); transition: width .35s var(--motion-ease); }
+.hprogressline b { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hnote { margin: 9px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-4); }
+
+/* ---- week + streak + goal ---- */
+.hweeknum { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; }
+.hweeknum b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--ink-1); }
+.hweeknum span { font-size: 11px; color: var(--ink-4); }
+.hdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0; }
+.hday { text-align: center; }
+.hday i {
+  display: block; height: 28px; border-radius: 8px; background: var(--surf-3);
+  border: 1px solid var(--line);
+}
+.hday.on i { background: var(--leaf-soft); border-color: color-mix(in srgb, var(--leaf) 40%, transparent); }
+.hday.on i::after { content: '✓'; display: grid; place-items: center; height: 100%; font-style: normal; font-size: 11px; color: var(--leaf-ink); font-weight: 800; }
+.hday.today i { outline: 2px solid var(--gold2); outline-offset: 1px; }
+.hday span { display: block; margin-top: 3px; font-size: 9px; color: var(--ink-4); }
+.hstreak { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.hstreak .hflame { font-size: 19px; }
+.hstreak b { font-family: var(--font-display); font-size: 14px; color: var(--ink-1); }
+.hstreak small { display: block; font-size: 10.5px; color: var(--ink-4); margin-top: 1px; }
+.hgoalrow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 10px; }
+.hgoalrow b { font-size: 12px; color: var(--ink-1); }
+.hgoalrow span { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.hgoalform { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); }
+.hgoalform label { display: grid; gap: 4px; font-size: 10px; color: var(--ink-4); }
+.hgoalform input { width: 68px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--surf-1); color: var(--text); font: inherit; }
+.hgoalform .hbtn { min-height: 34px; padding: 0 11px; font-size: 11px; }
+
+/* ---- skills ---- */
+.hskills { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px 14px; }
+.hskill { min-width: 0; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.hskill:last-child, .hskill:nth-last-child(2) { border-bottom: 0; }
+.hskill .hsrow { display: flex; align-items: center; gap: 7px; }
+.hskill .hsrow b { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hband { flex: none; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; letter-spacing: .04em; background: var(--ice); color: var(--blue-ink); }
+.hband.weak { background: var(--wash-amber); color: var(--gold-ink); }
+.hband.none { background: var(--surf-3); color: var(--ink-4); }
+.hsbar { height: 5px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.hsbar i { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.hsbar.practice i { background: var(--gold2); }
+.hskill small { display: block; margin-top: 4px; font-size: 9.5px; color: var(--ink-4); }
+.hgain { color: var(--leaf-ink); font-weight: 800; }
+
+/* ---- recommendation: the one thing to start ---- */
+.hrec {
+  position: relative; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold2) 36%, var(--line));
+  background: linear-gradient(145deg, var(--gold-soft), var(--surf-1) 58%);
+}
+.hrec .hrskill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9.5px; font-weight: 800; color: var(--gold-ink); text-transform: uppercase; letter-spacing: .06em; }
+.hrec h4 { margin: 10px 0 5px; font-family: var(--font-display); font-size: 18px; line-height: 1.25; color: var(--ink-1); }
+.hrec p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.hrec .hmeta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: 10px; color: var(--ink-4); }
+.hrec .hbtn { margin-top: 13px; width: 100%; }
+
+/* ---- continue / mission / insights / quick ---- */
+.hcontinue { display: flex; align-items: center; gap: 12px; }
+.hcontinue .hcont-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--ice); color: var(--navy-ink); }
+.hcontinue .hcont-body { min-width: 0; flex: 1 1 auto; }
+.hcontinue b { display: block; font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcontinue span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
+.hinsights { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.hinsight { background: var(--surf-1); border: 1px solid var(--line); border-radius: 15px; padding: 13px 14px; min-width: 0; }
+.hinsight .hik { font-size: 9px; letter-spacing: .11em; text-transform: uppercase; font-weight: 800; color: var(--gold-ink); }
+.hinsight b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 15px; color: var(--ink-1); }
+.hinsight p { margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-4); }
+.hquick { display: flex; flex-wrap: wrap; gap: 7px; }
+.hquick button {
+  border: 1px solid var(--line); background: var(--surf-2); color: var(--ink-2);
+  border-radius: 999px; padding: 8px 12px; cursor: pointer; font: 700 11px/1 var(--font-display);
+  min-height: 34px;
+}
+.hquick button:hover { background: var(--ice); border-color: var(--line2); }
+.hquick button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hempty { padding: 16px; text-align: center; border: 1px dashed var(--line2); border-radius: 12px; color: var(--ink-4); font-size: 11.5px; line-height: 1.6; background: var(--surf-2); }
+.hskel { border-radius: 14px; background: linear-gradient(90deg, var(--surf-2), var(--surf-1), var(--surf-2)); background-size: 200% 100%; animation: hshimmer 1.1s linear infinite; min-height: 86px; }
+@keyframes hshimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .hskel { animation: none; } .hbtn, .htask, .hsbar i, .hprogressline .hbar i { transition: none; } }
+
+@media (max-width: 920px) {
+  .hhero { grid-template-columns: minmax(0,1fr); }
+  .hhero-side { justify-content: flex-start; }
+  .hgrid { grid-template-columns: minmax(0,1fr); }
+  .hinsights { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  #hpanel { padding-inline: 14px; --secpad: 14px; }
+  .hhero { padding: 16px; border-radius: 17px; }
+  .hhero-side { gap: 10px; }
+  .hlevelring { flex-basis: 88px; width: 88px; height: 88px; }
+  .hlevelring b { font-size: 20px; }
+  .hcard { padding: 14px; border-radius: 15px; }
+  .hskills { grid-template-columns: minmax(0,1fr); }
+  .hskill:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  .hinsights { grid-template-columns: minmax(0,1fr); }
+  .htask { grid-template-columns: 28px minmax(0,1fr) auto; padding: 8px; }
+  .htick { width: 28px; height: 28px; }
+  .hcontinue { align-items: flex-start; }
+}
+
+/* ---- Chat is a destination of its own ----
+   The transcript used to be the landing page. It is now a section with a
+   header that says what it is for; the header is a child of .chatwrap, so it
+   leaves with the transcript when a dashboard section opens. */
+.chathead {
+  flex: none; display: flex; align-items: center; gap: 11px;
+  padding: 10px clamp(14px, 2.4vw, 24px) 9px;
+  border-bottom: 1px solid var(--line); background: var(--surf-2);
+  margin: 0 16px;
+}
+.chathead .chid { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; overflow: hidden; background: var(--tile-bot); border: 1px solid var(--tile-bot-edge); }
+.chathead .chid img, .chathead .chid svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chathead .chid svg { width: 20px; height: 20px; margin: 7px auto; color: var(--navy-ink); }
+.chathead .chtxt { min-width: 0; flex: 1 1 auto; }
+.chathead .chtxt b { display: block; font-family: var(--font-display); font-size: 13.5px; color: var(--ink-1); }
+.chathead .chtxt span { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chathead .chstate { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green-ink); }
+.chathead .chstate i { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
+.chathead .chnew { flex: none; min-height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-1); color: var(--navy-ink); cursor: pointer; font: 700 10.5px/1 var(--font-display); }
+.chathead .chnew:hover { background: var(--ice); }
+.chathead .chnew:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 620px) {
+  .chathead { margin: 0 8px; padding: 8px 8px 7px; gap: 8px; }
+  .chathead .chstate { display: none; }
+  .chathead .chtxt span { max-width: 46vw; }
+  .chathead .chnew { padding: 0 8px; font-size: 9.5px; }
+}

@@ -90,6 +90,14 @@ def boot_part(kind: str) -> str:
                 'aria-label="Loading Fluentify"></div>')
 
 
+def home_asset(name: str) -> str:
+    """The adult Home dashboard's stylesheet and module, inlined as shipped."""
+    try:
+        return (ROOT / "web" / name).read_text(encoding="utf-8")
+    except OSError:
+        return "/* web/%s is missing - the Home dashboard is unavailable */" % name
+
+
 def cloud_client() -> str:
     """The browser API client, read from its own source file.
 
@@ -130,7 +138,9 @@ def render_page() -> str:
         "/*__CLOUD_CONFIG__*/",
         f"window.CLOUD_CONFIG = {cloud};").replace(
         "/*__CLOUD_JS__*/", cloud_client()).replace(
+        "/*__HOME_JS__*/", home_asset("home.js")).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
+        "/*__HOME_CSS__*/", home_asset("home.css")).replace(
         "/*__BOOT_CSS__*/", boot_part("stylesheet")).replace(
         "<!--__BOOT_MARKUP__-->", boot_part("markup"))
 
@@ -613,6 +623,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
 
+  /*__HOME_CSS__*/
   /*__BOOT_CSS__*/
   /* ---- the mascot --------------------------------------------------------
      The kids app has one character, and it is the painted fox: the whole
@@ -1039,7 +1050,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      which PanelSearch appends to and so is not stable. */
   #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel {
+  #pathpanel, #hpanel {
     box-shadow: inset 0 -16px 16px -16px rgba(74,58,30,.62);
   }
 
@@ -1247,7 +1258,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      it from the start. */
   #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
-  #pathpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
+  #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
     display: none; padding: 14px var(--secpad) 30px;
     /* The page gutter, named once: the header band has to reach exactly the
        panel's edges, and a second copy of this number was two pixels wider on
@@ -1267,7 +1278,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #vpanel.open, #gpanel.open, #fpanel.open, #lpanel.open,
   #dpanel.open, #npanel.open, #bpanel.open, #stpanel.open,
   #lvlpanel.open, #wqpanel.open, #prpanel.open, #pathpanel.open,
-  #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open { display: block; }
+  #hpanel.open, #kpanel.open, #hqpanel.open, #wrqpanel.open, #cwpanel.open { display: block; }
   #rdpanel.open { display: block; max-height: none; overflow-y: auto; }
   /* The transcript and the composer belong to the conversation, not to a
      section page. Opening a section is a change of destination, so they are
@@ -1283,7 +1294,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      caption someone forgot to finish. */
   #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
-  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3 {
+  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3, #hpanel h3 {
     font-size: 19px; color: var(--ink); margin-bottom: 4px; font-weight: 700;
     font-family: var(--font-display); letter-spacing: -.2px; line-height: 1.28;
   }
@@ -7766,7 +7777,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .app { background: var(--surf-1); }
     header { background: var(--surf-1); }
-    #vpanel, #gpanel, #fpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel { background: var(--surf-1); }
+    #vpanel, #gpanel, #fpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { background: var(--surf-1); }
     .msg.bot { background: var(--surf-1); }
     #input { background: var(--surf-1); }
     .hb { display: none; }
@@ -7867,7 +7878,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   /* ---- panels: edge-to-edge, own scroll area, the height of the column ---- */
-  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel {
+  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel {
     padding: 10px calc(var(--pad) + var(--sar)) 24px calc(var(--pad) + var(--sal));
     --secpad: calc(var(--pad) + var(--sar));
     max-height: none;
@@ -7876,7 +7887,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
-  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3 {
+  #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #hpanel h3 {
     margin-bottom: 4px; line-height: 1.28;
   }
   /* The chip cloud is the panel's own content now: the page scroller does the
@@ -8503,7 +8514,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .mav { width: 32px; height: 32px; border-radius: 11px; }
     .mav svg, .mav img { width: 26px; height: 26px; }
     .msg { padding: 12px 16px; font-size: 16px; }
-    #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
+    #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
     .domains { max-height: none; }
     form { padding: 14px 20px 18px; --fgap: 8px; gap: var(--fgap); }
     #input { padding: 10px 14px; font-size: 15.5px; }
@@ -16413,12 +16424,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div>
       <h1>Fluentify</h1>
-      <p>English &amp; Persian, one chat at a time</p>
+      <p>Your English course, in one place</p>
     </div>
     <div class="spacer"></div>
     <div id="seedmeter" title="Daily seed"></div>
     <div class="status"><i></i> online</div>
     <nav class="tools" aria-label="Study panels">
+      <button class="hbtn tint-navy" id="hometoggle" aria-expanded="false"
+              title="Home — خانه" aria-label="Home — your progress, today and next step">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10v9.4h11.6V10"/><path d="M10 19.4v-5h4v5"/></svg></i><span>Home</span></button>
+      <button class="hbtn tint-teal" id="chattoggle" aria-expanded="false"
+              title="Chat — گفتگو" aria-label="Chat — ask the tutor anything">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg></i><span>Chat</span></button>
       <button class="hbtn tint-amber" id="kidstoggle" aria-expanded="false"
               title="My home — خانهٔ من" aria-label="My home — words, games and today's word">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 10v9.4h11.6V10"/><path d="M10 19.4v-5h4v5"/></svg></i><span>Home</span></button>
@@ -16498,6 +16515,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="nexamples" id="nexamples"></div>
     <div class="nresult" id="nresult" aria-live="polite"></div>
+  </div>
+
+  <div id="hpanel">
+    <h3>Home — <bdi class="fa" lang="fa" dir="rtl">خانه</bdi></h3>
+    <div id="hbody" aria-live="polite"></div>
   </div>
 
   <div id="kpanel">
@@ -16634,6 +16656,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div class="chatwrap">
+    <div class="chathead" id="chathead">
+      <div class="chid" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg>
+      </div>
+      <div class="chtxt">
+        <b>Your English tutor</b>
+        <span>Ask anything · examples, corrections and explanations</span>
+      </div>
+      <span class="chstate"><i></i> ready</span>
+      <button type="button" class="chnew" id="chnew" title="Start a new conversation">New chat</button>
+    </div>
     <div id="chat" role="log" aria-live="polite"
          aria-relevant="additions" aria-label="Conversation"></div>
     <button id="jump" class="jump" aria-label="Scroll to the latest message"
@@ -19311,6 +19344,8 @@ const Panels = (() => {
     // the learning path has a tile, but it stays hidden until the level check
     // has produced a placement
     pathpanel: 'pathtoggle',
+    // Home is the adult landing view. Kids draw their own home instead.
+    hpanel: 'hometoggle',
   };
   let openId = null;
   /* Panels that lead somewhere when they close, rather than back to the
@@ -21226,8 +21261,36 @@ const Pronunciation = (() => {
     box.appendChild(root);
   }
 
+  /* Home's view of the studio. Accuracy is shown only once the learner has
+     actually been heard: an empty record is "not practised", not 0%. */
+  function progress() {
+    loadState();
+    const seen = state.accuracy.seen || 0;
+    const next = nextLesson();
+    return {
+      seen, right: state.accuracy.right || 0,
+      accuracy: seen ? Math.round((state.accuracy.right || 0) * 100 / seen) : null,
+      lessons: Object.keys(state.lessons || {}).length,
+      total: (data && data.lessons || []).length,
+      next: next ? {id: next.id, title: (next.title || {}).en || '',
+        level: next.level || '', minutes: next.minutes || 0} : null,
+    };
+  }
+  function catalog() {
+    return (data && data.lessons || []).map((l) => ({
+      id: l.id, level: l.level || '', minutes: l.minutes || 0,
+      title_en: (l.title || {}).en || '', title_fa: (l.title || {}).fa || '',
+    }));
+  }
+  async function openLesson(id) {
+    Panels.set('phpanel', true);
+    await open();
+    if (data && data.lessons.some((l) => l.id === id)) paintLesson(id);
+  }
+
   return {open, closed, home: paintHome, lesson: paintLesson, chart: paintChart,
-          profile: paintProfile, review: paintReview, drill: startDrill, search};
+          profile: paintProfile, review: paintReview, drill: startDrill, search,
+          progress, catalog, openLesson};
 })();
 
 async function loadPhonetics() {
@@ -27259,7 +27322,31 @@ const Stories = (() => {
     if (doc) renderList();
   }
 
-  return {mount, load, openLevel};
+  /* Home reads the same shelf and the same marks: a story is started when
+     any of its three question sets has been checked, finished when all three
+     have. No progress is inferred from opening the page. */
+  function catalog() {
+    if (!doc) return [];
+    return doc.stories.map((s) => ({
+      id: s.id, level: s.level, minutes: s.minutes || 0,
+      title_en: (s.title || {}).en || '', title_fa: (s.title || {}).fa || '',
+      blurb_en: (s.blurb || {}).en || '',
+    }));
+  }
+  function progress(id) {
+    const sets = marked(id);
+    return {sets, total: GROUPS.length, started: sets > 0,
+            finished: sets === GROUPS.length,
+            right: rightOf(id)};
+  }
+  function openStory(id) {
+    if (!doc || !doc.stories.some((s) => s.id === id)) return false;
+    Panels.set('stpanel', true);
+    open(id);
+    return true;
+  }
+
+  return {mount, load, openLevel, openStory, catalog, progress};
 })();
 
 /* ==========================================================================
@@ -37239,6 +37326,17 @@ const PANEL_ON_OPEN = {
   // in the APK with the same seven puzzles it has online
   cwpanel: () => { if (Experience.kids()) Crossword.open(); },
 };
+/* Home is a destination, not a fold: clicking it always opens the dashboard,
+   even when it is already behind an open section. Chat is the transcript
+   itself, so its control closes whatever section is covering it. */
+document.getElementById('hometoggle').onclick = () => {
+  if (typeof Home !== 'undefined' && Home.open) Home.open();
+  else togglePanel('hpanel', 'hometoggle');
+};
+document.getElementById('chattoggle').onclick = () => {
+  if (typeof Home !== 'undefined' && Home.openChat) Home.openChat();
+  else Panels.closeAll();
+};
 document.getElementById('kidstoggle').onclick = () => togglePanel('kpanel', 'kidstoggle');
 document.getElementById('hqtoggle').onclick = () => togglePanel('hqpanel', 'hqtoggle');
 document.getElementById('wrqtoggle').onclick = () => togglePanel('wrqpanel', 'wrqtoggle');
@@ -39009,7 +39107,9 @@ const Weekly = (() => {
   }
 
   function mountWeek() {
-    if (off()) { removeCard(); return; }
+    /* The week's review is offered by Home now, not laid over the tutor. */
+    removeCard();
+    return;
     const chatEl = document.getElementById('chat');
     const old = document.getElementById('weeklyquiz');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -39466,8 +39566,24 @@ const Weekly = (() => {
     timer = setTimeout(() => { mountWeek(); arm(); }, wait + 1000);
   }
 
+  /* The Home dashboard's week: the same period, eligible items and saved
+     record the quiz uses, without opening the paper. */
+  function summary() {
+    const snap = snapshot();
+    const c = counts(snap.items);
+    return {
+      period: snap.period,
+      items: snap.items.length, words: c.words, expressions: c.expressions,
+      minimum: WeeklyQuiz.MIN_ITEMS,
+      enough: snap.items.length >= WeeklyQuiz.MIN_ITEMS,
+      open: WeeklyQuiz.isOpen(new Date()),
+      status: snap.rec ? snap.rec.status : 'available',
+      result: snap.rec && snap.rec.result ? snap.rec.result : null,
+    };
+  }
+
   return {init, mountCard: mountWeek, start, open, skip, refresh: mountWeek,
-          removeCard, PANEL: PANEL};
+          removeCard, summary, PANEL: PANEL};
 })();
 /* ============================================================================
  * PRACTICE
@@ -41514,6 +41630,77 @@ const Path = (() => {
     }
   }
 
+  /* ------------------------------------------------------------ Home ---- */
+
+  /* The dashboard's read of the course: every lesson record with its date,
+     the most recent one, and what was practised in the last seven days. It
+     reads the same path progress the course writes, so Home cannot invent a
+     lesson the learner never finished. */
+  async function homeSummary() {
+    await load();
+    if (!bank) return null;
+    const a = all();
+    const flat = [];
+    ((bank.levels) || []).forEach((lv) => {
+      const c = course(lv.id);
+      if (!c) return;
+      const p = a.levels[lv.id] || {};
+      PathModel.lessons(c).forEach((row) => {
+        const rec = p.lessons && p.lessons[row.lesson.id];
+        if (!rec || !rec.done) return;
+        const at = rec.at ? Date.parse(rec.at) : 0;
+        flat.push({
+          id: row.lesson.id, level: lv.id, levelLabel: lv.label || lv.id,
+          skill: row.lesson.skill || '', unit: (row.unit.title || {}).en || '',
+          title: (row.lesson.title || {}).en || row.lesson.id,
+          at: Number.isFinite(at) ? at : 0,
+        });
+      });
+    });
+    flat.sort((x, y) => y.at - x.at);
+    const cutoff = Date.now() - 7 * 86400000;
+    const bySkill = {};
+    flat.forEach((r) => {
+      if (!r.at || r.at < cutoff || !r.skill) return;
+      bySkill[r.skill] = (bySkill[r.skill] || 0) + 1;
+    });
+
+    /* Where Continue Learning goes: the assessed level's course, or the
+       nearest written one above it, and the first lesson not yet passed. */
+    const here = start();
+    const target = course(here) ? here : (nearestOffer(here) || here);
+    const c = course(target);
+    let resume = null;
+    if (c) {
+      const rows = PathModel.lessons(c);
+      const p = a.levels[target] || {};
+      const next = rows.find((row) => !(p.lessons && p.lessons[row.lesson.id] &&
+        p.lessons[row.lesson.id].done)) || rows[0];
+      if (next) {
+        resume = {
+          levelId: target, levelLabel: (levelRow(target) || {}).label || target,
+          lessonId: next.lesson.id, title: (next.lesson.title || {}).en ||
+            next.lesson.id, unit: (next.unit.title || {}).en || '',
+          skill: next.lesson.skill || '',
+          done: rows.filter((row) => PathModel.done(p, row.lesson.id)).length,
+          total: rows.length,
+        };
+      }
+    }
+    return {lessons: flat, latest: flat[0] || null, bySkill, resume, level: target};
+  }
+
+  /* Open the course at the lesson Home offered. The panel is opened first so
+     the shell's own level screen is painted, then the lesson replaces it. */
+  async function resume() {
+    Panels.set(PANEL, true);
+    const sum = await homeSummary();
+    if (!sum || !sum.resume) return false;
+    levelId = sum.resume.levelId;
+    begin(sum.resume.lessonId);
+    return true;
+  }
+
   /* --------------------------------------------------------------- boot */
 
   function init() {
@@ -41521,7 +41708,8 @@ const Path = (() => {
     sync();
   }
 
-  return {init, open, sync, render, PANEL: PANEL, begin: begin};
+  return {init, open, sync, render, PANEL: PANEL, begin: begin,
+          homeSummary, resume};
 })();
 
 
@@ -41942,7 +42130,10 @@ const Daily = (() => {
      rather than a panel over it. Nothing is drawn when the feature has been
      switched off, and the panel's own button is the way back. */
   function mountCard() {
-    if (off()) { removeCard(); return; }
+    /* The day belongs on Home now. The panel keeps the full detail and the
+       card's own controls; the transcript is the tutor, not a dashboard. */
+    removeCard();
+    return;
     const chatEl = document.getElementById('chat');
     const existing = document.getElementById('dailyset');
     if (!chatEl || !cat) return;
@@ -42226,8 +42417,38 @@ const Daily = (() => {
     schedule();
   }
 
+  /* A read-only view of today for the Home dashboard: the same three items,
+     the same tick records, never a second calculation. */
+  async function snapshot() {
+    await load();
+    if (!cat) return null;
+    const key = dayKey(new Date());
+    ensurePicked(key);
+    const state = DailyStore.read();
+    const items = ORDER.map((kind) => {
+      const entry = picked[kind];
+      if (!entry) return null;
+      const title = kind === 'conversations'
+        ? ((entry.topic || {}).en || '')
+        : (entry.en || '');
+      const fa = kind === 'conversations'
+        ? ((entry.topic || {}).fa || '')
+        : (entry.fa || '');
+      return {
+        id: entry.id, kind, title, fa, level: entry.level || '',
+        done: DailyStore.isDone(state, key, entry.id),
+      };
+    }).filter(Boolean);
+    return {
+      date: key, label: dayLabel(key), items,
+      done: progress(key), total: items.length,
+      streak: streakOf(state),
+      finished: DailyStore.isFinished(DailyStore.readCard(), key),
+    };
+  }
+
   return {load, paint, refresh, init, mountCard, removeCard,
-          paintCardToggle, skipToday, setHidden};
+          paintCardToggle, skipToday, setHidden, snapshot, toggleDone};
 })();
 
 async function loadDaily() {
@@ -43400,9 +43621,37 @@ const Grammar = (() => {
   /* the drill's own length, so the shelf and the lesson's button agree */
   function count(topic) { return items(topic, 'practice').length; }
 
-  return {open, openFor, reference, forStructure, remember, start, done,
-          goShelf, dashboard, count};
+  /* The Home dashboard reads the shelf, never a second copy of it. TOPICS
+     holds each lesson twice, by id and by gid, so de-duplicate by object. */
+  function list() {
+    const seen = new Set();
+    const out = [];
+    TOPICS.forEach((t) => {
+      if (!t || seen.has(t)) return;
+      seen.add(t);
+      out.push({
+        id: t.id, gid: t.gid || t.id, level: t.level || '',
+        title_en: t.title_en || '', title_fa: t.title_fa || '',
+        minutes: t.minutes || 0,
+      });
+    });
+    return out;
+  }
+
+  /* Open one lesson by the id Home was given. */
+  function openById(id) {
+    const topic = TOPICS.get(String(id == null ? '' : id));
+    if (!topic) return false;
+    Panels.set('gpanel', true);
+    open(topic);
+    return true;
+  }
+
+  return {open, openFor, openById, reference, forStructure, remember, start, done,
+          goShelf, dashboard, count, list};
 })();
+
+/*__HOME_JS__*/
 
 /*__BOOT__*/
 
