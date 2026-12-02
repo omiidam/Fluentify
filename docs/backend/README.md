@@ -261,10 +261,13 @@ because ArvanCloud's documented AIaaS contract is non-streaming; see
   cannot reach the internet from this machine.
 * Android: `./gradlew :app:assembleDebug --offline` produced
   `app-debug.apk`; the Kotlin sources compile against the local SDK.
-* Live intelligence smoke: `/intelligence/admin/health`, `/reports` and
-  `/admin/chat` returned live facts with `ai:false` (no provider key); the
-  learner dictionary route answered without a model call; `/admin` still serves
-  the Copilot tab.
+* Live intelligence smoke (provider configured): `python3 -m server.cli
+  ai-check` returned `ok: true` from `DeepSeek-V4-Flash` over
+  `https://api.arvancloudai.ir/v1/chat/completions`; a learner grammar question
+  returned `route:llm, ai:true`; an admin Copilot question returned
+  `ai:true` with live facts; the assessment evaluator returned a validated
+  B1 evaluation. The learner dictionary route still answers without a model
+  call and `/admin` serves the Copilot tab.
 * Not verified: installing and running the APK on a physical device, real
   email delivery, and multi-device behaviour with two devices. The WebView's
   cross-origin cookie path is bypassed by the Keystore refresh-token bridge,

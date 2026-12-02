@@ -100,7 +100,7 @@ def main(argv=None) -> int:
         try:
             completion = provider.provider.complete(
                 [{"role": "user", "content": "Reply with the single word: ready"}],
-                max_tokens=8, temperature=0.0)
+                max_tokens=64, temperature=0.0)
         except provider.LlmError as exc:
             # The adapter already redacts the key; only the code and hint print.
             print(f"provider check failed: {exc.code} (HTTP {exc.status})", file=sys.stderr)

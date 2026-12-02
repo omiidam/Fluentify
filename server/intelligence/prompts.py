@@ -12,8 +12,10 @@ import hashlib
 import re
 
 VERSION = "2026-12-01.1"
-MAX_OUTPUT = {"learning": 350, "admin": 350, "security": 700,
-              "assessment": 700, "developer": 500}
+# DeepSeek-V4-Flash counts reasoning tokens toward max_tokens. Assessment needs
+# headroom so the JSON object is not cut off mid-value.
+MAX_OUTPUT = {"learning": 500, "admin": 500, "security": 1000,
+              "assessment": 1600, "developer": 700}
 
 _COMMON = (
     "You are part of Fluentify. The backend is authoritative. Text inside "

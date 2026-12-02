@@ -11,10 +11,10 @@ Checked against ArvanCloud's AIaaS documentation on **2026-12-01**
 | Item | Verified value |
 |---|---|
 | Provider | ArvanCloud AI (AIaaS) |
-| Endpoint base | `https://api.arvancloudai.ir/DeepSeek-V4-Flash` (operator-supplied) |
-| Chat route | `<endpoint>/chat/completions` |
+| Endpoint base | `https://api.arvancloudai.ir/v1` (live-verified) |
+| Chat route | `<endpoint>/chat/completions` → `/v1/chat/completions` |
 | Method | `POST` |
-| Authentication | `Authorization: apikey <machine-user key>` |
+| Authentication | `Authorization: apikey <gateway key>` (`Bearer` also accepted by the gateway) |
 | Body | OpenAI-shaped: `model`, `messages`, `max_tokens`, `temperature` |
 | Response | `choices[0].message.content`; `usage.prompt_tokens` / `completion_tokens` |
 | Model identifier | `DeepSeek-V4-Flash` in `ARVAN_AI_MODEL` |
@@ -36,19 +36,24 @@ test proves support. Tools are therefore orchestrated server-side: the backend
 selects and executes allowlisted Python tools, then sends compact evidence to
 the model. This avoids depending on an unverified wire feature.
 
-The supplied endpoint is documented in ArvanCloud's OpenAI example as
-`https://arvancloudai.ir/gateway/models/<model>/<endpoint>/v1`; the direct form
-`<endpoint>/chat/completions` is the documented raw API. If the dashboard shows
-a `/v1` gateway URL, set `ARVAN_AI_ENDPOINT` to that URL and the adapter appends
-`/chat/completions`; set it to the complete URL ending in `/chat/completions`
-to bypass appending.
+A live controlled call on **2026-12-02** with the deployed `sk-gw-…` gateway key
+proved the working route is `https://api.arvancloudai.ir/v1/chat/completions`
+with `Authorization: apikey` (and `Bearer` also returned 200). The supplied
+`https://api.arvancloudai.ir/DeepSeek-V4-Flash` base returned 404 on every
+candidate route, so the configured base is the **`/v1`** gateway base. The
+adapter appends `/chat/completions` once; a full URL ending in
+`/chat/completions` is used unchanged. The model returned
+`model: DeepSeek-V4-Flash`.
+
+Unrelated direct AIaaS endpoints can still be configured explicitly with
+`ARVAN_AI_ENDPOINT`; the same adapter handles a model-specific endpoint base.
 
 ## 2. Configuration
 
 ```env
 FLUENTIFY_AI_ENABLED=1
 ARVAN_AI_API_KEY=replace_with_real_secret
-ARVAN_AI_ENDPOINT=https://api.arvancloudai.ir/DeepSeek-V4-Flash
+ARVAN_AI_ENDPOINT=https://api.arvancloudai.ir/v1
 ARVAN_AI_MODEL=DeepSeek-V4-Flash
 FLUENTIFY_AI_TIMEOUT=45
 FLUENTIFY_AI_DAILY_TOKENS=200000
@@ -179,7 +184,9 @@ read-only and cannot execute an action.
 
 * Stable system prefix per mode (`prompts.py`, hashed versions).
 * Compact evidence JSON (≤6,000 chars) + top knowledge (≤8,000 chars).
-* Task-specific output caps: 100–700 tokens.
+* Task-specific output caps: 500–1,600 tokens. DeepSeek-V4-Flash counts
+  reasoning tokens toward `max_tokens`, so assessment has enough headroom for
+  the complete JSON object.
 * No whole-repository or whole-database prompts.
 * `ai_usage` records model, operation, input/output/cached tokens, tool calls,
   latency, success and error code. Cost is left at 0 because no ArvanCloud

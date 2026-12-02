@@ -184,6 +184,25 @@ def get_expiring_subscriptions(principal, args: dict) -> dict:
             "count": len(items), "subscriptions": items}
 
 
+def get_subscription_summary(principal, args: dict) -> dict:
+    _require_admin(principal, "users.read")
+    now = utc_now()
+    with db.db() as conn:
+        rows = conn.execute(
+            "SELECT plan, status, COUNT(*) AS n FROM subscriptions GROUP BY plan, status"
+        ).fetchall()
+        expiring = conn.execute(
+            "SELECT COUNT(*) AS n FROM subscriptions WHERE plan!='free'"
+            " AND status IN ('active','trialing','past_due') AND current_period_end IS NOT NULL"
+            " AND current_period_end>=? AND current_period_end<=?",
+            (iso(now), iso(now + timedelta(days=7)))).fetchone()["n"]
+    return {"source": "subscriptions", "at": _now(),
+            "by_plan_status": [dict(r) for r in rows],
+            "expiring_7_days": expiring,
+            "entitled": sum(r["n"] for r in rows
+                            if r["plan"] != "free" and r["status"] in ("active", "trialing"))}
+
+
 def get_remaining_subscription(principal, args: dict) -> dict:
     data = get_subscription_status(principal, args)
     expires = auth.parse_iso(data["subscription"].get("current_period_end"))
@@ -306,6 +325,7 @@ TOOLS: dict[str, dict] = {
     "get_user_account_summary": {"fn": get_user_account_summary, "modes": ("admin",), "description": "One account summary."},
     "get_subscription_status": {"fn": get_subscription_status, "modes": ("admin", "learning"), "description": "Authoritative subscription row."},
     "get_expiring_subscriptions": {"fn": get_expiring_subscriptions, "modes": ("admin",), "description": "Subscriptions ending in a window."},
+    "get_subscription_summary": {"fn": get_subscription_summary, "modes": ("admin",), "description": "Subscription counts by plan and status."},
     "get_remaining_subscription": {"fn": get_remaining_subscription, "modes": ("admin", "learning"), "description": "Exact remaining time."},
     "get_payment_history": {"fn": get_payment_history, "modes": ("admin",), "description": "Recorded payment events."},
     "get_payment_verification_status": {"fn": get_payment_verification_status, "modes": ("admin",), "description": "Payment ledger status counts."},

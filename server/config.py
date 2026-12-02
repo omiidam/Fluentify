@@ -124,8 +124,11 @@ ADMIN_MFA_REQUIRED = os.environ.get(
 # OpenAI-shaped (model + messages). The key is backend-only.
 AI_ENABLED = os.environ.get("FLUENTIFY_AI_ENABLED", "1") == "1"
 ARVAN_AI_API_KEY = os.environ.get("ARVAN_AI_API_KEY", "").strip()
+# Live-verified gateway base for a DeepSeek-V4-Flash key (2026-12-02).
+# A direct AIaaS endpoint can still be supplied explicitly; the adapter adds
+# /chat/completions once in either case.
 ARVAN_AI_ENDPOINT = os.environ.get(
-    "ARVAN_AI_ENDPOINT", "https://api.arvancloudai.ir/DeepSeek-V4-Flash").strip().rstrip("/")
+    "ARVAN_AI_ENDPOINT", "https://api.arvancloudai.ir/v1").strip().rstrip("/")
 ARVAN_AI_MODEL = os.environ.get("ARVAN_AI_MODEL", "DeepSeek-V4-Flash").strip()
 AI_TIMEOUT = int(os.environ.get("FLUENTIFY_AI_TIMEOUT", "45"))
 AI_DAILY_TOKENS = int(os.environ.get("FLUENTIFY_AI_DAILY_TOKENS", "200000"))

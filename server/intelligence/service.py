@@ -179,6 +179,8 @@ def _admin_facts(principal, question: str) -> tuple[dict, str]:
         security_intel.detect()
         facts["alerts"] = _fact(principal, "get_security_alerts", {"status": "open"})
         facts["failed_logins"] = _fact(principal, "get_failed_login_summary", {})
+    if any(word in low for word in ("subscription", "plan", "entitlement", "renewal")):
+        facts["subscriptions"] = _fact(principal, "get_subscription_summary", {})
     if any(word in low for word in ("payment", "transaction", "refund", "charge")):
         facts["payments"] = _fact(principal, "get_payment_history", {"limit": 20})
         facts["payment_status"] = _fact(principal, "get_payment_verification_status", {})
@@ -191,12 +193,17 @@ def _admin_facts(principal, question: str) -> tuple[dict, str]:
     if any(word in low for word in ("audit", "admin action", "who changed")):
         facts["audit"] = _fact(principal, "get_audit_logs", {"limit": 20})
     # A named or quoted account is looked up explicitly.
-    handle = re.search(r"(?:user|account|@)\s*[\"'«]?([A-Za-z0-9._-]{3,32})", question, re.I)
-    if handle and handle.group(1).lower() not in ("the", "for", "this", "that"):
+    handle = re.search(r"(?:@|\buser\s+|\baccount\s+)[\"'«]?([A-Za-z0-9._-]{3,32})",
+                       question, re.I)
+    stop = {"the", "for", "this", "that", "and", "with", "from", "current",
+            "state", "status", "summary", "subscription", "subscriptions", "active",
+            "suspended", "all", "any", "please", "show", "give"}
+    if handle and handle.group(1).lower() not in stop:
         facts["accounts"] = _fact(principal, "search_user_accounts",
                                   {"query": handle.group(1)})
     if not any(key in facts for key in ("expiring", "alerts", "payments", "releases",
-                                        "content", "flags", "accounts", "audit")):
+                                        "content", "flags", "accounts", "audit",
+                                        "subscriptions")):
         facts["dashboard"] = _fact(principal, "get_admin_dashboard_summary", {})
         facts["health"] = _fact(principal, "get_application_health", {})
     return {k: v for k, v in facts.items() if v}, mode
@@ -217,6 +224,12 @@ def _deterministic_admin(facts: dict, question: str) -> str:
         for alert in alerts[:6]:
             lines.append(f"- {alert['severity'].upper()} risk {alert['risk']}: {alert['category']}"
                          f" ({alert['created_at']})")
+    if "subscriptions" in facts and isinstance(facts["subscriptions"].get("data"), dict):
+        data = facts["subscriptions"]["data"]
+        lines.append(f"Verified: {data.get('entitled', 0)} entitled subscription(s); "
+                     f"{data.get('expiring_7_days', 0)} expire within 7 days.")
+        for row in data.get("by_plan_status", [])[:8]:
+            lines.append(f"- {row['plan']}/{row['status']}: {row['n']}")
     if "dashboard" in facts and isinstance(facts["dashboard"].get("data"), dict):
         data = facts["dashboard"]["data"]
         users = data.get("users", {})
