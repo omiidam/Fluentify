@@ -27881,6 +27881,21 @@ const Level = (() => {
 
   /* --------------------------------------------------------------- storage */
 
+  /* An attempt is worth resuming only while it is unfinished. Finishing deletes
+     the attempt, but the account sync records writes and never learns about a
+     deletion, so a spent paper can be pulled back onto the device. An attempt
+     begun before the newest result therefore belongs to the check that result
+     reports, and reopening it would hand the learner the sheet they have just
+     finished. Retake and the Level stat want a check, not that old sheet: they
+     start a new paper, and only a paper still being written is resumed. */
+  function resumable(a) {
+    if (!a || typeof a !== 'object' || a.finishedAt) return false;
+    const result = read(KEY.result, null);
+    const done = result && result.at ? Date.parse(result.at) : 0;
+    const began = Number(a.startedAt) || 0;
+    return !(done && began && began < done);
+  }
+
   function attemptState() {
     if (state) return state;
     state = read(KEY.attempt, null) || blankAttempt();
@@ -27984,7 +27999,7 @@ const Level = (() => {
     const locked = !!result && Date.now() < until;
     const days = Math.max(1, Math.ceil((until - Date.now()) / DAY));
     const resumed = read(KEY.attempt, null);
-    const touched = resumed && Object.keys(resumed.answers || {}).length > 0;
+    const touched = resumable(resumed);
 
     const hero = result
       ? `<div class="lv-bigband" data-band="${bandKey(result.overall)}">
@@ -28659,11 +28674,12 @@ const Level = (() => {
   }
 
   function start(fresh) {
-    if (fresh || !read(KEY.attempt, null)) {
+    const saved = fresh ? null : read(KEY.attempt, null);
+    if (resumable(saved)) {
+      state = saved;
+    } else {
       state = blankAttempt();
       write(KEY.attempt, state);
-    } else {
-      state = read(KEY.attempt, null);
     }
     view = 'test';
     render();
@@ -29056,6 +29072,16 @@ const Level = (() => {
         </section></div>`;
         pending = null;
         return;
+      }
+    }
+    /* A spent attempt that the account sync restored is dropped here, so the
+       panel opens on the cover rather than on the paper it has already been
+       given, and the intro can offer a real new check. */
+    if (state || read(KEY.attempt, null)) {
+      const kept = state || read(KEY.attempt, null);
+      if (!resumable(kept)) {
+        try { localStorage.removeItem(KEY.attempt); } catch (e) { /* private */ }
+        state = null;
       }
     }
     attemptState();
