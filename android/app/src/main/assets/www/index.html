@@ -284,6 +284,161 @@
     --motion-ease: cubic-bezier(.22, 1, .36, 1);
 
     color-scheme: light;
+
+    /* ---- the adult light reader's own values ------------------------------
+       Every colour of the amber-grove light theme is declared here and the
+       light layer below only aliases it, so no rule carries a literal that
+       would keep its light value in the dark theme. */
+    --ag-base: #faf2d3;
+    --ag-bg1: #fdf6dd;
+    --ag-bg2: #f8ecbd;
+    --ag-bg3: #f2dfa2;
+    --ag-panel2: #fff6e0;
+    --ag-accent: #3a4412;
+    --ag-accent2: #8a6402;
+    --ag-accent3: #557010;
+    --ag-text: #2b3018;
+    --ag-muted: #565b2c;
+    --ag-dim: #575d2c;
+    --ag-bot: #fff8e4;
+    --ag-paper: #faf2d3;
+    --ag-paper2: #f4e3b0;
+    --ag-card: #fff6e0;
+    --ag-ink: #2b3018;
+    --ag-navy: #333d0c;
+    --ag-navy2: #232a06;
+    --ag-gold: #e0b33c;
+    --ag-gold2: #c89415;
+    --ag-gold-soft: #f6e7b4;
+    --ag-sand: #f2e5b0;
+    --ag-sand2: #e8d794;
+    --ag-ice: #eef4cd;
+    --ag-ice2: #dfe9a8;
+    --ag-ice-ink: #48551a;
+    --ag-success: #4d6d14;
+    --ag-red: #a8451f;
+    --ag-user1: #3f4416;
+    --ag-user2: #2b2f0d;
+    --ag-user3: #4b4f1f;
+    --ag-teal: #557010;
+    --ag-cyan: #757507;
+    --ag-violet: #846f04;
+    --ag-indigo: #9a6402;
+    --ag-amber: #8a5a00;
+    --ag-rose: #a8500f;
+    --ag-leaf: #46701a;
+    --ag-leaf-soft: #edf5d8;
+    --ag-surf-1: #fdefc2;
+    --ag-surf-2: #fbe5ab;
+    --ag-surf-3: #f8d993;
+    --ag-surf-4: #f7d68f;
+    --ag-surf-5: #f2ca86;
+    --ag-surf-6: #e9bb74;
+    --ag-chat-bg: #fdf3d8;
+    --ag-raise: #fffaea;
+    --ag-raise-2: #fff5dd;
+    --ag-line-soft: #f0e0a8;
+    --ag-line-strong: #cbb56e;
+    --ag-spell-bad: #b23b1c;
+    --ag-spell-ctx: #8a6408;
+    --ag-ink-1: #2b3018;
+    --ag-ink-2: #464a1e;
+    --ag-ink-3: #575c2c;
+    --ag-ink-4: #646830;
+    --ag-ink-5: #5f6330;
+    --ag-on-fill: #fffdf2;
+    --ag-gold-ink: #7a5400;
+    --ag-green-ink: #3f6b14;
+    --ag-red-ink: #a8451f;
+    --ag-pink-ink: #a8501f;
+    --ag-purple-ink: #6f6420;
+    --ag-blue-ink: #5c6b12;
+    --ag-navy-ink: #333d0c;
+    --ag-indigo-ink: #8a6402;
+    --ag-rose-ink: #a8500f;
+    --ag-violet-ink: #846f04;
+    --ag-book-plum: #6b7a12;
+    --ag-book-plum-wash: #f0f5d2;
+    --ag-book-berry: #a8530f;
+    --ag-book-berry-wash: #fbeed6;
+    --ag-book-jade: #4a7018;
+    --ag-book-jade-wash: #eef6d8;
+    --ag-book-coral: #b4500f;
+    --ag-book-coral-wash: #fbeed9;
+    --ag-book-sky: #6b7514;
+    --ag-book-sky-wash: #f3f5d8;
+    --ag-book-violet: #8a6d08;
+    --ag-book-violet-wash: #f8f2d8;
+    --ag-band-a1: #4a7018;
+    --ag-band-a2: #6b7514;
+    --ag-band-b1: #3f6b1f;
+    --ag-band-b2: #8f6a08;
+    --ag-band-c1: #a85c0c;
+    --ag-band-pre: #a8451f;
+    --ag-band-a1-soft: #f0f7da;
+    --ag-band-a2-soft: #f5f6d6;
+    --ag-band-b1-soft: #edf6d9;
+    --ag-band-b2-soft: #fbf1d2;
+    --ag-band-c1-soft: #fbead2;
+    --ag-band-pre-soft: #fbe7d8;
+    --ag-fill-navy: #333d0c;
+    --ag-fill-navy2: #232a06;
+    --ag-fill-navy3: #46521a;
+    --ag-fill-slate: #3f4416;
+    --ag-fill-slate2: #2b2f0d;
+    --ag-fill-red: #a8451f;
+    --ag-send-1: #4a521c;
+    --ag-send-2: #333d0c;
+    --ag-wash-amber: #fbf3d4;
+    --ag-wash-rose: #fbeed6;
+    --ag-wash-ice: #f0f5d2;
+    --ag-wash-leaf: #eef6d8;
+    --ag-wash-violet: #f6f3cf;
+    --ag-wash-slate: #f4eccb;
+    --ag-gold-line: #e0b33c;
+    --ag-focus: #4a521c;
+    --ag-btn-fill: #333d0c;
+    --ag-grad-leaf: linear-gradient(135deg, #e4f0b8 0%, #f3eaa8 100%);
+    --ag-grad-sun: linear-gradient(135deg, #f8e6a0 0%, #ffd489 100%);
+    --ag-grad-amber: linear-gradient(135deg, #ffdb92 0%, #ffb474 100%);
+    --ag-grad-page: radial-gradient(120% 90% at 4% -6%, rgba(196, 231, 96, .52), transparent 58%),
+      radial-gradient(90% 70% at 100% 0%, rgba(255, 206, 88, .56), transparent 62%),
+      radial-gradient(110% 80% at 92% 104%, rgba(255, 146, 66, .46), transparent 64%),
+      linear-gradient(158deg, #f4fbc9 0%, #fdeeb0 44%, #ffd78e 76%, #ffbf74 100%);
+    --ag-field-grad: linear-gradient(165deg, #f7fbd2 0%, #fdeeb4 52%, #ffd995 100%);
+    --ag-tile-hover: linear-gradient(150deg, #e2f4a2, #ffda80 58%, #ffb060);
+    --ag-tile-on: linear-gradient(140deg, #4a5a14 0%, #6f6a0e 44%, #875f08 74%, #96650c 100%);
+    --ag-user-grad: linear-gradient(135deg, #4a521c 0%, #3a4214 46%, #5c4a14 78%, #7a5410 100%);
+    --ag-solid-grad: linear-gradient(140deg, #46551a 0%, #6b6410 46%, #966a08 100%);
+    --ag-send-grad: linear-gradient(140deg, #46551a 0%, #6f6a0e 52%, #9a6a08 100%);
+    --ag-sect-v: #4f7d22;
+    --ag-sect-g: #7a8c10;
+    --ag-sect-l: #b8860b;
+    --ag-sect-f: #b25f14;
+    --ag-sect-n: #8a7c12;
+    --ag-sect-d: #c08a10;
+    --ag-sect-r: #a9760b;
+    --ag-sect-st: #ab6410;
+    --ag-sect-b: #96650c;
+    --ag-sect-rd: #4a7a1e;
+    --ag-sect-ph: #a37b08;
+    --ag-sect-path: #3f7526;
+    --ag-sect-lvl: #8f7408;
+    --ag-sect-ac: #a8820a;
+    --ag-sect-wq: #857c0e;
+    --ag-sect-pr: #5a7a28;
+
+    --ag-anchor-1: #fff3d3;
+    --ag-anchor-2: #fbe9bf;
+    --ag-anchor-3: #f9e0a8;
+    --ag-anchor-card: #fff6e0;
+    --ag-anchor-paper: #faf2d3;
+    --ag-anchor-raise: #fffaea;
+    --ag-glass-top: #fff9ec;
+    --ag-glass-bottom: #fff0ca;
+    --ag-card-top: #fffaee;
+    --ag-card-bottom: #fff0c8;
+
   }
 
   /* ---- the dark block ----------------------------------------------------
@@ -385,6 +540,29 @@
     --doc-ink4: #7b829c; --doc-gold: #8a5a00; --doc-navy: #22375e;
     --doc-ink-sign: #3b3f8f;
     color-scheme: dark;
+
+    /* the dark half of the section glass: anchors and per-section colours */
+    --dk-anchor-1: #252a35;
+    --dk-anchor-2: #20242e;
+    --dk-anchor-3: #1a1d25;
+    --dk-anchor-raise: #2b303c;
+    --dk-sect-v: #9ccf66;
+    --dk-sect-g: #cbd465;
+    --dk-sect-l: #eec25c;
+    --dk-sect-f: #f2a06a;
+    --dk-sect-n: #cdc268;
+    --dk-sect-d: #f4c766;
+    --dk-sect-r: #e8b35c;
+    --dk-sect-st: #f2a877;
+    --dk-sect-b: #dfae5f;
+    --dk-sect-rd: #8ecb6b;
+    --dk-sect-ph: #e6bd68;
+    --dk-sect-path: #86c76c;
+    --dk-sect-lvl: #d9b45e;
+    --dk-sect-ac: #f2c973;
+    --dk-sect-wq: #cbc264;
+    --dk-sect-pr: #a5cd75;
+
   }
   /* Chrome speaks in the rounded display face; the transcript keeps the
      handwritten one. Mixing the two everywhere made the buttons look like
@@ -17165,34 +17343,34 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      ========================================================================== */
   :root:not([data-theme="dark"]) body:not(.kids) {
     /* ---- the ramp, as ink ------------------------------------------------- */
-    --base: #faf2d3;
-    --bg1: #fdf6dd; --bg2: #f8ecbd; --bg3: #f2dfa2;
-    --panel: rgba(32, 34, 12, .9); --panel2: #fff6e0;
-    --accent: #3a4412; --accent2: #8a6402; --accent3: #557010;
-    --text: #2b3018; --muted: #565b2c; --dim: #575d2c;
-    --bot: #fff8e4; --paper: #faf2d3; --paper2: #f4e3b0; --card: #fff6e0;
-    --ink: #2b3018; --navy: #333d0c; --navy2: #232a06;
-    --gold: #e0b33c; --gold2: #c89415; --gold-soft: #f6e7b4;
-    --sand: #f2e5b0; --sand2: #e8d794;
-    --ice: #eef4cd; --ice2: #dfe9a8; --ice-ink: #48551a;
-    --success: #4d6d14; --red: #a8451f;
-    --user1: #3f4416; --user2: #2b2f0d; --user3: #4b4f1f;
-    --teal: #557010; --cyan: #757507; --violet: #846f04;
-    --indigo: #9a6402; --amber: #8a5a00; --rose: #a8500f;
-    --leaf: #46701a; --leaf-soft: #edf5d8;
+    --base: var(--ag-base);
+    --bg1: var(--ag-bg1); --bg2: var(--ag-bg2); --bg3: var(--ag-bg3);
+    --panel: rgba(32, 34, 12, .9); --panel2: var(--ag-panel2);
+    --accent: var(--ag-accent); --accent2: var(--ag-accent2); --accent3: var(--ag-accent3);
+    --text: var(--ag-text); --muted: var(--ag-muted); --dim: var(--ag-dim);
+    --bot: var(--ag-bot); --paper: var(--ag-paper); --paper2: var(--ag-paper2); --card: var(--ag-card);
+    --ink: var(--ag-ink); --navy: var(--ag-navy); --navy2: var(--ag-navy2);
+    --gold: var(--ag-gold); --gold2: var(--ag-gold2); --gold-soft: var(--ag-gold-soft);
+    --sand: var(--ag-sand); --sand2: var(--ag-sand2);
+    --ice: var(--ag-ice); --ice2: var(--ag-ice2); --ice-ink: var(--ag-ice-ink);
+    --success: var(--ag-success); --red: var(--ag-red);
+    --user1: var(--ag-user1); --user2: var(--ag-user2); --user3: var(--ag-user3);
+    --teal: var(--ag-teal); --cyan: var(--ag-cyan); --violet: var(--ag-violet);
+    --indigo: var(--ag-indigo); --amber: var(--ag-amber); --rose: var(--ag-rose);
+    --leaf: var(--ag-leaf); --leaf-soft: var(--ag-leaf-soft);
     --line: rgba(70,72,20,0.18);
     --line2: rgba(70,72,20,0.32);
     --shadow: 0 40px 100px rgba(96,74,16, .55);
 
     /* ---- what a surface is for ------------------------------------------- */
-    --surf-1: #fdefc2; --surf-2: #fbe5ab; --surf-3: #f8d993;
-    --surf-4: #f7d68f; --surf-5: #f2ca86; --surf-6: #e9bb74;
-    --chat-bg: #fdf3d8;
-    --raise: #fffaea;
-    --raise-2: #fff5dd;
-    --line-soft: #f0e0a8;
-    --line-strong: #cbb56e;
-    --spell-bad: #b23b1c; --spell-ctx: #8a6408;
+    --surf-1: var(--ag-surf-1); --surf-2: var(--ag-surf-2); --surf-3: var(--ag-surf-3);
+    --surf-4: var(--ag-surf-4); --surf-5: var(--ag-surf-5); --surf-6: var(--ag-surf-6);
+    --chat-bg: var(--ag-chat-bg);
+    --raise: var(--ag-raise);
+    --raise-2: var(--ag-raise-2);
+    --line-soft: var(--ag-line-soft);
+    --line-strong: var(--ag-line-strong);
+    --spell-bad: var(--ag-spell-bad); --spell-ctx: var(--ag-spell-ctx);
     --edge-light: rgba(255, 247, 210,.82);
     --lift: rgba(255,253,238,.8);
     --lift-soft: rgba(255,253,238,.56);
@@ -17201,40 +17379,38 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     --glint-soft: rgba(255, 247, 210,.42);
     --tile-bot: linear-gradient(150deg, rgba(214,238,154,.96), rgba(248,226,158,.94));
     --tile-bot-edge: rgba(200,148,21,.42);
-    --ink-1: #2b3018; --ink-2: #464a1e; --ink-3: #575c2c;
-    --ink-4: #646830; --ink-5: #5f6330;
-    --on-fill: #fffdf2;
-    --gold-ink: #7a5400; --green-ink: #3f6b14; --red-ink: #a8451f;
-    --pink-ink: #a8501f; --purple-ink: #6f6420; --blue-ink: #5c6b12;
-    --navy-ink: #333d0c; --indigo-ink: #8a6402; --rose-ink: #a8500f;
-    --violet-ink: #846f04;
+    --ink-1: var(--ag-ink-1); --ink-2: var(--ag-ink-2); --ink-3: var(--ag-ink-3);
+    --ink-4: var(--ag-ink-4); --ink-5: var(--ag-ink-5);
+    --on-fill: var(--ag-on-fill);
+    --gold-ink: var(--ag-gold-ink); --green-ink: var(--ag-green-ink); --red-ink: var(--ag-red-ink);
+    --pink-ink: var(--ag-pink-ink); --purple-ink: var(--ag-purple-ink); --blue-ink: var(--ag-blue-ink);
+    --navy-ink: var(--ag-navy-ink); --indigo-ink: var(--ag-indigo-ink); --rose-ink: var(--ag-rose-ink);
+    --violet-ink: var(--ag-violet-ink);
 
     /* the four book sections, each a different stop on the same ramp */
-    --book-plum: #6b7a12; --book-plum-wash: #f0f5d2;
-    --book-berry: #a8530f; --book-berry-wash: #fbeed6;
-    --book-jade: #4a7018; --book-jade-wash: #eef6d8;
-    --book-coral: #b4500f; --book-coral-wash: #fbeed9;
-    --book-sky: #6b7514; --book-sky-wash: #f3f5d8;
-    --book-violet: #8a6d08; --book-violet-wash: #f8f2d8;
+    --book-plum: var(--ag-book-plum); --book-plum-wash: var(--ag-book-plum-wash);
+    --book-berry: var(--ag-book-berry); --book-berry-wash: var(--ag-book-berry-wash);
+    --book-jade: var(--ag-book-jade); --book-jade-wash: var(--ag-book-jade-wash);
+    --book-coral: var(--ag-book-coral); --book-coral-wash: var(--ag-book-coral-wash);
+    --book-sky: var(--ag-book-sky); --book-sky-wash: var(--ag-book-sky-wash);
+    --book-violet: var(--ag-book-violet); --book-violet-wash: var(--ag-book-violet-wash);
 
     /* CEFR bands: green → olive → amber → orange, so a ladder reads as a
        season moving rather than as six unrelated stickers */
-    --band-a1: #4a7018; --band-a2: #6b7514; --band-b1: #3f6b1f;
-    --band-b2: #8f6a08; --band-c1: #a85c0c; --band-pre: #a8451f;
-    --band-a1-soft: #f0f7da; --band-a2-soft: #f5f6d6; --band-b1-soft: #edf6d9;
-    --band-b2-soft: #fbf1d2; --band-c1-soft: #fbead2; --band-pre-soft: #fbe7d8;
-
-    --ghost-body: #fff9e8; --ghost-line: #7aa81f; --ghost-ink: #4a6b12;
+    --band-a1: var(--ag-band-a1); --band-a2: var(--ag-band-a2); --band-b1: var(--ag-band-b1);
+    --band-b2: var(--ag-band-b2); --band-c1: var(--ag-band-c1); --band-pre: var(--ag-band-pre);
+    --band-a1-soft: var(--ag-band-a1-soft); --band-a2-soft: var(--ag-band-a2-soft); --band-b1-soft: var(--ag-band-b1-soft);
+    --band-b2-soft: var(--ag-band-b2-soft); --band-c1-soft: var(--ag-band-c1-soft); --band-pre-soft: var(--ag-band-pre-soft);
     --ghost-halo: rgba(154, 200, 64, .48);
-    --fill-navy: #333d0c; --fill-navy2: #232a06; --fill-navy3: #46521a;
-    --fill-slate: #3f4416; --fill-slate2: #2b2f0d;
-    --fill-red: #a8451f;
-    --send-1: #4a521c; --send-2: #333d0c;
-    --wash-amber: #fbf3d4; --wash-rose: #fbeed6; --wash-ice: #f0f5d2;
-    --wash-leaf: #eef6d8; --wash-violet: #f6f3cf; --wash-slate: #f4eccb;
-    --gold-line: #e0b33c;
-    --focus: #4a521c;
-    --btn-fill: #333d0c;
+    --fill-navy: var(--ag-fill-navy); --fill-navy2: var(--ag-fill-navy2); --fill-navy3: var(--ag-fill-navy3);
+    --fill-slate: var(--ag-fill-slate); --fill-slate2: var(--ag-fill-slate2);
+    --fill-red: var(--ag-fill-red);
+    --send-1: var(--ag-send-1); --send-2: var(--ag-send-2);
+    --wash-amber: var(--ag-wash-amber); --wash-rose: var(--ag-wash-rose); --wash-ice: var(--ag-wash-ice);
+    --wash-leaf: var(--ag-wash-leaf); --wash-violet: var(--ag-wash-violet); --wash-slate: var(--ag-wash-slate);
+    --gold-line: var(--ag-gold-line);
+    --focus: var(--ag-focus);
+    --btn-fill: var(--ag-btn-fill);
 
     /* ---- glass: warmer, wetter, and tinted by the ramp ------------------- */
     --glass-haze: rgba(255, 250, 226, .6);
@@ -17248,14 +17424,10 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     --glass-shadow-lift: 0 18px 44px -16px rgba(96, 74, 16, .34);
 
     /* ---- the gradient set ------------------------------------------------- */
-    --grad-leaf: linear-gradient(135deg, #e4f0b8 0%, #f3eaa8 100%);
-    --grad-sun: linear-gradient(135deg, #f8e6a0 0%, #ffd489 100%);
-    --grad-amber: linear-gradient(135deg, #ffdb92 0%, #ffb474 100%);
-    --grad-page:
-      radial-gradient(120% 90% at 4% -6%, rgba(196, 231, 96, .52), transparent 58%),
-      radial-gradient(90% 70% at 100% 0%, rgba(255, 206, 88, .56), transparent 62%),
-      radial-gradient(110% 80% at 92% 104%, rgba(255, 146, 66, .46), transparent 64%),
-      linear-gradient(158deg, #f4fbc9 0%, #fdeeb0 44%, #ffd78e 76%, #ffbf74 100%);
+    --grad-leaf: var(--ag-grad-leaf);
+    --grad-sun: var(--ag-grad-sun);
+    --grad-amber: var(--ag-grad-amber);
+    --grad-page: var(--ag-grad-page);
     --grad-glass:
       linear-gradient(155deg, rgba(238, 250, 192, .82) 0%,
         rgba(255, 244, 196, .74) 46%, rgba(255, 212, 148, .74) 100%);
@@ -17273,7 +17445,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     background-attachment: fixed;
   }
   :root:not([data-theme="dark"]) body:not(.kids) ::selection {
-    background: rgba(255, 214, 104, .62); color: #2b3018;
+    background: rgba(255, 214, 104, .62); color: var(--ink);
   }
   /* the drifting field behind the glass: one green corner, one gold sun, one
      orange foot, so every pane has something worth refracting */
@@ -17282,7 +17454,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
       radial-gradient(56% 50% at 10% 2%, rgba(188, 222, 78, .50), transparent 72%),
       radial-gradient(50% 46% at 88% 4%, rgba(255, 198, 74, .56), transparent 72%),
       radial-gradient(58% 52% at 84% 98%, rgba(255, 140, 60, .44), transparent 74%),
-      linear-gradient(165deg, #f7fbd2 0%, #fdeeb4 52%, #ffd995 100%);
+      var(--ag-field-grad);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .backdrop::after {
     background: radial-gradient(70% 100% at 50% 0%,
@@ -17329,7 +17501,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
       0 12px 28px -24px rgba(96, 74, 16, .9);
   }
   :root:not([data-theme="dark"]) body:not(.kids) header h1 {
-    color: #2b3018;
+    color: var(--ink);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .avatar {
     background: linear-gradient(150deg, rgba(220, 242, 156, .97), rgba(255, 216, 138, .95));
@@ -17364,7 +17536,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn:hover {
     background:
       linear-gradient(180deg, rgba(255, 247, 210, .72), rgba(255, 247, 210, 0) 62%),
-      linear-gradient(150deg, #e2f4a2, #ffda80 58%, #ffb060);
+      var(--ag-tile-hover);
     border-color: rgba(196, 142, 20, .46);
     transform: translateY(-1px);
   }
@@ -17372,7 +17544,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn[aria-expanded="true"] {
     background:
       linear-gradient(180deg, rgba(255, 247, 210, .26), rgba(255, 247, 210, 0) 56%),
-      linear-gradient(140deg, #4a5a14 0%, #6f6a0e 44%, #875f08 74%, #96650c 100%);
+      var(--ag-tile-on);
     border-color: transparent;
     color: var(--on-fill);
     box-shadow: inset 0 1px 0 rgba(255, 247, 210, .38),
@@ -17431,7 +17603,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   /* a section's own rule takes its stop of the ramp (the accents already do);
      the heading itself stays ink so it can be read, not admired */
   :root:not([data-theme="dark"]) body:not(.kids) [id$="panel"] h3 {
-    color: #2b3018;
+    color: var(--ink);
     text-shadow: 0 1px 0 rgba(255, 247, 210, .8);
   }
 
@@ -17447,7 +17619,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   :root:not([data-theme="dark"]) body:not(.kids) .msg.user {
     background:
       linear-gradient(180deg, rgba(255, 247, 210, .16) 0%, rgba(255, 247, 210, 0) 52%),
-      linear-gradient(135deg, #4a521c 0%, #3a4214 46%, #5c4a14 78%, #7a5410 100%);
+      var(--ag-user-grad);
     color: var(--on-fill);
     border: 1px solid rgba(255, 214, 138, .22);
     box-shadow: 0 8px 22px -16px rgba(64, 48, 8, .8),
@@ -17499,14 +17671,14 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   :root:not([data-theme="dark"]) body:not(.kids) .hbtn.on,
   :root:not([data-theme="dark"]) body:not(.kids) .pbtn,
   :root:not([data-theme="dark"]) body:not(.kids) .btn-solid {
-    background: linear-gradient(140deg, #46551a 0%, #6b6410 46%, #966a08 100%);
+    background: var(--ag-solid-grad);
     border-color: transparent;
     color: var(--on-fill);
     box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
                 0 8px 20px -14px rgba(122, 90, 0, .8);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .send {
-    background: linear-gradient(140deg, #46551a 0%, #6f6a0e 52%, #9a6a08 100%);
+    background: var(--ag-send-grad);
     color: var(--on-fill);
     box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
                 0 8px 20px -12px rgba(122, 90, 0, .75);
@@ -17536,9 +17708,9 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   :root:not([data-theme="dark"]) body:not(.kids) .hhead .hicon {
     background: linear-gradient(150deg,
-      color-mix(in srgb, var(--tint) 38%, #fff6e0),
-      color-mix(in srgb, var(--gold) 34%, #fff6e0));
-    color: color-mix(in srgb, var(--tint) 82%, #2b3018);
+      color-mix(in srgb, var(--tint) 38%, var(--ag-anchor-card)),
+      color-mix(in srgb, var(--gold) 34%, var(--ag-anchor-card)));
+    color: color-mix(in srgb, var(--tint) 82%, var(--ink));
     box-shadow: inset 0 1px 0 rgba(255, 247, 210, .8);
   }
 
@@ -17583,37 +17755,37 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      block only lays tint over the existing graphite, so nothing that was
      already dark gets lighter than it was.
      ========================================================================== */
-  :root:not([data-theme="dark"]) body:not(.kids) #vpanel { --sect: #4f7d22; }
-  :root:not([data-theme="dark"]) body:not(.kids) #gpanel { --sect: #7a8c10; }
-  :root:not([data-theme="dark"]) body:not(.kids) #lpanel { --sect: #b8860b; }
-  :root:not([data-theme="dark"]) body:not(.kids) #fpanel { --sect: #b25f14; }
-  :root:not([data-theme="dark"]) body:not(.kids) #npanel { --sect: #8a7c12; }
-  :root:not([data-theme="dark"]) body:not(.kids) #dpanel { --sect: #c08a10; }
-  :root:not([data-theme="dark"]) body:not(.kids) #rpanel { --sect: #a9760b; }
-  :root:not([data-theme="dark"]) body:not(.kids) #stpanel { --sect: #ab6410; }
-  :root:not([data-theme="dark"]) body:not(.kids) #bpanel { --sect: #96650c; }
-  :root:not([data-theme="dark"]) body:not(.kids) #rdpanel { --sect: #4a7a1e; }
-  :root:not([data-theme="dark"]) body:not(.kids) #phpanel { --sect: #a37b08; }
-  :root:not([data-theme="dark"]) body:not(.kids) #pathpanel { --sect: #3f7526; }
-  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel { --sect: #8f7408; }
-  :root:not([data-theme="dark"]) body:not(.kids) #acpanel { --sect: #a8820a; }
-  :root:not([data-theme="dark"]) body:not(.kids) #wqpanel { --sect: #857c0e; }
-  :root:not([data-theme="dark"]) body:not(.kids) #prpanel { --sect: #5a7a28; }
+  :root:not([data-theme="dark"]) body:not(.kids) #vpanel { --sect: var(--ag-sect-v); }
+  :root:not([data-theme="dark"]) body:not(.kids) #gpanel { --sect: var(--ag-sect-g); }
+  :root:not([data-theme="dark"]) body:not(.kids) #lpanel { --sect: var(--ag-sect-l); }
+  :root:not([data-theme="dark"]) body:not(.kids) #fpanel { --sect: var(--ag-sect-f); }
+  :root:not([data-theme="dark"]) body:not(.kids) #npanel { --sect: var(--ag-sect-n); }
+  :root:not([data-theme="dark"]) body:not(.kids) #dpanel { --sect: var(--ag-sect-d); }
+  :root:not([data-theme="dark"]) body:not(.kids) #rpanel { --sect: var(--ag-sect-r); }
+  :root:not([data-theme="dark"]) body:not(.kids) #stpanel { --sect: var(--ag-sect-st); }
+  :root:not([data-theme="dark"]) body:not(.kids) #bpanel { --sect: var(--ag-sect-b); }
+  :root:not([data-theme="dark"]) body:not(.kids) #rdpanel { --sect: var(--ag-sect-rd); }
+  :root:not([data-theme="dark"]) body:not(.kids) #phpanel { --sect: var(--ag-sect-ph); }
+  :root:not([data-theme="dark"]) body:not(.kids) #pathpanel { --sect: var(--ag-sect-path); }
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel { --sect: var(--ag-sect-lvl); }
+  :root:not([data-theme="dark"]) body:not(.kids) #acpanel { --sect: var(--ag-sect-ac); }
+  :root:not([data-theme="dark"]) body:not(.kids) #wqpanel { --sect: var(--ag-sect-wq); }
+  :root:not([data-theme="dark"]) body:not(.kids) #prpanel { --sect: var(--ag-sect-pr); }
 
   :root:not([data-theme="dark"]) body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
     background:
       radial-gradient(135% 64% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 64%),
       radial-gradient(90% 46% at 0% 0%, color-mix(in srgb, var(--sect) 16%, transparent), transparent 62%),
-      linear-gradient(180deg, color-mix(in srgb, var(--sect) 11%, #fff9ec) 0%,
-        color-mix(in srgb, var(--sect) 7%, #fff0ca) 100%);
+      linear-gradient(180deg, color-mix(in srgb, var(--sect) 11%, var(--ag-glass-top)) 0%,
+        color-mix(in srgb, var(--sect) 7%, var(--ag-glass-bottom)) 100%);
     /* every card in the section reads the section's own paper, so the tiles,
        chips and forms follow without a class list of their own */
-    --surf-1: color-mix(in srgb, var(--sect) 9%, #fff3d3);
-    --surf-2: color-mix(in srgb, var(--sect) 7%, #fbe9bf);
-    --surf-3: color-mix(in srgb, var(--sect) 5%, #f9e0a8);
-    --card: color-mix(in srgb, var(--sect) 7%, #fff6e0);
-    --paper: color-mix(in srgb, var(--sect) 5%, #faf2d3);
-    --raise: color-mix(in srgb, var(--sect) 5%, #fffaea);
+    --surf-1: color-mix(in srgb, var(--sect) 9%, var(--ag-anchor-1));
+    --surf-2: color-mix(in srgb, var(--sect) 7%, var(--ag-anchor-2));
+    --surf-3: color-mix(in srgb, var(--sect) 5%, var(--ag-anchor-3));
+    --card: color-mix(in srgb, var(--sect) 7%, var(--ag-anchor-card));
+    --paper: color-mix(in srgb, var(--sect) 5%, var(--ag-anchor-paper));
+    --raise: color-mix(in srgb, var(--sect) 5%, var(--ag-anchor-raise));
     border-bottom: 1px solid color-mix(in srgb, var(--sect) 24%, transparent);
     box-shadow: inset 0 1px 0 rgba(255, 251, 232, .9),
                 inset 0 -1px 0 rgba(255, 226, 168, .55);
@@ -17631,40 +17803,40 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     #prpanel .prcard) {
     background-image:
       linear-gradient(180deg, rgba(255, 251, 234, .55), rgba(255, 247, 216, 0) 46%),
-      linear-gradient(158deg, color-mix(in srgb, var(--sect) 16%, #fffaee) 0%,
-        color-mix(in srgb, var(--sect) 9%, #fff0c8) 100%);
+      linear-gradient(158deg, color-mix(in srgb, var(--sect) 16%, var(--ag-card-top)) 0%,
+        color-mix(in srgb, var(--sect) 9%, var(--ag-card-bottom)) 100%);
     border-color: color-mix(in srgb, var(--sect) 26%, rgba(70, 72, 20, .18));
     box-shadow: inset 0 1px 0 rgba(255, 252, 236, .92),
                 0 10px 26px -22px rgba(96, 74, 16, .55);
   }
 
   /* ---- the dark reader: graphite glazed with the same section colours ---- */
-  :root[data-theme="dark"] body:not(.kids) #vpanel { --sect: #9ccf66; }
-  :root[data-theme="dark"] body:not(.kids) #gpanel { --sect: #cbd465; }
-  :root[data-theme="dark"] body:not(.kids) #lpanel { --sect: #eec25c; }
-  :root[data-theme="dark"] body:not(.kids) #fpanel { --sect: #f2a06a; }
-  :root[data-theme="dark"] body:not(.kids) #npanel { --sect: #cdc268; }
-  :root[data-theme="dark"] body:not(.kids) #dpanel { --sect: #f4c766; }
-  :root[data-theme="dark"] body:not(.kids) #rpanel { --sect: #e8b35c; }
-  :root[data-theme="dark"] body:not(.kids) #stpanel { --sect: #f2a877; }
-  :root[data-theme="dark"] body:not(.kids) #bpanel { --sect: #dfae5f; }
-  :root[data-theme="dark"] body:not(.kids) #rdpanel { --sect: #8ecb6b; }
-  :root[data-theme="dark"] body:not(.kids) #phpanel { --sect: #e6bd68; }
-  :root[data-theme="dark"] body:not(.kids) #pathpanel { --sect: #86c76c; }
-  :root[data-theme="dark"] body:not(.kids) #lvlpanel { --sect: #d9b45e; }
-  :root[data-theme="dark"] body:not(.kids) #acpanel { --sect: #f2c973; }
-  :root[data-theme="dark"] body:not(.kids) #wqpanel { --sect: #cbc264; }
-  :root[data-theme="dark"] body:not(.kids) #prpanel { --sect: #a5cd75; }
+  :root[data-theme="dark"] body:not(.kids) #vpanel { --sect: var(--dk-sect-v); }
+  :root[data-theme="dark"] body:not(.kids) #gpanel { --sect: var(--dk-sect-g); }
+  :root[data-theme="dark"] body:not(.kids) #lpanel { --sect: var(--dk-sect-l); }
+  :root[data-theme="dark"] body:not(.kids) #fpanel { --sect: var(--dk-sect-f); }
+  :root[data-theme="dark"] body:not(.kids) #npanel { --sect: var(--dk-sect-n); }
+  :root[data-theme="dark"] body:not(.kids) #dpanel { --sect: var(--dk-sect-d); }
+  :root[data-theme="dark"] body:not(.kids) #rpanel { --sect: var(--dk-sect-r); }
+  :root[data-theme="dark"] body:not(.kids) #stpanel { --sect: var(--dk-sect-st); }
+  :root[data-theme="dark"] body:not(.kids) #bpanel { --sect: var(--dk-sect-b); }
+  :root[data-theme="dark"] body:not(.kids) #rdpanel { --sect: var(--dk-sect-rd); }
+  :root[data-theme="dark"] body:not(.kids) #phpanel { --sect: var(--dk-sect-ph); }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel { --sect: var(--dk-sect-path); }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel { --sect: var(--dk-sect-lvl); }
+  :root[data-theme="dark"] body:not(.kids) #acpanel { --sect: var(--dk-sect-ac); }
+  :root[data-theme="dark"] body:not(.kids) #wqpanel { --sect: var(--dk-sect-wq); }
+  :root[data-theme="dark"] body:not(.kids) #prpanel { --sect: var(--dk-sect-pr); }
 
   :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
     background-image:
       radial-gradient(135% 66% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 66%),
       radial-gradient(90% 44% at 0% 0%, color-mix(in srgb, var(--sect) 14%, transparent), transparent 64%),
       linear-gradient(180deg, color-mix(in srgb, var(--sect) 10%, transparent) 0%, transparent 62%);
-    --surf-1: color-mix(in srgb, var(--sect) 7%, #252a35);
-    --surf-2: color-mix(in srgb, var(--sect) 5%, #20242e);
-    --surf-3: color-mix(in srgb, var(--sect) 4%, #1a1d25);
-    --raise: color-mix(in srgb, var(--sect) 6%, #2b303c);
+    --surf-1: color-mix(in srgb, var(--sect) 7%, var(--dk-anchor-1));
+    --surf-2: color-mix(in srgb, var(--sect) 5%, var(--dk-anchor-2));
+    --surf-3: color-mix(in srgb, var(--sect) 4%, var(--dk-anchor-3));
+    --raise: color-mix(in srgb, var(--sect) 6%, var(--dk-anchor-raise));
     border-bottom: 1px solid color-mix(in srgb, var(--sect) 22%, transparent);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07),
                 inset 0 -1px 0 rgba(0, 0, 0, .45);
