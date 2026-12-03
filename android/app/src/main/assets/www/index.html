@@ -12908,6 +12908,17 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   .kex .krow .ken { font-size: 13.5px; color: var(--k-ink); }
   .kex .krow .kfa { font-size: 12.5px; color: var(--k-ink-2); direction: rtl; text-align: right; }
+  /* The line the voice is on is lit, and the rest of the script steps back
+     while it reads: the transcript moves with the audio instead of sitting
+     still under it. */
+  .kex .krow { transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease; }
+  .kex .krow.now {
+    border-color: var(--k-sky-ink);
+    background: color-mix(in srgb, var(--k-sky) 55%, var(--k-surface));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-sky) 40%, transparent);
+  }
+  .kex .krow.now .ken { font-weight: 800; }
+  .kex.playing .krow:not(.now) { opacity: .55; }
 
   .kq { margin-top: 10px; }
   .kq .kqq { font-size: 14px; font-weight: 700; color: var(--k-ink); margin-bottom: 6px; direction: ltr; }
@@ -20965,6 +20976,9 @@ const Panels = (() => {
   /* Panels that lead somewhere when they close, rather than back to the
      transcript: the practice page returns to the list it was chosen from. */
   const ON_CLOSE = {};
+  /* A close that is only a step in another move - opening a second section,
+     or going to Chat - must not also land on Home. */
+  let hold = false;
 
   const CLOSE_ICON =
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
@@ -21151,13 +21165,28 @@ const Panels = (() => {
         if (typeof Speech !== 'undefined') Speech.stop();
         if (typeof Kids !== 'undefined' && Kids.stopNarration) Kids.stopNarration();
       } catch (err) { /* a section closing before the modules exist */ }
+      /* Home is the adult landing page, so dismissing a section lands there
+         rather than on the transcript: Chat is its own destination on the
+         rail, and it used to be what the column fell back to. A switch to
+         another section, or a tap on Chat, holds this because the close is
+         only a step in that move. Home is opened before the panel's own
+         on-close hook, so a hook that reopens something (a drill returning to
+         its list) still wins. */
+      if (!hold && panelId !== 'hpanel' &&
+          typeof Home !== 'undefined' && Home.open) {
+        hold = true;
+        try { Home.open(); } finally { hold = false; }
+      }
       // ...and then whatever this panel returns to, if it is not the column
       if (ON_CLOSE[panelId]) ON_CLOSE[panelId]();
       return;
     }
 
     // one panel at a time, the way it has always worked
-    if (openId && openId !== panelId) set(openId, false);
+    if (openId && openId !== panelId) {
+      hold = true;
+      try { set(openId, false); } finally { hold = false; }
+    }
 
     panel.classList.add('open');
     tile?.classList.add('on');
@@ -21227,7 +21256,11 @@ const Panels = (() => {
   return {init, set, toggle, ensureShell, addSearch, wireSearch: wirePsearch,
           onClose,
           isOpen: () => openId,
-          closeAll: () => { if (openId) set(openId, false); }};
+          closeAll: () => {
+            if (!openId) return;
+            hold = true;
+            try { set(openId, false); } finally { hold = false; }
+          }};
 })();
 
 /* ============================================================================
@@ -37015,6 +37048,13 @@ const Kids = (() => {
     NARR.meta = null;
     NARR.track = null;
     NARR.play = null;
+    /* The listening script and the grammar chant are lit by KAnim's own line
+       player, not by NARR, and the panel shell ends narration through here
+       when a section closes. Without this the closed clip kept its last line
+       lit for the next open. */
+    try { KAnim.stopLines(); } catch (e) { /* an older build */ }
+    document.querySelectorAll('.kex.playing, .kex .krow.now')
+      .forEach((el) => el.classList.remove('now', 'playing'));
   }
 
   function speakLine(i) {
@@ -37948,6 +37988,7 @@ const Kids = (() => {
   }
 
   function clipView(clip) {
+    stopNarration();
     const box = $('llevels');
     if (!box) return;
     box.innerHTML = '';
@@ -37964,9 +38005,30 @@ const Kids = (() => {
     playAll.className = 'kbtn kc-sky';
     playAll.innerHTML = '<span class="kico">🔊</span><b>Play the clip</b><span class="kfa" dir="rtl" lang="fa">کلیپ را پخش کن</span>';
     const allWave = KAnim.wave();
-    playAll.onclick = () => KAnim.say((clip.lines || []).join(' '), allWave, playAll);
     card.append(playAll, allWave);
-    (clip.lines || []).forEach((line) => {
+    /* The script is the visual half of the clip: the line being read is lit
+       and the others step back, so the transcript moves with the voice. The
+       clock is the engine's own end-of-line callback - the same one the
+       grammar strips use - never a timer guessed from the line's length. */
+    const script = document.createElement('div');
+    script.className = 'kex kcliplines';
+    const rows = [];
+    const texts = (clip.lines || []).map((line) => String(line));
+    const settle = () => {
+      if (!script.querySelector('.krow.now')) script.classList.remove('playing');
+    };
+    playAll.onclick = () => {
+      if (playAll.classList.contains('on')) { KAnim.stopLines(); return; }
+      allWave.classList.add('on');
+      playAll.classList.add('on');
+      script.classList.add('playing');
+      KAnim.playLines(rows, texts, () => {
+        allWave.classList.remove('on');
+        playAll.classList.remove('on');
+        script.classList.remove('playing');
+      });
+    };
+    texts.forEach((line) => {
       const row = document.createElement('div');
       row.className = 'krow';
       const play = document.createElement('button');
@@ -37974,15 +38036,24 @@ const Kids = (() => {
       play.className = 'kplay';
       play.textContent = '▶';
       play.setAttribute('aria-label', 'Hear: ' + line);
-      play.onclick = () => Speech.speak(line);
+      /* One line at a time: a tap on a line takes the voice from the clip and
+         lights that line, so the highlight never points at another row. */
+      play.onclick = () => {
+        /* The clip's own run may be at another line: only one line is lit. */
+        rows.forEach((other) => other.classList.remove('now'));
+        script.classList.add('playing');
+        KAnim.playLines([row], [line], settle);
+      };
       const body = document.createElement('div');
       const en = document.createElement('div');
       en.className = 'ken';
       en.textContent = line;
       body.appendChild(en);
       row.append(play, body);
-      card.appendChild(row);
+      script.appendChild(row);
+      rows.push(row);
     });
+    card.appendChild(script);
     const label = document.createElement('div');
     label.className = 'klabel';
     label.textContent = 'Questions · پرسش‌ها';
