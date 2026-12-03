@@ -955,6 +955,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .pclose:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .pclose:active { transform: scale(.93); }
   .pclose svg { width: 11px; height: 11px; display: block; position: relative; }
+  /* Adult sections are destinations, not dialogs. Home is the one page with a
+     header of its own, so a section opens straight into its work: the title
+     and the exit chip are gone, and the toolbar tile that opened it is the way
+     back out. A section that has a search keeps that one row, because the
+     magnifier is a tool rather than chrome. */
+  body:not(.kids) .phead { padding-block: 4px; margin-bottom: 6px; }
+  body:not(.kids) .phead h3, body:not(.kids) .pclose { display: none; }
+  body:not(.kids) .phead:not(:has(.psearch)) { display: none; }
+  body:not(.kids) .phead:has(.psearch) { justify-content: flex-end; }
+  body:not(.kids) #lpanel, body:not(.kids) #gpanel, body:not(.kids) #vpanel,
+  body:not(.kids) #rdpanel, body:not(.kids) #stpanel, body:not(.kids) #hpanel {
+    padding-top: 8px;
+  }
 
   /* the search box every panel now shares */
   .psearch { margin-bottom: 10px; flex: none; }
@@ -8327,6 +8340,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .lc-speed.on { background: var(--fill-navy); color: var(--on-fill); border-color: transparent; font-weight: 700; }
   .lc-trans { margin-inline-start: auto; }
+  /* The same five-bar wave the kids' app shows while a voice runs: it is lit
+     by the speech callback, so it starts and stops with the line rather than
+     with the click. */
+  .lc-wave { display: inline-flex; align-items: center; gap: 2px; height: 18px;
+    color: var(--navy-ink); flex: none; }
+  .lc-wave i { width: 3px; height: 100%; border-radius: 2px; background: currentColor;
+    transform: scaleY(.28); transform-origin: center; opacity: .45; }
+  .lc-wave.on i { animation: lcBar .72s ease-in-out infinite; opacity: 1; }
+  .lc-wave.on i:nth-child(2) { animation-delay: .09s; }
+  .lc-wave.on i:nth-child(3) { animation-delay: .18s; }
+  .lc-wave.on i:nth-child(4) { animation-delay: .27s; }
+  .lc-wave.on i:nth-child(5) { animation-delay: .36s; }
+  @keyframes lcBar { 0%,100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
   .lc-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
   .lc-fill { display: block; height: 100%; width: 0; background: var(--fill-navy); transition: width .25s ease; }
   .lc-pos { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--ink-3); }
@@ -8378,8 +8404,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
     color: var(--ink); text-align: start; cursor: pointer; font-family: inherit;
   }
+  .lc-turn { transition: background .18s ease, opacity .18s ease, box-shadow .18s ease; }
   .lc-turn:hover { background: var(--line); }
-  .lc-turn.on { background: var(--lift); box-shadow: inset 3px 0 0 var(--fill-navy); }
+  /* While a conversation is playing, the line being spoken is the script:
+     every other line steps back, the active one lifts, and its English is
+     set in the reading colour rather than the muted one. */
+  .lc-transcript.playing .lc-turn:not(.on) { opacity: .5; }
+  .lc-turn.on {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fill-navy) 9%, var(--surf-2)), var(--surf-2));
+    box-shadow: inset 4px 0 0 var(--fill-navy), 0 0 0 1px color-mix(in srgb, var(--fill-navy) 18%, transparent);
+  }
+  .lc-turn.on .lc-who { color: var(--navy-ink); }
+  .lc-turn.on .lc-en { color: var(--ink); font-weight: 600; }
+  .lc-turn.on .lc-av { box-shadow: 0 0 0 3px color-mix(in srgb, var(--spk, var(--dim)) 24%, transparent); }
   .lc-turn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .lc-av {
     width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
@@ -9930,8 +9967,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-surface-2) 100%);
     border-bottom: 1.5px solid var(--k-line);
     box-shadow: 0 4px 14px rgba(122, 62, 20, .10);
-    padding: 12px 16px;
+    padding: 8px 14px; gap: 8px;
   }
+  body.kids header h1 { font-size: 17px; }
+  body.kids .avatar { width: 38px; height: 38px; border-radius: 12px; }
+  body.kids .avatar img { width: 32px; height: 32px; }
+  /* The seed meter and the status line repeat what the child's own page shows
+     in words; on this bar they were two more objects between the name and the
+     sections. */
+  body.kids #seedmeter, body.kids .status, body.kids header p { display: none; }
   body.kids h1 { color: var(--k-ink); letter-spacing: -.2px; }
   body.kids header p { color: var(--k-ink-2); }
   /* A tile a child can hit: 62px, a 6px radius background, an icon at 24px
@@ -10979,20 +11023,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      word in the same ink so the whole tile reads as one drawn thing. Every
      section keeps the hue its panel already uses, so the toolbar stays a
      colour key rather than turning into a bag of sweets. */
-  body.kids .tools.kidtools { gap: 7px; }
+  body.kids .tools.kidtools { gap: 5px; }
+  /* The stickers used to be 56x62, which made the toolbar the tallest thing
+     on a child's page. The same tile, 44x46: the 44px target still clears the
+     44px a thumb needs, the 19px glyph stays readable, and the strip gives
+     roughly a whole line of the lesson back. */
   body.kids .tools .hbtn {
-    width: 56px; height: 62px; border-radius: 18px; gap: 3px;
+    width: 44px; height: 46px; border-radius: 13px; gap: 2px; padding: 3px 2px;
     --kt-c: var(--k-c3); --kt-w: var(--k-c3-w); --kt-i: var(--k-c3-i);
     border: 2px solid var(--kt-c);
     background: linear-gradient(180deg, var(--kt-w) 0%, #fff3dd 130%);
-    box-shadow: 0 3px 0 var(--kt-c), 0 7px 14px rgba(74,58,30,.10);
+    box-shadow: 0 3px 0 var(--kt-c), 0 6px 12px rgba(74,58,30,.10);
     transition: transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s,
                 background .16s, border-color .16s;
   }
-  body.kids .tools .hbtn i { width: 25px; height: 25px; color: var(--kt-i); }
-  body.kids .tools .hbtn i svg { width: 25px; height: 25px; stroke-width: 2.15; }
-  body.kids .tools .hbtn span { font-size: 9.5px; font-weight: 800; letter-spacing: 0;
-    color: var(--kt-i); }
+  body.kids .tools .hbtn i { width: 19px; height: 19px; color: var(--kt-i); }
+  body.kids .tools .hbtn i svg { width: 19px; height: 19px; stroke-width: 2.2; }
+  body.kids .tools .hbtn span { font-size: 8.5px; line-height: 1.05; font-weight: 800;
+    letter-spacing: 0; color: var(--kt-i); }
   body.kids .tools .hbtn:hover {
     transform: translateY(-2px) rotate(-1.5deg);
     box-shadow: 0 5px 0 var(--kt-c), 0 11px 18px rgba(74,58,30,.15);
@@ -11026,24 +11074,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      not exist for them. On a phone the row wraps to a second line instead, so
      every section is visible without a gesture. */
   @media (max-width: 600px) {
-    body.kids .tools { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 5px; }
-    /* Eleven tiles in a scroll row meant the last three were never seen. Two
-       rows fit the whole alphabet of sections on a phone - but at 50x58 the
-       two rows and the brand row together were a third of the screen, and the
-       conversation below them was the part that paid for it. The stickers keep
-       their shape and their colour and lose height: 44x46 with an 18px glyph
-       is still twice the 24px a tap needs, and it buys back the strip the chat
-       was missing. The brand row shrinks with it. */
-    body.kids header { padding: 6px 12px; gap: 6px; }
-    body.kids header h1 { font-size: 15px; }
-    body.kids .avatar { width: 32px; height: 32px; border-radius: 11px; }
-    body.kids .tools .hbtn { width: 44px; height: 42px; border-radius: 12px; gap: 0; padding: 2px 1px; }
-    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 17px; height: 17px; stroke-width: 2.2; }
-    body.kids .tools .hbtn span { font-size: 8.5px; line-height: 1; }
+    body.kids .tools { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+      width: 100%; min-width: 0; gap: 3px; padding-bottom: 2px; scrollbar-width: none; }
+    body.kids .tools::-webkit-scrollbar { display: none; }
+    /* Eight tiles plus More now fit one phone row (the three games moved into
+       More), so the header is a brand line and a single strip instead of two
+       rows of stickers. */
+    body.kids header { padding: 5px 10px; gap: 7px; }
+    body.kids header h1 { font-size: 14px; }
+    body.kids header p, body.kids #seedmeter, body.kids .status { display: none; }
+    body.kids .avatar { width: 28px; height: 28px; border-radius: 9px; }
+    body.kids .avatar img { width: 24px; height: 24px; }
+    body.kids .tools .hbtn { width: 38px; height: 40px; border-radius: 11px; gap: 0; padding: 2px 1px; }
+    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 16px; height: 16px; stroke-width: 2.2; }
+    body.kids .tools .hbtn span { font-size: 8px; line-height: 1; }
   }
   @media (max-width: 360px) {
-    body.kids .tools .hbtn { width: 40px; height: 44px; border-radius: 12px; }
-    body.kids .tools .hbtn span { font-size: 8px; }
+    body.kids .tools .hbtn { width: 35px; height: 38px; border-radius: 10px; }
+    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 15px; height: 15px; }
+    body.kids .tools .hbtn span { font-size: 7.5px; }
   }
 
   /* ---- Kids chat: answering by tapping, and a sticker on the corner -----
@@ -21687,7 +21736,10 @@ const Listen = (() => {
     next.type = 'button';
     next.title = 'Next line';
     next.setAttribute('aria-label', 'Next line');
-    controls.append(play, replay, prev, next);
+    const wave = el('span', 'lc-wave');
+    wave.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 5; i += 1) wave.appendChild(el('i'));
+    controls.append(play, wave, replay, prev, next);
 
     const track = el('div', 'lc-track');
     track.setAttribute('role', 'progressbar');
@@ -21818,7 +21870,7 @@ const Listen = (() => {
     root.appendChild(trans);
     box.appendChild(root);
 
-    parts = {play, replay, prev, next, track, fill, posText, status, speeds, transBtn, faBtn,
+    parts = {play, replay, prev, next, wave, track, fill, posText, status, speeds, transBtn, faBtn,
              trans, rows, now, nowSpk: now.querySelector('.lc-now-spk'),
              nowText: now.querySelector('.lc-now-text'),
              label: play.querySelector('.lc-play-label'), icon: play.querySelector('.lc-ico')};
@@ -21889,6 +21941,8 @@ const Listen = (() => {
     p.label.textContent = playing ? 'Pause' : (line >= 0 ? 'Resume' : 'Play conversation');
     p.icon.textContent = playing ? '❚❚' : '▶';
     p.play.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    p.wave.classList.toggle('on', playing);
+    p.trans.classList.toggle('playing', playing);
     p.replay.disabled = !total;
     p.prev.disabled = !total || line <= 0;
     p.next.disabled = !total || line >= total - 1;
@@ -27399,6 +27453,9 @@ const Level = (() => {
 
   let doc = null, pending = null, state = null;
   let view = 'intro', warned = false, ticker = null, tickLeft = 0;
+  /* Home's "Take the level check" is asking for the paper, not for the section
+     cover. The flag survives the question bank's load and is consumed by mount. */
+  let autoStart = false;
   let saveTimer = null, healed = false;
 
   const esc = (s) => String(s).replace(/[&<>"]/g,
@@ -29002,6 +29059,7 @@ const Level = (() => {
       }
     }
     attemptState();
+    if (autoStart) { autoStart = false; start(false); return; }
     if (state && state.part >= partCount(doc, state)) view = 'writing';
     render();
   }
@@ -29011,6 +29069,14 @@ const Level = (() => {
     partBand, bandIds, sittingIds, route,
     writingIds, markWriting, writingResult,
     levelFromCorrect, isCorrect, normalize,
+    /* Open the first question (or resume the saved attempt) instead of the
+       cover. If the bank is still loading, mount consumes the flag when it
+       lands, so a cold first tap behaves like a warm one. */
+    startCheck() {
+      if (!doc) { autoStart = true; return false; }
+      start(false);
+      return true;
+    },
     reset() {
       try {
         localStorage.removeItem(KEY.result);
@@ -33434,7 +33500,8 @@ const Kids = (() => {
      from the child's copy of the app, because a seven-level placement exam,
      a path built from one, a rhythm drill and a book shelf are the adult
      course, not what a child opens to learn a word. */
-  const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle'];
+  const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle',
+    'hqtoggle', 'wrqtoggle', 'cwtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
   let landed = false, quizPage = 0;

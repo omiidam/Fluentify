@@ -690,6 +690,179 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .hcontinue { align-items: flex-start; }
 }
 
+/* ---- dense, glassy pass ------------------------------------------------
+   The dashboard was a column of tall white cards. The same information now
+   sits in tighter rows: the today set is three across, the week and the review
+   line lost their empty air, milestones and the mission share a bottom row.
+   Each card carries one tint from the palette through a translucent surface,
+   so a page of cards reads as a colour map instead of a stack of paper. */
+.hwrap { gap: 12px; }
+.hgrid { gap: 12px; }
+.hstack { gap: 12px; }
+.hhero {
+  padding: clamp(15px, 2.4vw, 22px); border-radius: 20px;
+  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line));
+  background:
+    radial-gradient(80% 130% at 100% 0%, var(--gold-soft), transparent 58%),
+    radial-gradient(60% 120% at 0% 100%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 68%),
+    linear-gradient(135deg, var(--surf-1), var(--surf-2));
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 18px 40px -38px rgba(34,55,94,.6);
+}
+.hhero::before {
+  content: ''; position: absolute; width: 220px; height: 220px; left: -70px;
+  bottom: -120px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rose) 22%, transparent), transparent 70%);
+}
+.hhero h2 { font-size: clamp(23px, 3vw, 30px); }
+.hhero .hsub { margin-top: 7px; font-size: 13px; line-height: 1.55; max-width: 66ch; }
+.hhero-side { gap: 12px; }
+.hlevelring { flex-basis: 96px; width: 96px; height: 96px; }
+.hlevelring::before { background: color-mix(in srgb, var(--surf-1) 90%, transparent); }
+.hlevelring b { font-size: 21px; }
+
+.hglance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hga {
+  --tint: var(--teal);
+  min-width: 0; display: grid; gap: 1px; padding: 10px 12px; text-align: start;
+  border: 1px solid color-mix(in srgb, var(--tint) 24%, var(--line));
+  border-radius: 14px; color: inherit; font: inherit;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--tint) 15%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 86%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: inset 0 1px 0 var(--edge-light);
+}
+.hga.hgl-level, .hga.hgl-review { cursor: pointer; }
+.hga.hgl-level:hover, .hga.hgl-review:hover { border-color: var(--tint); }
+.hga.hgl-level:focus-visible, .hga.hgl-review:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hga span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+.hga b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.hga b i { font-style: normal; margin-inline-start: 1px; font-size: 11px; color: var(--ink-4); }
+.hga small { font-size: 10px; line-height: 1.3; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hga.hgl-streak { --tint: var(--gold2); }
+.hga.hgl-week { --tint: var(--violet); }
+.hga.hgl-review { --tint: var(--rose); }
+.hga.hgl-review.due b { color: var(--rose-ink); }
+
+.hcard {
+  --tint: var(--ice2, var(--teal));
+  padding: 14px 15px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tint) 22%, var(--line));
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--tint) 13%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent) 66%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(14px) saturate(1.12);
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 32px -30px rgba(34,55,94,.55);
+}
+.htoday { --tint: var(--leaf); }
+.hweek { --tint: var(--teal); }
+.hskills-card { --tint: var(--violet); }
+.hreview { --tint: var(--rose); }
+.hcont { --tint: var(--cyan); }
+.hmission { --tint: var(--gold2); }
+.hach { --tint: var(--indigo); }
+.hrec {
+  --tint: var(--gold2); border-color: color-mix(in srgb, var(--gold2) 42%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--gold2) 22%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 84%, transparent) 62%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 34px -30px rgba(138,90,0,.5);
+}
+.hhead { margin-bottom: 9px; }
+.hhead .hicon { background: color-mix(in srgb, var(--tint) 16%, var(--surf-1)); color: var(--tint); }
+.htoday .hicon { color: var(--leaf-ink); }
+.hweek .hicon { color: var(--teal); }
+.hrec .hicon { color: var(--gold-ink); }
+
+/* Today: three short cards across, not three rows down. */
+.htasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.htask {
+  display: flex; flex-direction: column; align-items: flex-start; position: relative;
+  min-height: 70px; padding: 9px 31px 8px 10px; border-radius: 11px;
+  background: color-mix(in srgb, var(--surf-1) 72%, transparent);
+  border-color: color-mix(in srgb, var(--leaf) 20%, var(--line));
+}
+.htask:hover { background: color-mix(in srgb, var(--leaf) 8%, var(--surf-1)); }
+.htaskmain { width: 100%; }
+.htaskmain b { font-size: 11.5px; line-height: 1.3; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; }
+.htaskmain span { margin-top: 3px; font-size: 9.5px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.htick { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; width: 22px; height: 22px; font-size: 10px; }
+.htaskgo { position: absolute; inset-block-end: 3px; inset-inline-end: 7px; font-size: 12px; padding: 2px; }
+
+/* Week keeps its evidence but loses the vertical padding around it. */
+.hweeknum { margin-top: 0; }
+.hweeknum b { font-size: 25px; }
+.hdays { margin: 7px 0; }
+.hday i { height: 22px; border-radius: 6px; }
+.hstreak { padding: 7px 0; }
+.hgoalrow { margin-top: 7px; }
+.hgoalform {
+  margin-top: 8px; padding: 10px; border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--gold2) 40%, var(--line2));
+  background: color-mix(in srgb, var(--surf-1) 65%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+.hgoalform input {
+  background: color-mix(in srgb, var(--surf-1) 70%, transparent);
+  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
+}
+
+.hreviewtop { display: flex; align-items: baseline; gap: 8px; }
+.hreviewtop b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--rose-ink); font-variant-numeric: tabular-nums; }
+.hreviewtop span { font-size: 11px; color: var(--ink-3); }
+.hreview .hnote { margin-top: 6px; }
+.hreview .hlink { color: var(--rose-ink); }
+
+.hduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hinsights { gap: 10px; }
+.hinsight {
+  border-color: color-mix(in srgb, var(--indigo) 20%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--indigo) 9%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  padding: 11px 12px; border-radius: 14px;
+}
+.hinsight:nth-child(2) { border-color: color-mix(in srgb, var(--teal) 24%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--teal) 10%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
+.hinsight:nth-child(3) { border-color: color-mix(in srgb, var(--gold2) 28%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--gold2) 12%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
+.hquick button { background: color-mix(in srgb, var(--surf-1) 70%, transparent); }
+.hquick button:nth-child(1) { border-color: color-mix(in srgb, var(--violet) 32%, var(--line)); }
+.hquick button:nth-child(2) { border-color: color-mix(in srgb, var(--leaf) 32%, var(--line)); }
+.hquick button:nth-child(3) { border-color: color-mix(in srgb, var(--teal) 32%, var(--line)); }
+.hquick button:nth-child(4) { border-color: color-mix(in srgb, var(--gold2) 32%, var(--line)); }
+.hquick button:nth-child(5) { border-color: color-mix(in srgb, var(--cyan) 32%, var(--line)); }
+.hquick button:nth-child(6) { border-color: color-mix(in srgb, var(--rose) 32%, var(--line)); }
+
+@media (max-width: 920px) {
+  .hglance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hduo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .hhero { padding: 14px; border-radius: 16px; }
+  .hlevelring { flex-basis: 78px; width: 78px; height: 78px; }
+  .hlevelring b { font-size: 18px; }
+  .htasks { grid-template-columns: minmax(0, 1fr); }
+  .htask { min-height: 0; padding: 8px 30px 8px 9px; }
+  .hcard { padding: 12px; border-radius: 14px; }
+  .hglance { gap: 7px; }
+  .hga { padding: 8px 10px; }
+  .hga b { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hcard, .hga, .hinsight, .hgoalform { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* ---- Chat is a destination of its own ----
    The transcript used to be the landing page. It is now a section with a
    header that says what it is for; the header is a child of .chatwrap, so it
@@ -1615,6 +1788,19 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   .pclose:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .pclose:active { transform: scale(.93); }
   .pclose svg { width: 11px; height: 11px; display: block; position: relative; }
+  /* Adult sections are destinations, not dialogs. Home is the one page with a
+     header of its own, so a section opens straight into its work: the title
+     and the exit chip are gone, and the toolbar tile that opened it is the way
+     back out. A section that has a search keeps that one row, because the
+     magnifier is a tool rather than chrome. */
+  body:not(.kids) .phead { padding-block: 4px; margin-bottom: 6px; }
+  body:not(.kids) .phead h3, body:not(.kids) .pclose { display: none; }
+  body:not(.kids) .phead:not(:has(.psearch)) { display: none; }
+  body:not(.kids) .phead:has(.psearch) { justify-content: flex-end; }
+  body:not(.kids) #lpanel, body:not(.kids) #gpanel, body:not(.kids) #vpanel,
+  body:not(.kids) #rdpanel, body:not(.kids) #stpanel, body:not(.kids) #hpanel {
+    padding-top: 8px;
+  }
 
   /* the search box every panel now shares */
   .psearch { margin-bottom: 10px; flex: none; }
@@ -8987,6 +9173,19 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   .lc-speed.on { background: var(--fill-navy); color: var(--on-fill); border-color: transparent; font-weight: 700; }
   .lc-trans { margin-inline-start: auto; }
+  /* The same five-bar wave the kids' app shows while a voice runs: it is lit
+     by the speech callback, so it starts and stops with the line rather than
+     with the click. */
+  .lc-wave { display: inline-flex; align-items: center; gap: 2px; height: 18px;
+    color: var(--navy-ink); flex: none; }
+  .lc-wave i { width: 3px; height: 100%; border-radius: 2px; background: currentColor;
+    transform: scaleY(.28); transform-origin: center; opacity: .45; }
+  .lc-wave.on i { animation: lcBar .72s ease-in-out infinite; opacity: 1; }
+  .lc-wave.on i:nth-child(2) { animation-delay: .09s; }
+  .lc-wave.on i:nth-child(3) { animation-delay: .18s; }
+  .lc-wave.on i:nth-child(4) { animation-delay: .27s; }
+  .lc-wave.on i:nth-child(5) { animation-delay: .36s; }
+  @keyframes lcBar { 0%,100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
   .lc-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
   .lc-fill { display: block; height: 100%; width: 0; background: var(--fill-navy); transition: width .25s ease; }
   .lc-pos { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--ink-3); }
@@ -9038,8 +9237,19 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
     color: var(--ink); text-align: start; cursor: pointer; font-family: inherit;
   }
+  .lc-turn { transition: background .18s ease, opacity .18s ease, box-shadow .18s ease; }
   .lc-turn:hover { background: var(--line); }
-  .lc-turn.on { background: var(--lift); box-shadow: inset 3px 0 0 var(--fill-navy); }
+  /* While a conversation is playing, the line being spoken is the script:
+     every other line steps back, the active one lifts, and its English is
+     set in the reading colour rather than the muted one. */
+  .lc-transcript.playing .lc-turn:not(.on) { opacity: .5; }
+  .lc-turn.on {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--fill-navy) 9%, var(--surf-2)), var(--surf-2));
+    box-shadow: inset 4px 0 0 var(--fill-navy), 0 0 0 1px color-mix(in srgb, var(--fill-navy) 18%, transparent);
+  }
+  .lc-turn.on .lc-who { color: var(--navy-ink); }
+  .lc-turn.on .lc-en { color: var(--ink); font-weight: 600; }
+  .lc-turn.on .lc-av { box-shadow: 0 0 0 3px color-mix(in srgb, var(--spk, var(--dim)) 24%, transparent); }
   .lc-turn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .lc-av {
     width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
@@ -10590,8 +10800,15 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-surface-2) 100%);
     border-bottom: 1.5px solid var(--k-line);
     box-shadow: 0 4px 14px rgba(122, 62, 20, .10);
-    padding: 12px 16px;
+    padding: 8px 14px; gap: 8px;
   }
+  body.kids header h1 { font-size: 17px; }
+  body.kids .avatar { width: 38px; height: 38px; border-radius: 12px; }
+  body.kids .avatar img { width: 32px; height: 32px; }
+  /* The seed meter and the status line repeat what the child's own page shows
+     in words; on this bar they were two more objects between the name and the
+     sections. */
+  body.kids #seedmeter, body.kids .status, body.kids header p { display: none; }
   body.kids h1 { color: var(--k-ink); letter-spacing: -.2px; }
   body.kids header p { color: var(--k-ink-2); }
   /* A tile a child can hit: 62px, a 6px radius background, an icon at 24px
@@ -11639,20 +11856,24 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      word in the same ink so the whole tile reads as one drawn thing. Every
      section keeps the hue its panel already uses, so the toolbar stays a
      colour key rather than turning into a bag of sweets. */
-  body.kids .tools.kidtools { gap: 7px; }
+  body.kids .tools.kidtools { gap: 5px; }
+  /* The stickers used to be 56x62, which made the toolbar the tallest thing
+     on a child's page. The same tile, 44x46: the 44px target still clears the
+     44px a thumb needs, the 19px glyph stays readable, and the strip gives
+     roughly a whole line of the lesson back. */
   body.kids .tools .hbtn {
-    width: 56px; height: 62px; border-radius: 18px; gap: 3px;
+    width: 44px; height: 46px; border-radius: 13px; gap: 2px; padding: 3px 2px;
     --kt-c: var(--k-c3); --kt-w: var(--k-c3-w); --kt-i: var(--k-c3-i);
     border: 2px solid var(--kt-c);
     background: linear-gradient(180deg, var(--kt-w) 0%, #fff3dd 130%);
-    box-shadow: 0 3px 0 var(--kt-c), 0 7px 14px rgba(74,58,30,.10);
+    box-shadow: 0 3px 0 var(--kt-c), 0 6px 12px rgba(74,58,30,.10);
     transition: transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s,
                 background .16s, border-color .16s;
   }
-  body.kids .tools .hbtn i { width: 25px; height: 25px; color: var(--kt-i); }
-  body.kids .tools .hbtn i svg { width: 25px; height: 25px; stroke-width: 2.15; }
-  body.kids .tools .hbtn span { font-size: 9.5px; font-weight: 800; letter-spacing: 0;
-    color: var(--kt-i); }
+  body.kids .tools .hbtn i { width: 19px; height: 19px; color: var(--kt-i); }
+  body.kids .tools .hbtn i svg { width: 19px; height: 19px; stroke-width: 2.2; }
+  body.kids .tools .hbtn span { font-size: 8.5px; line-height: 1.05; font-weight: 800;
+    letter-spacing: 0; color: var(--kt-i); }
   body.kids .tools .hbtn:hover {
     transform: translateY(-2px) rotate(-1.5deg);
     box-shadow: 0 5px 0 var(--kt-c), 0 11px 18px rgba(74,58,30,.15);
@@ -11686,24 +11907,25 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      not exist for them. On a phone the row wraps to a second line instead, so
      every section is visible without a gesture. */
   @media (max-width: 600px) {
-    body.kids .tools { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 5px; }
-    /* Eleven tiles in a scroll row meant the last three were never seen. Two
-       rows fit the whole alphabet of sections on a phone - but at 50x58 the
-       two rows and the brand row together were a third of the screen, and the
-       conversation below them was the part that paid for it. The stickers keep
-       their shape and their colour and lose height: 44x46 with an 18px glyph
-       is still twice the 24px a tap needs, and it buys back the strip the chat
-       was missing. The brand row shrinks with it. */
-    body.kids header { padding: 6px 12px; gap: 6px; }
-    body.kids header h1 { font-size: 15px; }
-    body.kids .avatar { width: 32px; height: 32px; border-radius: 11px; }
-    body.kids .tools .hbtn { width: 44px; height: 42px; border-radius: 12px; gap: 0; padding: 2px 1px; }
-    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 17px; height: 17px; stroke-width: 2.2; }
-    body.kids .tools .hbtn span { font-size: 8.5px; line-height: 1; }
+    body.kids .tools { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+      width: 100%; min-width: 0; gap: 3px; padding-bottom: 2px; scrollbar-width: none; }
+    body.kids .tools::-webkit-scrollbar { display: none; }
+    /* Eight tiles plus More now fit one phone row (the three games moved into
+       More), so the header is a brand line and a single strip instead of two
+       rows of stickers. */
+    body.kids header { padding: 5px 10px; gap: 7px; }
+    body.kids header h1 { font-size: 14px; }
+    body.kids header p, body.kids #seedmeter, body.kids .status { display: none; }
+    body.kids .avatar { width: 28px; height: 28px; border-radius: 9px; }
+    body.kids .avatar img { width: 24px; height: 24px; }
+    body.kids .tools .hbtn { width: 38px; height: 40px; border-radius: 11px; gap: 0; padding: 2px 1px; }
+    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 16px; height: 16px; stroke-width: 2.2; }
+    body.kids .tools .hbtn span { font-size: 8px; line-height: 1; }
   }
   @media (max-width: 360px) {
-    body.kids .tools .hbtn { width: 40px; height: 44px; border-radius: 12px; }
-    body.kids .tools .hbtn span { font-size: 8px; }
+    body.kids .tools .hbtn { width: 35px; height: 38px; border-radius: 10px; }
+    body.kids .tools .hbtn i, body.kids .tools .hbtn i svg { width: 15px; height: 15px; }
+    body.kids .tools .hbtn span { font-size: 7.5px; }
   }
 
   /* ---- Kids chat: answering by tapping, and a sticker on the corner -----
@@ -23079,7 +23301,10 @@ const Listen = (() => {
     next.type = 'button';
     next.title = 'Next line';
     next.setAttribute('aria-label', 'Next line');
-    controls.append(play, replay, prev, next);
+    const wave = el('span', 'lc-wave');
+    wave.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 5; i += 1) wave.appendChild(el('i'));
+    controls.append(play, wave, replay, prev, next);
 
     const track = el('div', 'lc-track');
     track.setAttribute('role', 'progressbar');
@@ -23210,7 +23435,7 @@ const Listen = (() => {
     root.appendChild(trans);
     box.appendChild(root);
 
-    parts = {play, replay, prev, next, track, fill, posText, status, speeds, transBtn, faBtn,
+    parts = {play, replay, prev, next, wave, track, fill, posText, status, speeds, transBtn, faBtn,
              trans, rows, now, nowSpk: now.querySelector('.lc-now-spk'),
              nowText: now.querySelector('.lc-now-text'),
              label: play.querySelector('.lc-play-label'), icon: play.querySelector('.lc-ico')};
@@ -23281,6 +23506,8 @@ const Listen = (() => {
     p.label.textContent = playing ? 'Pause' : (line >= 0 ? 'Resume' : 'Play conversation');
     p.icon.textContent = playing ? '❚❚' : '▶';
     p.play.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    p.wave.classList.toggle('on', playing);
+    p.trans.classList.toggle('playing', playing);
     p.replay.disabled = !total;
     p.prev.disabled = !total || line <= 0;
     p.next.disabled = !total || line >= total - 1;
@@ -28789,6 +29016,9 @@ const Level = (() => {
 
   let doc = null, pending = null, state = null;
   let view = 'intro', warned = false, ticker = null, tickLeft = 0;
+  /* Home's "Take the level check" is asking for the paper, not for the section
+     cover. The flag survives the question bank's load and is consumed by mount. */
+  let autoStart = false;
   let saveTimer = null, healed = false;
 
   const esc = (s) => String(s).replace(/[&<>"]/g,
@@ -30392,6 +30622,7 @@ const Level = (() => {
       }
     }
     attemptState();
+    if (autoStart) { autoStart = false; start(false); return; }
     if (state && state.part >= partCount(doc, state)) view = 'writing';
     render();
   }
@@ -30401,6 +30632,14 @@ const Level = (() => {
     partBand, bandIds, sittingIds, route,
     writingIds, markWriting, writingResult,
     levelFromCorrect, isCorrect, normalize,
+    /* Open the first question (or resume the saved attempt) instead of the
+       cover. If the bank is still loading, mount consumes the flag when it
+       lands, so a cold first tap behaves like a warm one. */
+    startCheck() {
+      if (!doc) { autoStart = true; return false; }
+      start(false);
+      return true;
+    },
     reset() {
       try {
         localStorage.removeItem(KEY.result);
@@ -34824,7 +35063,8 @@ const Kids = (() => {
      from the child's copy of the app, because a seven-level placement exam,
      a path built from one, a rhythm drill and a book shelf are the adult
      course, not what a child opens to learn a word. */
-  const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle'];
+  const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle',
+    'hqtoggle', 'wrqtoggle', 'cwtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
   let landed = false, quizPage = 0;
@@ -45181,6 +45421,24 @@ const Home = (() => {
     };
   }
 
+  /* The review line is the one store Home had never shown. It is a count of
+     items whose date has arrived and a retention figure measured only from
+     answers after a real gap, so it is safe to print as a number. */
+  function masteryState() {
+    try {
+      if (typeof Mastery === 'undefined' || !Mastery.stats) {
+        return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
+      }
+      const state = Mastery.read();
+      const day = Mastery.keyOf(new Date());
+      const stats = Mastery.stats(state, day);
+      const ret = Mastery.retention(state);
+      return Object.assign({pct7: ret.pct7, next: Mastery.next(state)}, stats);
+    } catch (e) {
+      return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
+    }
+  }
+
   function skillRows(level, pron) {
     const res = level.result || {};
     const skills = res.skills || {};
@@ -45275,7 +45533,7 @@ const Home = (() => {
       return {
         skill: 'starting point', title: 'Find your level in five minutes',
         why: 'Without a level check, any recommendation would be a guess. The check measures grammar, vocabulary, reading and listening, and asks you to rate one piece of writing and one speaking task.',
-        action: {type: 'panel', panel: 'lvlpanel'}, cta: 'Take the level check',
+        action: {type: 'panel', panel: 'lvlpanel', start: true}, cta: 'Take the level check',
         meta: ['about 5 minutes', 'no preparation'],
       };
     }
@@ -45381,6 +45639,7 @@ const Home = (() => {
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></svg>',
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
   };
 
   function head(icon, title, sub, action) {
@@ -45414,20 +45673,37 @@ const Home = (() => {
           : 'No level check yet, so the skill map stays empty until you take one. ') +
         'The next useful step is on the right.';
     }
-    const rec = s.rec;
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div><p class="hkick"><i></i> your dashboard</p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<p class="hsub">' + esc(sub) + '</p>' +
-      '<div class="hactions">' +
-      '<button type="button" class="hbtn primary" data-home="rec">' + esc(rec.cta) + '</button>' +
-      '<button type="button" class="hbtn ghost" data-home="today">Today’s English</button>' +
-      '</div></div>' +
+      '<p class="hsub">' + esc(sub) + '</p></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
       '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band) : 'No level yet') +
       '</b><span>' + esc(last) + '</span></div></div></section>';
+  }
+
+  /* Four facts, one row. This is the strip the eye lands on after the
+     greeting: level, run, week and what is waiting in Review. */
+  function glance(s) {
+    const lv = s.level;
+    const m = s.mastery;
+    const band = lv.overall ? bandName(lv.overall) : '—';
+    const levelNote = lv.result && lv.result.at
+      ? 'checked ' + shortDate(lv.result.at) : 'not checked yet';
+    return '<div class="hglance">' +
+      '<button type="button" class="hga hgl-level" data-home="check">' +
+      '<span>Level</span><b>' + esc(band) + '</b><small>' + esc(levelNote) + '</small></button>' +
+      '<div class="hga hgl-streak"><span>Streak</span><b>' + s.streak.current +
+      '<i>d</i></b><small>' + (s.streak.best > s.streak.current
+        ? 'best ' + s.streak.best + ' days' : 'dated activity only') + '</small></div>' +
+      '<div class="hga hgl-week"><span>This week</span><b>' + s.week.active +
+      '<i>/7</i></b><small>' + s.week.actions + ' action' + (s.week.actions === 1 ? '' : 's') + '</small></div>' +
+      '<button type="button" class="hga hgl-review' + (m.due ? ' due' : '') +
+      '" data-home="panel" data-panel="rpanel"><span>Review</span><b>' + m.due +
+      '</b><small>' + (m.due ? 'card' + (m.due === 1 ? '' : 's') + ' due' :
+        (m.total ? 'nothing due today' : 'no saved words yet')) + '</small></button></div>';
   }
 
   function todayCard(s) {
@@ -45445,7 +45721,7 @@ const Home = (() => {
         '</div>';
     }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
     const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
-    return '<section class="hcard">' +
+    return '<section class="hcard htoday">' +
       head(ICON.today, 'Today’s English', s.daily.label || 'your daily set',
         '<button type="button" class="hlink" data-home="today">Open section →</button>') +
       '<div class="htasks">' + items + '</div>' +
@@ -45480,7 +45756,7 @@ const Home = (() => {
       quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>';
     }
     const dayPct = Math.round(s.week.active * 100 / 7);
-    return '<section class="hcard">' +
+    return '<section class="hcard hweek">' +
       head(ICON.week, 'This week', 'last seven days',
         '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
@@ -45515,9 +45791,9 @@ const Home = (() => {
 
   function skillsCard(s) {
     if (!s.level.result) {
-      return '<section class="hcard">' +
+      return '<section class="hcard hskills-card">' +
         head(ICON.skills, 'Skill map', 'needs a level check',
-          '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Take it →</button>') +
+          '<button type="button" class="hlink" data-home="check">Take it →</button>') +
         '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
     }
     const rows = s.skills.map((r) => {
@@ -45535,10 +45811,10 @@ const Home = (() => {
         '<small>' + esc(r.note) + '</small></button>';
     }).join('');
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
-    return '<section class="hcard">' +
+    return '<section class="hcard hskills-card">' +
       head(ICON.skills, 'Skill map', assessed + ' assessed · ' +
         (s.level.result.at ? shortDate(s.level.result.at) : 'last check'),
-        '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Retake →</button>') +
+        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
       '<div class="hskills">' + rows + '</div>' +
       '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
   }
@@ -45560,21 +45836,37 @@ const Home = (() => {
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
-      return '<section class="hcard">' + head(ICON.path, 'Continue learning', 'no course record yet') +
+      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', 'no course record yet') +
         '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
-        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="panel" data-panel="lvlpanel">Take the level check</button></section>';
+        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
-    return '<section class="hcard">' + head(ICON.path, 'Continue learning', p.levelLabel) +
+    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', p.levelLabel) +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
       ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
       '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
   }
 
+  function reviewCard(s) {
+    const m = s.mastery;
+    const due = m.due || 0;
+    const next = m.next ? shortDate(m.next + 'T12:00:00') : '';
+    const retention = m.pct7 == null
+      ? 'Retention appears after a review that follows a gap of a week.'
+      : m.pct7 + '% of items were recalled after a week.';
+    return '<section class="hcard hreview">' +
+      head(ICON.review, 'Review queue', m.total + ' item' + (m.total === 1 ? '' : 's') + ' tracked',
+        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
+      '<div class="hreviewtop"><b>' + due + '</b><span>' +
+      (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
+      '<p class="hnote">' + esc(retention) + (due ? '' :
+        (next ? ' Next scheduled: ' + esc(next) + '.' : '')) + '</p></section>';
+  }
+
   function missionCard(s) {
     const next = s.daily.items.find((i) => !i.done);
     if (next) {
-      return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
+      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -45583,7 +45875,7 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'today') +
+    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'today') +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
@@ -45601,7 +45893,7 @@ const Home = (() => {
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
     const shown = list.slice(0, 3);
-    return '<section class="hcard">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
+    return '<section class="hcard hach">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
       (shown.length
         ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
@@ -45735,23 +46027,25 @@ const Home = (() => {
       const rec = recommend(level, daily, path, skills, aux);
       const weekly = (typeof Weekly !== 'undefined' && Weekly.summary)
         ? Weekly.summary() : null;
+      const mastery = masteryState();
       const st = streak(dates);
       const history = level.history;
       const levelUp = history.length > 1 &&
         rankOf(history[0].overall) > rankOf(history[1].overall);
       const storyProgress = aux.stories.map((x) => Stories.progress(x.id));
       const data = {
-        daily, path, level, skills, rec, weekly, streak: st, week: wk,
+        daily, path, level, skills, rec, weekly, mastery, streak: st, week: wk,
         goal: Object.assign({}, goalRow, {done: todayActions >= goalRow.daily}),
         todayActions, activity: dates, storiesStarted: storyProgress.some((p) => p.started),
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
       lastData = data;
-      const html = '<div class="hwrap">' + hero(data) +
+      const html = '<div class="hwrap">' + hero(data) + glance(data) +
         '<div class="hgrid"><div class="hstack">' + todayCard(data) + skillsCard(data) +
         '</div><div class="hstack">' + recCard(data) + weekCard(data) +
-        continueCard(data) + missionCard(data) + achievements(data) +
-        '</div></div>' + insights(data) + quick(data) + '</div>';
+        reviewCard(data) + continueCard(data) +
+        '</div></div><div class="hduo">' + missionCard(data) + achievements(data) +
+        '</div>' + insights(data) + quick(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();
@@ -45764,6 +46058,14 @@ const Home = (() => {
       box.innerHTML = '<div class="hempty">Home could not read your records just now. Your sections still work; reopen Home to try again.</div>';
       throw e;
     }
+  }
+
+  /* Panels fill themselves lazily. Opening one from Home has to run the same
+     on-open hook the toolbar uses, or a generated panel (the level check, the
+     review list) appears empty. */
+  function openSection(id) {
+    const hook = typeof PANEL_ON_OPEN !== 'undefined' ? PANEL_ON_OPEN[id] : null;
+    Panels.set(id, true, hook || null);
   }
 
   function bind(root) {
@@ -45796,7 +46098,12 @@ const Home = (() => {
       if (what === 'panel') {
         const p = el.dataset.panel;
         if (!p) return;
-        Panels.set(p, true);
+        openSection(p);
+        return;
+      }
+      if (what === 'check') {
+        openSection('lvlpanel');
+        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
         return;
       }
       if (what === 'continue') {
@@ -45825,7 +46132,13 @@ const Home = (() => {
   async function start(rec) {
     if (!rec || !rec.action) return;
     const a = rec.action;
-    if (a.type === 'panel') { Panels.set(a.panel, true); return; }
+    if (a.type === 'panel') {
+      openSection(a.panel);
+      if (a.panel === 'lvlpanel' && a.start && typeof Level !== 'undefined' && Level.startCheck) {
+        Level.startCheck();
+      }
+      return;
+    }
     if (a.type === 'today') { Panels.set('dpanel', true); return; }
     if (a.type === 'grammar') {
       if (typeof Grammar !== 'undefined' && Grammar.openById) {

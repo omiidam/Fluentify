@@ -228,6 +228,179 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .hcontinue { align-items: flex-start; }
 }
 
+/* ---- dense, glassy pass ------------------------------------------------
+   The dashboard was a column of tall white cards. The same information now
+   sits in tighter rows: the today set is three across, the week and the review
+   line lost their empty air, milestones and the mission share a bottom row.
+   Each card carries one tint from the palette through a translucent surface,
+   so a page of cards reads as a colour map instead of a stack of paper. */
+.hwrap { gap: 12px; }
+.hgrid { gap: 12px; }
+.hstack { gap: 12px; }
+.hhero {
+  padding: clamp(15px, 2.4vw, 22px); border-radius: 20px;
+  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line));
+  background:
+    radial-gradient(80% 130% at 100% 0%, var(--gold-soft), transparent 58%),
+    radial-gradient(60% 120% at 0% 100%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 68%),
+    linear-gradient(135deg, var(--surf-1), var(--surf-2));
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 18px 40px -38px rgba(34,55,94,.6);
+}
+.hhero::before {
+  content: ''; position: absolute; width: 220px; height: 220px; left: -70px;
+  bottom: -120px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rose) 22%, transparent), transparent 70%);
+}
+.hhero h2 { font-size: clamp(23px, 3vw, 30px); }
+.hhero .hsub { margin-top: 7px; font-size: 13px; line-height: 1.55; max-width: 66ch; }
+.hhero-side { gap: 12px; }
+.hlevelring { flex-basis: 96px; width: 96px; height: 96px; }
+.hlevelring::before { background: color-mix(in srgb, var(--surf-1) 90%, transparent); }
+.hlevelring b { font-size: 21px; }
+
+.hglance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hga {
+  --tint: var(--teal);
+  min-width: 0; display: grid; gap: 1px; padding: 10px 12px; text-align: start;
+  border: 1px solid color-mix(in srgb, var(--tint) 24%, var(--line));
+  border-radius: 14px; color: inherit; font: inherit;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--tint) 15%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 86%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: inset 0 1px 0 var(--edge-light);
+}
+.hga.hgl-level, .hga.hgl-review { cursor: pointer; }
+.hga.hgl-level:hover, .hga.hgl-review:hover { border-color: var(--tint); }
+.hga.hgl-level:focus-visible, .hga.hgl-review:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hga span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+.hga b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.hga b i { font-style: normal; margin-inline-start: 1px; font-size: 11px; color: var(--ink-4); }
+.hga small { font-size: 10px; line-height: 1.3; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hga.hgl-streak { --tint: var(--gold2); }
+.hga.hgl-week { --tint: var(--violet); }
+.hga.hgl-review { --tint: var(--rose); }
+.hga.hgl-review.due b { color: var(--rose-ink); }
+
+.hcard {
+  --tint: var(--ice2, var(--teal));
+  padding: 14px 15px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tint) 22%, var(--line));
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--tint) 13%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent) 66%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(14px) saturate(1.12);
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 32px -30px rgba(34,55,94,.55);
+}
+.htoday { --tint: var(--leaf); }
+.hweek { --tint: var(--teal); }
+.hskills-card { --tint: var(--violet); }
+.hreview { --tint: var(--rose); }
+.hcont { --tint: var(--cyan); }
+.hmission { --tint: var(--gold2); }
+.hach { --tint: var(--indigo); }
+.hrec {
+  --tint: var(--gold2); border-color: color-mix(in srgb, var(--gold2) 42%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--gold2) 22%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 84%, transparent) 62%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 34px -30px rgba(138,90,0,.5);
+}
+.hhead { margin-bottom: 9px; }
+.hhead .hicon { background: color-mix(in srgb, var(--tint) 16%, var(--surf-1)); color: var(--tint); }
+.htoday .hicon { color: var(--leaf-ink); }
+.hweek .hicon { color: var(--teal); }
+.hrec .hicon { color: var(--gold-ink); }
+
+/* Today: three short cards across, not three rows down. */
+.htasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.htask {
+  display: flex; flex-direction: column; align-items: flex-start; position: relative;
+  min-height: 70px; padding: 9px 31px 8px 10px; border-radius: 11px;
+  background: color-mix(in srgb, var(--surf-1) 72%, transparent);
+  border-color: color-mix(in srgb, var(--leaf) 20%, var(--line));
+}
+.htask:hover { background: color-mix(in srgb, var(--leaf) 8%, var(--surf-1)); }
+.htaskmain { width: 100%; }
+.htaskmain b { font-size: 11.5px; line-height: 1.3; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; }
+.htaskmain span { margin-top: 3px; font-size: 9.5px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.htick { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; width: 22px; height: 22px; font-size: 10px; }
+.htaskgo { position: absolute; inset-block-end: 3px; inset-inline-end: 7px; font-size: 12px; padding: 2px; }
+
+/* Week keeps its evidence but loses the vertical padding around it. */
+.hweeknum { margin-top: 0; }
+.hweeknum b { font-size: 25px; }
+.hdays { margin: 7px 0; }
+.hday i { height: 22px; border-radius: 6px; }
+.hstreak { padding: 7px 0; }
+.hgoalrow { margin-top: 7px; }
+.hgoalform {
+  margin-top: 8px; padding: 10px; border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--gold2) 40%, var(--line2));
+  background: color-mix(in srgb, var(--surf-1) 65%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+.hgoalform input {
+  background: color-mix(in srgb, var(--surf-1) 70%, transparent);
+  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
+}
+
+.hreviewtop { display: flex; align-items: baseline; gap: 8px; }
+.hreviewtop b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--rose-ink); font-variant-numeric: tabular-nums; }
+.hreviewtop span { font-size: 11px; color: var(--ink-3); }
+.hreview .hnote { margin-top: 6px; }
+.hreview .hlink { color: var(--rose-ink); }
+
+.hduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hinsights { gap: 10px; }
+.hinsight {
+  border-color: color-mix(in srgb, var(--indigo) 20%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--indigo) 9%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  padding: 11px 12px; border-radius: 14px;
+}
+.hinsight:nth-child(2) { border-color: color-mix(in srgb, var(--teal) 24%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--teal) 10%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
+.hinsight:nth-child(3) { border-color: color-mix(in srgb, var(--gold2) 28%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--gold2) 12%, var(--surf-1)),
+    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
+.hquick button { background: color-mix(in srgb, var(--surf-1) 70%, transparent); }
+.hquick button:nth-child(1) { border-color: color-mix(in srgb, var(--violet) 32%, var(--line)); }
+.hquick button:nth-child(2) { border-color: color-mix(in srgb, var(--leaf) 32%, var(--line)); }
+.hquick button:nth-child(3) { border-color: color-mix(in srgb, var(--teal) 32%, var(--line)); }
+.hquick button:nth-child(4) { border-color: color-mix(in srgb, var(--gold2) 32%, var(--line)); }
+.hquick button:nth-child(5) { border-color: color-mix(in srgb, var(--cyan) 32%, var(--line)); }
+.hquick button:nth-child(6) { border-color: color-mix(in srgb, var(--rose) 32%, var(--line)); }
+
+@media (max-width: 920px) {
+  .hglance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hduo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .hhero { padding: 14px; border-radius: 16px; }
+  .hlevelring { flex-basis: 78px; width: 78px; height: 78px; }
+  .hlevelring b { font-size: 18px; }
+  .htasks { grid-template-columns: minmax(0, 1fr); }
+  .htask { min-height: 0; padding: 8px 30px 8px 9px; }
+  .hcard { padding: 12px; border-radius: 14px; }
+  .hglance { gap: 7px; }
+  .hga { padding: 8px 10px; }
+  .hga b { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hcard, .hga, .hinsight, .hgoalform { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* ---- Chat is a destination of its own ----
    The transcript used to be the landing page. It is now a section with a
    header that says what it is for; the header is a child of .chatwrap, so it

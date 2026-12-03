@@ -139,6 +139,24 @@ const Home = (() => {
     };
   }
 
+  /* The review line is the one store Home had never shown. It is a count of
+     items whose date has arrived and a retention figure measured only from
+     answers after a real gap, so it is safe to print as a number. */
+  function masteryState() {
+    try {
+      if (typeof Mastery === 'undefined' || !Mastery.stats) {
+        return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
+      }
+      const state = Mastery.read();
+      const day = Mastery.keyOf(new Date());
+      const stats = Mastery.stats(state, day);
+      const ret = Mastery.retention(state);
+      return Object.assign({pct7: ret.pct7, next: Mastery.next(state)}, stats);
+    } catch (e) {
+      return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
+    }
+  }
+
   function skillRows(level, pron) {
     const res = level.result || {};
     const skills = res.skills || {};
@@ -233,7 +251,7 @@ const Home = (() => {
       return {
         skill: 'starting point', title: 'Find your level in five minutes',
         why: 'Without a level check, any recommendation would be a guess. The check measures grammar, vocabulary, reading and listening, and asks you to rate one piece of writing and one speaking task.',
-        action: {type: 'panel', panel: 'lvlpanel'}, cta: 'Take the level check',
+        action: {type: 'panel', panel: 'lvlpanel', start: true}, cta: 'Take the level check',
         meta: ['about 5 minutes', 'no preparation'],
       };
     }
@@ -339,6 +357,7 @@ const Home = (() => {
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></svg>',
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
   };
 
   function head(icon, title, sub, action) {
@@ -372,20 +391,37 @@ const Home = (() => {
           : 'No level check yet, so the skill map stays empty until you take one. ') +
         'The next useful step is on the right.';
     }
-    const rec = s.rec;
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div><p class="hkick"><i></i> your dashboard</p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<p class="hsub">' + esc(sub) + '</p>' +
-      '<div class="hactions">' +
-      '<button type="button" class="hbtn primary" data-home="rec">' + esc(rec.cta) + '</button>' +
-      '<button type="button" class="hbtn ghost" data-home="today">Today’s English</button>' +
-      '</div></div>' +
+      '<p class="hsub">' + esc(sub) + '</p></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
       '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band) : 'No level yet') +
       '</b><span>' + esc(last) + '</span></div></div></section>';
+  }
+
+  /* Four facts, one row. This is the strip the eye lands on after the
+     greeting: level, run, week and what is waiting in Review. */
+  function glance(s) {
+    const lv = s.level;
+    const m = s.mastery;
+    const band = lv.overall ? bandName(lv.overall) : '—';
+    const levelNote = lv.result && lv.result.at
+      ? 'checked ' + shortDate(lv.result.at) : 'not checked yet';
+    return '<div class="hglance">' +
+      '<button type="button" class="hga hgl-level" data-home="check">' +
+      '<span>Level</span><b>' + esc(band) + '</b><small>' + esc(levelNote) + '</small></button>' +
+      '<div class="hga hgl-streak"><span>Streak</span><b>' + s.streak.current +
+      '<i>d</i></b><small>' + (s.streak.best > s.streak.current
+        ? 'best ' + s.streak.best + ' days' : 'dated activity only') + '</small></div>' +
+      '<div class="hga hgl-week"><span>This week</span><b>' + s.week.active +
+      '<i>/7</i></b><small>' + s.week.actions + ' action' + (s.week.actions === 1 ? '' : 's') + '</small></div>' +
+      '<button type="button" class="hga hgl-review' + (m.due ? ' due' : '') +
+      '" data-home="panel" data-panel="rpanel"><span>Review</span><b>' + m.due +
+      '</b><small>' + (m.due ? 'card' + (m.due === 1 ? '' : 's') + ' due' :
+        (m.total ? 'nothing due today' : 'no saved words yet')) + '</small></button></div>';
   }
 
   function todayCard(s) {
@@ -403,7 +439,7 @@ const Home = (() => {
         '</div>';
     }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
     const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
-    return '<section class="hcard">' +
+    return '<section class="hcard htoday">' +
       head(ICON.today, 'Today’s English', s.daily.label || 'your daily set',
         '<button type="button" class="hlink" data-home="today">Open section →</button>') +
       '<div class="htasks">' + items + '</div>' +
@@ -438,7 +474,7 @@ const Home = (() => {
       quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>';
     }
     const dayPct = Math.round(s.week.active * 100 / 7);
-    return '<section class="hcard">' +
+    return '<section class="hcard hweek">' +
       head(ICON.week, 'This week', 'last seven days',
         '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
@@ -473,9 +509,9 @@ const Home = (() => {
 
   function skillsCard(s) {
     if (!s.level.result) {
-      return '<section class="hcard">' +
+      return '<section class="hcard hskills-card">' +
         head(ICON.skills, 'Skill map', 'needs a level check',
-          '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Take it →</button>') +
+          '<button type="button" class="hlink" data-home="check">Take it →</button>') +
         '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
     }
     const rows = s.skills.map((r) => {
@@ -493,10 +529,10 @@ const Home = (() => {
         '<small>' + esc(r.note) + '</small></button>';
     }).join('');
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
-    return '<section class="hcard">' +
+    return '<section class="hcard hskills-card">' +
       head(ICON.skills, 'Skill map', assessed + ' assessed · ' +
         (s.level.result.at ? shortDate(s.level.result.at) : 'last check'),
-        '<button type="button" class="hlink" data-home="panel" data-panel="lvlpanel">Retake →</button>') +
+        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
       '<div class="hskills">' + rows + '</div>' +
       '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
   }
@@ -518,21 +554,37 @@ const Home = (() => {
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
-      return '<section class="hcard">' + head(ICON.path, 'Continue learning', 'no course record yet') +
+      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', 'no course record yet') +
         '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
-        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="panel" data-panel="lvlpanel">Take the level check</button></section>';
+        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
-    return '<section class="hcard">' + head(ICON.path, 'Continue learning', p.levelLabel) +
+    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', p.levelLabel) +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
       ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
       '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
   }
 
+  function reviewCard(s) {
+    const m = s.mastery;
+    const due = m.due || 0;
+    const next = m.next ? shortDate(m.next + 'T12:00:00') : '';
+    const retention = m.pct7 == null
+      ? 'Retention appears after a review that follows a gap of a week.'
+      : m.pct7 + '% of items were recalled after a week.';
+    return '<section class="hcard hreview">' +
+      head(ICON.review, 'Review queue', m.total + ' item' + (m.total === 1 ? '' : 's') + ' tracked',
+        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
+      '<div class="hreviewtop"><b>' + due + '</b><span>' +
+      (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
+      '<p class="hnote">' + esc(retention) + (due ? '' :
+        (next ? ' Next scheduled: ' + esc(next) + '.' : '')) + '</p></section>';
+  }
+
   function missionCard(s) {
     const next = s.daily.items.find((i) => !i.done);
     if (next) {
-      return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
+      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -541,7 +593,7 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard">' + head(ICON.spark, 'Micro-mission', 'today') +
+    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'today') +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
@@ -559,7 +611,7 @@ const Home = (() => {
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
     const shown = list.slice(0, 3);
-    return '<section class="hcard">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
+    return '<section class="hcard hach">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
       (shown.length
         ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
@@ -693,23 +745,25 @@ const Home = (() => {
       const rec = recommend(level, daily, path, skills, aux);
       const weekly = (typeof Weekly !== 'undefined' && Weekly.summary)
         ? Weekly.summary() : null;
+      const mastery = masteryState();
       const st = streak(dates);
       const history = level.history;
       const levelUp = history.length > 1 &&
         rankOf(history[0].overall) > rankOf(history[1].overall);
       const storyProgress = aux.stories.map((x) => Stories.progress(x.id));
       const data = {
-        daily, path, level, skills, rec, weekly, streak: st, week: wk,
+        daily, path, level, skills, rec, weekly, mastery, streak: st, week: wk,
         goal: Object.assign({}, goalRow, {done: todayActions >= goalRow.daily}),
         todayActions, activity: dates, storiesStarted: storyProgress.some((p) => p.started),
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
       lastData = data;
-      const html = '<div class="hwrap">' + hero(data) +
+      const html = '<div class="hwrap">' + hero(data) + glance(data) +
         '<div class="hgrid"><div class="hstack">' + todayCard(data) + skillsCard(data) +
         '</div><div class="hstack">' + recCard(data) + weekCard(data) +
-        continueCard(data) + missionCard(data) + achievements(data) +
-        '</div></div>' + insights(data) + quick(data) + '</div>';
+        reviewCard(data) + continueCard(data) +
+        '</div></div><div class="hduo">' + missionCard(data) + achievements(data) +
+        '</div>' + insights(data) + quick(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();
@@ -722,6 +776,14 @@ const Home = (() => {
       box.innerHTML = '<div class="hempty">Home could not read your records just now. Your sections still work; reopen Home to try again.</div>';
       throw e;
     }
+  }
+
+  /* Panels fill themselves lazily. Opening one from Home has to run the same
+     on-open hook the toolbar uses, or a generated panel (the level check, the
+     review list) appears empty. */
+  function openSection(id) {
+    const hook = typeof PANEL_ON_OPEN !== 'undefined' ? PANEL_ON_OPEN[id] : null;
+    Panels.set(id, true, hook || null);
   }
 
   function bind(root) {
@@ -754,7 +816,12 @@ const Home = (() => {
       if (what === 'panel') {
         const p = el.dataset.panel;
         if (!p) return;
-        Panels.set(p, true);
+        openSection(p);
+        return;
+      }
+      if (what === 'check') {
+        openSection('lvlpanel');
+        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
         return;
       }
       if (what === 'continue') {
@@ -783,7 +850,13 @@ const Home = (() => {
   async function start(rec) {
     if (!rec || !rec.action) return;
     const a = rec.action;
-    if (a.type === 'panel') { Panels.set(a.panel, true); return; }
+    if (a.type === 'panel') {
+      openSection(a.panel);
+      if (a.panel === 'lvlpanel' && a.start && typeof Level !== 'undefined' && Level.startCheck) {
+        Level.startCheck();
+      }
+      return;
+    }
     if (a.type === 'today') { Panels.set('dpanel', true); return; }
     if (a.type === 'grammar') {
       if (typeof Grammar !== 'undefined' && Grammar.openById) {
