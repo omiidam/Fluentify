@@ -16332,12 +16332,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      ========================================================================== */
   :root:not([data-theme="dark"]) body:not(.kids) {
     /* ---- the ramp, as ink ------------------------------------------------- */
-    --base: #fbf6e0;
-    --bg1: #fdf9e8; --bg2: #f8efcf; --bg3: #f3e6b8;
-    --panel: rgba(32, 34, 12, .9); --panel2: #fffdf2;
+    --base: #faf2d3;
+    --bg1: #fdf6dd; --bg2: #f8ecbd; --bg3: #f2dfa2;
+    --panel: rgba(32, 34, 12, .9); --panel2: #fff6e0;
     --accent: #3a4412; --accent2: #8a6402; --accent3: #557010;
-    --text: #2b3018; --muted: #565b2c; --dim: #666c3a;
-    --bot: #fffdf0; --paper: #fbf6e0; --paper2: #f4e9c4; --card: #fffdf2;
+    --text: #2b3018; --muted: #565b2c; --dim: #575d2c;
+    --bot: #fff8e4; --paper: #faf2d3; --paper2: #f4e3b0; --card: #fff6e0;
     --ink: #2b3018; --navy: #333d0c; --navy2: #232a06;
     --gold: #e0b33c; --gold2: #c89415; --gold-soft: #f6e7b4;
     --sand: #f2e5b0; --sand2: #e8d794;
@@ -16347,29 +16347,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --teal: #557010; --cyan: #757507; --violet: #846f04;
     --indigo: #9a6402; --amber: #8a5a00; --rose: #a8500f;
     --leaf: #46701a; --leaf-soft: #edf5d8;
-    --line: rgba(70,72,20,0.15);
-    --line2: rgba(70,72,20,0.26);
+    --line: rgba(70,72,20,0.18);
+    --line2: rgba(70,72,20,0.32);
     --shadow: 0 40px 100px rgba(96,74,16, .55);
 
     /* ---- what a surface is for ------------------------------------------- */
-    --surf-1: #fffdf2; --surf-2: #fdf9e7; --surf-3: #fbf5e0;
-    --surf-4: #f8efd2; --surf-5: #f3e7c1; --surf-6: #eeddab;
-    --chat-bg: #fcf6e6;
-    --raise: #ffffff;
-    --raise-2: #fffdf4;
-    --line-soft: #f4ebcd;
-    --line-strong: #d3c48c;
+    --surf-1: #fdefc2; --surf-2: #fbe5ab; --surf-3: #f8d993;
+    --surf-4: #f7d68f; --surf-5: #f2ca86; --surf-6: #e9bb74;
+    --chat-bg: #fdf3d8;
+    --raise: #fffaea;
+    --raise-2: #fff5dd;
+    --line-soft: #f0e0a8;
+    --line-strong: #cbb56e;
     --spell-bad: #b23b1c; --spell-ctx: #8a6408;
-    --edge-light: rgba(255,255,255,.82);
+    --edge-light: rgba(255, 247, 210,.82);
     --lift: rgba(255,253,238,.8);
     --lift-soft: rgba(255,253,238,.56);
     --lift-warm: rgba(255,250,222,.36);
-    --glint: rgba(255,255,255,.6);
-    --glint-soft: rgba(255,255,255,.42);
-    --tile-bot: linear-gradient(150deg, rgba(224,232,168,.95), rgba(242,229,176,.92));
+    --glint: rgba(255, 247, 210,.6);
+    --glint-soft: rgba(255, 247, 210,.42);
+    --tile-bot: linear-gradient(150deg, rgba(214,238,154,.96), rgba(248,226,158,.94));
     --tile-bot-edge: rgba(200,148,21,.42);
-    --ink-1: #2b3018; --ink-2: #464a1e; --ink-3: #5c6030;
-    --ink-4: #72763e; --ink-5: #6b6f3c;
+    --ink-1: #2b3018; --ink-2: #464a1e; --ink-3: #575c2c;
+    --ink-4: #646830; --ink-5: #5f6330;
     --on-fill: #fffdf2;
     --gold-ink: #7a5400; --green-ink: #3f6b14; --red-ink: #a8451f;
     --pink-ink: #a8501f; --purple-ink: #6f6420; --blue-ink: #5c6b12;
@@ -16391,7 +16391,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --band-a1-soft: #f0f7da; --band-a2-soft: #f5f6d6; --band-b1-soft: #edf6d9;
     --band-b2-soft: #fbf1d2; --band-c1-soft: #fbead2; --band-pre-soft: #fbe7d8;
 
-    --ghost-body: #ffffff; --ghost-line: #7aa81f; --ghost-ink: #4a6b12;
+    --ghost-body: #fff9e8; --ghost-line: #7aa81f; --ghost-ink: #4a6b12;
     --ghost-halo: rgba(154, 200, 64, .48);
     --fill-navy: #333d0c; --fill-navy2: #232a06; --fill-navy3: #46521a;
     --fill-slate: #3f4416; --fill-slate2: #2b2f0d;
@@ -16407,10 +16407,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --glass-haze: rgba(255, 250, 226, .6);
     --glass-haze-strong: rgba(255, 253, 238, .82);
     --glass-haze-faint: rgba(255, 252, 235, .46);
-    --glass-edge: rgba(255, 255, 255, .95);
+    --glass-edge: rgba(255, 247, 210, .95);
     --glass-hair: rgba(70, 72, 20, .10);
     --glass-filter: blur(20px) saturate(1.6);
-    --glass-sheen: rgba(255, 255, 255, .62);
+    --glass-sheen: rgba(255, 247, 210, .62);
     --glass-shadow: 0 10px 30px -12px rgba(96, 74, 16, .26);
     --glass-shadow-lift: 0 18px 44px -16px rgba(96, 74, 16, .34);
 
@@ -16419,19 +16419,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --grad-sun: linear-gradient(135deg, #f8e6a0 0%, #ffd489 100%);
     --grad-amber: linear-gradient(135deg, #ffdb92 0%, #ffb474 100%);
     --grad-page:
-      radial-gradient(120% 90% at 4% -6%, rgba(206, 232, 112, .42), transparent 58%),
-      radial-gradient(90% 70% at 100% 0%, rgba(255, 214, 110, .46), transparent 62%),
-      radial-gradient(110% 80% at 92% 104%, rgba(255, 158, 84, .38), transparent 64%),
-      linear-gradient(158deg, #f8fae0 0%, #fdf3c8 44%, #ffe3ab 78%, #ffd294 100%);
+      radial-gradient(120% 90% at 4% -6%, rgba(196, 231, 96, .52), transparent 58%),
+      radial-gradient(90% 70% at 100% 0%, rgba(255, 206, 88, .56), transparent 62%),
+      radial-gradient(110% 80% at 92% 104%, rgba(255, 146, 66, .46), transparent 64%),
+      linear-gradient(158deg, #f4fbc9 0%, #fdeeb0 44%, #ffd78e 76%, #ffbf74 100%);
     --grad-glass:
-      linear-gradient(155deg, rgba(245, 251, 214, .78) 0%,
-        rgba(255, 249, 220, .68) 46%, rgba(255, 224, 166, .66) 100%);
+      linear-gradient(155deg, rgba(238, 250, 192, .82) 0%,
+        rgba(255, 244, 196, .74) 46%, rgba(255, 212, 148, .74) 100%);
     --grad-card:
-      linear-gradient(160deg, rgba(255, 254, 243, .96) 0%,
-        rgba(255, 248, 220, .9) 58%, rgba(255, 236, 196, .86) 100%);
+      linear-gradient(160deg, rgba(255, 245, 196, .98) 0%,
+        rgba(255, 228, 152, .96) 58%, rgba(255, 200, 118, .94) 100%);
     --grad-bar:
-      linear-gradient(110deg, rgba(236, 246, 200, .82) 0%,
-        rgba(255, 246, 208, .8) 48%, rgba(255, 216, 156, .78) 100%);
+      linear-gradient(110deg, rgba(212, 240, 154, .94) 0%,
+        rgba(255, 234, 156, .93) 48%, rgba(255, 194, 118, .92) 100%);
   }
 
   /* ---- the page itself ---------------------------------------------------- */
@@ -16446,10 +16446,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      orange foot, so every pane has something worth refracting */
   :root:not([data-theme="dark"]) body:not(.kids) .backdrop::before {
     background:
-      radial-gradient(56% 50% at 10% 2%, rgba(198, 226, 96, .40), transparent 72%),
-      radial-gradient(50% 46% at 88% 4%, rgba(255, 208, 96, .46), transparent 72%),
-      radial-gradient(58% 52% at 84% 98%, rgba(255, 152, 74, .34), transparent 74%),
-      linear-gradient(165deg, #f9fbe2 0%, #fdf2c6 52%, #ffe2a8 100%);
+      radial-gradient(56% 50% at 10% 2%, rgba(188, 222, 78, .50), transparent 72%),
+      radial-gradient(50% 46% at 88% 4%, rgba(255, 198, 74, .56), transparent 72%),
+      radial-gradient(58% 52% at 84% 98%, rgba(255, 140, 60, .44), transparent 74%),
+      linear-gradient(165deg, #f7fbd2 0%, #fdeeb4 52%, #ffd995 100%);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .backdrop::after {
     background: radial-gradient(70% 100% at 50% 0%,
@@ -16463,14 +16463,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* ---- the frame: a sheet of amber glass --------------------------------- */
   :root:not([data-theme="dark"]) body:not(.kids) .app {
     background:
-      linear-gradient(180deg, rgba(255, 254, 240, .52) 0%, rgba(255, 255, 255, 0) 34%),
+      linear-gradient(180deg, rgba(255, 246, 200, .42) 0%, rgba(255, 240, 170, 0) 34%),
       var(--grad-card);
     border: 1px solid rgba(196, 142, 20, .34);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 1px 0 rgba(255, 247, 210, .9),
       inset 0 -1px 0 rgba(255, 214, 138, .5),
       0 34px 80px -40px rgba(96, 74, 16, .55),
-      0 2px 0 rgba(255, 255, 255, .5);
+      0 2px 0 rgba(255, 247, 210, .5);
     -webkit-backdrop-filter: blur(22px) saturate(1.3);
     backdrop-filter: blur(22px) saturate(1.3);
   }
@@ -16485,65 +16485,64 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* ---- the bar: green light on the left, sunset on the right ------------- */
   :root:not([data-theme="dark"]) body:not(.kids) header {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 58%),
+      linear-gradient(180deg, rgba(255, 248, 206, .38) 0%, rgba(255, 240, 170, 0) 58%),
       var(--grad-bar);
     -webkit-backdrop-filter: blur(22px) saturate(1.7);
     backdrop-filter: blur(22px) saturate(1.7);
     border-bottom: 1px solid rgba(196, 142, 20, .38);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 1px 0 rgba(255, 247, 210, .9),
       inset 0 -1px 0 rgba(255, 214, 138, .45),
       0 12px 28px -24px rgba(96, 74, 16, .9);
   }
-  :root:not([data-theme="dark"]) body:not(.kids) header h1,
-  :root:not([data-theme="dark"]) body:not(.kids) header h1 span {
+  :root:not([data-theme="dark"]) body:not(.kids) header h1 {
     color: #2b3018;
   }
   :root:not([data-theme="dark"]) body:not(.kids) .avatar {
-    background: linear-gradient(150deg, rgba(232, 244, 180, .95), rgba(255, 226, 158, .92));
+    background: linear-gradient(150deg, rgba(220, 242, 156, .97), rgba(255, 216, 138, .95));
     border: 1px solid rgba(196, 142, 20, .34);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .8);
   }
 
   /* the header's tiles: panes of the same glass, each keeping a corner of the
      ramp so the row scans as a row of colours rather than of buttons */
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 62%),
-      linear-gradient(150deg, rgba(248, 252, 226, .92), rgba(255, 244, 206, .9) 60%, rgba(255, 224, 168, .88));
+      linear-gradient(180deg, rgba(255, 247, 210, .62), rgba(255, 247, 210, 0) 62%),
+      linear-gradient(150deg, rgba(236, 249, 190, .96), rgba(255, 236, 168, .94) 60%, rgba(255, 208, 138, .92));
     border: 1px solid rgba(196, 142, 20, .26);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 2px rgba(96, 74, 16, .10);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .85), 0 1px 2px rgba(96, 74, 16, .10);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn:nth-of-type(3n+1) {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 62%),
-      linear-gradient(150deg, rgba(240, 250, 208, .94), rgba(232, 242, 168, .9));
+      linear-gradient(180deg, rgba(255, 247, 210, .62), rgba(255, 247, 210, 0) 62%),
+      linear-gradient(150deg, rgba(220, 244, 162, .97), rgba(202, 232, 126, .93));
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn:nth-of-type(3n+2) {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 62%),
-      linear-gradient(150deg, rgba(255, 250, 214, .94), rgba(255, 238, 176, .9));
+      linear-gradient(180deg, rgba(255, 247, 210, .62), rgba(255, 247, 210, 0) 62%),
+      linear-gradient(150deg, rgba(255, 243, 160, .97), rgba(255, 224, 132, .93));
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn:nth-of-type(3n) {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 62%),
-      linear-gradient(150deg, rgba(255, 242, 206, .94), rgba(255, 220, 160, .9));
+      linear-gradient(180deg, rgba(255, 247, 210, .62), rgba(255, 247, 210, 0) 62%),
+      linear-gradient(150deg, rgba(255, 230, 150, .97), rgba(255, 196, 116, .93));
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn:hover {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 62%),
-      linear-gradient(150deg, #f2f8c8, #ffe6a2 58%, #ffc788);
+      linear-gradient(180deg, rgba(255, 247, 210, .72), rgba(255, 247, 210, 0) 62%),
+      linear-gradient(150deg, #e2f4a2, #ffda80 58%, #ffb060);
     border-color: rgba(196, 142, 20, .46);
     transform: translateY(-1px);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn.on,
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn[aria-expanded="true"] {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 56%),
+      linear-gradient(180deg, rgba(255, 247, 210, .26), rgba(255, 247, 210, 0) 56%),
       linear-gradient(140deg, #4a5a14 0%, #6f6a0e 44%, #875f08 74%, #96650c 100%);
     border-color: transparent;
     color: var(--on-fill);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38),
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .38),
                 0 8px 20px -12px rgba(138, 90, 0, .7);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .tools .hbtn.on i,
@@ -16589,37 +16588,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   :root:not([data-theme="dark"]) body:not(.kids) #prpanel,
   :root:not([data-theme="dark"]) body:not(.kids) #prpanel.open {
     background:
-      radial-gradient(120% 54% at 100% 0%, rgba(255, 206, 120, .28), transparent 62%),
-      radial-gradient(100% 48% at 0% 0%, rgba(212, 234, 142, .30), transparent 64%),
-      linear-gradient(180deg, rgba(255, 254, 240, .96) 0%, rgba(255, 250, 230, .92) 52%, rgba(255, 243, 214, .9) 100%);
+      radial-gradient(120% 54% at 100% 0%, rgba(255, 196, 96, .40), transparent 62%),
+      radial-gradient(100% 48% at 0% 0%, rgba(198, 226, 110, .42), transparent 64%),
+      linear-gradient(180deg, rgba(255, 244, 192, .98) 0%, rgba(255, 228, 158, .95) 52%, rgba(255, 208, 128, .93) 100%);
     border-bottom: 1px solid rgba(196, 142, 20, .22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .9);
   }
 
   /* a section's own rule takes its stop of the ramp (the accents already do);
      the heading itself stays ink so it can be read, not admired */
   :root:not([data-theme="dark"]) body:not(.kids) [id$="panel"] h3 {
     color: #2b3018;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+    text-shadow: 0 1px 0 rgba(255, 247, 210, .8);
   }
 
   /* ---- the transcript: cream glass for the tutor, amber glass for you ---- */
   :root:not([data-theme="dark"]) body:not(.kids) .msg.bot {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 46%),
-      linear-gradient(165deg, rgba(255, 254, 244, .98), rgba(255, 249, 226, .95) 62%, rgba(255, 241, 205, .92));
+      linear-gradient(180deg, rgba(255, 246, 200, .38) 0%, rgba(255, 246, 200, 0) 46%),
+      linear-gradient(165deg, rgba(255, 248, 204, .98), rgba(255, 232, 164, .96) 62%, rgba(255, 210, 130, .95));
     border: 1px solid rgba(196, 142, 20, .22);
     box-shadow: 0 6px 20px -14px rgba(96, 74, 16, .45),
-                inset 0 1px 0 rgba(255, 255, 255, .9);
+                inset 0 1px 0 rgba(255, 247, 210, .9);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .msg.user {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 52%),
+      linear-gradient(180deg, rgba(255, 247, 210, .16) 0%, rgba(255, 247, 210, 0) 52%),
       linear-gradient(135deg, #4a521c 0%, #3a4214 46%, #5c4a14 78%, #7a5410 100%);
     color: var(--on-fill);
     border: 1px solid rgba(255, 214, 138, .22);
     box-shadow: 0 8px 22px -16px rgba(64, 48, 8, .8),
-                inset 0 1px 0 rgba(255, 255, 255, .22);
+                inset 0 1px 0 rgba(255, 247, 210, .22);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .msg.bot b,
   :root:not([data-theme="dark"]) body:not(.kids) .msg.bot strong {
@@ -16630,38 +16629,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* ---- the composer, the search field, the floating panes ---------------- */
   :root:not([data-theme="dark"]) body:not(.kids) #composer {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 246, 214, .62) 100%),
+      linear-gradient(180deg, rgba(255, 247, 210, 0) 0%, rgba(255, 246, 214, .62) 100%),
       linear-gradient(0deg, rgba(206, 232, 112, .26), rgba(255, 196, 112, .18));
   }
   :root:not([data-theme="dark"]) body:not(.kids) .messageBox {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 60%),
+      linear-gradient(180deg, rgba(255, 246, 200, .45), rgba(255, 246, 200, 0) 60%),
       var(--grad-glass);
-    border: 1px solid rgba(255, 255, 255, .92);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95),
+    border: 1px solid rgba(255, 247, 210, .92);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .95),
                 0 12px 30px -18px rgba(96, 74, 16, .5);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .messageBox:focus-within {
     border-color: rgba(138, 122, 12, .5);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95),
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .95),
                 0 0 0 3px rgba(184, 208, 84, .48),
                 0 14px 34px -20px rgba(96, 74, 16, .55);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .psearch input {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, 0) 62%),
+      linear-gradient(180deg, rgba(255, 246, 200, .42), rgba(255, 246, 200, 0) 62%),
       var(--grad-glass);
-    border: 1px solid rgba(255, 255, 255, .9);
+    border: 1px solid rgba(255, 247, 210, .9);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .psearch input:focus {
     border-color: rgba(138, 122, 12, .5);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9),
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .9),
                 0 0 0 3px rgba(184, 208, 84, .42);
   }
 
   /* ---- buttons: filled with the warm end, outlined with the cool end ------ */
   :root:not([data-theme="dark"]) body:not(.kids) .hbtn:not(.on) {
-    background: linear-gradient(150deg, rgba(246, 251, 220, .9), rgba(255, 238, 186, .86));
+    background: linear-gradient(150deg, rgba(238, 249, 194, .94), rgba(255, 234, 168, .9));
     border-color: rgba(196, 142, 20, .28);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .hbtn.on,
@@ -16670,55 +16669,64 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: linear-gradient(140deg, #46551a 0%, #6b6410 46%, #966a08 100%);
     border-color: transparent;
     color: var(--on-fill);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3),
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
                 0 8px 20px -14px rgba(122, 90, 0, .8);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .send {
     background: linear-gradient(140deg, #46551a 0%, #6f6a0e 52%, #9a6a08 100%);
     color: var(--on-fill);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3),
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
                 0 8px 20px -12px rgba(122, 90, 0, .75);
   }
 
   /* ---- badges, chips and meters take the ramp as one wash ---------------- */
   :root:not([data-theme="dark"]) body:not(.kids) .hga {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 58%),
-      linear-gradient(150deg, rgba(250, 252, 228, .9), rgba(255, 242, 202, .86) 58%, rgba(255, 224, 170, .84));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+      linear-gradient(160deg, rgba(255, 246, 200, .34), rgba(255, 246, 200, 0) 58%),
+      linear-gradient(150deg, rgba(246, 249, 168, .97), rgba(255, 226, 140, .95) 58%, rgba(255, 196, 110, .93));
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .85);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .hcard {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, .58) 0%, rgba(255, 255, 255, 0) 52%),
+      linear-gradient(160deg, rgba(255, 246, 200, .34) 0%, rgba(255, 246, 200, 0) 52%),
       linear-gradient(155deg,
-        color-mix(in srgb, var(--tint) 16%, var(--surf-1)),
-        color-mix(in srgb, var(--surf-1) 86%, transparent) 62%,
-        color-mix(in srgb, var(--tint) 10%, rgba(255, 236, 196, .9)) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9),
+        color-mix(in srgb, var(--tint) 44%, var(--surf-1)),
+        color-mix(in srgb, var(--surf-2) 86%, transparent) 62%,
+        color-mix(in srgb, var(--tint) 30%, rgba(255, 208, 130, .95)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .9),
                 0 18px 38px -34px rgba(96, 74, 16, .7);
   }
   :root:not([data-theme="dark"]) body:not(.kids) .hcard.hrec {
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 52%),
-      linear-gradient(145deg, rgba(255, 232, 160, .95), rgba(255, 206, 128, .9) 62%, rgba(255, 190, 116, .88));
+      linear-gradient(160deg, rgba(255, 247, 210, .5) 0%, rgba(255, 247, 210, 0) 52%),
+      linear-gradient(145deg, rgba(255, 218, 130, .98), rgba(255, 186, 92, .96) 62%, rgba(255, 158, 72, .94));
   }
   :root:not([data-theme="dark"]) body:not(.kids) .hhead .hicon {
     background: linear-gradient(150deg,
-      color-mix(in srgb, var(--tint) 22%, #fffdf2),
-      color-mix(in srgb, var(--gold) 24%, #fffdf2));
+      color-mix(in srgb, var(--tint) 38%, #fff6e0),
+      color-mix(in srgb, var(--gold) 34%, #fff6e0));
     color: color-mix(in srgb, var(--tint) 82%, #2b3018);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .8);
   }
 
   /* the reading surfaces inside a section stay opaque paper: a paragraph is
      read, not looked through. They keep the cream, but take the ramp's light. */
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-q,
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-top,
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-opt,
+  :root:not([data-theme="dark"]) body:not(.kids) #vpanel .vlcol,
   :root:not([data-theme="dark"]) body:not(.kids) .kcard,
   :root:not([data-theme="dark"]) body:not(.kids) .gcard,
   :root:not([data-theme="dark"]) body:not(.kids) .vcard,
   :root:not([data-theme="dark"]) body:not(.kids) .lcard,
   :root:not([data-theme="dark"]) body:not(.kids) .dcard {
     background-image: linear-gradient(170deg,
-      rgba(255, 255, 255, .62), rgba(255, 248, 224, .3) 58%, rgba(255, 232, 186, .28));
+      rgba(255, 242, 184, .7), rgba(255, 222, 140, .58) 58%, rgba(255, 202, 116, .5));
+  }
+
+  :root:not([data-theme="dark"]) body:not(.kids) #vhome .vlcol {
+    background-image: linear-gradient(165deg,
+      rgba(255, 241, 178, .95), rgba(255, 224, 138, .9) 58%, rgba(255, 204, 112, .86));
   }
 
 </style>
