@@ -16713,7 +16713,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      read, not looked through. They keep the cream, but take the ramp's light. */
   :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-q,
   :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-top,
-  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-opt,
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel .lv-opt:not(.on):not(.done),
   :root:not([data-theme="dark"]) body:not(.kids) #vpanel .vlcol,
   :root:not([data-theme="dark"]) body:not(.kids) .kcard,
   :root:not([data-theme="dark"]) body:not(.kids) .gcard,
@@ -16727,6 +16727,162 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   :root:not([data-theme="dark"]) body:not(.kids) #vhome .vlcol {
     background-image: linear-gradient(165deg,
       rgba(255, 241, 178, .95), rgba(255, 224, 138, .9) 58%, rgba(255, 204, 112, .86));
+  }
+
+
+  /* ==========================================================================
+     SECTION GLASS — every adult section is the same reader, lit differently
+
+     Home already carried the whole ramp: green on one side, gold in the
+     middle, orange on the other. The sections were still one flat cream slab,
+     which made them look like the same page with different text. Each section
+     now owns a stop on that ramp (`--sect`), and the section page, its cards
+     and its rules are painted from it — so Vocabulary reads green, Listen
+     reads gold, Say reads terracotta, and the eye knows where it is before it
+     reads the title.
+
+     The rules are the reader's own: the page keeps a cream body so a paragraph
+     is still a paragraph, the section colour arrives as a corner glaze and a
+     paper tint, and the cards are glass — a sheen at the top, a stop of the
+     ramp at the bottom, a lit hairline along the top edge.
+
+     Both themes are here: the light block paints full backgrounds, the dark
+     block only lays tint over the existing graphite, so nothing that was
+     already dark gets lighter than it was.
+     ========================================================================== */
+  :root:not([data-theme="dark"]) body:not(.kids) #vpanel { --sect: #4f7d22; }
+  :root:not([data-theme="dark"]) body:not(.kids) #gpanel { --sect: #7a8c10; }
+  :root:not([data-theme="dark"]) body:not(.kids) #lpanel { --sect: #b8860b; }
+  :root:not([data-theme="dark"]) body:not(.kids) #fpanel { --sect: #b25f14; }
+  :root:not([data-theme="dark"]) body:not(.kids) #npanel { --sect: #8a7c12; }
+  :root:not([data-theme="dark"]) body:not(.kids) #dpanel { --sect: #c08a10; }
+  :root:not([data-theme="dark"]) body:not(.kids) #rpanel { --sect: #a9760b; }
+  :root:not([data-theme="dark"]) body:not(.kids) #stpanel { --sect: #ab6410; }
+  :root:not([data-theme="dark"]) body:not(.kids) #bpanel { --sect: #96650c; }
+  :root:not([data-theme="dark"]) body:not(.kids) #rdpanel { --sect: #4a7a1e; }
+  :root:not([data-theme="dark"]) body:not(.kids) #phpanel { --sect: #a37b08; }
+  :root:not([data-theme="dark"]) body:not(.kids) #pathpanel { --sect: #3f7526; }
+  :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel { --sect: #8f7408; }
+  :root:not([data-theme="dark"]) body:not(.kids) #acpanel { --sect: #a8820a; }
+  :root:not([data-theme="dark"]) body:not(.kids) #wqpanel { --sect: #857c0e; }
+  :root:not([data-theme="dark"]) body:not(.kids) #prpanel { --sect: #5a7a28; }
+
+  :root:not([data-theme="dark"]) body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
+    background:
+      radial-gradient(135% 64% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 64%),
+      radial-gradient(90% 46% at 0% 0%, color-mix(in srgb, var(--sect) 16%, transparent), transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--sect) 11%, #fff9ec) 0%,
+        color-mix(in srgb, var(--sect) 7%, #fff0ca) 100%);
+    /* every card in the section reads the section's own paper, so the tiles,
+       chips and forms follow without a class list of their own */
+    --surf-1: color-mix(in srgb, var(--sect) 9%, #fff3d3);
+    --surf-2: color-mix(in srgb, var(--sect) 7%, #fbe9bf);
+    --surf-3: color-mix(in srgb, var(--sect) 5%, #f9e0a8);
+    --card: color-mix(in srgb, var(--sect) 7%, #fff6e0);
+    --paper: color-mix(in srgb, var(--sect) 5%, #faf2d3);
+    --raise: color-mix(in srgb, var(--sect) 5%, #fffaea);
+    border-bottom: 1px solid color-mix(in srgb, var(--sect) 24%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 251, 232, .9),
+                inset 0 -1px 0 rgba(255, 226, 168, .55);
+  }
+  /* the section's own cards: the ramp, seen through glass */
+  :root:not([data-theme="dark"]) body:not(.kids) :is(
+    #vpanel .vlcol, #vpanel .vlcard,
+    #gpanel .gcard, #gpanel .gdash,
+    #lpanel .lr,
+    #fpanel .jn-card, #fpanel .jn-hero,
+    #npanel .ncard,
+    #rpanel .rcard,
+    #pathpanel .pcard,
+    #acpanel .ac-block, #acpanel .ac-hero, #acpanel .ac-fact,
+    #prpanel .prcard) {
+    background-image:
+      linear-gradient(180deg, rgba(255, 251, 234, .55), rgba(255, 247, 216, 0) 46%),
+      linear-gradient(158deg, color-mix(in srgb, var(--sect) 16%, #fffaee) 0%,
+        color-mix(in srgb, var(--sect) 9%, #fff0c8) 100%);
+    border-color: color-mix(in srgb, var(--sect) 26%, rgba(70, 72, 20, .18));
+    box-shadow: inset 0 1px 0 rgba(255, 252, 236, .92),
+                0 10px 26px -22px rgba(96, 74, 16, .55);
+  }
+
+  /* ---- the dark reader: graphite glazed with the same section colours ---- */
+  :root[data-theme="dark"] body:not(.kids) #vpanel { --sect: #9ccf66; }
+  :root[data-theme="dark"] body:not(.kids) #gpanel { --sect: #cbd465; }
+  :root[data-theme="dark"] body:not(.kids) #lpanel { --sect: #eec25c; }
+  :root[data-theme="dark"] body:not(.kids) #fpanel { --sect: #f2a06a; }
+  :root[data-theme="dark"] body:not(.kids) #npanel { --sect: #cdc268; }
+  :root[data-theme="dark"] body:not(.kids) #dpanel { --sect: #f4c766; }
+  :root[data-theme="dark"] body:not(.kids) #rpanel { --sect: #e8b35c; }
+  :root[data-theme="dark"] body:not(.kids) #stpanel { --sect: #f2a877; }
+  :root[data-theme="dark"] body:not(.kids) #bpanel { --sect: #dfae5f; }
+  :root[data-theme="dark"] body:not(.kids) #rdpanel { --sect: #8ecb6b; }
+  :root[data-theme="dark"] body:not(.kids) #phpanel { --sect: #e6bd68; }
+  :root[data-theme="dark"] body:not(.kids) #pathpanel { --sect: #86c76c; }
+  :root[data-theme="dark"] body:not(.kids) #lvlpanel { --sect: #d9b45e; }
+  :root[data-theme="dark"] body:not(.kids) #acpanel { --sect: #f2c973; }
+  :root[data-theme="dark"] body:not(.kids) #wqpanel { --sect: #cbc264; }
+  :root[data-theme="dark"] body:not(.kids) #prpanel { --sect: #a5cd75; }
+
+  :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
+    background-image:
+      radial-gradient(135% 66% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 66%),
+      radial-gradient(90% 44% at 0% 0%, color-mix(in srgb, var(--sect) 14%, transparent), transparent 64%),
+      linear-gradient(180deg, color-mix(in srgb, var(--sect) 10%, transparent) 0%, transparent 62%);
+    --surf-1: color-mix(in srgb, var(--sect) 7%, #252a35);
+    --surf-2: color-mix(in srgb, var(--sect) 5%, #20242e);
+    --surf-3: color-mix(in srgb, var(--sect) 4%, #1a1d25);
+    --raise: color-mix(in srgb, var(--sect) 6%, #2b303c);
+    border-bottom: 1px solid color-mix(in srgb, var(--sect) 22%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07),
+                inset 0 -1px 0 rgba(0, 0, 0, .45);
+  }
+  :root[data-theme="dark"] body:not(.kids) :is(
+    #vpanel .vlcol, #vpanel .vlcard,
+    #gpanel .gcard, #gpanel .gdash,
+    #lpanel .lr,
+    #fpanel .jn-card, #fpanel .jn-hero,
+    #npanel .ncard,
+    #rpanel .rcard,
+    #pathpanel .pcard,
+    #acpanel .ac-block, #acpanel .ac-hero, #acpanel .ac-fact,
+    #prpanel .prcard) {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 48%),
+      linear-gradient(158deg, color-mix(in srgb, var(--sect) 17%, transparent) 0%,
+        color-mix(in srgb, var(--sect) 6%, transparent) 100%);
+    border-color: color-mix(in srgb, var(--sect) 24%, var(--line2));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07),
+                0 10px 26px -20px rgba(0, 0, 0, .8);
+  }
+
+  /* the bar and the frame take the same cool-to-warm glaze, faintly, so the
+     dark theme is lit rather than merely dim */
+  :root[data-theme="dark"] body:not(.kids) header {
+    background-image: linear-gradient(110deg,
+      rgba(122, 162, 226, .13) 0%, rgba(226, 200, 132, .09) 52%, rgba(226, 146, 74, .13) 100%);
+    border-bottom: 1px solid rgba(226, 200, 132, .18);
+  }
+  /* Home is the one page that is not one section: it gets all three stops at
+     once, faintly, so the dashboard still looks like the whole reader */
+  :root[data-theme="dark"] body:not(.kids) #hpanel,
+  :root[data-theme="dark"] body:not(.kids) #hpanel.open {
+    background-image:
+      radial-gradient(90% 60% at 4% 0%, rgba(142, 196, 122, .13), transparent 60%),
+      radial-gradient(80% 50% at 100% 0%, rgba(238, 208, 128, .11), transparent 62%),
+      radial-gradient(90% 50% at 86% 100%, rgba(234, 154, 92, .10), transparent 64%);
+  }
+  :root[data-theme="dark"] body:not(.kids) .app {
+    background-image: linear-gradient(168deg,
+      rgba(122, 162, 226, .07) 0%, rgba(122, 162, 226, 0) 38%, rgba(226, 146, 74, .08) 100%);
+  }
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+1) {
+    background-image: linear-gradient(150deg, rgba(130, 190, 120, .16), rgba(90, 130, 80, .06));
+  }
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n+2) {
+    background-image: linear-gradient(150deg, rgba(226, 198, 110, .16), rgba(160, 140, 70, .06));
+  }
+  :root[data-theme="dark"] body:not(.kids) .tools .hbtn:nth-of-type(3n) {
+    background-image: linear-gradient(150deg, rgba(232, 150, 90, .16), rgba(150, 96, 50, .06));
   }
 
 </style>
