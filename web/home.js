@@ -8,6 +8,11 @@ const Home = (() => {
   const GOAL_KEY = 'fluentify.home.goal.v1';
   const LEVEL_KEY = 'fluentify.level.v2.result';
   const HISTORY_KEY = 'fluentify.level.v2.history';
+  /* One flag per session, not per visit: the plan asks to be looked at once,
+     and after that it waits behind the Home control like every other section.
+     It lives in sessionStorage so a relaunch shows it again, and it is never
+     written into the plan itself - closing the card must not lose the plan. */
+  const SEEN_KEY = 'fluentify.studyplan.seen';
   const ACCOUNT_KEY = 'fluentify.auth.account';
   const BANDS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const RANK = Object.fromEntries(BANDS.map((b, i) => [b, i]));
@@ -17,6 +22,10 @@ const Home = (() => {
   let busy = null;
   let editingGoal = false;
   let lastData = null;
+  /* The fingerprint of the plan this session has already put on screen. A
+     retake that changes the plan is worth opening again; a repaint of the same
+     one is not. */
+  let shownPlan = null;
   const handlers = new WeakSet();
 
   const esc = (s) => String(s == null ? '' : s)
@@ -407,7 +416,9 @@ const Home = (() => {
       '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
       '<p class="hsub">' + esc(sub) + '</p>' +
-      '<p class="hsub hfa">' + esc(subFa) + '</p></div>' +
+      '<p class="hsub hfa">' + esc(subFa) + '</p>' +
+      '<div class="hactions"><button type="button" class="hbtn ghost" data-home="plan">' +
+      (lv.result ? 'Study plan' : 'Find your plan') + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
@@ -703,6 +714,199 @@ const Home = (() => {
       '</div></section>';
   }
 
+  /* ---- the study plan: a glass card over the dashboard ------------------
+     The plan is built from the result the level check already saved, so it can
+     say why a section is first without asking anyone. The card shows section
+     names and nothing else: a list of titles is something a learner can read
+     at a glance and a paragraph is not.
+
+     It is an overlay, not a page - the dashboard stays behind it, and closing
+     it writes nothing: the plan is a record, and dismissing a card is not a
+     reason to throw the record away. */
+  function planHost() {
+    let host = document.getElementById('hplan');
+    if (host) return host;
+    host = document.createElement('div');
+    host.id = 'hplan';
+    host.className = 'hplan';
+    host.hidden = true;
+    host.setAttribute('role', 'dialog');
+    host.setAttribute('aria-modal', 'true');
+    host.setAttribute('aria-labelledby', 'hplan-title');
+    host.setAttribute('aria-describedby', 'hplan-level');
+    host.innerHTML =
+      '<div class="hplan-glass" aria-hidden="true"></div>' +
+      '<div class="hplan-card">' +
+      '<button type="button" class="hplan-x" data-plan="close" ' +
+      'aria-label="Close the study plan" title="Close — بستن">' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"/></svg>' +
+      '</button>' +
+      '<div class="hplan-head">' +
+      '<p class="hplan-kick"><i aria-hidden="true"></i> from your level check</p>' +
+      '<h2 id="hplan-title">Personalized Study Plan</h2>' +
+      '<p class="hplan-lv" id="hplan-level"></p>' +
+      '</div>' +
+      '<ol class="hplan-list" id="hplan-list"></ol>' +
+      '<div class="hplan-foot">' +
+      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start Learning</button>' +
+      '</div></div>';
+    document.body.appendChild(host);
+    host.addEventListener('click', onPlanClick);
+    /* A modal card owns the keyboard while it is up: Tab cycles the close
+       button, the sections and the action instead of walking out behind the
+       glass into the dashboard. */
+    host.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = [...host.querySelectorAll('button:not([disabled])')]
+        .filter((b) => b.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    return host;
+  }
+
+  /* The account id is the plan's owner. A device that has never signed in
+     still has an account record - the plan belongs to that, not to a name
+     someone may retype. */
+  function accountId() {
+    const a = read(ACCOUNT_KEY, null) || {};
+    return String(a.id || a.user || a.email || '');
+  }
+
+  const CHEV = '<svg class="hplan-chev" viewBox="0 0 16 16" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8"/></svg>';
+
+  function paintPlan(plan) {
+    const host = planHost();
+    if (!host) return;
+    host._plan = plan;
+    const list = host.querySelector('#hplan-list');
+    const lv = host.querySelector('#hplan-level');
+    const go = host.querySelector('#hplan-go');
+    host.dataset.state = plan ? 'ready' : 'none';
+
+    if (!plan) {
+      /* No result, no plan. The honest card is one line and the door to the
+         check that would produce one. */
+      lv.innerHTML = '<b>No level yet</b><span>the plan begins with the level check</span>';
+      list.innerHTML = '<li class="hplan-empty">Your plan is built from what the level check measures, '
+        + 'so it starts there.</li>';
+      go.textContent = 'Take the level check';
+      return;
+    }
+
+    const when = plan.at ? shortDate(plan.at) : '';
+    lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
+      (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    list.innerHTML = plan.sections.map((s, i) =>
+      '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
+      esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t">' + esc(s.title) +
+      '</span>' + CHEV + '</button></li>').join('');
+    go.textContent = 'Start Learning';
+  }
+
+  function markSeen() {
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ }
+  }
+  function clearSeen() {
+    try { sessionStorage.removeItem(SEEN_KEY); } catch (e) { /* private mode */ }
+  }
+  function seenThisSession() {
+    try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return true; }
+  }
+
+  function showPlan(data) {
+    if (typeof StudyPlan === 'undefined') return;
+    if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+    const s = data || lastData;
+    const level = (s && s.level) ? s.level : levelState();
+    const plan = level.result ? StudyPlan.ensure(level.result, accountId()) : null;
+    const host = planHost();
+    if (!host) return;
+    paintPlan(plan);
+    shownPlan = plan ? plan.fingerprint : null;
+    if (!host.hidden) return;
+    host.hidden = false;
+    try { document.body.classList.add('hplan-open'); } catch (e) { /* no body yet */ }
+    /* The class lands in the next frame, so the card animates from its closed
+       transform instead of being painted already open. */
+    requestAnimationFrame(() => host.classList.add('on'));
+    const go = host.querySelector('#hplan-go');
+    if (go) { try { go.focus({preventScroll: true}); } catch (e) { go.focus(); } }
+  }
+
+  function hidePlan() {
+    const host = document.getElementById('hplan');
+    if (!host || host.hidden || host.classList.contains('closing')) return;
+    host.classList.remove('on');
+    host.classList.add('closing');
+    document.body.classList.remove('hplan-open');
+    setTimeout(() => {
+      host.hidden = true;
+      host.classList.remove('closing');
+    }, 220);
+  }
+
+  function onPlanClick(ev) {
+    const el = ev.target.closest('[data-plan]');
+    const host = document.getElementById('hplan');
+    if (!host) return;
+    if (!el) {
+      /* The scrim is the card's backdrop, not a control: a stray click on it
+         must not close a plan the learner may be reading. */
+      return;
+    }
+    const what = el.dataset.plan;
+    if (what === 'close') {
+      markSeen();
+      hidePlan();
+      const tile = document.getElementById('hometoggle');
+      if (tile) tile.focus();
+      return;
+    }
+    if (what === 'open') {
+      const panel = el.dataset.panel;
+      if (!panel) return;
+      markSeen();
+      hidePlan();
+      openSection(panel);
+      return;
+    }
+    if (what === 'go') {
+      markSeen();
+      if (host.dataset.state === 'none') {
+        hidePlan();
+        openSection('lvlpanel');
+        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
+        return;
+      }
+      const plan = host._plan;
+      const first = plan && plan.sections && plan.sections[0];
+      hidePlan();
+      if (first) openSection(first.id);
+    }
+  }
+
+  /* The plan asks to be looked at once per session, and only when Home is the
+     page on screen: a card that opened over Chat would be a pop-up, not a
+     dashboard. */
+  function maybePlan(s) {
+    if (seenThisSession()) return;
+    if (typeof Panels !== 'undefined' && Panels.isOpen() !== 'hpanel') return;
+    showPlan(s);
+  }
+
   /* ---- load + paint ----------------------------------------------------- */
   async function collect() {
     const daily = (typeof Daily !== 'undefined' && Daily.snapshot)
@@ -790,6 +994,16 @@ const Home = (() => {
       bind(box);
       lastRender = Date.now();
       busy = null;
+      /* The plan follows the result, whether or not the card is on screen: a
+         retake is a new plan before anyone asks to see it, so Home never shows
+         a card built from a result the learner has already replaced. */
+      if (level.result && typeof StudyPlan !== 'undefined') {
+        const fresh = StudyPlan.ensure(level.result, accountId());
+        if (fresh && fresh.fingerprint !== shownPlan && shownPlan !== null) {
+          clearSeen();
+        }
+      }
+      maybePlan(data);
       return data;
     })();
     try { return await busy; }
@@ -849,6 +1063,13 @@ const Home = (() => {
       if (what === 'continue') {
         if (typeof Path !== 'undefined' && Path.resume) Path.resume();
         else Panels.set('pathpanel', true);
+        return;
+      }
+      if (what === 'plan') {
+        /* Opened by hand, so it is not "asking" any more: the session flag is
+           written here too, or closing Home and coming back would re-open it. */
+        markSeen();
+        showPlan(lastData);
         return;
       }
       if (what === 'rec') {
@@ -935,7 +1156,9 @@ const Home = (() => {
     const box = body();
     if (!box) return;
     if (typeof Panels !== 'undefined') {
-      Panels.onClose('hpanel', paintChatTile);
+      /* One close, two jobs: the Chat tile has to come back, and a plan card
+         must not outlive the page it belongs to. The plan itself is kept. */
+      Panels.onClose('hpanel', () => { paintChatTile(); markSeen(); hidePlan(); });
     }
     const app = document.querySelector('.app');
     if (app && window.MutationObserver) {

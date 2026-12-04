@@ -1080,6 +1080,186 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .chathead .chnew { padding: 0 8px; font-size: 9.5px; }
 }
 
+/* ==========================================================================
+   THE STUDY PLAN CARD — glass over the dashboard
+   The plan is the first thing Home says after a level check, so it arrives as
+   a card the learner can see the dashboard through: a scrim, one sheet of
+   frosted glass, and the section names in the order they should be opened.
+   Nothing here replaces the page - the columns behind it stay where they were,
+   which is what makes the card read as advice rather than as a new page.
+   ========================================================================== */
+body.kids .hplan { display: none !important; }
+/* The page behind the card stops scrolling while the card is up. The panel is
+   the scroller, not the window, so this is the rule that holds it still. */
+body.hplan-open #hpanel { overflow: hidden; }
+
+.hplan {
+  position: fixed; inset: 0; z-index: 9990;
+  display: grid; place-items: center;
+  padding: clamp(12px, 2.2vw, 28px);
+}
+.hplan[hidden] { display: none; }
+.hplan-glass {
+  position: absolute; inset: 0; pointer-events: none;
+  background: color-mix(in srgb, var(--mask) 42%, transparent);
+  -webkit-backdrop-filter: blur(5px) saturate(1.04);
+  backdrop-filter: blur(5px) saturate(1.04);
+  opacity: 0; transition: opacity .3s var(--motion-ease);
+}
+.hplan.on .hplan-glass { opacity: 1; }
+.hplan.closing .hplan-glass { opacity: 0; transition-duration: .18s; }
+
+/* Half the page, not the whole page. The sheet is sized in viewport units with
+   a floor and a ceiling, so it covers about half of what is on screen at 1280,
+   at 1440 and at 1920 instead of being one fixed number of pixels. */
+.hplan-card {
+  position: relative; display: flex; flex-direction: column; gap: 12px;
+  width: clamp(600px, 62vw, 1000px);
+  height: clamp(500px, 78vh, 840px);
+  padding: clamp(18px, 2.1vw, 30px);
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--gold2) 30%, var(--line2));
+  background:
+    radial-gradient(120% 92% at 8% 0%,
+      color-mix(in srgb, var(--gold) 30%, transparent), transparent 60%),
+    radial-gradient(92% 84% at 100% 100%,
+      color-mix(in srgb, var(--band-b1) 22%, transparent), transparent 66%),
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--surf-1) 92%, transparent),
+      color-mix(in srgb, var(--surf-2) 86%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow:
+    0 44px 96px -44px color-mix(in srgb, var(--mask) 62%, transparent),
+    inset 0 1px 0 var(--glint);
+  opacity: 0; transform: translateY(20px) scale(.962);
+  transition: opacity .3s var(--motion-ease), transform .36s var(--motion-ease);
+  outline: none;
+}
+.hplan.on .hplan-card { opacity: 1; transform: none; }
+.hplan.closing .hplan-card {
+  opacity: 0; transform: translateY(10px) scale(.985);
+  transition-duration: .2s;
+}
+
+.hplan-x {
+  position: absolute; inset-block-start: 14px; inset-inline-end: 14px;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--line2) 80%, transparent);
+  background: color-mix(in srgb, var(--surf-1) 70%, transparent);
+  color: var(--ink-2);
+  transition: background .16s, color .16s, transform .16s var(--motion-ease);
+}
+.hplan-x svg { width: 13px; height: 13px; }
+.hplan-x:hover { color: var(--ink-1); background: color-mix(in srgb, var(--surf-2) 88%, transparent); }
+.hplan-x:active { transform: scale(.94); }
+.hplan-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.hplan-head { padding-inline-end: 44px; }
+.hplan-kick {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font: 800 10px/1 var(--font-display); letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold-ink);
+}
+.hplan-kick i { width: 18px; height: 2px; border-radius: 2px; background: var(--gold2); }
+.hplan-head h2 {
+  margin: 0; color: var(--ink-1);
+  font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.14; letter-spacing: -.4px;
+}
+.hplan-lv {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 9px 0 0;
+}
+/* The level is a tinted chip, not a filled badge: the band colours are legible
+   on both themes and --on-fill is not - a dark-on-light chip would sit at about
+   1.8:1 in the dark theme, which is a label no one can read. */
+.hplan-lv b {
+  font: 800 12px/1 var(--font-display); letter-spacing: .06em;
+  color: var(--band-b1);
+  background: color-mix(in srgb, var(--band-b1) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--band-b1) 34%, transparent);
+  padding: 5px 10px; border-radius: 8px;
+}
+.hplan-lv span { font-size: 11.5px; color: var(--ink-3); }
+
+.hplan-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 9px;
+  margin: 2px 0 0; padding: 2px; list-style: none;
+}
+.hplan-item {
+  /* The rows share the height of the card rather than stacking at the top of
+     it: a short plan and a long one both fill the glass instead of leaving a
+     hole above the button. */
+  flex: 1 1 auto; min-height: 54px; max-height: 92px;
+  width: 100%; display: grid; align-items: center; gap: 12px;
+  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  padding: 14px 16px; border-radius: 14px; cursor: pointer; text-align: start;
+  color: var(--ink-1); font: inherit;
+  border: 1px solid color-mix(in srgb, var(--line2) 62%, transparent);
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--surf-1) 78%, transparent),
+    color-mix(in srgb, var(--surf-2) 64%, transparent));
+  transition: transform .16s var(--motion-ease), border-color .16s, background .16s;
+}
+.hplan-item:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--gold2) 46%, var(--line2));
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--gold) 16%, color-mix(in srgb, var(--surf-1) 82%, transparent)),
+    color-mix(in srgb, var(--surf-2) 70%, transparent));
+}
+.hplan-item:active { transform: scale(.995); }
+.hplan-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hplan-n {
+  font: 800 10.5px/1 var(--font-display); letter-spacing: .12em;
+  color: var(--gold-ink);
+}
+.hplan-t {
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  letter-spacing: -.1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hplan-chev { width: 13px; height: 13px; color: var(--ink-4); }
+.hplan-empty {
+  margin: 0; padding: 16px 2px; color: var(--ink-3);
+  font-size: 13px; line-height: 1.65;
+}
+.hplan-foot { display: flex; justify-content: flex-end; padding-top: 2px; }
+.hplan-foot .hbtn { min-width: 178px; min-height: 46px; font-size: 14px; border-radius: 13px; }
+
+/* Tablet: the card is most of the width, because 56vw of a portrait screen is
+   narrower than a comfortable measure. */
+@media (max-width: 900px) {
+  .hplan { padding: 14px; }
+  .hplan-card {
+    width: min(94vw, 620px);
+    height: auto; max-height: min(84vh, 720px);
+    border-radius: 22px;
+  }
+  .hplan-list { max-height: 46vh; }
+  .hplan-foot .hbtn { width: 100%; min-width: 0; }
+}
+/* Phone: full width inside the gutter and as tall as the list needs, with the
+   list itself scrolling so a long plan never clips its own button. */
+@media (max-width: 560px) {
+  .hplan { padding: 10px; align-items: center; }
+  .hplan-card {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    padding: 16px 15px 14px; gap: 10px; border-radius: 19px;
+  }
+  .hplan-head { padding-inline-end: 36px; }
+  .hplan-head h2 { font-size: 21px; }
+  .hplan-list { max-height: 46vh; }
+  .hplan-item { padding: 12px 13px; grid-template-columns: 26px minmax(0, 1fr) 14px; }
+  .hplan-t { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hplan-card, .hplan-glass { transition: none; }
+  .hplan.on .hplan-card { transform: none; }
+}
+
   
   /* ---- the boot screen ----
      Shown on every cold start, before anything else paints. It is in the
@@ -46147,6 +46327,185 @@ const Grammar = (() => {
 })();
 
 /* ==========================================================================
+   THE PERSONALIZED STUDY PLAN
+   The plan a learner is shown on Home, built from the level check they already
+   took. It is not a curriculum and not a guess: every section offered is one
+   that exists in the app and has measured evidence behind it.
+
+   `server/intelligence/study_plan.py` is the same algorithm, written for the
+   server and covered by tests; `tests/test_study_plan.py` runs both over the
+   same profiles and fails if they disagree, because the plan must not depend
+   on which copy of the app answered.
+
+   The plan is one localStorage record, like the level result and the path, so
+   it survives a relaunch, syncs with the account through the existing outbox,
+   and works in the offline APK where no server exists at all.
+   ========================================================================== */
+const StudyPlan = (() => {
+  'use strict';
+  const KEY = 'fluentify.studyplan.v1';
+  const BANDS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const RANK = Object.fromEntries(BANDS.map((b, i) => [b, i]));
+
+  /* The adult sections by the panel id the page already routes on. `tier` is
+     how much English the section assumes: 0 is core practice, 1 adds connected
+     text or production, 2 is for a learner who can already read at length. */
+  const SECTIONS = [
+    {id: 'gpanel', title: 'Grammar', skills: ['grammar'], tier: 0},
+    {id: 'vpanel', title: 'Vocabulary', skills: ['vocabulary'], tier: 0},
+    {id: 'rdpanel', title: 'Reading strategies', skills: ['reading'], tier: 0},
+    {id: 'lpanel', title: 'Listening', skills: ['listening'], tier: 0},
+    {id: 'dpanel', title: "Today's English", skills: ['vocabulary', 'listening'], tier: 0},
+    {id: 'stpanel', title: 'Mini stories', skills: ['reading'], tier: 1},
+    {id: 'fpanel', title: 'Sentences', skills: ['grammar', 'writing'], tier: 1},
+    {id: 'phpanel', title: 'Sounds', skills: ['listening'], tier: 1},
+    {id: 'bpanel', title: 'Books', skills: ['reading', 'vocabulary'], tier: 2},
+    {id: 'pathpanel', title: 'Learning path', skills: [], tier: 0},
+  ];
+  const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+  const PATH_ID = 'pathpanel';
+
+  /* Three sections at Pre-A1 and A1: enough to make a week, few enough to
+     finish. The ceiling rises with the level because a B2 reader can hold more
+     open at once - not because six is a number anyone chose for them. */
+  const planSize = (rank) => (rank <= 1 ? 3 : rank === 2 ? 4 : rank <= 4 ? 5 : 6);
+  /* Books open at B2; connected text and production open at A2. */
+  const tierCeiling = (rank) => (rank <= 1 ? 0 : rank >= 4 ? 2 : 1);
+
+  const normalizeBand = (band) => {
+    if (band == null) return null;
+    const text = String(band).trim().toUpperCase().replace(/[-_]/g, '');
+    if (text === 'PRE' || text === 'PREA1') return 'PRE';
+    return RANK[text] === undefined ? null : text;
+  };
+
+  /* How far behind this skill is, in a sortable number. Two bands behind the
+     overall level is a bigger hole than a low share at that level, so the band
+     carries the weight and the share breaks the tie. A skill at or above the
+     overall band has no deficit: a learner is not behind in something they do
+     as well as everything else. */
+  function deficit(row, levelRank) {
+    if (!row || typeof row !== 'object') return null;
+    const band = normalizeBand(row.band);
+    if (band === null) return null;
+    const gap = Math.max(0, levelRank - RANK[band]);
+    const share = typeof row.share === 'number' ? row.share : null;
+    const short = share !== null && share < 100 ? 100 - share : 0;
+    return gap * 2 + short / 50;
+  }
+
+  function scoreSections(result) {
+    const level = normalizeBand(result && result.overall);
+    if (level === null) return [];
+    const levelRank = RANK[level];
+    const ceiling = tierCeiling(levelRank);
+    const skills = (result && result.skills) || {};
+    const measured = {};
+    Object.keys(skills).forEach((name) => {
+      const value = deficit(skills[name], levelRank);
+      if (value !== null) measured[name] = value;
+    });
+    const out = [];
+    SECTIONS.forEach((section, order) => {
+      if (section.id === PATH_ID || section.tier > ceiling) return;
+      const behind = section.skills.filter((s) => s in measured).map((s) => measured[s]);
+      if (!behind.length) return;
+      out.push({section, score: Math.max.apply(null, behind), order});
+    });
+    out.sort((a, b) => (b.score - a.score) || (a.order - b.order));
+    return out;
+  }
+
+  /* The ordered sections, or null when there is no level to order them by. */
+  function assemble(result) {
+    const level = normalizeBand(result && result.overall);
+    if (level === null) return null;
+    const size = planSize(RANK[level]);
+    const chosen = scoreSections(result)
+      .slice(0, Math.max(0, size - 1))
+      .map((row) => row.section);
+    /* The course is the spine of every plan: it already sits at the learner's
+       CEFR level, so it closes the list for everybody. */
+    chosen.push(BY_ID[PATH_ID]);
+    return {
+      v: 1,
+      level,
+      at: String((result && result.at) || ''),
+      sections: chosen.map((s) => ({id: s.id, title: s.title})),
+    };
+  }
+
+  function fingerprint(result) {
+    const plan = assemble(result);
+    if (!plan) return '';
+    return [plan.level].concat(plan.sections.map((s) => s.id)).join('|');
+  }
+
+  function build(result) {
+    const plan = assemble(result);
+    if (!plan) return null;
+    plan.fingerprint = fingerprint(result);
+    return plan;
+  }
+
+  /* ---- storage ---------------------------------------------------------- */
+  const read = () => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  };
+  const write = (value) => {
+    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (e) { /* private mode */ }
+  };
+
+  /* A saved plan checked against the registry: a section this build does not
+     have is dropped rather than rendered, so an old plan cannot open a panel
+     that no longer exists - and a plan with no section left is not a plan. */
+  function coerce(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const level = normalizeBand(raw.level);
+    const seen = {};
+    const sections = [];
+    (Array.isArray(raw.sections) ? raw.sections : []).forEach((item) => {
+      const known = item && BY_ID[item.id];
+      if (!known || seen[known.id]) return;
+      seen[known.id] = true;
+      sections.push({id: known.id, title: known.title});
+    });
+    if (level === null || !sections.length) return null;
+    return {
+      v: 1, level, at: String(raw.at || ''), created: String(raw.created || ''),
+      user: String(raw.user || ''), sections, fingerprint: String(raw.fingerprint || ''),
+    };
+  }
+
+  /* The plan to show, and whether it had to be written. An untouched result
+     keeps its saved plan and its creation date, so the date on the card means
+     what it says; a new level, or the same level with different holes,
+     replaces it. */
+  function ensure(result, user) {
+    const fresh = build(result);
+    if (!fresh) return null;
+    fresh.user = String(user || '');
+    const saved = coerce(read());
+    if (saved && saved.user === fresh.user && saved.fingerprint === fresh.fingerprint) {
+      return saved;
+    }
+    fresh.created = new Date().toISOString();
+    write(fresh);
+    return fresh;
+  }
+
+  return {KEY, SECTIONS, build, fingerprint, ensure, current: () => coerce(read()),
+          save: (plan) => write(plan), clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};
+})();
+
+/* The Node side of the parity test loads this file with require(); the page
+   gets the same object as a global. */
+if (typeof module !== 'undefined' && module.exports) module.exports = StudyPlan;
+
+/* ==========================================================================
    HOME — the adult dashboard, and Chat as its own view
    Every figure is read from a store the learner already writes: the daily
    set, the level check, path.json progress, story marks, pronunciation
@@ -46156,6 +46515,11 @@ const Home = (() => {
   const GOAL_KEY = 'fluentify.home.goal.v1';
   const LEVEL_KEY = 'fluentify.level.v2.result';
   const HISTORY_KEY = 'fluentify.level.v2.history';
+  /* One flag per session, not per visit: the plan asks to be looked at once,
+     and after that it waits behind the Home control like every other section.
+     It lives in sessionStorage so a relaunch shows it again, and it is never
+     written into the plan itself - closing the card must not lose the plan. */
+  const SEEN_KEY = 'fluentify.studyplan.seen';
   const ACCOUNT_KEY = 'fluentify.auth.account';
   const BANDS = ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const RANK = Object.fromEntries(BANDS.map((b, i) => [b, i]));
@@ -46165,6 +46529,10 @@ const Home = (() => {
   let busy = null;
   let editingGoal = false;
   let lastData = null;
+  /* The fingerprint of the plan this session has already put on screen. A
+     retake that changes the plan is worth opening again; a repaint of the same
+     one is not. */
+  let shownPlan = null;
   const handlers = new WeakSet();
 
   const esc = (s) => String(s == null ? '' : s)
@@ -46555,7 +46923,9 @@ const Home = (() => {
       '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
       '<p class="hsub">' + esc(sub) + '</p>' +
-      '<p class="hsub hfa">' + esc(subFa) + '</p></div>' +
+      '<p class="hsub hfa">' + esc(subFa) + '</p>' +
+      '<div class="hactions"><button type="button" class="hbtn ghost" data-home="plan">' +
+      (lv.result ? 'Study plan' : 'Find your plan') + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
@@ -46851,6 +47221,199 @@ const Home = (() => {
       '</div></section>';
   }
 
+  /* ---- the study plan: a glass card over the dashboard ------------------
+     The plan is built from the result the level check already saved, so it can
+     say why a section is first without asking anyone. The card shows section
+     names and nothing else: a list of titles is something a learner can read
+     at a glance and a paragraph is not.
+
+     It is an overlay, not a page - the dashboard stays behind it, and closing
+     it writes nothing: the plan is a record, and dismissing a card is not a
+     reason to throw the record away. */
+  function planHost() {
+    let host = document.getElementById('hplan');
+    if (host) return host;
+    host = document.createElement('div');
+    host.id = 'hplan';
+    host.className = 'hplan';
+    host.hidden = true;
+    host.setAttribute('role', 'dialog');
+    host.setAttribute('aria-modal', 'true');
+    host.setAttribute('aria-labelledby', 'hplan-title');
+    host.setAttribute('aria-describedby', 'hplan-level');
+    host.innerHTML =
+      '<div class="hplan-glass" aria-hidden="true"></div>' +
+      '<div class="hplan-card">' +
+      '<button type="button" class="hplan-x" data-plan="close" ' +
+      'aria-label="Close the study plan" title="Close — بستن">' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"/></svg>' +
+      '</button>' +
+      '<div class="hplan-head">' +
+      '<p class="hplan-kick"><i aria-hidden="true"></i> from your level check</p>' +
+      '<h2 id="hplan-title">Personalized Study Plan</h2>' +
+      '<p class="hplan-lv" id="hplan-level"></p>' +
+      '</div>' +
+      '<ol class="hplan-list" id="hplan-list"></ol>' +
+      '<div class="hplan-foot">' +
+      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start Learning</button>' +
+      '</div></div>';
+    document.body.appendChild(host);
+    host.addEventListener('click', onPlanClick);
+    /* A modal card owns the keyboard while it is up: Tab cycles the close
+       button, the sections and the action instead of walking out behind the
+       glass into the dashboard. */
+    host.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = [...host.querySelectorAll('button:not([disabled])')]
+        .filter((b) => b.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    return host;
+  }
+
+  /* The account id is the plan's owner. A device that has never signed in
+     still has an account record - the plan belongs to that, not to a name
+     someone may retype. */
+  function accountId() {
+    const a = read(ACCOUNT_KEY, null) || {};
+    return String(a.id || a.user || a.email || '');
+  }
+
+  const CHEV = '<svg class="hplan-chev" viewBox="0 0 16 16" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8"/></svg>';
+
+  function paintPlan(plan) {
+    const host = planHost();
+    if (!host) return;
+    host._plan = plan;
+    const list = host.querySelector('#hplan-list');
+    const lv = host.querySelector('#hplan-level');
+    const go = host.querySelector('#hplan-go');
+    host.dataset.state = plan ? 'ready' : 'none';
+
+    if (!plan) {
+      /* No result, no plan. The honest card is one line and the door to the
+         check that would produce one. */
+      lv.innerHTML = '<b>No level yet</b><span>the plan begins with the level check</span>';
+      list.innerHTML = '<li class="hplan-empty">Your plan is built from what the level check measures, '
+        + 'so it starts there.</li>';
+      go.textContent = 'Take the level check';
+      return;
+    }
+
+    const when = plan.at ? shortDate(plan.at) : '';
+    lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
+      (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    list.innerHTML = plan.sections.map((s, i) =>
+      '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
+      esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t">' + esc(s.title) +
+      '</span>' + CHEV + '</button></li>').join('');
+    go.textContent = 'Start Learning';
+  }
+
+  function markSeen() {
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ }
+  }
+  function clearSeen() {
+    try { sessionStorage.removeItem(SEEN_KEY); } catch (e) { /* private mode */ }
+  }
+  function seenThisSession() {
+    try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return true; }
+  }
+
+  function showPlan(data) {
+    if (typeof StudyPlan === 'undefined') return;
+    if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+    const s = data || lastData;
+    const level = (s && s.level) ? s.level : levelState();
+    const plan = level.result ? StudyPlan.ensure(level.result, accountId()) : null;
+    const host = planHost();
+    if (!host) return;
+    paintPlan(plan);
+    shownPlan = plan ? plan.fingerprint : null;
+    if (!host.hidden) return;
+    host.hidden = false;
+    try { document.body.classList.add('hplan-open'); } catch (e) { /* no body yet */ }
+    /* The class lands in the next frame, so the card animates from its closed
+       transform instead of being painted already open. */
+    requestAnimationFrame(() => host.classList.add('on'));
+    const go = host.querySelector('#hplan-go');
+    if (go) { try { go.focus({preventScroll: true}); } catch (e) { go.focus(); } }
+  }
+
+  function hidePlan() {
+    const host = document.getElementById('hplan');
+    if (!host || host.hidden || host.classList.contains('closing')) return;
+    host.classList.remove('on');
+    host.classList.add('closing');
+    document.body.classList.remove('hplan-open');
+    setTimeout(() => {
+      host.hidden = true;
+      host.classList.remove('closing');
+    }, 220);
+  }
+
+  function onPlanClick(ev) {
+    const el = ev.target.closest('[data-plan]');
+    const host = document.getElementById('hplan');
+    if (!host) return;
+    if (!el) {
+      /* The scrim is the card's backdrop, not a control: a stray click on it
+         must not close a plan the learner may be reading. */
+      return;
+    }
+    const what = el.dataset.plan;
+    if (what === 'close') {
+      markSeen();
+      hidePlan();
+      const tile = document.getElementById('hometoggle');
+      if (tile) tile.focus();
+      return;
+    }
+    if (what === 'open') {
+      const panel = el.dataset.panel;
+      if (!panel) return;
+      markSeen();
+      hidePlan();
+      openSection(panel);
+      return;
+    }
+    if (what === 'go') {
+      markSeen();
+      if (host.dataset.state === 'none') {
+        hidePlan();
+        openSection('lvlpanel');
+        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
+        return;
+      }
+      const plan = host._plan;
+      const first = plan && plan.sections && plan.sections[0];
+      hidePlan();
+      if (first) openSection(first.id);
+    }
+  }
+
+  /* The plan asks to be looked at once per session, and only when Home is the
+     page on screen: a card that opened over Chat would be a pop-up, not a
+     dashboard. */
+  function maybePlan(s) {
+    if (seenThisSession()) return;
+    if (typeof Panels !== 'undefined' && Panels.isOpen() !== 'hpanel') return;
+    showPlan(s);
+  }
+
   /* ---- load + paint ----------------------------------------------------- */
   async function collect() {
     const daily = (typeof Daily !== 'undefined' && Daily.snapshot)
@@ -46938,6 +47501,16 @@ const Home = (() => {
       bind(box);
       lastRender = Date.now();
       busy = null;
+      /* The plan follows the result, whether or not the card is on screen: a
+         retake is a new plan before anyone asks to see it, so Home never shows
+         a card built from a result the learner has already replaced. */
+      if (level.result && typeof StudyPlan !== 'undefined') {
+        const fresh = StudyPlan.ensure(level.result, accountId());
+        if (fresh && fresh.fingerprint !== shownPlan && shownPlan !== null) {
+          clearSeen();
+        }
+      }
+      maybePlan(data);
       return data;
     })();
     try { return await busy; }
@@ -46997,6 +47570,13 @@ const Home = (() => {
       if (what === 'continue') {
         if (typeof Path !== 'undefined' && Path.resume) Path.resume();
         else Panels.set('pathpanel', true);
+        return;
+      }
+      if (what === 'plan') {
+        /* Opened by hand, so it is not "asking" any more: the session flag is
+           written here too, or closing Home and coming back would re-open it. */
+        markSeen();
+        showPlan(lastData);
         return;
       }
       if (what === 'rec') {
@@ -47083,7 +47663,9 @@ const Home = (() => {
     const box = body();
     if (!box) return;
     if (typeof Panels !== 'undefined') {
-      Panels.onClose('hpanel', paintChatTile);
+      /* One close, two jobs: the Chat tile has to come back, and a plan card
+         must not outlive the page it belongs to. The plan itself is kept. */
+      Panels.onClose('hpanel', () => { paintChatTile(); markSeen(); hidePlan(); });
     }
     const app = document.querySelector('.app');
     if (app && window.MutationObserver) {

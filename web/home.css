@@ -443,3 +443,183 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .chathead .chtxt span { max-width: 46vw; }
   .chathead .chnew { padding: 0 8px; font-size: 9.5px; }
 }
+
+/* ==========================================================================
+   THE STUDY PLAN CARD — glass over the dashboard
+   The plan is the first thing Home says after a level check, so it arrives as
+   a card the learner can see the dashboard through: a scrim, one sheet of
+   frosted glass, and the section names in the order they should be opened.
+   Nothing here replaces the page - the columns behind it stay where they were,
+   which is what makes the card read as advice rather than as a new page.
+   ========================================================================== */
+body.kids .hplan { display: none !important; }
+/* The page behind the card stops scrolling while the card is up. The panel is
+   the scroller, not the window, so this is the rule that holds it still. */
+body.hplan-open #hpanel { overflow: hidden; }
+
+.hplan {
+  position: fixed; inset: 0; z-index: 9990;
+  display: grid; place-items: center;
+  padding: clamp(12px, 2.2vw, 28px);
+}
+.hplan[hidden] { display: none; }
+.hplan-glass {
+  position: absolute; inset: 0; pointer-events: none;
+  background: color-mix(in srgb, var(--mask) 42%, transparent);
+  -webkit-backdrop-filter: blur(5px) saturate(1.04);
+  backdrop-filter: blur(5px) saturate(1.04);
+  opacity: 0; transition: opacity .3s var(--motion-ease);
+}
+.hplan.on .hplan-glass { opacity: 1; }
+.hplan.closing .hplan-glass { opacity: 0; transition-duration: .18s; }
+
+/* Half the page, not the whole page. The sheet is sized in viewport units with
+   a floor and a ceiling, so it covers about half of what is on screen at 1280,
+   at 1440 and at 1920 instead of being one fixed number of pixels. */
+.hplan-card {
+  position: relative; display: flex; flex-direction: column; gap: 12px;
+  width: clamp(600px, 62vw, 1000px);
+  height: clamp(500px, 78vh, 840px);
+  padding: clamp(18px, 2.1vw, 30px);
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--gold2) 30%, var(--line2));
+  background:
+    radial-gradient(120% 92% at 8% 0%,
+      color-mix(in srgb, var(--gold) 30%, transparent), transparent 60%),
+    radial-gradient(92% 84% at 100% 100%,
+      color-mix(in srgb, var(--band-b1) 22%, transparent), transparent 66%),
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--surf-1) 92%, transparent),
+      color-mix(in srgb, var(--surf-2) 86%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow:
+    0 44px 96px -44px color-mix(in srgb, var(--mask) 62%, transparent),
+    inset 0 1px 0 var(--glint);
+  opacity: 0; transform: translateY(20px) scale(.962);
+  transition: opacity .3s var(--motion-ease), transform .36s var(--motion-ease);
+  outline: none;
+}
+.hplan.on .hplan-card { opacity: 1; transform: none; }
+.hplan.closing .hplan-card {
+  opacity: 0; transform: translateY(10px) scale(.985);
+  transition-duration: .2s;
+}
+
+.hplan-x {
+  position: absolute; inset-block-start: 14px; inset-inline-end: 14px;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--line2) 80%, transparent);
+  background: color-mix(in srgb, var(--surf-1) 70%, transparent);
+  color: var(--ink-2);
+  transition: background .16s, color .16s, transform .16s var(--motion-ease);
+}
+.hplan-x svg { width: 13px; height: 13px; }
+.hplan-x:hover { color: var(--ink-1); background: color-mix(in srgb, var(--surf-2) 88%, transparent); }
+.hplan-x:active { transform: scale(.94); }
+.hplan-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.hplan-head { padding-inline-end: 44px; }
+.hplan-kick {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font: 800 10px/1 var(--font-display); letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold-ink);
+}
+.hplan-kick i { width: 18px; height: 2px; border-radius: 2px; background: var(--gold2); }
+.hplan-head h2 {
+  margin: 0; color: var(--ink-1);
+  font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.14; letter-spacing: -.4px;
+}
+.hplan-lv {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 9px 0 0;
+}
+/* The level is a tinted chip, not a filled badge: the band colours are legible
+   on both themes and --on-fill is not - a dark-on-light chip would sit at about
+   1.8:1 in the dark theme, which is a label no one can read. */
+.hplan-lv b {
+  font: 800 12px/1 var(--font-display); letter-spacing: .06em;
+  color: var(--band-b1);
+  background: color-mix(in srgb, var(--band-b1) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--band-b1) 34%, transparent);
+  padding: 5px 10px; border-radius: 8px;
+}
+.hplan-lv span { font-size: 11.5px; color: var(--ink-3); }
+
+.hplan-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 9px;
+  margin: 2px 0 0; padding: 2px; list-style: none;
+}
+.hplan-item {
+  /* The rows share the height of the card rather than stacking at the top of
+     it: a short plan and a long one both fill the glass instead of leaving a
+     hole above the button. */
+  flex: 1 1 auto; min-height: 54px; max-height: 92px;
+  width: 100%; display: grid; align-items: center; gap: 12px;
+  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  padding: 14px 16px; border-radius: 14px; cursor: pointer; text-align: start;
+  color: var(--ink-1); font: inherit;
+  border: 1px solid color-mix(in srgb, var(--line2) 62%, transparent);
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--surf-1) 78%, transparent),
+    color-mix(in srgb, var(--surf-2) 64%, transparent));
+  transition: transform .16s var(--motion-ease), border-color .16s, background .16s;
+}
+.hplan-item:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--gold2) 46%, var(--line2));
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--gold) 16%, color-mix(in srgb, var(--surf-1) 82%, transparent)),
+    color-mix(in srgb, var(--surf-2) 70%, transparent));
+}
+.hplan-item:active { transform: scale(.995); }
+.hplan-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hplan-n {
+  font: 800 10.5px/1 var(--font-display); letter-spacing: .12em;
+  color: var(--gold-ink);
+}
+.hplan-t {
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  letter-spacing: -.1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hplan-chev { width: 13px; height: 13px; color: var(--ink-4); }
+.hplan-empty {
+  margin: 0; padding: 16px 2px; color: var(--ink-3);
+  font-size: 13px; line-height: 1.65;
+}
+.hplan-foot { display: flex; justify-content: flex-end; padding-top: 2px; }
+.hplan-foot .hbtn { min-width: 178px; min-height: 46px; font-size: 14px; border-radius: 13px; }
+
+/* Tablet: the card is most of the width, because 56vw of a portrait screen is
+   narrower than a comfortable measure. */
+@media (max-width: 900px) {
+  .hplan { padding: 14px; }
+  .hplan-card {
+    width: min(94vw, 620px);
+    height: auto; max-height: min(84vh, 720px);
+    border-radius: 22px;
+  }
+  .hplan-list { max-height: 46vh; }
+  .hplan-foot .hbtn { width: 100%; min-width: 0; }
+}
+/* Phone: full width inside the gutter and as tall as the list needs, with the
+   list itself scrolling so a long plan never clips its own button. */
+@media (max-width: 560px) {
+  .hplan { padding: 10px; align-items: center; }
+  .hplan-card {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    padding: 16px 15px 14px; gap: 10px; border-radius: 19px;
+  }
+  .hplan-head { padding-inline-end: 36px; }
+  .hplan-head h2 { font-size: 21px; }
+  .hplan-list { max-height: 46vh; }
+  .hplan-item { padding: 12px 13px; grid-template-columns: 26px minmax(0, 1fr) 14px; }
+  .hplan-t { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hplan-card, .hplan-glass { transition: none; }
+  .hplan.on .hplan-card { transform: none; }
+}

@@ -150,6 +150,8 @@ for path, marker, what in (
         # The adult dashboard and the Chat view are their own source files, like
         # the cloud client and the boot screen: the page and the APK inline the
         # exact files that were reviewed, not a copy that can drift.
+        (ROOT / "web" / "study_plan.js", "/*__STUDYPLAN_JS__*/",
+         "the study plan engine"),
         (ROOT / "web" / "home.js", "/*__HOME_JS__*/", "the Home dashboard"),
         (ROOT / "web" / "home.css", "/*__HOME_CSS__*/", "the Home stylesheet"),
         (BOOT_DIR / "boot.js", "/*__BOOT__*/", "the boot module"),

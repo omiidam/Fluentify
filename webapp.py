@@ -138,6 +138,7 @@ def render_page() -> str:
         "/*__CLOUD_CONFIG__*/",
         f"window.CLOUD_CONFIG = {cloud};").replace(
         "/*__CLOUD_JS__*/", cloud_client()).replace(
+        "/*__STUDYPLAN_JS__*/", home_asset("study_plan.js")).replace(
         "/*__HOME_JS__*/", home_asset("home.js")).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
         "/*__HOME_CSS__*/", home_asset("home.css")).replace(
@@ -44569,6 +44570,7 @@ const Grammar = (() => {
           goShelf, dashboard, count, list};
 })();
 
+/*__STUDYPLAN_JS__*/
 /*__HOME_JS__*/
 
 /*__BOOT__*/
