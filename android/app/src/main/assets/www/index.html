@@ -46927,7 +46927,9 @@ const Home = (() => {
     if (!level.result) {
       return {
         skill: 'starting point', title: 'Find your level in five minutes',
-        why: 'Without a level check, any recommendation would be a guess. The check measures grammar, vocabulary, reading and listening, and asks you to rate one piece of writing and one speaking task.',
+        /* No paragraph: the card already says what the check is for, and the
+           next line of it is the button that starts one. */
+        why: '',
         action: {type: 'panel', panel: 'lvlpanel', start: true}, cta: 'Take the level check',
         meta: ['about 5 minutes', 'no preparation'],
       };
@@ -47221,7 +47223,7 @@ const Home = (() => {
     const r = s.rec;
     return '<section class="hcard hrec">' +
       '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) + '</span>' +
-      '<h4>' + esc(r.title) + '</h4><p>' + esc(r.why) + '</p>' +
+      '<h4>' + esc(r.title) + '</h4>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '') +
       '<div class="hmeta">' + (r.meta || []).filter(Boolean).map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' +
       '<button type="button" class="hbtn primary" data-home="rec">' + esc(r.cta) + '</button>' +
       '</section>';
