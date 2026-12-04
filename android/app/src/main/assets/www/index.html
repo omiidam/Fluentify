@@ -43,21 +43,17 @@
 </script>
 <style>
   /* The two faces, vendored next to this file so the offline APK keeps them.
-     Latin uses the rounded display face and the handwritten text face; the
-     Persian copy falls through to the system Arabic face, because neither
-     font has Arabic glyphs and a handwriting face would fight the script. */
+     Latin is set in Inter, the screen face most modern interfaces are set in:
+     an open, even, low-contrast sans that a learner reads for an hour without
+     the page asking for attention - the rounded display face and the
+     handwritten body it replaced were a mood, and a mood stops being read.
+     The Persian copy falls through to Vazirmatn, because Inter has no Arabic
+     glyphs. One variable file covers 400-700, so bold Latin is a real weight
+     rather than a synthesized smear. */
   @font-face {
-    font-family: 'Baloo2';
-    src: url('fonts/baloo2-latin.woff2') format('woff2');
-    font-weight: 400 800; font-style: normal; font-display: swap;
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-      U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
-      U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: 'Kalam';
-    src: url('fonts/kalam-latin.woff2') format('woff2');
-    font-weight: 400; font-style: normal; font-display: swap;
+    font-family: 'Inter';
+    src: url('fonts/inter-latin.woff2') format('woff2');
+    font-weight: 400 700; font-style: normal; font-display: swap;
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
       U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
       U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -68,8 +64,7 @@
      Latin neighbors and reading as calligraphy where the app wanted plain
      text. One variable file covers 100-900, so bold Persian is bold rather
      than a synthesized smear. The unicode-range keeps it to the Arabic script,
-     so Latin stays in Baloo2/Kalam and a mixed line keeps two voices on
-     purpose. */
+     so Latin stays in Inter and a mixed line keeps two voices on purpose. */
   @font-face {
     font-family: 'Vazirmatn';
     font-style: normal;
@@ -110,16 +105,17 @@
     /* the poster's water: the cool note the lavender chip used to carry */
     --ice: #e4ecf3; --ice2: #d4e1ed; --ice-ink: #33526e;
     --success: #4a4fa0; --red: #a8493a;
-    /* Two scripts, two faces, one stack each: Kalam is the handwritten Latin
-       body of the reference, Baloo 2 the rounded Latin display face, and
-       Vazirmatn carries every Persian glyph in both, because its unicode-range
-       claims the Arabic script and nothing else. Tahoma stays behind it for a
-       device that cannot load the file. */
-    --font-body: 'Kalam', 'Vazirmatn', 'Segoe Print', 'Comic Sans MS', Tahoma,
-      'IranSans', sans-serif;
-    --font-fa: 'Vazirmatn', Tahoma, 'IranSans', sans-serif;
-    --font-display: 'Baloo2', 'Vazirmatn', 'Trebuchet MS', Tahoma, 'IranSans',
+    /* Two scripts, two faces, one stack each: Inter is the Latin face of both
+       the body and the display type - one standard, unfussy sans instead of a
+       handwriting body and a rounded display - and Vazirmatn carries every
+       Persian glyph in both, because its unicode-range claims the Arabic
+       script and nothing else. Tahoma stays behind it for a device that cannot
+       load the file. */
+    --font-body: 'Inter', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma, 'IranSans',
       sans-serif;
+    --font-fa: 'Vazirmatn', Tahoma, 'IranSans', sans-serif;
+    --font-display: 'Inter', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma,
+      'IranSans', sans-serif;
     /* The learner's own side, in the poster's slate. One bubble is dark and
        the other is paper, which is the contrast the eye actually uses to tell
        the two speakers apart - and every stop is at least 7.9:1 against the
@@ -671,6 +667,21 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   letter-spacing: .13em; text-transform: uppercase; color: var(--gold-ink);
 }
 .hkick i { width: 20px; height: 2px; border-radius: 2px; background: var(--gold2); }
+
+/* ---- the Persian hint ----------------------------------------------------
+   The dashboard speaks English on purpose and the learner is Iranian, so the
+   glance tiles and every card name carry their Persian beside the English.
+   Arabic script joins its letters: the tracking and the small-caps the
+   English labels use are switched off here, or the words come apart. */
+.hfa {
+  font-family: var(--font-fa); direction: rtl; text-align: start;
+  letter-spacing: 0; text-transform: none; font-style: normal;
+  unicode-bidi: isolate; line-height: 1.7;
+}
+.hkick .hfa { margin-inline-start: 5px; font-size: 10.5px; color: var(--ink-4); }
+.hhero .hsub.hfa { margin-top: 5px; font-size: 12.5px; color: var(--ink-3); }
+.hhead p.hfa { margin-top: 3px; font-size: 10.5px; color: var(--ink-4); }
+.hga span .hfa { margin-inline-start: 5px; font-size: 9.5px; color: var(--ink-4); }
 .hhero h2 {
   margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px);
   line-height: 1.12; letter-spacing: -.45px; color: var(--ink-1);
@@ -1975,6 +1986,15 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   body:not(.kids) .phead h3, body:not(.kids) .pclose { display: none; }
   body:not(.kids) .phead:not(:has(.psearch)) { display: none; }
   body:not(.kids) .phead:has(.psearch) { justify-content: flex-end; }
+  /* The band a panel header paints is there to cover what scrolls under a
+     title. An adult section keeps no title - only the magnifier - so the band
+     covered nothing and read as an empty form lying across the top of the
+     section and sticking out past its rounded corners. The magnifier now sits
+     on the page itself, and only the pill it opens takes any room. */
+  body:not(.kids) .phead:has(.psearch)::before { display: none; }
+  body:not(.kids) .phead:has(.psearch) {
+    position: static; padding-block: 0; margin-bottom: 8px;
+  }
   body:not(.kids) #lpanel, body:not(.kids) #gpanel, body:not(.kids) #vpanel,
   body:not(.kids) #rdpanel, body:not(.kids) #stpanel, body:not(.kids) #hpanel {
     padding-top: 8px;
@@ -5689,7 +5709,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   .msg {
     position: relative;
     padding: 12px 16px; border-radius: 17px;
-    /* Kalam runs narrow; 16px here reads like the 15px it replaced */
+    /* Inter sits a shade wide at 16px in a bubble; the leading carries it */
     font-size: 16px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
     border: 1px solid var(--line);
   }
@@ -46488,9 +46508,14 @@ const Home = (() => {
     review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
   };
 
-  function head(icon, title, sub, action) {
+  /* Every card is named twice: the English title the section is known by, and
+     the Persian name under it. The learner is Iranian, the dashboard is in
+     English on purpose, and a Persian line that says what the card is removes
+     one guess without turning the page into a translation. */
+  function head(icon, title, sub, action, fa) {
     return '<div class="hhead"><span class="hicon" aria-hidden="true">' + icon +
       '</span><div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') +
+      (fa ? '<p class="hfa">' + fa + '</p>' : '') +
       '</div><span class="hspacer"></span>' + (action || '') + '</div>';
   }
 
@@ -46506,23 +46531,31 @@ const Home = (() => {
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
     const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : 'not yet assessed';
-    let sub;
+    let sub, subFa;
     if (!s.week.actions && !s.daily.done) {
       sub = 'Your dashboard is ready. Nothing is assumed: start with the level check, or open today’s three short items.';
+      subFa = 'داشبورد آماده است. هیچ‌چیز فرض نشده: با سنجش سطح شروع کن، یا سه مورد کوتاه امروز را باز کن.';
     } else if (s.goal.done) {
       sub = 'Today’s goal is complete. You have ' + s.daily.done + ' of ' +
         s.daily.total + ' Today items and ' + s.week.lessons + ' course lesson' +
         (s.week.lessons === 1 ? '' : 's') + ' this week.';
+      subFa = 'هدف امروز کامل شد: ' + s.daily.done + ' از ' + s.daily.total +
+        ' مورد امروز و ' + s.week.lessons + ' درس در این هفته.';
     } else {
       sub = 'You have worked on ' + s.week.active + ' of the last seven days. ' +
         (lv.overall ? 'Your last level check placed you at ' + band + '. '
           : 'No level check yet, so the skill map stays empty until you take one. ') +
         'The next useful step is on the right.';
+      subFa = 'در ' + s.week.active + ' روز از هفت روز گذشته کار کرده‌ای. ' +
+        (lv.overall ? 'آخرین سنجش، سطح ' + band + ' را برایت ثبت کرد. '
+          : 'هنوز سنجشی نداری، پس نقشهٔ مهارت خالی می‌ماند. ') +
+        'قدم بعدی سمت راست است.';
     }
     return '<section class="hhero" aria-labelledby="hgreet">' +
-      '<div><p class="hkick"><i></i> your dashboard</p>' +
+      '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<p class="hsub">' + esc(sub) + '</p></div>' +
+      '<p class="hsub">' + esc(sub) + '</p>' +
+      '<p class="hsub hfa">' + esc(subFa) + '</p></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
@@ -46540,14 +46573,14 @@ const Home = (() => {
       ? 'checked ' + shortDate(lv.result.at) : 'not checked yet';
     return '<div class="hglance">' +
       '<button type="button" class="hga hgl-level" data-home="check">' +
-      '<span>Level</span><b>' + esc(band) + '</b><small>' + esc(levelNote) + '</small></button>' +
-      '<div class="hga hgl-streak"><span>Streak</span><b>' + s.streak.current +
+      '<span>Level<i class="hfa">سطح</i></span><b>' + esc(band) + '</b><small>' + esc(levelNote) + '</small></button>' +
+      '<div class="hga hgl-streak"><span>Streak<i class="hfa">زنجیره</i></span><b>' + s.streak.current +
       '<i>d</i></b><small>' + (s.streak.best > s.streak.current
         ? 'best ' + s.streak.best + ' days' : 'dated activity only') + '</small></div>' +
-      '<div class="hga hgl-week"><span>This week</span><b>' + s.week.active +
+      '<div class="hga hgl-week"><span>This week<i class="hfa">این هفته</i></span><b>' + s.week.active +
       '<i>/7</i></b><small>' + s.week.actions + ' action' + (s.week.actions === 1 ? '' : 's') + '</small></div>' +
       '<button type="button" class="hga hgl-review' + (m.due ? ' due' : '') +
-      '" data-home="panel" data-panel="rpanel"><span>Review</span><b>' + m.due +
+      '" data-home="panel" data-panel="rpanel"><span>Review<i class="hfa">مرور</i></span><b>' + m.due +
       '</b><small>' + (m.due ? 'card' + (m.due === 1 ? '' : 's') + ' due' :
         (m.total ? 'nothing due today' : 'no saved words yet')) + '</small></button></div>';
   }
@@ -46569,7 +46602,8 @@ const Home = (() => {
     const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
     return '<section class="hcard htoday">' +
       head(ICON.today, 'Today’s English', s.daily.label || 'your daily set',
-        '<button type="button" class="hlink" data-home="today">Open section →</button>') +
+        '<button type="button" class="hlink" data-home="today">Open section →</button>',
+        'انگلیسی امروز — مجموعهٔ روزانه') +
       '<div class="htasks">' + items + '</div>' +
       '<div class="hprogressline"><div class="hbar"><i style="width:' + pct + '%"></i></div>' +
       '<b>' + s.daily.done + ' / ' + s.daily.total + '</b></div>' +
@@ -46604,7 +46638,8 @@ const Home = (() => {
     const dayPct = Math.round(s.week.active * 100 / 7);
     return '<section class="hcard hweek">' +
       head(ICON.week, 'This week', 'last seven days',
-        '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
+        '<button type="button" class="hlink" data-home="goal">Set goal</button>',
+        'این هفته — هفت روز گذشته') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
       (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
       '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
@@ -46639,7 +46674,8 @@ const Home = (() => {
     if (!s.level.result) {
       return '<section class="hcard hskills-card">' +
         head(ICON.skills, 'Skill map', 'needs a level check',
-          '<button type="button" class="hlink" data-home="check">Take it →</button>') +
+          '<button type="button" class="hlink" data-home="check">Take it →</button>',
+          'نقشهٔ مهارت — نیازمند سنجش سطح') +
         '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
     }
     const rows = s.skills.map((r) => {
@@ -46660,7 +46696,8 @@ const Home = (() => {
     return '<section class="hcard hskills-card">' +
       head(ICON.skills, 'Skill map', assessed + ' assessed · ' +
         (s.level.result.at ? shortDate(s.level.result.at) : 'last check'),
-        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
+        '<button type="button" class="hlink" data-home="check">Retake →</button>',
+        'نقشهٔ مهارت — هر مهارت از سنجش خودش') +
       '<div class="hskills">' + rows + '</div>' +
       '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
   }
@@ -46682,11 +46719,13 @@ const Home = (() => {
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
-      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', 'no course record yet') +
+      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', 'no course record yet', '',
+        'ادامهٔ یادگیری — هنوز درس ثبت‌شده‌ای نیست') +
         '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
         '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
-    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', p.levelLabel) +
+    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', p.levelLabel, '',
+      'ادامهٔ یادگیری — از همان‌جایی که ماندی') +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
       ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
@@ -46702,7 +46741,8 @@ const Home = (() => {
       : m.pct7 + '% of items were recalled after a week.';
     return '<section class="hcard hreview">' +
       head(ICON.review, 'Review queue', m.total + ' item' + (m.total === 1 ? '' : 's') + ' tracked',
-        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
+        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>',
+        'صف مرور — واژه‌های ذخیره‌شده') +
       '<div class="hreviewtop"><b>' + due + '</b><span>' +
       (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
       '<p class="hnote">' + esc(retention) + (due ? '' :
@@ -46712,7 +46752,8 @@ const Home = (() => {
   function missionCard(s) {
     const next = s.daily.items.find((i) => !i.done);
     if (next) {
-      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'one small, real action') +
+      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'one small, real action', '',
+        'مأموریت کوچک — یک کار واقعی و کوتاه') +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -46721,7 +46762,8 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'today') +
+    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'today', '',
+      'مأموریت کوچک — امروز') +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'

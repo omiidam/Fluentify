@@ -206,21 +206,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </script>
 <style>
   /* The two faces, vendored next to this file so the offline APK keeps them.
-     Latin uses the rounded display face and the handwritten text face; the
-     Persian copy falls through to the system Arabic face, because neither
-     font has Arabic glyphs and a handwriting face would fight the script. */
+     Latin is set in Inter, the screen face most modern interfaces are set in:
+     an open, even, low-contrast sans that a learner reads for an hour without
+     the page asking for attention - the rounded display face and the
+     handwritten body it replaced were a mood, and a mood stops being read.
+     The Persian copy falls through to Vazirmatn, because Inter has no Arabic
+     glyphs. One variable file covers 400-700, so bold Latin is a real weight
+     rather than a synthesized smear. */
   @font-face {
-    font-family: 'Baloo2';
-    src: url('fonts/baloo2-latin.woff2') format('woff2');
-    font-weight: 400 800; font-style: normal; font-display: swap;
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-      U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
-      U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: 'Kalam';
-    src: url('fonts/kalam-latin.woff2') format('woff2');
-    font-weight: 400; font-style: normal; font-display: swap;
+    font-family: 'Inter';
+    src: url('fonts/inter-latin.woff2') format('woff2');
+    font-weight: 400 700; font-style: normal; font-display: swap;
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
       U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC,
       U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -231,8 +227,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      Latin neighbors and reading as calligraphy where the app wanted plain
      text. One variable file covers 100-900, so bold Persian is bold rather
      than a synthesized smear. The unicode-range keeps it to the Arabic script,
-     so Latin stays in Baloo2/Kalam and a mixed line keeps two voices on
-     purpose. */
+     so Latin stays in Inter and a mixed line keeps two voices on purpose. */
   @font-face {
     font-family: 'Vazirmatn';
     font-style: normal;
@@ -273,16 +268,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* the poster's water: the cool note the lavender chip used to carry */
     --ice: #e4ecf3; --ice2: #d4e1ed; --ice-ink: #33526e;
     --success: #4a4fa0; --red: #a8493a;
-    /* Two scripts, two faces, one stack each: Kalam is the handwritten Latin
-       body of the reference, Baloo 2 the rounded Latin display face, and
-       Vazirmatn carries every Persian glyph in both, because its unicode-range
-       claims the Arabic script and nothing else. Tahoma stays behind it for a
-       device that cannot load the file. */
-    --font-body: 'Kalam', 'Vazirmatn', 'Segoe Print', 'Comic Sans MS', Tahoma,
-      'IranSans', sans-serif;
-    --font-fa: 'Vazirmatn', Tahoma, 'IranSans', sans-serif;
-    --font-display: 'Baloo2', 'Vazirmatn', 'Trebuchet MS', Tahoma, 'IranSans',
+    /* Two scripts, two faces, one stack each: Inter is the Latin face of both
+       the body and the display type - one standard, unfussy sans instead of a
+       handwriting body and a rounded display - and Vazirmatn carries every
+       Persian glyph in both, because its unicode-range claims the Arabic
+       script and nothing else. Tahoma stays behind it for a device that cannot
+       load the file. */
+    --font-body: 'Inter', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma, 'IranSans',
       sans-serif;
+    --font-fa: 'Vazirmatn', Tahoma, 'IranSans', sans-serif;
+    --font-display: 'Inter', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma,
+      'IranSans', sans-serif;
     /* The learner's own side, in the poster's slate. One bubble is dark and
        the other is paper, which is the contrast the eye actually uses to tell
        the two speakers apart - and every stop is at least 7.9:1 against the
@@ -1142,6 +1138,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body:not(.kids) .phead h3, body:not(.kids) .pclose { display: none; }
   body:not(.kids) .phead:not(:has(.psearch)) { display: none; }
   body:not(.kids) .phead:has(.psearch) { justify-content: flex-end; }
+  /* The band a panel header paints is there to cover what scrolls under a
+     title. An adult section keeps no title - only the magnifier - so the band
+     covered nothing and read as an empty form lying across the top of the
+     section and sticking out past its rounded corners. The magnifier now sits
+     on the page itself, and only the pill it opens takes any room. */
+  body:not(.kids) .phead:has(.psearch)::before { display: none; }
+  body:not(.kids) .phead:has(.psearch) {
+    position: static; padding-block: 0; margin-bottom: 8px;
+  }
   body:not(.kids) #lpanel, body:not(.kids) #gpanel, body:not(.kids) #vpanel,
   body:not(.kids) #rdpanel, body:not(.kids) #stpanel, body:not(.kids) #hpanel {
     padding-top: 8px;
@@ -4856,7 +4861,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .msg {
     position: relative;
     padding: 12px 16px; border-radius: 17px;
-    /* Kalam runs narrow; 16px here reads like the 15px it replaced */
+    /* Inter sits a shade wide at 16px in a bubble; the leading carries it */
     font-size: 16px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
     border: 1px solid var(--line);
   }

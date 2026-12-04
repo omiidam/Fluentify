@@ -509,13 +509,15 @@ ladder must exist on both sides, and the dark inks, section accents and bubble
 fills are held to the same AA ratios as the light ones. Light and dark are
 measured, not eyeballed.
 
-**Baloo 2** carries Latin headings and the top-bar buttons, **Kalam** carries
-the Latin transcript, and **Vazirmatn** carries every Persian glyph in both —
-one variable file (weight 100–900) whose `unicode-range` claims the Arabic
-script, so a mixed line still keeps two voices on purpose. Vazirmatn replaced
-the Nastaliq the app used to be set in: a Nastaliq drops below its own baseline
-and needed ~2em of leading to stop its initials being clipped, which read as
-calligraphy where the app wanted plain text. All three faces are SIL OFL and
+**Inter** carries every Latin letter — headings, labels, the transcript and the
+buttons — and **Vazirmatn** carries every Persian glyph, one variable file each
+(400–700 and 100–900) whose `unicode-range` claims its own script, so a mixed
+line still keeps two voices on purpose. Inter replaced a rounded display face
+and a handwritten body: both set a mood, and a learner reading for an hour needs
+the even, low-contrast letterforms a standard UI face gives instead. Vazirmatn
+replaced the Nastaliq the app used to be set in: a Nastaliq drops below its own
+baseline and needed ~2em of leading to stop its initials being clipped, which
+read as calligraphy where the app wanted plain text. Both faces are SIL OFL and
 vendored in `fonts/` so the APK has them offline (`build_apk_ui.py` refuses to
 build if a face or its license is missing).
 
