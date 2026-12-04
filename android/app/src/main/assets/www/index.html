@@ -30573,11 +30573,7 @@ const Level = (() => {
              <small>${fmtDate(result.at)} · ${bandLabel(result.overall)} · ${result.right}/${result.total} correct${durLabel(result.minutes)}</small>
            </span>${ARROW}</button>`
       : `<button class="lv-btn lv-cta" data-act="start">
-           <span>${touched ? 'Continue the assessment' : result ? "Take this month's assessment" : 'Start the assessment'}              <small>${touched ? 'Your place is saved'
-                : numWord(doc.blueprint.assessed.length) + ' skills · '
-                  + (doc.minutesRange ? doc.minutesRange[0] + '–' + doc.minutesRange[1] : doc.minutes)
-                  + ' minutes · climbs only as far as your answers support'}</small>
-           </span>${ARROW}</button>
+           <span>${touched ? 'Continue the assessment' : result ? "Take this month's assessment" : 'Start the assessment'}${touched ? '<small>Your place is saved</small>' : ''}</span>${ARROW}</button>
          ${touched ? `<button class="lv-btn ghost" data-act="restart">Start over</button>` : ''}
          ${result ? `<button class="lv-btn ghost" data-act="result">Last report</button>` : ''}`;
 
@@ -30783,10 +30779,7 @@ const Level = (() => {
     const band = partBand(doc, a.part, a);
     const ids = partIds(doc, a.part, a);
     const parts = bands.length;
-    const sitting = sittingIds(doc, a);
-    const paperTotal = sitting.length;
     const answered = ids.filter((id) => hasAnswer(a, id)).length;
-    const answeredAll = sitting.filter((id) => hasAnswer(a, id)).length;
     const groups = groupBySkill(ids);
     let n = a.part * partSize(doc);
 
@@ -30823,10 +30816,6 @@ const Level = (() => {
         <button class="lv-exit" type="button" data-act="pause">Pause and keep my place</button>
       </div>
       <div class="lv-route" data-route>${routeBar(bands, a.part)}</div>
-      <p class="lv-secnote">${answeredAll} of ${paperTotal} answered so far. This part is the ${band} band;
-        the paper is adaptive, so it climbs only while your answers support it — a hard section here is meant to be hard.</p>
-      ${faLine(`تا اینجا ${answeredAll} پرسش از ${paperTotal} پاسخ داده شده. این بخش سطح ${band} است؛ ` +
-        'برگه تطبیقی است و تا جایی بالا می‌رود که پاسخ‌هایت پشتیبانی کند.')}
       ${blocks}
       <div class="lv-foot">
         ${a.part > 0 ? '<button class="lv-btn ghost" data-act="prev" type="button">Previous part</button>' : ''}
@@ -31134,15 +31123,7 @@ const Level = (() => {
       </div>` : ''}
 
       <div class="lv-next" data-band="${bandKey(result.overall)}">
-        <h4>Next</h4>
-        <p>${tied
-          ? `An even profile: all ${numWord(measured.length)} measured skills sit at <b>${bandLabel(result.overall)}</b>.
-             The next step is material at that level rather than repair of one skill.`
-          : `${strongest ? `Strongest: <b>${esc(skillTitle(strongest.id).en)}</b> (${bandLabel(strongest.band)}). ` : ''}${
-            weakest ? `Work next on <b>${esc(skillTitle(weakest.id).en)}</b> (${bandLabel(weakest.band)}).` : ''}`}</p>
-        ${faLine(tied
-          ? 'نمایهٔ متوازن: همهٔ مهارت‌های سنجیده در یک سطح‌اند و قدم بعدی کار در همان سطح است.'
-          : 'قوی‌ترین مهارت و مهارتی که باید رویش کار کنی در بالا آمده است.')}
+        <h4>Next — <bdi class="fa" lang="fa" dir="rtl">گام بعدی</bdi></h4>
         <div class="lv-actions">
           <button class="lv-btn ghost" data-act="open" data-panel="${advice[1]}" data-band="${bandKey(result.overall)}">${advice[0]}</button>
           ${speakingTasks ? '<button class="lv-btn ghost" data-act="practice">Speaking practice</button>' : ''}
