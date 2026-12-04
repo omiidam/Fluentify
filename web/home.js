@@ -884,6 +884,16 @@ const Home = (() => {
     if (!host) return;
     paintPlan(plan);
     shownPlan = plan ? plan.fingerprint : null;
+    /* The server can order the same evidence differently from the local
+       engine. Ask it once per assessment and repaint only if it answered with
+       a plan this build accepts - the card never waits on the network. */
+    if (plan && plan.type === 'assessment' && typeof StudyPlan.refine === 'function') {
+      StudyPlan.refine(ctx.result, accountId()).then((better) => {
+        if (!better || (plan && better.fingerprint === plan.fingerprint)) return;
+        paintPlan(better);
+        shownPlan = better.fingerprint;
+      }).catch(() => { /* offline, signed out, or no server: keep the local plan */ });
+    }
     if (!host.hidden) return;
     host.hidden = false;
     try { document.body.classList.add('hplan-open'); } catch (e) { /* no body yet */ }

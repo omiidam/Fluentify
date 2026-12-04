@@ -138,6 +138,12 @@ AI_MAX_QUESTION = int(os.environ.get("FLUENTIFY_AI_MAX_QUESTION", "2000"))
 # or response_format. Both stay off until a controlled call proves support.
 AI_NATIVE_TOOLS = os.environ.get("FLUENTIFY_AI_NATIVE_TOOLS", "0") == "1"
 AI_JSON_MODE = os.environ.get("FLUENTIFY_AI_JSON_MODE", "0") == "1"
+# DeepSeek-V4-Flash answers with a chain of thought before its content, and
+# AIaaS counts that in completion_tokens: a 120-token answer was 120 tokens of
+# reasoning and an empty message. `thinking: {type: disabled}` was verified with
+# a controlled call on 2026-12-04 (same prompt, 61 completion tokens, valid
+# JSON, ~5s); it is sent only for callers that ask for it.
+AI_NO_THINKING = os.environ.get("FLUENTIFY_AI_NO_THINKING", "1") == "1"
 
 
 def ai_configured() -> bool:

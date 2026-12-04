@@ -70,6 +70,15 @@ class InteractionBudget:
     fallback_reason: str = ""
     local_hits: int = 0
     provider_estimated_only: int = 0
+    # A caller with a different contract (the study plan spends one 500-token
+    # operation end to end) sets these; the defaults keep every existing
+    # interaction exactly as it was.
+    ceiling: int = 0          # 0 = the module's preflight input ceiling
+    max_total: int = 0        # 0 = no combined input+output ceiling
+
+    @property
+    def preflight_ceiling(self) -> int:
+        return self.ceiling or PREFLIGHT_INPUT_CEILING
 
     @property
     def input_remaining(self) -> int:
@@ -85,12 +94,13 @@ class InteractionBudget:
     def can_call(self, messages: list[dict], max_tokens: int = 0) -> bool:
         estimate = self.preview(messages)
         return (self.calls < 1
-                and estimate <= PREFLIGHT_INPUT_CEILING
+                and estimate <= self.preflight_ceiling
                 and estimate <= self.input_remaining
                 and min(int(max_tokens or self.max_output), self.output_remaining) > 0)
 
     def complete(self, client, messages: list[dict], *, max_tokens: int,
-                 temperature: float = 0.1, json_mode: bool = False):
+                 temperature: float = 0.1, json_mode: bool = False,
+                 no_thinking: bool = False):
         """Send one guarded call and accumulate actual provider usage."""
         if self.calls >= 1:
             self.fallback_reason = "call_limit"
@@ -98,7 +108,7 @@ class InteractionBudget:
                 "call_limit",
                 "One interaction is limited to one model call; no further call was made.")
         estimate = self.preview(messages)
-        if estimate > PREFLIGHT_INPUT_CEILING or estimate > self.input_remaining:
+        if estimate > self.preflight_ceiling or estimate > self.input_remaining:
             self.fallback_reason = "input_budget"
             raise BudgetError(
                 "input_budget_exceeded",
@@ -111,9 +121,13 @@ class InteractionBudget:
                               "The output token budget for this interaction is exhausted.")
         before_in, before_out = self.input_tokens, self.output_tokens
         try:
-            completion = client.complete(messages, max_tokens=allowed,
-                                         temperature=temperature, json_mode=json_mode,
-                                         retries=0)
+            # Only passed on when it is asked for, so a client written against
+            # the older signature keeps working untouched.
+            call = {"max_tokens": allowed, "temperature": temperature,
+                    "json_mode": json_mode, "retries": 0}
+            if no_thinking:
+                call["no_thinking"] = True
+            completion = client.complete(messages, **call)
         except Exception as exc:
             # A failed completion may still have consumed provider tokens.
             self.calls += 1
@@ -140,6 +154,9 @@ class InteractionBudget:
             self.violations.append(f"input:{before_in}+{actual_in}>{self.max_input}")
         if self.output_tokens > self.max_output:
             self.violations.append(f"output:{before_out}+{actual_out}>{self.max_output}")
+        if self.max_total and self.input_tokens + self.output_tokens > self.max_total:
+            self.violations.append(
+                f"total:{self.input_tokens}+{self.output_tokens}>{self.max_total}")
         if self.violations:
             self.fallback_reason = "provider_over_budget"
             raise BudgetError("provider_over_budget",
@@ -158,6 +175,8 @@ class InteractionBudget:
             "output_tokens": self.output_tokens,
             "input_limit": self.max_input,
             "output_limit": self.max_output,
+            "total_limit": self.max_total,
+            "total_tokens": self.input_tokens + self.output_tokens,
             "input_remaining": self.input_remaining,
             "output_remaining": self.output_remaining,
             "input_estimate": self.input_estimate,

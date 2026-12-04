@@ -296,6 +296,10 @@ const StudyPlan = (() => {
       at: String(raw.at || ''), created: String(raw.created || ''),
       user: String(raw.user || ''), sections,
       fingerprint: String(raw.fingerprint || ''),
+      /* Kept so the card knows which evaluation produced it, and so a plan the
+         server wrote is still identifiable after a relaunch. */
+      assessment_id: String(raw.assessment_id || ''),
+      evaluation_version: String(raw.evaluation_version || ''),
     };
   }
 
@@ -313,12 +317,87 @@ const StudyPlan = (() => {
     if (saved && saved.user === fresh.user && saved.fingerprint === fresh.fingerprint) {
       return saved;
     }
+    /* A plan the server wrote for this exact evaluation outranks the local one,
+       even when the two order the sections differently: otherwise every render
+       would overwrite it and the two engines would take turns. */
+    if (saved && saved.source === 'deepseek' && saved.type === 'assessment'
+        && fresh.type === 'assessment' && saved.at === fresh.at
+        && saved.level === fresh.level) {
+      return saved;
+    }
     fresh.created = new Date().toISOString();
     write(fresh);
     return fresh;
   }
 
+  /* ---- the server's plan ------------------------------------------------ */
+
+  const DEVICE = 'fluentify.quest.device';
+  const REFINE_URL = '/api/v1/study-plan';
+  let askedFor = '';
+
+  /* The install key the page already syncs quests with. No account, no new
+     identifier: the same anonymous key the learner's device has been using. */
+  function deviceKey() {
+    let key = '';
+    try { key = localStorage.getItem(DEVICE) || ''; } catch (e) { key = ''; }
+    if (/^[A-Za-z0-9_-]{8,64}$/.test(key)) return key;
+    const a = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (let i = 0; i < a.length; i += 1) a[i] = Math.floor(Math.random() * 256);
+    key = Array.from(a).map((x) => x.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(DEVICE, key); } catch (e) { /* private mode */ }
+    return key;
+  }
+
+  /* A plan that arrived from the server, checked here as well as there: the
+     level must be the one this result measured, the type must be a scored
+     plan, and every section must exist in this build. Anything else is
+     ignored, and the local plan stays. */
+  function adopt(raw, result, user) {
+    const level = normalizeBand(result && result.overall);
+    if (!level || !raw || typeof raw !== 'object') return null;
+    if (normalizeBand(raw.level) !== level) return null;
+    if (raw.type && raw.type !== 'assessment') return null;
+    const clean = coerce(raw);
+    if (!clean || clean.type !== 'assessment') return null;
+    clean.created = String(raw.created || '') || new Date().toISOString();
+    if (user != null) clean.user = String(user || '');
+    write(clean);
+    return clean;
+  }
+
+  /* Ask the server's planner once per assessment. The page is offline-first
+     and ships in the APK, so every path out of here fails quietly into the
+     plan the local engine already wrote; nothing waits on this. */
+  async function refine(result, user) {
+    const level = normalizeBand(result && result.overall);
+    if (!level) return null;
+    if (typeof location === 'undefined' || location.protocol === 'file:') return null;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+    const key = deviceKey();
+    if (!key) return null;
+    const stamp = String(result.at || '') + '|' + level;
+    if (askedFor === stamp) return null;
+    askedFor = stamp;
+    try {
+      const r = await fetch(REFINE_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({k: key, result: result}),
+        credentials: 'same-origin',
+      });
+      if (!r.ok) return null;
+      const data = await r.json();
+      const plan = data && data.data ? data.data.plan : null;
+      return adopt(plan, result, user);
+    } catch (e) {
+      return null;
+    }
+  }
+
   return {KEY, SECTIONS, build, fingerprint, fallback, classify, ensure,
+          adopt, refine,
           current: () => coerce(read()),
           save: (plan) => write(plan),
           clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};

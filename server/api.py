@@ -25,6 +25,7 @@ from .intelligence import prompts as ai_prompts
 from .intelligence import provider as ai_provider
 from .intelligence import security_intel as ai_security
 from .intelligence import service as ai_service
+from .intelligence import study_plan_ai as ai_study_plan
 from .intelligence import tools as ai_tools
 from .intelligence import usage as ai_usage
 
@@ -406,6 +407,31 @@ class Router:
         if path == f"{API_PREFIX}/intelligence/assessment/evaluate" and method == "POST":
             user = self.user()
             return self.ok(ai_assessment.evaluate(user, self.body(), admin=False))
+        # -------------------------------------------------- the study plan
+        # One compact DeepSeek call per completed assessment, validated here
+        # before it is stored or shown. An account is preferred; the page's own
+        # sync key stands in on an install with no account, which is the same
+        # anonymous identity its quest sync already uses.
+        if path == f"{API_PREFIX}/study-plan" and method == "POST":
+            body = self.body()
+            user = self.user(optional=True)
+            if user is not None:
+                audience = str(user["audience"] or "adult")
+                if audience != "adult":
+                    raise ApiError(403, "not_available",
+                                   "Study plans are for adult accounts.")
+                owner = "user:" + str(user["id"])
+            else:
+                key = str(body.get("k") or "").strip()
+                if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", key):
+                    raise ApiError(401, "auth_required",
+                                   "Sign in, or send this install's sync key.")
+                owner, audience = "device:" + key, "adult"
+            result = body.get("result")
+            if not isinstance(result, dict):
+                raise ApiError(400, "invalid_assessment",
+                               "Send the completed assessment result.")
+            return self.ok(ai_study_plan.ensure(owner, result, audience=audience))
         if path == f"{API_PREFIX}/intelligence/admin/chat" and method == "POST":
             principal = self.admin("dashboard.read")
             return self.ok(ai_service.admin_chat(principal, self.body()))

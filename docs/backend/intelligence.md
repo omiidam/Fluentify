@@ -345,3 +345,67 @@ and embedding-quality parity with a real vector database. The adapter contract
 is the documented ArvanCloud one; `ai-check` verifies the configured endpoint
 in each deployed environment. A live assessment run is a smoke test, not
 statistical evidence of examiner accuracy.
+
+## 14. The study plan (assessment → order)
+
+The Home card's plan has two writers and one authority. The **level check**
+decides the level; the deterministic planner
+(`server/intelligence/study_plan.py` / `web/study_plan.js`) orders sections
+from it and always works offline. The **DeepSeek planner**
+(`server/intelligence/study_plan_ai.py`) reorders the *same* evidence and, when
+it answers, its order is stored by assessment.
+
+Flow, `POST /api/v1/study-plan`:
+
+```
+assessment result (level + per-skill band/share)
+  → compact evidence + filtered catalog      (Python, prompt.context_text)
+  → DeepSeek, one call, JSON only           (prompts.PLAN)
+  → validate                                (identity, version, level,
+                                              registry, tier, duplicates, order)
+  → store in study_plans (owner, assessment, version, level, plan)
+  → web/study_plan.js adopt()               (level + registry checked again)
+```
+
+* **The evidence is small by construction.** The model receives the
+  assessment id, the evaluation version, the level, the measured skill bands and
+  shares, and the ids of the sections this level may be offered. It never sees
+  the paper, the answers, the writing task or the knowledge base, and titles are
+  resolved from the registry so a section cannot come back renamed.
+* **Its level cannot move.** `assessment_id`, `evaluation_version` and
+  `cefr_level` must come back exactly as they were sent; anything else is
+  rejected, never stored, never shown.
+* **Its sections must exist and fit.** Every id must be in the registry, inside
+  the level's tier ceiling, appear once, and leave `pathpanel` last when chosen.
+  `lvlpanel` and `rpanel` are refused: the paper is not a lesson, and the
+  review queue belongs to a provisional plan.
+* **One operation, 500 tokens.** `PlanBudget` asks for 120 output tokens,
+  refuses a preflight estimate above 360 input tokens, makes at most one call
+  with no retries, and rejects the answer if provider-reported input+output
+  exceeds 500. Measured live (six profiles, DeepSeek-V4-Flash): 285–294 tokens
+  (223–242 in, 60–63 out), 3.9 s average.
+* **The model is asked not to think.** DeepSeek-V4-Flash spends its output on a
+  chain of thought before content, and AIaaS counts it in `completion_tokens`.
+  `thinking: {type: "disabled"}` was verified with a controlled call on
+  2026-12-04 (same prompt, 61 completion tokens, valid JSON, ~5 s). It is
+  behind `FLUENTIFY_AI_NO_THINKING`.
+* **Reuse, not a new plan per render.** A stored plan for exactly this
+  (owner, assessment id, evaluation version) is returned without a call; a new
+  evaluation writes a new row. The client keeps a DeepSeek plan for the same
+  result rather than letting the local engine rewrite it, so the card does not
+  alternate between the two orders.
+* **Fallback.** No configured provider, no account/install key, a rate limit, a
+  budget rejection, a timeout, or an unreadable/invalid answer all return the
+  deterministic plan with `source: "deterministic"` and the reason. The learner
+  always has a plan; only the model-written one is missing. Kids never receive a
+  model-written plan.
+* **Identity.** An account owns the plan (`user:<id>`); an install with no
+  account uses the page's own quest-sync key (`device:<key>`), the same anonymous
+  identity it already syncs progress with. No other personal data is sent.
+
+`tests/test_study_plan_ai.py` covers the budget (including a provider that
+reports 600 tokens), every validation refusal, persistence and reuse, the
+fallbacks, and a model that reads the evidence so two B1 learners with different
+weaknesses get different orders. In the app, a B1 card with Grammar at A1 and
+Listening at A2 renders "Grammar · Listening · Vocabulary · Reading strategies ·
+Learning path" from DeepSeek, and the same plan is still there after a reload.

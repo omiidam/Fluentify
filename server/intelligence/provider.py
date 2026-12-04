@@ -90,6 +90,7 @@ class ArvanCloudProvider:
     def complete(self, messages: list[dict], *, max_tokens: int = 300,
                  temperature: float = 0.2, json_mode: bool = False,
                  reasoning_effort: str | None = None,
+                 no_thinking: bool = False,
                  retries: int = 1) -> Completion:
         if not self.configured:
             raise LlmError("not_configured",
@@ -106,6 +107,9 @@ class ArvanCloudProvider:
             payload["response_format"] = {"type": "json_object"}
         if reasoning_effort and config.AI_NATIVE_TOOLS:
             payload["reasoning_effort"] = reasoning_effort
+        if no_thinking and config.AI_NO_THINKING:
+            # Verified: the gateway accepts this and returns content only.
+            payload["thinking"] = {"type": "disabled"}
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers = {"Authorization": f"apikey {self.api_key}",
                    "Content-Type": "application/json",
