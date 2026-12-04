@@ -47269,8 +47269,9 @@ const Home = (() => {
   function missionCard(s) {
     const next = s.daily.items.find((i) => !i.done);
     if (next) {
-      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'one small, real action', '',
-        'مأموریت کوچک — یک کار واقعی و کوتاه') +
+      /* The card's one job is the item itself: a subtitle and its translation
+         over it were two more lines saying what the title already said. */
+      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission') +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -47279,8 +47280,7 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'today', '',
-      'مأموریت کوچک — امروز') +
+    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission') +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
