@@ -7319,7 +7319,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: color-mix(in srgb, var(--bk-accent) 6%, var(--surf-1));
   }
   #vpanel .vldlgmini:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
-  #vpanel .vlcolblurb {
   /* The second way into Discover: the whole directory, without a collection. */
   #vpanel .vldomall {
     width: 100%; display: flex; flex-direction: column; align-items: flex-start;
@@ -7336,8 +7335,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #vpanel .vldomall:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
   #vpanel .vldomall b { font-size: 13.5px; color: var(--ink); font-weight: 700; }
   #vpanel .vldomall .fa { font-size: 11.5px; color: var(--ink-3); }
-    margin-top: 3px; font-size: 10.5px; line-height: 1.6; color: var(--ink-3);
-  }
 
   /* a collection's own page: a grid of exactly its domains */
   #vpanel .vldgrid {
@@ -24679,7 +24676,6 @@ const VocabLearn = (() => {
         b.type = 'button';
         b.append(el('b', '', c.en));
         b.append(fa(c.fa));
-        if (c.blurb && c.blurb.en) b.append(el('span', 'vlcolblurb', c.blurb.en));
         b.append(el('span', 'vlcolmeta',
           c.domains.length + ' domains \u00b7 ' + c.levels.join(' ')));
         b.onclick = () => openCollection(c);
