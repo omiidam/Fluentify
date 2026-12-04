@@ -17325,7 +17325,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="npanel">
-    <h3>Sentence analyzer</h3>
+    <h3>Sentence analyzer — <bdi class="fa" lang="fa" dir="rtl">تحلیل جمله</bdi></h3>
     <div class="nbar">
       <input id="ninput" type="text" dir="ltr" autocomplete="off" spellcheck="false"
              placeholder="One English sentence… / یک جملهٔ انگلیسی…"
@@ -17389,7 +17389,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="vpanel">
-    <h3>Vocabulary A1 → C2</h3>
+    <h3>Vocabulary A1 → C2 — <bdi class="fa" lang="fa" dir="rtl">واژگان</bdi></h3>
     <button class="pchrome" id="vchrome" type="button" hidden
             title="Back" aria-label="Back">‹</button>
     <div class="psearch">
@@ -17427,8 +17427,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div id="wqbody" aria-live="polite"></div>
   </div>
   <div id="prpanel">
-    <h3>Practice — six drills from what you already know —
-      <bdi class="fa" lang="fa" dir="rtl">تمرین</bdi></h3>
+    <h3>Practice — <bdi class="fa" lang="fa" dir="rtl">تمرین</bdi></h3>
     <div id="prbody" aria-live="polite"></div>
   </div>
   <div id="acpanel">
@@ -17442,7 +17441,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
 <div id="gpanel">
-    <h3>Grammar — a three-minute lesson, a mixed drill, a recall check</h3>
+    <h3>Grammar — <bdi class="fa" lang="fa" dir="rtl">دستور زبان</bdi></h3>
     <div class="gbody" id="gbody">
       <!-- what is due and what keeps going wrong, read off the learner's own
            answers: a shelf of forty-eight lessons says nothing about which one
@@ -17453,23 +17452,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="fpanel">
-    <h3>Everyday sentences</h3>
+    <h3>Everyday sentences — <bdi class="fa" lang="fa" dir="rtl">جملات روزمره</bdi></h3>
     <div class="wdetail" id="wdetail" aria-live="polite"></div>
     <div class="domains" id="ftopics"></div>
   </div>
 
   <div id="lpanel">
-    <h3>Listen to real conversations</h3>
+    <h3>Listen to real conversations — <bdi class="fa" lang="fa" dir="rtl">شنیدن</bdi></h3>
     <div id="llevels"></div>
   </div>
 
   <div id="phpanel">
-    <h3>Pronunciation studio</h3>
+    <h3>Pronunciation studio — <bdi class="fa" lang="fa" dir="rtl">استودیوی تلفظ</bdi></h3>
     <div id="phstage"></div>
   </div>
 
   <div id="rpanel">
-    <h3>Your review list</h3>
+    <h3>Your review list — <bdi class="fa" lang="fa" dir="rtl">فهرست مرور</bdi></h3>
     <div class="rtop" id="rtop"></div>
     <div class="rbody" id="rbody"></div>
   </div>
@@ -17481,7 +17480,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <div class="chtxt">
         <b>Your English tutor</b>
-        <span>Ask anything · examples, corrections and explanations</span>
+        <span dir="rtl" lang="fa">مربی انگلیسی شما</span>
       </div>
       <span class="chstate"><i></i> ready</span>
       <button type="button" class="chnew" id="chnew" title="Start a new conversation">New chat</button>

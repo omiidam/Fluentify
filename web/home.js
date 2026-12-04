@@ -382,9 +382,12 @@ const Home = (() => {
      the Persian name under it. The learner is Iranian, the dashboard is in
      English on purpose, and a Persian line that says what the card is removes
      one guess without turning the page into a translation. */
-  function head(icon, title, sub, action, fa) {
+  /* A card heading is the title and its Persian meaning. The English line that
+     used to sit under it either counted what the card's body already lists or
+     described the card again; both cost a row and told a learner nothing new. */
+  function head(icon, title, fa, action) {
     return '<div class="hhead"><span class="hicon" aria-hidden="true">' + icon +
-      '</span><div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') +
+      '</span><div><h3>' + title + '</h3>' +
       (fa ? '<p class="hfa">' + fa + '</p>' : '') +
       '</div><span class="hspacer"></span>' + (action || '') + '</div>';
   }
@@ -456,9 +459,8 @@ const Home = (() => {
     }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
     const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
     return '<section class="hcard htoday">' +
-      head(ICON.today, 'Today’s English', s.daily.label || 'your daily set',
-        '<button type="button" class="hlink" data-home="today">Open section →</button>',
-        'انگلیسی امروز — مجموعهٔ روزانه') +
+      head(ICON.today, 'Today’s English', 'انگلیسی امروز — مجموعهٔ روزانه',
+        '<button type="button" class="hlink" data-home="today">Open section →</button>') +
       '<div class="htasks">' + items + '</div>' +
       '<div class="hprogressline"><div class="hbar"><i style="width:' + pct + '%"></i></div>' +
       '<b>' + s.daily.done + ' / ' + s.daily.total + '</b></div>' +
@@ -492,9 +494,8 @@ const Home = (() => {
     }
     const dayPct = Math.round(s.week.active * 100 / 7);
     return '<section class="hcard hweek">' +
-      head(ICON.week, 'This week', 'last seven days',
-        '<button type="button" class="hlink" data-home="goal">Set goal</button>',
-        'این هفته — هفت روز گذشته') +
+      head(ICON.week, 'This week', 'این هفته — هفت روز گذشته',
+        '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
       (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
       '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
@@ -528,9 +529,8 @@ const Home = (() => {
   function skillsCard(s) {
     if (!s.level.result) {
       return '<section class="hcard hskills-card">' +
-        head(ICON.skills, 'Skill map', 'needs a level check',
-          '<button type="button" class="hlink" data-home="check">Take it →</button>',
-          'نقشهٔ مهارت — نیازمند سنجش سطح') +
+        head(ICON.skills, 'Skill map', 'نقشهٔ مهارت — نیازمند سنجش سطح',
+          '<button type="button" class="hlink" data-home="check">Take it →</button>') +
         '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
     }
     const rows = s.skills.map((r) => {
@@ -549,10 +549,8 @@ const Home = (() => {
     }).join('');
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
     return '<section class="hcard hskills-card">' +
-      head(ICON.skills, 'Skill map', assessed + ' assessed · ' +
-        (s.level.result.at ? shortDate(s.level.result.at) : 'last check'),
-        '<button type="button" class="hlink" data-home="check">Retake →</button>',
-        'نقشهٔ مهارت — هر مهارت از سنجش خودش') +
+      head(ICON.skills, 'Skill map', 'نقشهٔ مهارت — هر مهارت از سنجش خودش',
+        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
       '<div class="hskills">' + rows + '</div>' +
       '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
   }
@@ -574,12 +572,12 @@ const Home = (() => {
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
-      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', 'no course record yet', '',
+      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning',
         'ادامهٔ یادگیری — هنوز درس ثبت‌شده‌ای نیست') +
         '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
         '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
-    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning', p.levelLabel, '',
+    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning',
       'ادامهٔ یادگیری — از همان‌جایی که ماندی') +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
@@ -595,9 +593,8 @@ const Home = (() => {
       ? 'Retention appears after a review that follows a gap of a week.'
       : m.pct7 + '% of items were recalled after a week.';
     return '<section class="hcard hreview">' +
-      head(ICON.review, 'Review queue', m.total + ' item' + (m.total === 1 ? '' : 's') + ' tracked',
-        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>',
-        'صف مرور — واژه‌های ذخیره‌شده') +
+      head(ICON.review, 'Review queue', 'صف مرور — واژه‌های ذخیره‌شده',
+        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
       '<div class="hreviewtop"><b>' + due + '</b><span>' +
       (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
       '<p class="hnote">' + esc(retention) + (due ? '' :
@@ -609,7 +606,7 @@ const Home = (() => {
     if (next) {
       /* The card's one job is the item itself: a subtitle and its translation
          over it were two more lines saying what the title already said. */
-      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission') +
+      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'مأموریت کوچک') +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -618,7 +615,7 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission') +
+    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'مأموریت کوچک') +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
@@ -636,7 +633,7 @@ const Home = (() => {
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
     const shown = list.slice(0, 3);
-    return '<section class="hcard hach">' + head(ICON.spark, 'Milestones', list.length + ' earned') +
+    return '<section class="hcard hach">' + head(ICON.spark, 'Milestones', 'دستاوردها') +
       (shown.length
         ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +

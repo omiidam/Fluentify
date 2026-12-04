@@ -264,8 +264,9 @@ def main() -> int:
           and "attach('fpanel', '.ftopic'" not in src,
           "a search box over nothing is a broken control")
     check("the Sentences heading no longer promises a CEFR ladder",
-          "<h3>Everyday sentences</h3>" in src
-          and "<h3>Everyday sentences A1" not in src)
+          "<h3>Everyday sentences — " in src
+          and "<h3>Everyday sentences A1" not in src,
+          "the heading names the panel and its Persian meaning, not a band range")
 
     # ------------------------------------------------------- failed sends --
     # Two bugs shared by both builds: a message that produced no reply still
