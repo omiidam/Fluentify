@@ -303,6 +303,18 @@ const StudyPlan = (() => {
     };
   }
 
+  /* Which evaluation a plan belongs to. A plan is not about a learner in
+     general, it is about one result: two spellings of "the current plan" are
+     what lets a late answer about an old check be written over a new one, or
+     leave a plan in storage that no result can claim. */
+  function sameEvaluation(plan, result) {
+    if (!plan || plan.type !== 'assessment') return false;
+    const level = normalizeBand(result && result.overall);
+    if (!level || normalizeBand(plan.level) !== level) return false;
+    const at = String((result && result.at) || '');
+    return at !== '' && String(plan.at || '') === at;
+  }
+
   /* The plan to show, and whether it had to be written. An untouched result
      keeps its saved plan and its creation date, so the date on the card means
      what it says; a new level, or the same level with different holes,
@@ -317,12 +329,11 @@ const StudyPlan = (() => {
     if (saved && saved.user === fresh.user && saved.fingerprint === fresh.fingerprint) {
       return saved;
     }
-    /* A plan the server wrote for this exact evaluation outranks the local one,
-       even when the two order the sections differently: otherwise every render
-       would overwrite it and the two engines would take turns. */
-    if (saved && saved.source === 'deepseek' && saved.type === 'assessment'
-        && fresh.type === 'assessment' && saved.at === fresh.at
-        && saved.level === fresh.level) {
+    /* The plan saved for this exact evaluation is the plan, whoever wrote it.
+       Rebuilding the deterministic one here would overwrite a server order on
+       every render, which is the only way the two writers could disagree. */
+    if (saved && saved.user === fresh.user && fresh.type === 'assessment'
+        && sameEvaluation(saved, ctx.result)) {
       return saved;
     }
     fresh.created = new Date().toISOString();
@@ -355,14 +366,20 @@ const StudyPlan = (() => {
      plan, and every section must exist in this build. Anything else is
      ignored, and the local plan stays. */
   function adopt(raw, result, user) {
-    const level = normalizeBand(result && result.overall);
-    if (!level || !raw || typeof raw !== 'object') return null;
-    if (normalizeBand(raw.level) !== level) return null;
-    if (raw.type && raw.type !== 'assessment') return null;
+    if (!sameEvaluation(raw, result)) return null;
+    const saved = coerce(read());
+    /* The stored record must be the one this evaluation already owns. If a
+       retake finished while this answer was in flight, the stored plan is for
+       the newer result and this older answer is dropped - and if there is no
+       record to replace, adopting would create a plan out of nothing. */
+    if (!saved || !sameEvaluation(saved, result)
+        || saved.user !== String(user || '')) {
+      return null;
+    }
     const clean = coerce(raw);
-    if (!clean || clean.type !== 'assessment') return null;
+    if (!clean) return null;
     clean.created = String(raw.created || '') || new Date().toISOString();
-    if (user != null) clean.user = String(user || '');
+    clean.user = String(user || '');
     write(clean);
     return clean;
   }

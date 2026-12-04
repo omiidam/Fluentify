@@ -294,5 +294,81 @@ class ParityTests(unittest.TestCase):
                              f"fallback {name} differs between Python and the JS")
 
 
+@unittest.skipUnless(shutil.which("node"), "node is needed to run the shipped copy")
+class AdoptionTests(unittest.TestCase):
+    """The page has two plan writers; only one plan may survive a retake."""
+
+    SCRIPT = (
+        "const store = {};"
+        "global.localStorage = {"
+        "  getItem: (k) => (k in store ? store[k] : null),"
+        "  setItem: (k, v) => { store[k] = String(v); },"
+        "  removeItem: (k) => { delete store[k]; }};"
+        "const SP = require(process.argv[1]);"
+        "const A = {at: '2026-11-01T10:00:00.000Z', overall: 'B1',"
+        "  skills: {grammar: {band: 'A1', share: 40}, listening: {band: 'A2', share: 44}}};"
+        "const B = {at: '2026-12-02T10:00:00.000Z', overall: 'B2',"
+        "  skills: {grammar: {band: 'B1', share: 55}, listening: {band: 'B1', share: 60}}};"
+        "const server = (r) => ({type: 'assessment', level: r.overall, at: r.at,"
+        "  source: 'deepseek', title: 'Personalized Study Plan', action: 'start',"
+        "  sections: [{id: 'lpanel'}, {id: 'gpanel'}, {id: 'pathpanel'}],"
+        "  fingerprint: 'assessment|' + r.overall + '|lpanel|gpanel|pathpanel'});"
+        "const ids = (p) => (p ? p.sections.map((s) => s.id) : null);"
+        "const out = {};"
+        # an adopted order is kept, not rebuilt over
+        "SP.ensure(A, 'ada', {});"
+        "out.adopted = !!SP.adopt(server(A), A, 'ada');"
+        "out.kept = ids(SP.ensure(A, 'ada', {}));"
+        "out.keptSource = (SP.current() || {}).source;"
+        # a retake replaces it, and a late answer about the old check is dropped
+        "out.retaken = (SP.ensure(B, 'ada', {}) || {}).at;"
+        "out.late = SP.adopt(server(A), A, 'ada');"
+        "out.afterLate = (SP.current() || {}).at;"
+        "out.afterLateSource = (SP.current() || {}).source;"
+        # nothing stored means nothing to adopt
+        "SP.clear();"
+        "out.orphan = SP.adopt(server(A), A, 'ada');"
+        # a plan that changes the level is refused
+        "SP.ensure(A, 'ada', {});"
+        "out.wrongLevel = SP.adopt(Object.assign(server(A), {level: 'B2'}), A, 'ada');"
+        "out.afterWrong = (SP.current() || {}).level;"
+        # a different learner's record is not overwritten
+        "out.otherUser = SP.adopt(server(A), A, 'sam');"
+        "process.stdout.write(JSON.stringify(out));"
+    )
+
+    def run_page(self):
+        done = subprocess.run(
+            ["node", "-e", self.SCRIPT, str(ROOT / "web" / "study_plan.js")],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr[:600])
+        return json.loads(done.stdout)
+
+    def test_an_adopted_order_is_not_rebuilt_over(self):
+        out = self.run_page()
+        self.assertTrue(out["adopted"])
+        self.assertEqual(out["kept"], ["lpanel", "gpanel", "pathpanel"])
+        self.assertEqual(out["keptSource"], "deepseek")
+
+    def test_a_retake_replaces_the_plan_and_a_late_answer_cannot_undo_it(self):
+        out = self.run_page()
+        self.assertEqual(out["retaken"], "2026-12-02T10:00:00.000Z")
+        self.assertIsNone(out["late"])
+        self.assertEqual(out["afterLate"], "2026-12-02T10:00:00.000Z")
+        self.assertNotEqual(out["afterLateSource"], "deepseek")
+
+    def test_nothing_stored_means_nothing_to_adopt(self):
+        self.assertIsNone(self.run_page()["orphan"])
+
+    def test_a_plan_that_moves_the_level_is_refused(self):
+        out = self.run_page()
+        self.assertIsNone(out["wrongLevel"])
+        self.assertEqual(out["afterWrong"], "B1")
+
+    def test_another_learners_record_is_left_alone(self):
+        self.assertIsNone(self.run_page()["otherUser"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -391,9 +391,13 @@ assessment result (level + per-skill band/share)
   behind `FLUENTIFY_AI_NO_THINKING`.
 * **Reuse, not a new plan per render.** A stored plan for exactly this
   (owner, assessment id, evaluation version) is returned without a call; a new
-  evaluation writes a new row. The client keeps a DeepSeek plan for the same
-  result rather than letting the local engine rewrite it, so the card does not
-  alternate between the two orders.
+  evaluation writes a new row. The page has the same rule in its own storage: a
+  plan belongs to one evaluation (level + `at`), and `ensure()` returns the plan
+  saved for that evaluation whoever wrote it, so the local engine never rebuilds
+  over a server order. `adopt()` replaces only the record that evaluation
+  already owns — a late answer about a superseded check is dropped rather than
+  written over a retake, and with no record to replace nothing is written at
+  all.
 * **Fallback.** No configured provider, no account/install key, a rate limit, a
   budget rejection, a timeout, or an unreadable/invalid answer all return the
   deterministic plan with `source: "deterministic"` and the reason. The learner
