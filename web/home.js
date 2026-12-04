@@ -139,11 +139,17 @@ const Home = (() => {
 
   /* ---- level + skills --------------------------------------------------- */
   function levelState() {
+    let raw = null;
+    try { raw = localStorage.getItem(LEVEL_KEY); } catch (e) { raw = null; }
     const result = read(LEVEL_KEY, null);
     const history = read(HISTORY_KEY, []);
     const overall = result && (result.overall || result.band) || null;
+    /* A record that is there and cannot be read is not the same as no record:
+       it is reported as unavailable, so the plan says "provisional" instead of
+       pretending the learner never sat the check. */
     return {
-      result, history: Array.isArray(history) ? history : [],
+      result, raw, unusable: !!raw && !overall,
+      history: Array.isArray(history) ? history : [],
       overall, rank: rankOf(overall),
     };
   }
@@ -367,6 +373,7 @@ const Home = (() => {
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
     review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
+    plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.4" width="16.8" height="15.2" rx="3"/><path d="M7.4 9h9.2M7.4 12.4h9.2M7.4 15.8h5.4"/></svg>',
   };
 
   /* Every card is named twice: the English title the section is known by, and
@@ -392,33 +399,16 @@ const Home = (() => {
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
     const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : 'not yet assessed';
-    let sub, subFa;
-    if (!s.week.actions && !s.daily.done) {
-      sub = 'Your dashboard is ready. Nothing is assumed: start with the level check, or open today’s three short items.';
-      subFa = 'داشبورد آماده است. هیچ‌چیز فرض نشده: با سنجش سطح شروع کن، یا سه مورد کوتاه امروز را باز کن.';
-    } else if (s.goal.done) {
-      sub = 'Today’s goal is complete. You have ' + s.daily.done + ' of ' +
-        s.daily.total + ' Today items and ' + s.week.lessons + ' course lesson' +
-        (s.week.lessons === 1 ? '' : 's') + ' this week.';
-      subFa = 'هدف امروز کامل شد: ' + s.daily.done + ' از ' + s.daily.total +
-        ' مورد امروز و ' + s.week.lessons + ' درس در این هفته.';
-    } else {
-      sub = 'You have worked on ' + s.week.active + ' of the last seven days. ' +
-        (lv.overall ? 'Your last level check placed you at ' + band + '. '
-          : 'No level check yet, so the skill map stays empty until you take one. ') +
-        'The next useful step is on the right.';
-      subFa = 'در ' + s.week.active + ' روز از هفت روز گذشته کار کرده‌ای. ' +
-        (lv.overall ? 'آخرین سنجش، سطح ' + band + ' را برایت ثبت کرد. '
-          : 'هنوز سنجشی نداری، پس نقشهٔ مهارت خالی می‌ماند. ') +
-        'قدم بعدی سمت راست است.';
-    }
+    /* The hero says who you are and where you stand; the numbers that used to
+       sit under it are all in the cards below, and a paragraph repeating them
+       in prose was read once and never again. The one control it keeps is the
+       plan's own button - an icon, because the plan is one tap away and a word
+       for it would be the longest thing on the line. */
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<p class="hsub">' + esc(sub) + '</p>' +
-      '<p class="hsub hfa">' + esc(subFa) + '</p>' +
-      '<div class="hactions"><button type="button" class="hbtn ghost" data-home="plan">' +
-      (lv.result ? 'Study plan' : 'Find your plan') + '</button></div></div>' +
+      '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
+      'title="Study plan — برنامهٔ مطالعه" aria-label="Study plan">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
@@ -782,6 +772,54 @@ const Home = (() => {
     return String(a.id || a.user || a.email || '');
   }
 
+  /* A band the learner chose for themselves, in whichever shape it was stored:
+     the page writes JSON through `write`, but a declaration typed in by an
+     onboarding step could be a bare "B1" - both mean the same thing, and a
+     storage format is not a reason to call a learner a beginner. */
+  function declaredBand() {
+    let raw = null;
+    try { raw = localStorage.getItem('fluentify.level.v2.declared'); } catch (e) { return null; }
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      if (parsed && typeof parsed === 'object' && typeof parsed.level === 'string') {
+        return parsed.level;
+      }
+      return null;
+    } catch (e) {
+      return raw.trim();
+    }
+  }
+
+  /* Everything the fallback classifier is allowed to know, and nothing more.
+     An unfinished paper, a level the learner declared, and the records they
+     already made - never a guess about what any of it means. */
+  function planContext(s) {
+    const level = (s && s.level) || levelState();
+    const attempt = read('fluentify.level.v2.attempt', null);
+    let incomplete = false;
+    if (attempt && typeof attempt === 'object' && !attempt.finishedAt) {
+      const answers = attempt.answers || {};
+      incomplete = !!attempt.startedAt || Object.keys(answers).length > 0;
+    }
+    const path = (s && s.path) || (lastData && lastData.path) || null;
+    const lastCheck = level.history[0] || null;
+    return {
+      result: level.overall ? level.result : null,
+      unavailable: !!level.unusable,
+      incomplete,
+      declared: declaredBand(),
+      history: {
+        lessons: ((path && path.lessons) || []).length,
+        /* `resume` is the next unpassed lesson, which every install has - it is
+           not evidence of a learner. Only a course record makes it one. */
+        resume: !!(path && path.resume && ((path.lessons || []).length > 0)),
+        skills: (lastCheck && lastCheck.skills) || {},
+      },
+    };
+  }
+
   const CHEV = '<svg class="hplan-chev" viewBox="0 0 16 16" fill="none" ' +
     'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8"/></svg>';
@@ -793,27 +831,37 @@ const Home = (() => {
     const list = host.querySelector('#hplan-list');
     const lv = host.querySelector('#hplan-level');
     const go = host.querySelector('#hplan-go');
+    const title = host.querySelector('#hplan-title');
     host.dataset.state = plan ? 'ready' : 'none';
 
     if (!plan) {
-      /* No result, no plan. The honest card is one line and the door to the
-         check that would produce one. */
-      lv.innerHTML = '<b>No level yet</b><span>the plan begins with the level check</span>';
-      list.innerHTML = '<li class="hplan-empty">Your plan is built from what the level check measures, '
-        + 'so it starts there.</li>';
-      go.textContent = 'Take the level check';
+      /* Nothing to plan from at all: the honest card is the door to the check. */
+      title.textContent = 'Your Starter Study Plan';
+      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
+      list.innerHTML = '<li class="hplan-empty">The level check is what a plan of '
+        + 'your own is built from.</li>';
+      go.textContent = 'Take Level Assessment';
       return;
     }
 
-    const when = plan.at ? shortDate(plan.at) : '';
-    lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
-      (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    const fallback = plan.type === 'fallback';
+    title.textContent = plan.title ||
+      (fallback ? 'Your Learning Path' : 'Personalized Study Plan');
+    if (fallback) {
+      /* A provisional plan has no measured level to print, so it prints what it
+         is instead of a band nobody checked. */
+      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
+    } else {
+      const when = plan.at ? shortDate(plan.at) : '';
+      lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
+        (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    }
     list.innerHTML = plan.sections.map((s, i) =>
       '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
       esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
       (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t">' + esc(s.title) +
       '</span>' + CHEV + '</button></li>').join('');
-    go.textContent = 'Start Learning';
+    go.textContent = plan.action === 'continue' ? 'Continue Assessment' : 'Start Learning';
   }
 
   function markSeen() {
@@ -831,7 +879,8 @@ const Home = (() => {
     if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
     const s = data || lastData;
     const level = (s && s.level) ? s.level : levelState();
-    const plan = level.result ? StudyPlan.ensure(level.result, accountId()) : null;
+    const ctx = planContext(s);
+    const plan = StudyPlan.ensure(ctx.result, accountId(), ctx);
     const host = planHost();
     if (!host) return;
     paintPlan(plan);
@@ -875,26 +924,26 @@ const Home = (() => {
       if (tile) tile.focus();
       return;
     }
-    if (what === 'open') {
-      const panel = el.dataset.panel;
-      if (!panel) return;
-      markSeen();
+    /* The assessment is a section like the others, but opening it means opening
+       the paper: the saved attempt is resumed, never restarted. */
+    const openPanel = (panel) => {
       hidePlan();
+      if (!panel) return;
       openSection(panel);
+      if (panel === 'lvlpanel' && typeof Level !== 'undefined' && Level.startCheck) {
+        Level.startCheck();
+      }
+    };
+    if (what === 'open') {
+      markSeen();
+      openPanel(el.dataset.panel);
       return;
     }
     if (what === 'go') {
       markSeen();
-      if (host.dataset.state === 'none') {
-        hidePlan();
-        openSection('lvlpanel');
-        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
-        return;
-      }
       const plan = host._plan;
       const first = plan && plan.sections && plan.sections[0];
-      hidePlan();
-      if (first) openSection(first.id);
+      openPanel(first ? first.id : 'lvlpanel');
     }
   }
 
@@ -998,7 +1047,7 @@ const Home = (() => {
          retake is a new plan before anyone asks to see it, so Home never shows
          a card built from a result the learner has already replaced. */
       if (level.result && typeof StudyPlan !== 'undefined') {
-        const fresh = StudyPlan.ensure(level.result, accountId());
+        const fresh = StudyPlan.ensure(level.result, accountId(), planContext(data));
         if (fresh && fresh.fingerprint !== shownPlan && shownPlan !== null) {
           clearSeen();
         }

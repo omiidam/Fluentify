@@ -1,8 +1,9 @@
 /* ==========================================================================
    THE PERSONALIZED STUDY PLAN
    The plan a learner is shown on Home, built from the level check they already
-   took. It is not a curriculum and not a guess: every section offered is one
-   that exists in the app and has measured evidence behind it.
+   took - or, when there is nothing to build one from, a provisional plan that
+   says so. It is not a curriculum and not a guess: every section offered is one
+   that exists in the app, and an assessment plan only uses measured evidence.
 
    `server/intelligence/study_plan.py` is the same algorithm, written for the
    server and covered by tests; `tests/test_study_plan.py` runs both over the
@@ -33,9 +34,16 @@ const StudyPlan = (() => {
     {id: 'phpanel', title: 'Sounds', skills: ['listening'], tier: 1},
     {id: 'bpanel', title: 'Books', skills: ['reading', 'vocabulary'], tier: 2},
     {id: 'pathpanel', title: 'Learning path', skills: [], tier: 0},
+    /* Not a lesson: the assessment itself, which an unfinished attempt offers
+       to continue and a fallback plan never pretends to replace. */
+    {id: 'lvlpanel', title: 'Level check', skills: [], tier: 0},
+    /* The review queue is not a lesson a level check can rank: its items are
+       the words the learner saved. It belongs to a provisional plan only. */
+    {id: 'rpanel', title: 'Review', skills: [], tier: 0, fallbackOnly: true},
   ];
   const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
   const PATH_ID = 'pathpanel';
+  const ASSESSMENT_ID = 'lvlpanel';
 
   /* Three sections at Pre-A1 and A1: enough to make a week, few enough to
      finish. The ceiling rises with the level because a B2 reader can hold more
@@ -79,7 +87,9 @@ const StudyPlan = (() => {
     });
     const out = [];
     SECTIONS.forEach((section, order) => {
-      if (section.id === PATH_ID || section.tier > ceiling) return;
+      if (section.id === PATH_ID || section.id === ASSESSMENT_ID) return;
+      if (section.fallbackOnly) return;
+      if (section.tier > ceiling) return;
       const behind = section.skills.filter((s) => s in measured).map((s) => measured[s]);
       if (!behind.length) return;
       out.push({section, score: Math.max.apply(null, behind), order});
@@ -87,6 +97,8 @@ const StudyPlan = (() => {
     out.sort((a, b) => (b.score - a.score) || (a.order - b.order));
     return out;
   }
+
+  const pack = (sections) => sections.map((s) => ({id: s.id, title: s.title}));
 
   /* The ordered sections, or null when there is no level to order them by. */
   function assemble(result) {
@@ -100,23 +112,152 @@ const StudyPlan = (() => {
        CEFR level, so it closes the list for everybody. */
     chosen.push(BY_ID[PATH_ID]);
     return {
-      v: 1,
-      level,
-      at: String((result && result.at) || ''),
-      sections: chosen.map((s) => ({id: s.id, title: s.title})),
+      v: 2, type: 'assessment', source: 'assessment',
+      title: 'Personalized Study Plan', action: 'start',
+      level, at: String((result && result.at) || ''),
+      sections: pack(chosen),
     };
   }
 
+  const fingerprintOf = (plan) => plan
+    ? [plan.type, plan.level].concat(plan.sections.map((s) => s.id)).join('|')
+    : '';
+
   function fingerprint(result) {
-    const plan = assemble(result);
-    if (!plan) return '';
-    return [plan.level].concat(plan.sections.map((s) => s.id)).join('|');
+    return fingerprintOf(assemble(result));
   }
 
   function build(result) {
     const plan = assemble(result);
     if (!plan) return null;
-    plan.fingerprint = fingerprint(result);
+    plan.fingerprint = fingerprintOf(plan);
+    return plan;
+  }
+
+  /* ---- the provisional plan -------------------------------------------- *
+     A learner with no usable result still deserves somewhere to start. Which
+     plan they get is decided from what the app already knows about them, and
+     every one of these is labelled provisional - the card never prints a CEFR
+     level it has not measured. */
+
+  const hasHistory = (history) => {
+    const h = history && typeof history === 'object' ? history : {};
+    return !!h.resume || Number(h.lessons || 0) > 0
+      || Object.keys(h.skills || {}).length > 0;
+  };
+
+  /* What a declared level is walked in: the sections a learner at that band
+     should meet first. A self-declared B2 is pointed at long reading and
+     production; an A1 starts with words. */
+  const DECLARED_ORDER = {
+    PRE: ['vpanel', 'gpanel', 'fpanel', 'lpanel'],
+    A1: ['vpanel', 'gpanel', 'fpanel', 'lpanel'],
+    A2: ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel'],
+    B1: ['gpanel', 'rdpanel', 'lpanel', 'fpanel', 'vpanel', 'stpanel'],
+    B2: ['rdpanel', 'bpanel', 'fpanel', 'stpanel', 'gpanel', 'vpanel'],
+    C1: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
+    C2: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
+  };
+  const LADDER = ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel', 'stpanel',
+    'phpanel', 'bpanel'];
+
+  /* Self-declared: the learner's own choice, used only to choose sections that
+     fit that band. It is never reported as a level. */
+  function declaredSections(level) {
+    const rank = RANK[level];
+    const ceiling = tierCeiling(rank);
+    const count = Math.max(1, planSize(rank) - 1);
+    const out = [];
+    for (const id of (DECLARED_ORDER[level] || LADDER)) {
+      const section = BY_ID[id];
+      if (!section || section.tier > ceiling) continue;
+      out.push(section);
+      if (out.length >= count) break;
+    }
+    return out;
+  }
+
+  const SKILL_SECTION = {grammar: 'gpanel', vocabulary: 'vpanel', reading: 'rdpanel',
+    listening: 'lpanel', writing: 'fpanel'};
+
+  /* The weakest skill a *previous* result named. An old band is evidence of
+     what was hard then; it is never presented as the learner's level now. */
+  function weakestSection(skills) {
+    let best = null;
+    Object.keys(skills || {}).forEach((name) => {
+      const band = normalizeBand(skills[name]);
+      const id = SKILL_SECTION[name];
+      if (band === null || !id) return;
+      const key = [RANK[band], name];
+      if (!best || key[0] < best.key[0] || (key[0] === best.key[0] && key[1] < best.key[1])) {
+        best = {key, id};
+      }
+    });
+    return best ? BY_ID[best.id] : null;
+  }
+
+  /* What the app can tell about this learner without an assessment. */
+  function classify(context) {
+    const ctx = context && typeof context === 'object' ? context : {};
+    if (normalizeBand(ctx.result && ctx.result.overall)) return 'assessment';
+    if (ctx.unavailable) return 'unavailable';
+    if (ctx.incomplete) return 'incomplete';
+    if (normalizeBand(ctx.declared)) return 'declared';
+    if (hasHistory(ctx.history)) return 'returning';
+    return 'beginner';
+  }
+
+  const FALLBACK_TITLES = {
+    beginner: 'Your Starter Study Plan',
+    declared: 'Your Starter Study Plan',
+    returning: 'Your Learning Path',
+    unavailable: 'Your Learning Path',
+    incomplete: 'Your Learning Path',
+  };
+
+  function fallback(context) {
+    const kind = classify(context);
+    if (kind === 'assessment') return null;
+    const ctx = context || {};
+    const history = ctx.history && typeof ctx.history === 'object' ? ctx.history : {};
+    let chosen;
+    if (kind === 'incomplete') {
+      /* The paper is half-written: the honest next step is finishing it, not a
+         plan built from the answers that are missing. */
+      chosen = [BY_ID[ASSESSMENT_ID]];
+    } else if (kind === 'beginner') {
+      /* Words, then the grammar that holds a sentence together, then the
+         sentences themselves. Three, because a beginner finishes three. */
+      chosen = [BY_ID.vpanel, BY_ID.gpanel, BY_ID.fpanel];
+    } else if (kind === 'declared') {
+      chosen = declaredSections(normalizeBand(ctx.declared));
+      chosen.push(BY_ID[PATH_ID]);
+    } else {
+      /* Returning or unreadable result: pick up the course they were on, the
+         skill a past result found hard, and the review their own words feed. */
+      if (history.resume || Number(history.lessons || 0) > 0) chosen = [BY_ID[PATH_ID]];
+      else chosen = [];
+      const weak = weakestSection(history.skills);
+      if (weak) chosen.push(weak);
+      chosen.push(BY_ID.rpanel);
+    }
+    const seen = {};
+    const sections = [];
+    chosen.forEach((s) => {
+      if (!s || seen[s.id]) return;
+      seen[s.id] = true;
+      sections.push(s);
+    });
+    const plan = {
+      v: 2, type: 'fallback', source: kind,
+      title: FALLBACK_TITLES[kind] || 'Your Learning Path',
+      action: kind === 'incomplete' ? 'continue' : 'start',
+      level: null,
+      at: '',
+      sections: pack(sections),
+    };
+    plan.fingerprint = [plan.type, plan.source,
+      normalizeBand(ctx.declared) || ''].concat(sections.map((s) => s.id)).join('|');
     return plan;
   }
 
@@ -136,7 +277,9 @@ const StudyPlan = (() => {
      that no longer exists - and a plan with no section left is not a plan. */
   function coerce(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    const level = normalizeBand(raw.level);
+    const type = raw.type === 'fallback' ? 'fallback' : 'assessment';
+    const level = type === 'assessment' ? normalizeBand(raw.level) : null;
+    if (type === 'assessment' && level === null) return null;
     const seen = {};
     const sections = [];
     (Array.isArray(raw.sections) ? raw.sections : []).forEach((item) => {
@@ -145,19 +288,25 @@ const StudyPlan = (() => {
       seen[known.id] = true;
       sections.push({id: known.id, title: known.title});
     });
-    if (level === null || !sections.length) return null;
+    if (!sections.length) return null;
     return {
-      v: 1, level, at: String(raw.at || ''), created: String(raw.created || ''),
-      user: String(raw.user || ''), sections, fingerprint: String(raw.fingerprint || ''),
+      v: 2, type, source: String(raw.source || type), level,
+      title: String(raw.title || ''),
+      action: raw.action === 'continue' ? 'continue' : 'start',
+      at: String(raw.at || ''), created: String(raw.created || ''),
+      user: String(raw.user || ''), sections,
+      fingerprint: String(raw.fingerprint || ''),
     };
   }
 
   /* The plan to show, and whether it had to be written. An untouched result
      keeps its saved plan and its creation date, so the date on the card means
      what it says; a new level, or the same level with different holes,
-     replaces it. */
-  function ensure(result, user) {
-    const fresh = build(result);
+     replaces it. A finished assessment also replaces a provisional plan,
+     because the two never share a fingerprint. */
+  function ensure(result, user, context) {
+    const ctx = Object.assign({}, context || {}, {result: result || null});
+    const fresh = classify(ctx) === 'assessment' ? build(result) : fallback(ctx);
     if (!fresh) return null;
     fresh.user = String(user || '');
     const saved = coerce(read());
@@ -169,8 +318,10 @@ const StudyPlan = (() => {
     return fresh;
   }
 
-  return {KEY, SECTIONS, build, fingerprint, ensure, current: () => coerce(read()),
-          save: (plan) => write(plan), clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};
+  return {KEY, SECTIONS, build, fingerprint, fallback, classify, ensure,
+          current: () => coerce(read()),
+          save: (plan) => write(plan),
+          clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};
 })();
 
 /* The Node side of the parity test loads this file with require(); the page

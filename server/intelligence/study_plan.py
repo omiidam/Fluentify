@@ -39,6 +39,12 @@ SECTIONS = (
     {"id": "phpanel", "title": "Sounds", "skills": ("listening",), "tier": 1},
     {"id": "bpanel", "title": "Books", "skills": ("reading", "vocabulary"), "tier": 2},
     {"id": "pathpanel", "title": "Learning path", "skills": (), "tier": 0},
+    # Not a lesson: the assessment itself, which an unfinished attempt offers
+    # to continue and a fallback plan never pretends to replace.
+    {"id": "lvlpanel", "title": "Level check", "skills": (), "tier": 0},
+    # The review queue is not a lesson a level check can rank: its items are the
+    # words the learner saved. It belongs to a provisional plan, never a scored one.
+    {"id": "rpanel", "title": "Review", "skills": (), "tier": 0, "fallback_only": True},
 )
 BY_ID = {section["id"]: section for section in SECTIONS}
 PATH_ID = "pathpanel"
@@ -115,7 +121,9 @@ def score_sections(result: dict) -> list[dict]:
                 measured[name] = value
     out = []
     for order, section in enumerate(SECTIONS):
-        if section["id"] == PATH_ID or section["tier"] > ceiling:
+        if section["id"] in (PATH_ID, "lvlpanel") or section.get("fallback_only"):
+            continue
+        if section["tier"] > ceiling:
             continue
         behind = [measured[name] for name in section["skills"] if name in measured]
         if not behind:
@@ -143,7 +151,11 @@ def assemble(result: dict | None) -> dict | None:
     # sits at the learner's CEFR level, so it closes the list for everybody.
     chosen.append(BY_ID[PATH_ID])
     return {
-        "v": 1,
+        "v": 2,
+        "type": "assessment",
+        "source": "assessment",
+        "title": "Personalized Study Plan",
+        "action": "start",
         "level": level,
         "at": str(result.get("at") or ""),
         "sections": [{"id": s["id"], "title": s["title"]} for s in chosen],
@@ -160,7 +172,8 @@ def fingerprint(result: dict) -> str:
     plan = assemble(result)
     if not plan:
         return ""
-    return "|".join([plan["level"]] + [s["id"] for s in plan["sections"]])
+    return "|".join([plan["type"], plan["level"]]
+                    + [s["id"] for s in plan["sections"]])
 
 
 def build(result: dict | None) -> dict | None:
@@ -172,15 +185,167 @@ def build(result: dict | None) -> dict | None:
     return plan
 
 
-def prepare(result: dict | None, existing: dict | None = None,
-            user: str = "") -> tuple[dict | None, bool]:
+# The provisional plans. A learner with no usable result still deserves
+# somewhere to start; which plan they get is decided from what the app already
+# knows about them, and every one of them is labelled provisional. None of them
+# prints a CEFR level, because none of them measured one.
+FALLBACK_TITLES = {
+    "beginner": "Your Starter Study Plan",
+    "declared": "Your Starter Study Plan",
+    "returning": "Your Learning Path",
+    "unavailable": "Your Learning Path",
+    "incomplete": "Your Learning Path",
+}
+
+# What a declared level is walked in: the sections a learner at that band should
+# meet first, before the course closes the list. A self-declared B2 is told to
+# read at length and to work on production; an A1 is told to start with words.
+DECLARED_ORDER = {
+    "PRE": ("vpanel", "gpanel", "fpanel", "lpanel"),
+    "A1": ("vpanel", "gpanel", "fpanel", "lpanel"),
+    "A2": ("vpanel", "gpanel", "lpanel", "rdpanel", "fpanel"),
+    "B1": ("gpanel", "rdpanel", "lpanel", "fpanel", "vpanel", "stpanel"),
+    "B2": ("rdpanel", "bpanel", "fpanel", "stpanel", "gpanel", "vpanel"),
+    "C1": ("rdpanel", "bpanel", "stpanel", "fpanel", "gpanel", "phpanel"),
+    "C2": ("rdpanel", "bpanel", "stpanel", "fpanel", "gpanel", "phpanel"),
+}
+LADDER = ("vpanel", "gpanel", "lpanel", "rdpanel", "fpanel", "stpanel",
+          "phpanel", "bpanel")
+
+SKILL_SECTION = {"grammar": "gpanel", "vocabulary": "vpanel",
+                 "reading": "rdpanel", "listening": "lpanel",
+                 "writing": "fpanel"}
+
+
+def has_history(history) -> bool:
+    if not isinstance(history, dict):
+        return False
+    return bool(history.get("resume") or int(history.get("lessons") or 0) > 0
+                or (history.get("skills") or {}))
+
+
+def classify(context: dict | None) -> str:
+    """What kind of learner this is, from stored state and nothing else."""
+    ctx = context if isinstance(context, dict) else {}
+    result = ctx.get("result")
+    if isinstance(result, dict) and normalize_band(result.get("overall")):
+        return "assessment"
+    if ctx.get("unavailable"):
+        return "unavailable"
+    if ctx.get("incomplete"):
+        return "incomplete"
+    if normalize_band(ctx.get("declared")):
+        return "declared"
+    if has_history(ctx.get("history")):
+        return "returning"
+    return "beginner"
+
+
+def declared_sections(level: str) -> list[dict]:
+    """Sections that suit a band the learner chose for themselves."""
+    rank = RANK[level]
+    ceiling = tier_ceiling(rank)
+    count = max(1, plan_size(rank) - 1)
+    out = []
+    for sid in DECLARED_ORDER.get(level, LADDER):
+        section = BY_ID[sid]
+        if section["tier"] > ceiling:
+            continue
+        out.append(section)
+        if len(out) >= count:
+            break
+    return out
+
+
+def weakest_section(skills) -> dict | None:
+    """The skill a *previous* result named as weakest.
+
+    An old band is evidence of what was hard then; it is never presented as the
+    learner's level now, and an unreadable band is skipped rather than guessed.
+    """
+    best = None
+    if not isinstance(skills, dict):
+        return None
+    for name, band in skills.items():
+        sid = SKILL_SECTION.get(name)
+        key = normalize_band(band)
+        if not sid or key is None:
+            continue
+        order = (RANK[key], name)
+        if best is None or order < best[0]:
+            best = (order, sid)
+    return BY_ID[best[1]] if best else None
+
+
+def fallback(context: dict | None) -> dict | None:
+    """The provisional plan for a learner with no usable assessment."""
+    kind = classify(context)
+    if kind == "assessment":
+        return None
+    ctx = context if isinstance(context, dict) else {}
+    history = ctx.get("history") if isinstance(ctx.get("history"), dict) else {}
+    chosen: list[dict]
+    if kind == "incomplete":
+        # The paper is half-written: the honest next step is finishing it, not a
+        # plan built from the answers that are missing.
+        chosen = [BY_ID["lvlpanel"]]
+    elif kind == "beginner":
+        # Words, then the grammar that holds a sentence together, then the
+        # sentences themselves. Three, because a beginner finishes three.
+        chosen = [BY_ID["vpanel"], BY_ID["gpanel"], BY_ID["fpanel"]]
+    elif kind == "declared":
+        chosen = declared_sections(normalize_band(ctx.get("declared")))
+        chosen.append(BY_ID[PATH_ID])
+    else:
+        # Returning, or a result that cannot be read: pick up the course they
+        # were on, the skill a past result found hard, and the review their own
+        # saved words feed.
+        chosen = []
+        if history.get("resume") or int(history.get("lessons") or 0) > 0:
+            chosen.append(BY_ID[PATH_ID])
+        weak = weakest_section(history.get("skills"))
+        if weak:
+            chosen.append(weak)
+        chosen.append(BY_ID["rpanel"])
+
+    seen = set()
+    sections = []
+    for section in chosen:
+        if section["id"] in seen:
+            continue
+        seen.add(section["id"])
+        sections.append(section)
+
+    plan = {
+        "v": 2,
+        "type": "fallback",
+        "source": kind,
+        "title": FALLBACK_TITLES.get(kind, "Your Learning Path"),
+        "action": "continue" if kind == "incomplete" else "start",
+        "level": None,
+        "at": "",
+        "sections": [{"id": s["id"], "title": s["title"]} for s in sections],
+    }
+    plan["fingerprint"] = "|".join(
+        ["fallback", kind, normalize_band(ctx.get("declared")) or ""]
+        + [s["id"] for s in sections])
+    return plan
+
+
+def prepare(result: dict | None, existing: dict | None = None, user: str = "",
+            context: dict | None = None) -> tuple[dict | None, bool]:
     """The plan to show, and whether it had to be (re)written.
 
-    An untouched assessment keeps its saved plan and its creation date, so the
-    date on the card means what it says. A different fingerprint - a new level,
-    or the same level with different weaknesses - replaces it.
+    An untouched result keeps its saved plan and its creation date, so the date
+    on the card means what it says. A different fingerprint - a new level, the
+    same level with different weaknesses, or an assessment that replaces a
+    provisional plan - replaces it.
     """
-    fresh = build(result)
+    ctx = dict(context or {})
+    if result is not None:
+        ctx["result"] = result
+    kind = classify(ctx)
+    fresh = build(result) if kind == "assessment" else fallback(ctx)
     if fresh is None:
         return None, False
     fresh["user"] = str(user or "")
@@ -202,19 +367,28 @@ def coerce(raw) -> dict | None:
     """
     if not isinstance(raw, dict):
         return None
-    level = normalize_band(raw.get("level"))
+    kind = "fallback" if raw.get("type") == "fallback" else "assessment"
+    level = normalize_band(raw.get("level")) if kind == "assessment" else None
+    if kind == "assessment" and level is None:
+        return None
     sections = []
+    seen = set()
     for item in raw.get("sections") or []:
         if not isinstance(item, dict):
             continue
         known = BY_ID.get(str(item.get("id") or ""))
-        if not known or known["id"] in (s["id"] for s in sections):
+        if not known or known["id"] in seen:
             continue
+        seen.add(known["id"])
         sections.append({"id": known["id"], "title": known["title"]})
-    if level is None or not sections:
+    if not sections:
         return None
     return {
-        "v": 1,
+        "v": 2,
+        "type": kind,
+        "source": str(raw.get("source") or kind),
+        "title": str(raw.get("title") or ""),
+        "action": "continue" if raw.get("action") == "continue" else "start",
         "level": level,
         "at": str(raw.get("at") or ""),
         "created": str(raw.get("created") or ""),

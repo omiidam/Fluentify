@@ -679,16 +679,11 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   unicode-bidi: isolate; line-height: 1.7;
 }
 .hkick .hfa { margin-inline-start: 5px; font-size: 10.5px; color: var(--ink-4); }
-.hhero .hsub.hfa { margin-top: 5px; font-size: 12.5px; color: var(--ink-3); }
 .hhead p.hfa { margin-top: 3px; font-size: 10.5px; color: var(--ink-4); }
 .hga span .hfa { margin-inline-start: 5px; font-size: 9.5px; color: var(--ink-4); }
 .hhero h2 {
   margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px);
   line-height: 1.12; letter-spacing: -.45px; color: var(--ink-1);
-}
-.hhero .hsub {
-  margin: 9px 0 0; max-width: 58ch; color: var(--ink-3);
-  font-size: 14px; line-height: 1.65;
 }
 .hactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .hbtn {
@@ -707,6 +702,12 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 }
 .hbtn.ghost:hover { background: var(--ice); }
 .hbtn:active { transform: scale(.98); }
+/* The study plan's way back in is an icon: the hero's one control, and a word
+   beside the greeting was the longest line in the block. */
+.hbtn.hicon {
+  width: 42px; height: 42px; min-width: 42px; padding: 0; border-radius: 13px;
+}
+.hbtn.hicon svg { width: 19px; height: 19px; display: block; }
 .hbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .hbtn[disabled] { opacity: .55; cursor: default; }
 .hhero-side { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
@@ -903,7 +904,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   background: radial-gradient(circle, color-mix(in srgb, var(--rose) 22%, transparent), transparent 70%);
 }
 .hhero h2 { font-size: clamp(23px, 3vw, 30px); }
-.hhero .hsub { margin-top: 7px; font-size: 13px; line-height: 1.55; max-width: 66ch; }
 .hhero-side { gap: 12px; }
 .hlevelring { flex-basis: 96px; width: 96px; height: 96px; }
 .hlevelring::before { background: color-mix(in srgb, var(--surf-1) 90%, transparent); }
@@ -1182,6 +1182,14 @@ body.hplan-open #hpanel { overflow: hidden; }
   padding: 5px 10px; border-radius: 8px;
 }
 .hplan-lv span { font-size: 11.5px; color: var(--ink-3); }
+/* A provisional plan has no measured band to print, so the chip says what the
+   plan is instead of a level nobody checked. */
+.hplan-lv b.prov {
+  color: var(--gold-ink);
+  background: color-mix(in srgb, var(--gold2) 18%, transparent);
+  border-color: color-mix(in srgb, var(--gold2) 40%, transparent);
+  letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px;
+}
 
 .hplan-list {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -8289,9 +8297,6 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     color: var(--bk-accent);
     background: color-mix(in srgb, var(--bk-accent) 14%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--bk-accent) 30%, var(--line));
-  }
-  #vpanel .vlptext {
-    margin: 5px 0 0; font-size: 11.8px; line-height: 1.75; color: var(--ink-3);
   }
   #vpanel .vlptitle {
     font-family: var(--font-display); font-size: 19px; line-height: 1.2;
@@ -17868,6 +17873,16 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     background: linear-gradient(150deg, rgba(238, 249, 194, .94), rgba(255, 234, 168, .9));
     border-color: rgba(196, 142, 20, .28);
   }
+  /* The dashboard's primary button is a filled one. The pale glass above is a
+     toolbar button's fill and it also matches .primary, which left cream text
+     on pale gold - a label at about 1.2:1. A primary action reads as filled. */
+  :root:not([data-theme="dark"]) body:not(.kids) .hbtn.primary {
+    background: var(--ag-solid-grad);
+    border-color: transparent;
+    color: var(--on-fill);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
+                0 8px 20px -14px rgba(122, 90, 0, .8);
+  }
   :root:not([data-theme="dark"]) body:not(.kids) .hbtn.on,
   :root:not([data-theme="dark"]) body:not(.kids) .pbtn,
   :root:not([data-theme="dark"]) body:not(.kids) .btn-solid {
@@ -26422,9 +26437,6 @@ const VocabLearn = (() => {
     const sec = el('div', 'vlsec');
     sec.appendChild(sectionHead('', 'Collections',
       cols.length + ' groups \u00b7 every domain is in one'));
-    sec.appendChild(el('p', 'vlptext',
-      'A collection opens its own domains and nothing else. Choose one, or open '
-      + 'the whole directory below.'));
     if (cols.length) {
       const row = el('div', 'vlcolrow');
       cols.forEach((c) => {
@@ -26660,10 +26672,6 @@ const VocabLearn = (() => {
     }
     body.appendChild(pageHead(col.en, col.fa,
       col.domains.length + ' domains \u00b7 ' + col.levels.join(' ')));
-    if (col.blurb && col.blurb.en) {
-      body.appendChild(el('p', 'vlptext', col.blurb.en));
-      if (col.blurb.fa) body.appendChild(fa(col.blurb.fa));
-    }
     const grid = el('div', 'vldgrid');
     body.appendChild(grid);
     const filled = el('p', 'vlnote', 'Opening the collection\u2026');
@@ -46329,8 +46337,9 @@ const Grammar = (() => {
 /* ==========================================================================
    THE PERSONALIZED STUDY PLAN
    The plan a learner is shown on Home, built from the level check they already
-   took. It is not a curriculum and not a guess: every section offered is one
-   that exists in the app and has measured evidence behind it.
+   took - or, when there is nothing to build one from, a provisional plan that
+   says so. It is not a curriculum and not a guess: every section offered is one
+   that exists in the app, and an assessment plan only uses measured evidence.
 
    `server/intelligence/study_plan.py` is the same algorithm, written for the
    server and covered by tests; `tests/test_study_plan.py` runs both over the
@@ -46361,9 +46370,16 @@ const StudyPlan = (() => {
     {id: 'phpanel', title: 'Sounds', skills: ['listening'], tier: 1},
     {id: 'bpanel', title: 'Books', skills: ['reading', 'vocabulary'], tier: 2},
     {id: 'pathpanel', title: 'Learning path', skills: [], tier: 0},
+    /* Not a lesson: the assessment itself, which an unfinished attempt offers
+       to continue and a fallback plan never pretends to replace. */
+    {id: 'lvlpanel', title: 'Level check', skills: [], tier: 0},
+    /* The review queue is not a lesson a level check can rank: its items are
+       the words the learner saved. It belongs to a provisional plan only. */
+    {id: 'rpanel', title: 'Review', skills: [], tier: 0, fallbackOnly: true},
   ];
   const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
   const PATH_ID = 'pathpanel';
+  const ASSESSMENT_ID = 'lvlpanel';
 
   /* Three sections at Pre-A1 and A1: enough to make a week, few enough to
      finish. The ceiling rises with the level because a B2 reader can hold more
@@ -46407,7 +46423,9 @@ const StudyPlan = (() => {
     });
     const out = [];
     SECTIONS.forEach((section, order) => {
-      if (section.id === PATH_ID || section.tier > ceiling) return;
+      if (section.id === PATH_ID || section.id === ASSESSMENT_ID) return;
+      if (section.fallbackOnly) return;
+      if (section.tier > ceiling) return;
       const behind = section.skills.filter((s) => s in measured).map((s) => measured[s]);
       if (!behind.length) return;
       out.push({section, score: Math.max.apply(null, behind), order});
@@ -46415,6 +46433,8 @@ const StudyPlan = (() => {
     out.sort((a, b) => (b.score - a.score) || (a.order - b.order));
     return out;
   }
+
+  const pack = (sections) => sections.map((s) => ({id: s.id, title: s.title}));
 
   /* The ordered sections, or null when there is no level to order them by. */
   function assemble(result) {
@@ -46428,23 +46448,152 @@ const StudyPlan = (() => {
        CEFR level, so it closes the list for everybody. */
     chosen.push(BY_ID[PATH_ID]);
     return {
-      v: 1,
-      level,
-      at: String((result && result.at) || ''),
-      sections: chosen.map((s) => ({id: s.id, title: s.title})),
+      v: 2, type: 'assessment', source: 'assessment',
+      title: 'Personalized Study Plan', action: 'start',
+      level, at: String((result && result.at) || ''),
+      sections: pack(chosen),
     };
   }
 
+  const fingerprintOf = (plan) => plan
+    ? [plan.type, plan.level].concat(plan.sections.map((s) => s.id)).join('|')
+    : '';
+
   function fingerprint(result) {
-    const plan = assemble(result);
-    if (!plan) return '';
-    return [plan.level].concat(plan.sections.map((s) => s.id)).join('|');
+    return fingerprintOf(assemble(result));
   }
 
   function build(result) {
     const plan = assemble(result);
     if (!plan) return null;
-    plan.fingerprint = fingerprint(result);
+    plan.fingerprint = fingerprintOf(plan);
+    return plan;
+  }
+
+  /* ---- the provisional plan -------------------------------------------- *
+     A learner with no usable result still deserves somewhere to start. Which
+     plan they get is decided from what the app already knows about them, and
+     every one of these is labelled provisional - the card never prints a CEFR
+     level it has not measured. */
+
+  const hasHistory = (history) => {
+    const h = history && typeof history === 'object' ? history : {};
+    return !!h.resume || Number(h.lessons || 0) > 0
+      || Object.keys(h.skills || {}).length > 0;
+  };
+
+  /* What a declared level is walked in: the sections a learner at that band
+     should meet first. A self-declared B2 is pointed at long reading and
+     production; an A1 starts with words. */
+  const DECLARED_ORDER = {
+    PRE: ['vpanel', 'gpanel', 'fpanel', 'lpanel'],
+    A1: ['vpanel', 'gpanel', 'fpanel', 'lpanel'],
+    A2: ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel'],
+    B1: ['gpanel', 'rdpanel', 'lpanel', 'fpanel', 'vpanel', 'stpanel'],
+    B2: ['rdpanel', 'bpanel', 'fpanel', 'stpanel', 'gpanel', 'vpanel'],
+    C1: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
+    C2: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
+  };
+  const LADDER = ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel', 'stpanel',
+    'phpanel', 'bpanel'];
+
+  /* Self-declared: the learner's own choice, used only to choose sections that
+     fit that band. It is never reported as a level. */
+  function declaredSections(level) {
+    const rank = RANK[level];
+    const ceiling = tierCeiling(rank);
+    const count = Math.max(1, planSize(rank) - 1);
+    const out = [];
+    for (const id of (DECLARED_ORDER[level] || LADDER)) {
+      const section = BY_ID[id];
+      if (!section || section.tier > ceiling) continue;
+      out.push(section);
+      if (out.length >= count) break;
+    }
+    return out;
+  }
+
+  const SKILL_SECTION = {grammar: 'gpanel', vocabulary: 'vpanel', reading: 'rdpanel',
+    listening: 'lpanel', writing: 'fpanel'};
+
+  /* The weakest skill a *previous* result named. An old band is evidence of
+     what was hard then; it is never presented as the learner's level now. */
+  function weakestSection(skills) {
+    let best = null;
+    Object.keys(skills || {}).forEach((name) => {
+      const band = normalizeBand(skills[name]);
+      const id = SKILL_SECTION[name];
+      if (band === null || !id) return;
+      const key = [RANK[band], name];
+      if (!best || key[0] < best.key[0] || (key[0] === best.key[0] && key[1] < best.key[1])) {
+        best = {key, id};
+      }
+    });
+    return best ? BY_ID[best.id] : null;
+  }
+
+  /* What the app can tell about this learner without an assessment. */
+  function classify(context) {
+    const ctx = context && typeof context === 'object' ? context : {};
+    if (normalizeBand(ctx.result && ctx.result.overall)) return 'assessment';
+    if (ctx.unavailable) return 'unavailable';
+    if (ctx.incomplete) return 'incomplete';
+    if (normalizeBand(ctx.declared)) return 'declared';
+    if (hasHistory(ctx.history)) return 'returning';
+    return 'beginner';
+  }
+
+  const FALLBACK_TITLES = {
+    beginner: 'Your Starter Study Plan',
+    declared: 'Your Starter Study Plan',
+    returning: 'Your Learning Path',
+    unavailable: 'Your Learning Path',
+    incomplete: 'Your Learning Path',
+  };
+
+  function fallback(context) {
+    const kind = classify(context);
+    if (kind === 'assessment') return null;
+    const ctx = context || {};
+    const history = ctx.history && typeof ctx.history === 'object' ? ctx.history : {};
+    let chosen;
+    if (kind === 'incomplete') {
+      /* The paper is half-written: the honest next step is finishing it, not a
+         plan built from the answers that are missing. */
+      chosen = [BY_ID[ASSESSMENT_ID]];
+    } else if (kind === 'beginner') {
+      /* Words, then the grammar that holds a sentence together, then the
+         sentences themselves. Three, because a beginner finishes three. */
+      chosen = [BY_ID.vpanel, BY_ID.gpanel, BY_ID.fpanel];
+    } else if (kind === 'declared') {
+      chosen = declaredSections(normalizeBand(ctx.declared));
+      chosen.push(BY_ID[PATH_ID]);
+    } else {
+      /* Returning or unreadable result: pick up the course they were on, the
+         skill a past result found hard, and the review their own words feed. */
+      if (history.resume || Number(history.lessons || 0) > 0) chosen = [BY_ID[PATH_ID]];
+      else chosen = [];
+      const weak = weakestSection(history.skills);
+      if (weak) chosen.push(weak);
+      chosen.push(BY_ID.rpanel);
+    }
+    const seen = {};
+    const sections = [];
+    chosen.forEach((s) => {
+      if (!s || seen[s.id]) return;
+      seen[s.id] = true;
+      sections.push(s);
+    });
+    const plan = {
+      v: 2, type: 'fallback', source: kind,
+      title: FALLBACK_TITLES[kind] || 'Your Learning Path',
+      action: kind === 'incomplete' ? 'continue' : 'start',
+      level: null,
+      at: '',
+      sections: pack(sections),
+    };
+    plan.fingerprint = [plan.type, plan.source,
+      normalizeBand(ctx.declared) || ''].concat(sections.map((s) => s.id)).join('|');
     return plan;
   }
 
@@ -46464,7 +46613,9 @@ const StudyPlan = (() => {
      that no longer exists - and a plan with no section left is not a plan. */
   function coerce(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    const level = normalizeBand(raw.level);
+    const type = raw.type === 'fallback' ? 'fallback' : 'assessment';
+    const level = type === 'assessment' ? normalizeBand(raw.level) : null;
+    if (type === 'assessment' && level === null) return null;
     const seen = {};
     const sections = [];
     (Array.isArray(raw.sections) ? raw.sections : []).forEach((item) => {
@@ -46473,19 +46624,25 @@ const StudyPlan = (() => {
       seen[known.id] = true;
       sections.push({id: known.id, title: known.title});
     });
-    if (level === null || !sections.length) return null;
+    if (!sections.length) return null;
     return {
-      v: 1, level, at: String(raw.at || ''), created: String(raw.created || ''),
-      user: String(raw.user || ''), sections, fingerprint: String(raw.fingerprint || ''),
+      v: 2, type, source: String(raw.source || type), level,
+      title: String(raw.title || ''),
+      action: raw.action === 'continue' ? 'continue' : 'start',
+      at: String(raw.at || ''), created: String(raw.created || ''),
+      user: String(raw.user || ''), sections,
+      fingerprint: String(raw.fingerprint || ''),
     };
   }
 
   /* The plan to show, and whether it had to be written. An untouched result
      keeps its saved plan and its creation date, so the date on the card means
      what it says; a new level, or the same level with different holes,
-     replaces it. */
-  function ensure(result, user) {
-    const fresh = build(result);
+     replaces it. A finished assessment also replaces a provisional plan,
+     because the two never share a fingerprint. */
+  function ensure(result, user, context) {
+    const ctx = Object.assign({}, context || {}, {result: result || null});
+    const fresh = classify(ctx) === 'assessment' ? build(result) : fallback(ctx);
     if (!fresh) return null;
     fresh.user = String(user || '');
     const saved = coerce(read());
@@ -46497,8 +46654,10 @@ const StudyPlan = (() => {
     return fresh;
   }
 
-  return {KEY, SECTIONS, build, fingerprint, ensure, current: () => coerce(read()),
-          save: (plan) => write(plan), clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};
+  return {KEY, SECTIONS, build, fingerprint, fallback, classify, ensure,
+          current: () => coerce(read()),
+          save: (plan) => write(plan),
+          clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};
 })();
 
 /* The Node side of the parity test loads this file with require(); the page
@@ -46646,11 +46805,17 @@ const Home = (() => {
 
   /* ---- level + skills --------------------------------------------------- */
   function levelState() {
+    let raw = null;
+    try { raw = localStorage.getItem(LEVEL_KEY); } catch (e) { raw = null; }
     const result = read(LEVEL_KEY, null);
     const history = read(HISTORY_KEY, []);
     const overall = result && (result.overall || result.band) || null;
+    /* A record that is there and cannot be read is not the same as no record:
+       it is reported as unavailable, so the plan says "provisional" instead of
+       pretending the learner never sat the check. */
     return {
-      result, history: Array.isArray(history) ? history : [],
+      result, raw, unusable: !!raw && !overall,
+      history: Array.isArray(history) ? history : [],
       overall, rank: rankOf(overall),
     };
   }
@@ -46874,6 +47039,7 @@ const Home = (() => {
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
     review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
+    plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.4" width="16.8" height="15.2" rx="3"/><path d="M7.4 9h9.2M7.4 12.4h9.2M7.4 15.8h5.4"/></svg>',
   };
 
   /* Every card is named twice: the English title the section is known by, and
@@ -46899,33 +47065,16 @@ const Home = (() => {
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
     const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : 'not yet assessed';
-    let sub, subFa;
-    if (!s.week.actions && !s.daily.done) {
-      sub = 'Your dashboard is ready. Nothing is assumed: start with the level check, or open today’s three short items.';
-      subFa = 'داشبورد آماده است. هیچ‌چیز فرض نشده: با سنجش سطح شروع کن، یا سه مورد کوتاه امروز را باز کن.';
-    } else if (s.goal.done) {
-      sub = 'Today’s goal is complete. You have ' + s.daily.done + ' of ' +
-        s.daily.total + ' Today items and ' + s.week.lessons + ' course lesson' +
-        (s.week.lessons === 1 ? '' : 's') + ' this week.';
-      subFa = 'هدف امروز کامل شد: ' + s.daily.done + ' از ' + s.daily.total +
-        ' مورد امروز و ' + s.week.lessons + ' درس در این هفته.';
-    } else {
-      sub = 'You have worked on ' + s.week.active + ' of the last seven days. ' +
-        (lv.overall ? 'Your last level check placed you at ' + band + '. '
-          : 'No level check yet, so the skill map stays empty until you take one. ') +
-        'The next useful step is on the right.';
-      subFa = 'در ' + s.week.active + ' روز از هفت روز گذشته کار کرده‌ای. ' +
-        (lv.overall ? 'آخرین سنجش، سطح ' + band + ' را برایت ثبت کرد. '
-          : 'هنوز سنجشی نداری، پس نقشهٔ مهارت خالی می‌ماند. ') +
-        'قدم بعدی سمت راست است.';
-    }
+    /* The hero says who you are and where you stand; the numbers that used to
+       sit under it are all in the cards below, and a paragraph repeating them
+       in prose was read once and never again. The one control it keeps is the
+       plan's own button - an icon, because the plan is one tap away and a word
+       for it would be the longest thing on the line. */
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<p class="hsub">' + esc(sub) + '</p>' +
-      '<p class="hsub hfa">' + esc(subFa) + '</p>' +
-      '<div class="hactions"><button type="button" class="hbtn ghost" data-home="plan">' +
-      (lv.result ? 'Study plan' : 'Find your plan') + '</button></div></div>' +
+      '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
+      'title="Study plan — برنامهٔ مطالعه" aria-label="Study plan">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
@@ -47289,6 +47438,54 @@ const Home = (() => {
     return String(a.id || a.user || a.email || '');
   }
 
+  /* A band the learner chose for themselves, in whichever shape it was stored:
+     the page writes JSON through `write`, but a declaration typed in by an
+     onboarding step could be a bare "B1" - both mean the same thing, and a
+     storage format is not a reason to call a learner a beginner. */
+  function declaredBand() {
+    let raw = null;
+    try { raw = localStorage.getItem('fluentify.level.v2.declared'); } catch (e) { return null; }
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed;
+      if (parsed && typeof parsed === 'object' && typeof parsed.level === 'string') {
+        return parsed.level;
+      }
+      return null;
+    } catch (e) {
+      return raw.trim();
+    }
+  }
+
+  /* Everything the fallback classifier is allowed to know, and nothing more.
+     An unfinished paper, a level the learner declared, and the records they
+     already made - never a guess about what any of it means. */
+  function planContext(s) {
+    const level = (s && s.level) || levelState();
+    const attempt = read('fluentify.level.v2.attempt', null);
+    let incomplete = false;
+    if (attempt && typeof attempt === 'object' && !attempt.finishedAt) {
+      const answers = attempt.answers || {};
+      incomplete = !!attempt.startedAt || Object.keys(answers).length > 0;
+    }
+    const path = (s && s.path) || (lastData && lastData.path) || null;
+    const lastCheck = level.history[0] || null;
+    return {
+      result: level.overall ? level.result : null,
+      unavailable: !!level.unusable,
+      incomplete,
+      declared: declaredBand(),
+      history: {
+        lessons: ((path && path.lessons) || []).length,
+        /* `resume` is the next unpassed lesson, which every install has - it is
+           not evidence of a learner. Only a course record makes it one. */
+        resume: !!(path && path.resume && ((path.lessons || []).length > 0)),
+        skills: (lastCheck && lastCheck.skills) || {},
+      },
+    };
+  }
+
   const CHEV = '<svg class="hplan-chev" viewBox="0 0 16 16" fill="none" ' +
     'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8"/></svg>';
@@ -47300,27 +47497,37 @@ const Home = (() => {
     const list = host.querySelector('#hplan-list');
     const lv = host.querySelector('#hplan-level');
     const go = host.querySelector('#hplan-go');
+    const title = host.querySelector('#hplan-title');
     host.dataset.state = plan ? 'ready' : 'none';
 
     if (!plan) {
-      /* No result, no plan. The honest card is one line and the door to the
-         check that would produce one. */
-      lv.innerHTML = '<b>No level yet</b><span>the plan begins with the level check</span>';
-      list.innerHTML = '<li class="hplan-empty">Your plan is built from what the level check measures, '
-        + 'so it starts there.</li>';
-      go.textContent = 'Take the level check';
+      /* Nothing to plan from at all: the honest card is the door to the check. */
+      title.textContent = 'Your Starter Study Plan';
+      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
+      list.innerHTML = '<li class="hplan-empty">The level check is what a plan of '
+        + 'your own is built from.</li>';
+      go.textContent = 'Take Level Assessment';
       return;
     }
 
-    const when = plan.at ? shortDate(plan.at) : '';
-    lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
-      (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    const fallback = plan.type === 'fallback';
+    title.textContent = plan.title ||
+      (fallback ? 'Your Learning Path' : 'Personalized Study Plan');
+    if (fallback) {
+      /* A provisional plan has no measured level to print, so it prints what it
+         is instead of a band nobody checked. */
+      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
+    } else {
+      const when = plan.at ? shortDate(plan.at) : '';
+      lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
+        (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+    }
     list.innerHTML = plan.sections.map((s, i) =>
       '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
       esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
       (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t">' + esc(s.title) +
       '</span>' + CHEV + '</button></li>').join('');
-    go.textContent = 'Start Learning';
+    go.textContent = plan.action === 'continue' ? 'Continue Assessment' : 'Start Learning';
   }
 
   function markSeen() {
@@ -47338,7 +47545,8 @@ const Home = (() => {
     if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
     const s = data || lastData;
     const level = (s && s.level) ? s.level : levelState();
-    const plan = level.result ? StudyPlan.ensure(level.result, accountId()) : null;
+    const ctx = planContext(s);
+    const plan = StudyPlan.ensure(ctx.result, accountId(), ctx);
     const host = planHost();
     if (!host) return;
     paintPlan(plan);
@@ -47382,26 +47590,26 @@ const Home = (() => {
       if (tile) tile.focus();
       return;
     }
-    if (what === 'open') {
-      const panel = el.dataset.panel;
-      if (!panel) return;
-      markSeen();
+    /* The assessment is a section like the others, but opening it means opening
+       the paper: the saved attempt is resumed, never restarted. */
+    const openPanel = (panel) => {
       hidePlan();
+      if (!panel) return;
       openSection(panel);
+      if (panel === 'lvlpanel' && typeof Level !== 'undefined' && Level.startCheck) {
+        Level.startCheck();
+      }
+    };
+    if (what === 'open') {
+      markSeen();
+      openPanel(el.dataset.panel);
       return;
     }
     if (what === 'go') {
       markSeen();
-      if (host.dataset.state === 'none') {
-        hidePlan();
-        openSection('lvlpanel');
-        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
-        return;
-      }
       const plan = host._plan;
       const first = plan && plan.sections && plan.sections[0];
-      hidePlan();
-      if (first) openSection(first.id);
+      openPanel(first ? first.id : 'lvlpanel');
     }
   }
 
@@ -47505,7 +47713,7 @@ const Home = (() => {
          retake is a new plan before anyone asks to see it, so Home never shows
          a card built from a result the learner has already replaced. */
       if (level.result && typeof StudyPlan !== 'undefined') {
-        const fresh = StudyPlan.ensure(level.result, accountId());
+        const fresh = StudyPlan.ensure(level.result, accountId(), planContext(data));
         if (fresh && fresh.fingerprint !== shownPlan && shownPlan !== null) {
           clearSeen();
         }

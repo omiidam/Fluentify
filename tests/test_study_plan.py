@@ -152,20 +152,134 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(study_plan.fingerprint(PROFILES["a2-vocab"]), one["fingerprint"])
 
 
+# Every provisional plan the card can show, keyed by the state that produces it.
+FALLBACK_CONTEXTS = {
+    "beginner": {},
+    "declared-a1": {"declared": "A1"},
+    "declared-b2": {"declared": "B2"},
+    "returning": {"history": {"lessons": 6, "skills": {"reading": "A2",
+                                                        "grammar": "B1"}}},
+    "returning-resume": {"history": {"lessons": 2, "resume": True,
+                                     "skills": {"listening": "A1"}}},
+    "incomplete": {"incomplete": True},
+    "unavailable": {"unavailable": True, "history": {"lessons": 2}},
+}
+
+
+class FallbackTests(unittest.TestCase):
+    def test_every_state_is_classified_without_an_assessment(self):
+        for name, ctx in FALLBACK_CONTEXTS.items():
+            self.assertNotEqual(study_plan.classify(ctx), "assessment", name)
+        self.assertEqual(study_plan.classify({}), "beginner")
+        self.assertEqual(study_plan.classify({"declared": "B1"}), "declared")
+        self.assertEqual(study_plan.classify({"incomplete": True}), "incomplete")
+        self.assertEqual(study_plan.classify({"unavailable": True}), "unavailable")
+        self.assertEqual(study_plan.classify({"history": {"lessons": 1}}), "returning")
+        self.assertEqual(study_plan.classify({"result": PROFILES["b1-grammar"]}),
+                         "assessment")
+
+    def test_complete_beginner_gets_a_short_foundation_plan(self):
+        plan = study_plan.fallback({})
+        self.assertEqual(plan["type"], "fallback")
+        self.assertEqual(plan["source"], "beginner")
+        self.assertEqual(plan["title"], "Your Starter Study Plan")
+        self.assertEqual(plan["action"], "start")
+        self.assertEqual([s["id"] for s in plan["sections"]],
+                         ["vpanel", "gpanel", "fpanel"])
+        self.assertIsNone(plan["level"])
+
+    def test_a_declared_level_orders_sections_but_is_not_reported(self):
+        low = study_plan.fallback({"declared": "A1"})
+        high = study_plan.fallback({"declared": "B2"})
+        self.assertEqual([s["id"] for s in low["sections"]],
+                         ["vpanel", "gpanel", "pathpanel"])
+        self.assertIn("bpanel", [s["id"] for s in high["sections"]])
+        self.assertGreater(len(high["sections"]), len(low["sections"]))
+        self.assertIsNone(high["level"])
+
+    def test_returning_learner_starts_with_the_course_and_the_hard_skill(self):
+        plan = study_plan.fallback({"history": {"lessons": 6, "resume": True,
+                                                "skills": {"reading": "A2",
+                                                           "grammar": "B1"}}})
+        ids = [s["id"] for s in plan["sections"]]
+        self.assertEqual(ids[0], "pathpanel")
+        self.assertIn("rdpanel", ids)
+        self.assertIn("rpanel", ids)
+        self.assertEqual(plan["title"], "Your Learning Path")
+
+    def test_returning_learner_is_not_sent_back_to_mastered_ground(self):
+        # a plan with no unfinished work and no recorded weakness must not invent
+        # a lesson from the strongest skill
+        plan = study_plan.fallback({"history": {"skills": {"grammar": "C1"}}})
+        ids = [s["id"] for s in plan["sections"]]
+        self.assertIn("rpanel", ids)
+        self.assertEqual(ids.count("gpanel"), 1 if "gpanel" in ids else 0)
+
+    def test_incomplete_assessment_asks_for_its_own_completion(self):
+        plan = study_plan.fallback({"incomplete": True})
+        self.assertEqual([s["id"] for s in plan["sections"]], ["lvlpanel"])
+        self.assertEqual(plan["action"], "continue")
+        self.assertEqual(plan["source"], "incomplete")
+
+    def test_an_unreadable_result_falls_back_without_claiming_a_level(self):
+        plan = study_plan.fallback({"unavailable": True,
+                                    "history": {"lessons": 3,
+                                                "skills": {"writing": "A2"}}})
+        self.assertEqual(plan["source"], "unavailable")
+        self.assertIsNone(plan["level"])
+        self.assertEqual(plan["title"], "Your Learning Path")
+        ids = [s["id"] for s in plan["sections"]]
+        self.assertIn("fpanel", ids)
+
+    def test_an_unchanged_state_keeps_the_saved_provisional_plan(self):
+        plan, wrote = study_plan.prepare(None, user="ali", context={})
+        self.assertTrue(wrote)
+        plan["created"] = "2026-12-04T09:00:00Z"
+        again, wrote = study_plan.prepare(None, existing=plan, user="ali", context={})
+        self.assertFalse(wrote)
+        self.assertEqual(again["created"], "2026-12-04T09:00:00Z")
+
+    def test_completing_the_assessment_replaces_the_provisional_plan(self):
+        provisional, _ = study_plan.prepare(None, user="ali", context={})
+        verified, wrote = study_plan.prepare(PROFILES["b1-grammar"], existing=provisional,
+                                             user="ali")
+        self.assertTrue(wrote)
+        self.assertEqual(verified["type"], "assessment")
+        self.assertEqual(verified["source"], "assessment")
+        self.assertNotEqual(verified["fingerprint"], provisional["fingerprint"])
+        self.assertEqual(verified["level"], "B1")
+
+    def test_a_saved_provisional_plan_survives_a_round_trip(self):
+        plan = study_plan.fallback({"declared": "A2"})
+        clean = study_plan.coerce(json.loads(study_plan.dump(plan)))
+        self.assertEqual(clean["type"], "fallback")
+        self.assertEqual(clean["source"], "declared")
+        self.assertEqual([s["id"] for s in clean["sections"]],
+                         [s["id"] for s in plan["sections"]])
+        # an assessment plan without a level is not a plan
+        self.assertIsNone(study_plan.coerce({"type": "assessment", "level": None,
+                                             "sections": [{"id": "gpanel"}]}))
+
+
 @unittest.skipUnless(shutil.which("node"), "node is needed to run the shipped copy")
 class ParityTests(unittest.TestCase):
     def test_the_shipped_javascript_builds_the_same_plans(self):
         script = (
             "const fs = require('fs');"
             "const SP = require(process.argv[1]);"
-            "const profiles = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));"
-            "const out = {};"
-            "Object.keys(profiles).forEach((k) => { out[k] = SP.build(profiles[k]); });"
+            "const doc = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));"
+            "const out = {build: {}, fallback: {}};"
+            "Object.keys(doc.profiles).forEach((k) => {"
+            "  out.build[k] = SP.build(doc.profiles[k]); });"
+            "Object.keys(doc.contexts).forEach((k) => {"
+            "  out.fallback[k] = SP.fallback(doc.contexts[k]); });"
             "process.stdout.write(JSON.stringify(out));"
         )
         with tempfile.TemporaryDirectory() as tmp:
             cases = Path(tmp) / "profiles.json"
-            cases.write_text(json.dumps(PROFILES), encoding="utf-8")
+            cases.write_text(json.dumps({"profiles": PROFILES,
+                                         "contexts": FALLBACK_CONTEXTS}),
+                             encoding="utf-8")
             done = subprocess.run(
                 ["node", "-e", script, str(ROOT / "web" / "study_plan.js"), str(cases)],
                 capture_output=True, text=True, timeout=60,
@@ -173,8 +287,11 @@ class ParityTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr[:600])
         shipped = json.loads(done.stdout)
         for name, result in PROFILES.items():
-            self.assertEqual(shipped[name], study_plan.build(result),
+            self.assertEqual(shipped["build"][name], study_plan.build(result),
                              f"{name} differs between Python and the shipped JS")
+        for name, ctx in FALLBACK_CONTEXTS.items():
+            self.assertEqual(shipped["fallback"][name], study_plan.fallback(ctx),
+                             f"fallback {name} differs between Python and the JS")
 
 
 if __name__ == "__main__":

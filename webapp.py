@@ -7263,9 +7263,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: color-mix(in srgb, var(--bk-accent) 14%, var(--surf-1));
     border: 1px solid color-mix(in srgb, var(--bk-accent) 30%, var(--line));
   }
-  #vpanel .vlptext {
-    margin: 5px 0 0; font-size: 11.8px; line-height: 1.75; color: var(--ink-3);
-  }
   #vpanel .vlptitle {
     font-family: var(--font-display); font-size: 19px; line-height: 1.2;
     color: var(--ink); letter-spacing: -.01em;
@@ -16841,6 +16838,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: linear-gradient(150deg, rgba(238, 249, 194, .94), rgba(255, 234, 168, .9));
     border-color: rgba(196, 142, 20, .28);
   }
+  /* The dashboard's primary button is a filled one. The pale glass above is a
+     toolbar button's fill and it also matches .primary, which left cream text
+     on pale gold - a label at about 1.2:1. A primary action reads as filled. */
+  :root:not([data-theme="dark"]) body:not(.kids) .hbtn.primary {
+    background: var(--ag-solid-grad);
+    border-color: transparent;
+    color: var(--on-fill);
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .3),
+                0 8px 20px -14px rgba(122, 90, 0, .8);
+  }
   :root:not([data-theme="dark"]) body:not(.kids) .hbtn.on,
   :root:not([data-theme="dark"]) body:not(.kids) .pbtn,
   :root:not([data-theme="dark"]) body:not(.kids) .btn-solid {
@@ -24665,9 +24672,6 @@ const VocabLearn = (() => {
     const sec = el('div', 'vlsec');
     sec.appendChild(sectionHead('', 'Collections',
       cols.length + ' groups \u00b7 every domain is in one'));
-    sec.appendChild(el('p', 'vlptext',
-      'A collection opens its own domains and nothing else. Choose one, or open '
-      + 'the whole directory below.'));
     if (cols.length) {
       const row = el('div', 'vlcolrow');
       cols.forEach((c) => {
@@ -24903,10 +24907,6 @@ const VocabLearn = (() => {
     }
     body.appendChild(pageHead(col.en, col.fa,
       col.domains.length + ' domains \u00b7 ' + col.levels.join(' ')));
-    if (col.blurb && col.blurb.en) {
-      body.appendChild(el('p', 'vlptext', col.blurb.en));
-      if (col.blurb.fa) body.appendChild(fa(col.blurb.fa));
-    }
     const grid = el('div', 'vldgrid');
     body.appendChild(grid);
     const filled = el('p', 'vlnote', 'Opening the collection\u2026');
