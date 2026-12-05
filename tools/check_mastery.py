@@ -249,16 +249,34 @@ def run_block() -> dict:
 
 
 def wiring() -> None:
+    """Whoever owns the deck has to be wired to the ledger.
+
+    The review panel and its deck moved into TypeScript (web/app/src/review),
+    so the five things that make a line come back are looked for where they are
+    written now: the page for the ledger itself and the daily/quiz seeds, the
+    deck for saving, grading and asking, the panel for the due tab and its
+    rows. Each is still a real call, not a name that happens to appear.
+    """
     src = WEBAPP.read_text(encoding="utf-8")
+    deck = (ROOT / "web/app/src/review/deck.ts").read_text(encoding="utf-8") \
+        if (ROOT / "web/app/src/review/deck.ts").exists() else ""
+    panel = (ROOT / "web/app/src/review/ReviewPanel.tsx").read_text(encoding="utf-8") \
+        if (ROOT / "web/app/src/review/ReviewPanel.tsx").exists() else ""
+
     check("const Mastery = {" in src, "the mastery ledger is not in the page")
     check("Mastery.seedDaily(" in src, "nothing seeds the line from the daily ticks")
-    check("Mastery.seed(Mastery.read(), seeds" in src,
+    check("this.mastery.seed(this.mastery.read(), seeds, today)" in deck
+          or "Mastery.seed(Mastery.read(), seeds" in src,
           "a word saved to Review never enters the line")
-    check("Mastery.grade(Mastery.read(), key, verdict" in src,
+    check("this.mastery.grade(seeded, key, verdict" in deck
+          or "Mastery.grade(Mastery.read(), key, verdict" in src,
           "the review line has no way to grade an item")
-    check("Mastery.due(mastery, today)" in src, "the panel never asks what is due")
-    check("'⏰ Due'" in src or "⏰ Due" in src, "the Review panel has no due tab")
-    check("paintDue(" in src, "the due line is not painted")
+    check("this.mastery.due(ledger, today)" in deck
+          or "Mastery.due(mastery, today)" in src,
+          "the panel never asks what is due")
+    check("⏰ Due" in panel or "⏰ Due" in src, "the Review panel has no due tab")
+    check("due.map(({ led, item }) =>" in panel or "paintDue(" in src,
+          "the due line is not painted")
     check("Mastery.grade(state, key, right ? 2 : 0" in src,
           "the weekly quiz does not feed the schedule")
     check("fluentify.mastery.v1" in src, "the ledger has no storage key")

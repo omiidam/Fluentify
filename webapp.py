@@ -1470,6 +1470,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--surf-2);
   }
 
+  /* ---------- the header strip, rearranged by hand ----------
+     The strip used to be a fixed sentence - Home, Chat, Review, Today, Vocab -
+     and a learner who opens Grammar every lesson still walked past nine tiles
+     to reach it. A tile can now be picked up and carried, and the order it
+     lands in is kept on this device. Nothing else about it changes: it is the
+     same button with the same id, so each section still opens its own panel
+     from wherever it now sits. */
+  .tools { touch-action: pan-x; }
+  .hbtn.ho-lift {
+    z-index: 4;
+    background: var(--surf-2);
+    border-color: rgba(205,159,60,.42);
+    box-shadow: 0 12px 24px rgba(74,58,30,.24), inset 0 1px 0 var(--edge-light);
+    transform: translateY(-2px) scale(1.08);
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+    cursor: grabbing;
+  }
+  /* the row must not snap under a tile that is in the air: that tile is being
+     put somewhere, not scrolled past */
+  .tools.ho-drag { scroll-snap-type: none; }
+  .tools.ho-drag .hbtn:not(.ho-lift) { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hbtn.ho-lift { transform: none; }
+  }
+
   /* ---------- vocabulary / grammar / phrases panels ----------
      Every panel is here, and every panel must be: #dpanel and #npanel were
      added to the markup without being added to this rule, so they had no
@@ -38363,6 +38388,175 @@ const PANEL_ON_OPEN = {
   // in the APK with the same seven puzzles it has online
   cwpanel: () => { if (Experience.kids()) Crossword.open(); },
 };
+/* ---- the header strip, rearranged by hand --------------------------------
+   A press-and-hold lifts a tile out of the row, carrying it past another tile
+   moves it there, and letting go keeps the new order on this device. The tiles
+   are moved, never rebuilt - a reorder is insertBefore and nothing else - so
+   every onclick, every shortcut and every badge on them keeps working from the
+   new place. The order is stored in localStorage because it is a preference
+   about this toolbar, not a property of the account: signing in on another
+   phone should not send that phone's Grammar tile somewhere it never was.
+   Alt+Left / Alt+Right do the same thing from the keyboard. */
+const HeaderOrder = (function () {
+  const KEY = 'fluentify.header.order.v1';
+  /* long enough that a tap is never a pickup, short enough to feel deliberate */
+  const HOLD = 190;
+  const SLOP = 8;   /* a finger that has already travelled is scrolling, not holding */
+  const LEAVE = 320; /* how long a drop keeps the following click from opening a panel */
+  const list = document.querySelector('.tools');
+  let timer = 0;
+  let live = null;      /* the tile in the air */
+  let dropped = 0;
+
+  function tiles() {
+    return list ? Array.prototype.slice.call(list.querySelectorAll('.hbtn')) : [];
+  }
+  /* A tile hidden for this band (the kids tools, the path) still holds its
+     place in the saved order: it comes back where the learner put it. */
+  function shown() {
+    return tiles().filter(function (b) { return b.offsetParent !== null; });
+  }
+  function read() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter(function (id) { return typeof id === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function keep() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(
+        tiles().map(function (b) { return b.id; }).filter(Boolean)));
+    } catch (e) { /* private mode: the order lasts the session */ }
+  }
+  /* Saved ids first, in saved order; anything the page has gained since then
+     follows in its own order rather than being dropped. */
+  function apply() {
+    const kept = read();
+    if (!list || !kept.length) return;
+    const rest = new Map();
+    tiles().forEach(function (b) { rest.set(b.id, b); });
+    const head = [];
+    kept.forEach(function (id) {
+      const b = rest.get(id);
+      if (b) { head.push(b); rest.delete(id); }
+    });
+    head.concat(Array.from(rest.values())).forEach(function (b) { list.appendChild(b); });
+  }
+  function carry(x) {
+    const el = live.el;
+    /* the rightmost tile whose middle the pointer has already passed is the
+       one the carried tile goes after; passing none puts it at the front */
+    let after = null;
+    shown().forEach(function (b) {
+      if (b === el) return;
+      const r = b.getBoundingClientRect();
+      if (x > r.left + r.width / 2) after = b;
+    });
+    if (after) {
+      if (after.nextElementSibling !== el) after.after(el);
+    } else if (list.firstElementChild !== el) {
+      list.insertBefore(el, list.firstElementChild);
+    }
+  }
+  function lift(el, pid, x, y) {
+    if (live) return;
+    live = { el: el, pid: pid, x: x, y: y, moved: false };
+    el.classList.add('ho-lift');
+    list.classList.add('ho-drag');
+    try { el.setPointerCapture(pid); } catch (e) { /* a mouse without capture */ }
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* no motor */ }
+  }
+  function drop() {
+    if (!live) return;
+    const el = live.el;
+    const moved = live.moved;
+    live = null;
+    el.classList.remove('ho-lift');
+    list.classList.remove('ho-drag');
+    if (moved) {
+      keep();
+      dropped = Date.now();
+    }
+  }
+  function tileAt(target) {
+    return target && target.closest ? target.closest('.hbtn') : null;
+  }
+
+  if (list) {
+    list.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || (e.pointerType === 'touch' && !e.isPrimary)) return;
+      const el = tileAt(e.target);
+      if (!el || !list.contains(el)) return;
+      const pid = e.pointerId;
+      const x = e.clientX;
+      const y = e.clientY;
+      /* A mouse comes loose as soon as it is pressed: a press that does not
+         move puts the tile back where it was, so nothing is lost. A finger
+         waits, because a swipe along this row has to keep scrolling it. */
+      if (e.pointerType === 'mouse') { lift(el, pid, x, y); return; }
+      const cancel = function (ev) {
+        if (Math.abs(ev.clientX - x) > SLOP || Math.abs(ev.clientY - y) > SLOP) {
+          clearTimeout(timer);
+          list.removeEventListener('pointermove', cancel);
+        }
+      };
+      clearTimeout(timer);
+      list.addEventListener('pointermove', cancel, { passive: true });
+      timer = setTimeout(function () {
+        list.removeEventListener('pointermove', cancel);
+        lift(el, pid, x, y);
+      }, HOLD);
+    }, { passive: true });
+
+    list.addEventListener('pointermove', function (e) {
+      if (!live || e.pointerId !== live.pid) return;
+      if (!live.moved) {
+        if (Math.abs(e.clientX - live.x) < 4 && Math.abs(e.clientY - live.y) < 4) return;
+        live.moved = true;
+      }
+      carry(e.clientX);
+      if (e.cancelable) e.preventDefault();
+    });
+
+    list.addEventListener('pointerup', function (e) {
+      clearTimeout(timer);
+      if (live && e.pointerId === live.pid) drop();
+    });
+    list.addEventListener('pointercancel', function () {
+      clearTimeout(timer);
+      drop();
+    });
+    window.addEventListener('blur', function () { clearTimeout(timer); drop(); });
+
+    /* The click that ends a carry is the carry's, not a tap: without this a
+       tile dragged across the row would also open the panel it landed on. */
+    list.addEventListener('click', function (e) {
+      if (Date.now() - dropped < LEAVE) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    list.addEventListener('keydown', function (e) {
+      if (!e.altKey || live) return;
+      const el = tileAt(e.target);
+      if (!el) return;
+      if (e.key === 'ArrowLeft' && el.previousElementSibling) {
+        e.preventDefault();
+        list.insertBefore(el, el.previousElementSibling);
+      } else if (e.key === 'ArrowRight' && el.nextElementSibling) {
+        e.preventDefault();
+        el.nextElementSibling.after(el);
+      } else { return; }
+      el.focus();
+      keep();
+    });
+
+    apply();
+  }
+  return { apply: apply, key: KEY };
+})();
+
 /* Home is a destination, not a fold: clicking it always opens the dashboard,
    even when it is already behind an open section. Chat is the transcript
    itself, so its control closes whatever section is covering it. */
