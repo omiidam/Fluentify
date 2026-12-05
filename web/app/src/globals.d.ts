@@ -31,8 +31,25 @@ declare global {
       review: {
         open(): void;
         refresh(): void;
+        button(entry: import('./review/types').WordEntry): HTMLButtonElement;
       };
       version: string;
+    };
+    /** The page's bridge to the review deck, kept for the word cards and the
+     *  chat that still call it. Everything here reaches the one deck. */
+    Review?: {
+      readonly items: readonly import('./review/types').ReviewItem[];
+      has(word: string | import('./review/types').WordEntry): boolean;
+      add(entry: import('./review/types').WordEntry): boolean;
+      remove(word: string | import('./review/types').WordEntry): void;
+      toggle(entry: import('./review/types').WordEntry): boolean;
+      grade(entry: string | import('./review/types').WordEntry,
+            verdict: import('./review/types').Verdict): void;
+      button(entry: import('./review/types').WordEntry): HTMLButtonElement;
+      reset(): void;
+      clear(): void;
+      refresh(): void;
+      load(): void;
     };
   }
 }

@@ -4,19 +4,22 @@
  * different words. #rtop is emptied here: its markup is built by React now,
  * and the stylesheet's #rpanel rules match both placements.
  *
- * The rest of the page still calls Review.add / has / toggle from the ☆ on a
- * word card, and reads Review.items. Those stay as a small bridge to the same
- * store, so there is one implementation of the deck and one place the saved
- * words live.
+ * The rest of the page still calls Review.add / has / toggle from the
+ * bookmark on a word card, and reads Review.items. Those stay as a small
+ * bridge to the same store, and the bookmark itself is built here - one
+ * control for every card in the vocabulary section, drawn from the deck's
+ * state rather than from a copy of it.
  */
 import { createRoot, type Root } from 'react-dom/client';
 import { ReviewDeck } from './deck';
+import { createReviewButton, REVIEW_CHANGED, type ReviewButton } from './ReviewButton';
 import { ReviewPanel } from './ReviewPanel';
 import type {
   DeckStorage,
   MasteryPort,
   MasterySeed,
   MasteryState,
+  Verdict,
   WordEntry,
 } from './types';
 
@@ -67,6 +70,8 @@ function masteryPort(): MasteryPort {
 export interface ReviewApi {
   open(): void;
   refresh(): void;
+  /** A bookmark for one word card, wired to the deck that owns it. */
+  button(entry: WordEntry): ReviewButton;
 }
 
 export function mountReview(doc: Document, win: Window): ReviewApi {
@@ -88,6 +93,16 @@ export function mountReview(doc: Document, win: Window): ReviewApi {
   };
   paint();
 
+  /* The deck is the only place "saved" lives, so every surface that shows it
+     is told when it changes: the panel through its own subscription, and the
+     bookmarks on the word cards through this event. */
+  deck.subscribe(() => {
+    win.dispatchEvent(new CustomEvent(REVIEW_CHANGED));
+  });
+
+  const requestRepaint = () =>
+    win.dispatchEvent(new CustomEvent('fluentify:review-refresh'));
+
   /* The page's old Review object, as a bridge. `items` is a getter: reading it
      must see the deck as it is now, not what it was when the page booted. */
   const compat = {
@@ -96,17 +111,24 @@ export function mountReview(doc: Document, win: Window): ReviewApi {
     },
     load: () => deck.load(),
     paint,
-    refresh: paint,
-    has: (word: string) => deck.has(word),
+    refresh: () => {
+      paint();
+      requestRepaint();
+    },
+    has: (word: string | WordEntry) => deck.has(word),
     add: (entry: WordEntry) => deck.add(entry),
-    remove: (word: string) => deck.remove(word),
+    remove: (word: string | WordEntry) => deck.remove(word),
     toggle: (entry: WordEntry) => deck.toggle(entry),
+    grade: (entry: string | WordEntry, verdict: Verdict) => deck.gradeWord(entry, verdict),
+    button: (entry: WordEntry) => createReviewButton(deck, entry),
     reset: () => deck.restart(),
     clear: () => deck.clear(),
   };
   (win as unknown as { Review: typeof compat }).Review = compat;
 
-  const requestRepaint = () =>
-    win.dispatchEvent(new CustomEvent('fluentify:review-refresh'));
-  return { open: requestRepaint, refresh: requestRepaint };
+  return {
+    open: requestRepaint,
+    refresh: requestRepaint,
+    button: (entry: WordEntry) => createReviewButton(deck, entry),
+  };
 }

@@ -323,6 +323,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* the Reading panel's own accent: green, because every other section is
        already using one and a shared color reads as a shared section */
     --leaf: #2f6b4f; --leaf-soft: #eaf3ec;
+    /* The four answers a review card takes. They are their own tokens
+       because a panel may scope --leaf or --indigo-ink to its own mood,
+       and two answers that arrive in the same colour are two answers a
+       learner has to read instead of recognise. */
+    --rv-again: #b03a2e; --rv-hard: #8a5a00;
+    --rv-good: #2c7a52; --rv-easy: #3a4a9e;
     --line: rgba(43,48,73,0.136);
     --line2: rgba(43,48,73,0.238);
     --shadow: 0 40px 100px rgba(74,58,30, .7);
@@ -659,6 +665,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --teal: #78b8d8; --cyan: #6ec0dd; --violet: #aab3e2;
     --indigo: #a9aef5; --amber: #e0b56b; --rose: #ee9db6;
     --leaf: #8ed3ab; --leaf-soft: #1b2a20;
+    --rv-again: #f09587; --rv-hard: #e6bd72;
+    --rv-good: #7fd6a6; --rv-easy: #a5b1f5;
     --user1: #334a75; --user2: #2a3c61; --user3: #3a527f;
     --line: rgba(255,255,255,0.10);
     --line2: rgba(255,255,255,0.16);
@@ -6688,6 +6696,91 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .rstar.on { background: linear-gradient(135deg, var(--gold-line), var(--red-ink)); color: var(--gold-ink); border-color: transparent; }
   .wd-star { margin-top: 10px; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
   .wd-star .why { font-size: 11px; color: var(--dim); }
+  /* ---------- the review control ------------------------------------------
+     One bookmark, built by the review deck (web/app/src/review/ReviewButton.ts)
+     and placed on every word card in the vocabulary section, and the four
+     answers a review card takes, drawn as four glyphs instead of four words.
+
+     Both read their colour from the theme's own variables, so the paper theme
+     and the graphite one each get a version of them without a second rule:
+     coral for "again", amber for "hard", emerald for "good", blue for "easy" -
+     the same four the schedule already distinguishes. Colour is never the only
+     signal: every control keeps its glyph, its tooltip and its aria-label. */
+  .rvb {
+    --rv: var(--indigo-ink);
+    width: 28px; height: 28px; flex: none; padding: 0;
+    display: grid; place-items: center; cursor: pointer;
+    border-radius: 9px; border: 1px solid var(--line);
+    background: var(--surf-1); color: var(--muted);
+    -webkit-tap-highlight-color: transparent;
+    transition: color .16s ease, background .16s ease,
+                border-color .16s ease, transform .16s ease;
+  }
+  .rvb svg { width: 16px; height: 16px; }
+  .rvb:hover {
+    color: var(--rv);
+    border-color: color-mix(in srgb, var(--rv) 40%, var(--line));
+    background: color-mix(in srgb, var(--rv) 10%, var(--surf-1));
+  }
+  .rvb:active { transform: scale(.93); }
+  .rvb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Saved: the whole control is tinted, not just its icon - the state has to
+     read at a glance across a shelf of twenty cards. */
+  .rvb.on {
+    color: var(--rv);
+    border-color: color-mix(in srgb, var(--rv) 46%, transparent);
+    background: color-mix(in srgb, var(--rv) 16%, var(--surf-1));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .rvb[aria-busy="true"], .rvb[disabled] { opacity: .55; cursor: default; }
+  /* In the vocabulary shelf the bookmark takes the panel's own accent, and it
+     sits in the corner of the card rather than in its flow, so the grid keeps
+     the exact shape it had before the control existed. */
+  #vpanel .rvb { --rv: var(--bk-accent); }
+  #vpanel .vcell { position: relative; min-width: 0; }
+  #vpanel .vcell .rvb {
+    position: absolute; inset-block-start: 7px; inset-inline-end: 7px; z-index: 1;
+  }
+  #vpanel .vcell .vword { padding-inline-end: 40px; }
+  #vpanel .vfull .vw .rvb { width: 30px; height: 30px; }
+
+  /* The four answers. A row of four equal targets, each with its own tint, so
+     the card's action area reads as one control strip and not as a toolbar. */
+  .rvacts { gap: 7px; }
+  .rvact {
+    --rv: var(--indigo-ink);
+    flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0;
+    display: grid; place-items: center; cursor: pointer;
+    border-radius: 11px; border: 1px solid color-mix(in srgb, var(--rv) 28%, var(--line));
+    background: color-mix(in srgb, var(--rv) 9%, var(--surf-1));
+    color: var(--rv);
+    -webkit-tap-highlight-color: transparent;
+    transition: background .16s ease, border-color .16s ease,
+                transform .12s ease, box-shadow .16s ease;
+  }
+  .rvact svg { width: 18px; height: 18px; }
+  .rvact.again { --rv: var(--rv-again); }
+  .rvact.hard  { --rv: var(--rv-hard); }
+  .rvact.good  { --rv: var(--rv-good); }
+  .rvact.easy  { --rv: var(--rv-easy); }
+  .rvact:hover {
+    background: color-mix(in srgb, var(--rv) 18%, var(--surf-1));
+    border-color: color-mix(in srgb, var(--rv) 52%, var(--line));
+  }
+  .rvact:active { transform: scale(.96); }
+  .rvact:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Selected: filled, keeping the glyph in the verdict's own colour so it stays
+     legible on the tint in both themes instead of washing out on pale paper. */
+  .rvact.on, .rvact[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--rv) 30%, var(--surf-1));
+    border-color: var(--rv);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .rvact[disabled] { opacity: .5; cursor: default; }
+  @media (prefers-reduced-motion: reduce) {
+    .rvb, .rvact { transition: none; }
+    .rvb:active, .rvact:active { transform: none; }
+  }
 
   /* ---------- phonetics: topic rail + dense symbol cards ----------
      Designed so a whole lesson fits on one phone screen: the rail is one
@@ -23594,6 +23687,16 @@ const Vocab = (() => {
     return n;
   };
 
+  /* The bookmark for one word. It is built by the review deck rather than
+     here, so the icon on a shelf card, the icon on the word's own page and
+     the list inside the Review panel are three views of one saved state -
+     tapping it anywhere is the same save, and unsaving anywhere clears the
+     mark everywhere. */
+  const reviewMark = (en, faText) => {
+    if (typeof Review === 'undefined' || !Review.button) return null;
+         return Review.button({en: en, fa: faText || '', level: ''});
+  };
+
   /* Every word's examples live in one file, read the first time a word is
      opened and kept after that: 2240 words, at least two sentences each. */
   let examplesAt = null;
@@ -23639,6 +23742,9 @@ const Vocab = (() => {
   }
 
   function wordRow(dom, pair) {
+    /* The card stays a button; the bookmark is its sibling, pinned to the
+       corner. A button inside a button is not markup a browser will keep. */
+    const cell = el('div', 'vcell');
     const b = el('button', 'vword');
     b.type = 'button';
     const top = el('div', 'vw');
@@ -23650,7 +23756,10 @@ const Vocab = (() => {
       b.append(line);
     }
     b.onclick = () => openWord(dom, pair);
-    return b;
+    cell.append(b);
+    const mark = reviewMark(pair[0], pair[1]);
+    if (mark) cell.append(mark);
+    return cell;
   }
 
   function renderDomain(query) {
@@ -23751,6 +23860,8 @@ const Vocab = (() => {
       if (typeof Speech !== 'undefined') Speech.speak(pair[0]);
     };
     top.append(play);
+    const mark = reviewMark(pair[0], pair[1]);
+    if (mark) top.append(mark);
     card.append(top);
     if (pair[1]) {
       const line = el('div', 'vfa');

@@ -3,30 +3,52 @@
  *
  * This used to be the `Review` object inside webapp.py's page string, which
  * built its own DOM on every change. The store is now TypeScript and the DOM
- * is React's, so the two cannot disagree about what is saved - the same
- * reason the page's other panel stores are being moved over.
+ * is React's (plus the one bookmark control below), so the two cannot
+ * disagree about what is saved - the same reason the page's other panel
+ * stores are being moved over.
  *
- * Two behaviours are deliberately kept, because the rest of the page depends
- * on them:
+ * Three behaviours are deliberately kept, because the rest of the page
+ * depends on them:
  *
  *   - a word saved here is seeded into the spaced-repetition ledger once, on
  *     load, and the seed never overwrites an existing schedule;
  *   - grading a card writes a verdict into that same ledger, so the Due line
- *     and the deck cannot drift apart.
+ *     and the deck cannot drift apart;
+ *   - the record's shape is the stored shape. A deck written by the old
+ *     Python-owned page still loads, and a word saved twice is saved once.
+ *
+ * What is new is that the verdict is no longer flattened to true/false on
+ * its way in. Again, Hard, Good and Easy are four answers to the same
+ * question, and the schedule treats four differently - so all four reach the
+ * ledger as themselves.
  */
 import type {
   DeckStorage,
   MasteryPort,
   MasterySeed,
   ReviewItem,
+  Verdict,
   WordEntry,
 } from './types';
 
 const MAX_DOTS = 60;
 
+/** The one identity rule: a canonical id if the card has one, else the word.
+ *
+ *  A shelf word carries no id, so its spelling is all there is to key on and
+ *  it becomes the id. A word that arrives from a surface that does know its
+ *  canonical id keeps it - and then two senses of one spelling stay two
+ *  cards instead of collapsing into the first one saved. */
+export function identityOf(entry: { id?: string; en: string }): string {
+  const id = String(entry.id ?? '').trim();
+  if (id) return id;
+  return String(entry.en ?? '').trim().toLowerCase();
+}
+
 function clean(raw: unknown): ReviewItem[] {
   if (!Array.isArray(raw)) return [];
   const out: ReviewItem[] = [];
+  const seen = new Set<string>();
   for (const row of raw) {
     if (!row || typeof row !== 'object') continue;
     const r = row as Record<string, unknown>;
@@ -34,6 +56,15 @@ function clean(raw: unknown): ReviewItem[] {
     const forms = Array.isArray(r['forms'])
       ? r['forms'].filter((f): f is string => typeof f === 'string' && f.length > 0)
       : [];
+    const id = identityOf({
+      id: typeof r['id'] === 'string' ? r['id'] : undefined,
+      en: r['en'],
+    });
+    /* Two rows that resolve to one identity are one card: a deck saved before
+       ids existed can otherwise hold the same word under two spellings. */
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const last = r['last'];
     out.push({
       en: r['en'],
       fa: typeof r['fa'] === 'string' ? r['fa'] : '',
@@ -42,6 +73,8 @@ function clean(raw: unknown): ReviewItem[] {
       level: typeof r['level'] === 'string' && r['level'] ? r['level'] : 'A1',
       ok: r['ok'] === true,
       streak: typeof r['streak'] === 'number' ? r['streak'] : 0,
+      id,
+      last: last === 0 || last === 1 || last === 2 || last === 3 ? last : null,
     });
   }
   return out;
@@ -84,9 +117,20 @@ export class ReviewDeck {
     return Math.round((this.mastered / this.items.length) * 100);
   }
 
-  has(word: string): boolean {
-    const w = (word || '').toLowerCase();
-    return this.items.some((i) => i.en.toLowerCase() === w);
+  /** Is this word already saved? Accepts the entry the card has, or a word.
+   *
+   *  A string is looked up as a spelling, which is what the page's own code
+   *  (and the bridge on window.Review) passes. An entry is looked up by its
+   *  identity, so a card with a canonical id asks about that id. */
+  has(what: string | { id?: string; en: string }): boolean {
+    const id = typeof what === 'string' ? what.trim().toLowerCase() : identityOf(what);
+    return this.items.some((i) => i.id === id);
+  }
+
+  /** The saved card for an identity, or null. */
+  find(what: string | { id?: string; en: string }): ReviewItem | null {
+    const id = typeof what === 'string' ? what.trim().toLowerCase() : identityOf(what);
+    return this.items.find((i) => i.id === id) ?? null;
   }
 
   at(index: number): ReviewItem | null {
@@ -110,7 +154,7 @@ export class ReviewDeck {
 
   add(entry: WordEntry | null | undefined): boolean {
     if (!entry || !entry.en) return false;
-    if (this.has(entry.en)) return false;
+    if (this.has(entry)) return false;
     this.items = [
       ...this.items,
       {
@@ -121,6 +165,8 @@ export class ReviewDeck {
         level: entry.level || 'A1',
         ok: false,
         streak: 0,
+        id: identityOf(entry),
+        last: null,
       },
     ];
     this.save();
@@ -129,16 +175,16 @@ export class ReviewDeck {
     return true;
   }
 
-  remove(word: string): void {
-    const w = (word || '').toLowerCase();
-    this.items = this.items.filter((i) => i.en.toLowerCase() !== w);
+  remove(what: string | { id?: string; en: string }): void {
+    const id = typeof what === 'string' ? what.trim().toLowerCase() : identityOf(what);
+    this.items = this.items.filter((i) => i.id !== id);
     this.save();
     this.changed();
   }
 
   toggle(entry: WordEntry): boolean {
-    if (this.has(entry.en)) {
-      this.remove(entry.en);
+    if (this.has(entry)) {
+      this.remove(entry);
       return false;
     }
     this.add(entry);
@@ -147,7 +193,7 @@ export class ReviewDeck {
 
   /** Clear the grades, not the words: the deck is still what they chose. */
   restart(): void {
-    this.items = this.items.map((i) => ({ ...i, ok: false, streak: 0 }));
+    this.items = this.items.map((i) => ({ ...i, ok: false, streak: 0, last: null }));
     this.save();
     this.changed();
   }
@@ -158,30 +204,34 @@ export class ReviewDeck {
     this.changed();
   }
 
-  /** One answer on one card: known or not, plus the ledger's verdict. */
-  grade(item: ReviewItem, known: boolean): void {
-    const index = this.items.findIndex((i) => i.en === item.en);
+  /** One answer on one card: Again, Hard, Good or Easy, to the ledger as is. */
+  grade(item: ReviewItem, verdict: Verdict): void {
+    const index = this.items.findIndex((i) => i.id === item.id);
     if (index < 0) return;
     const current = this.items[index] as ReviewItem;
+    const known = verdict >= 2;
     const next: ReviewItem = {
       ...current,
       ok: known,
       streak: known ? (current.streak || 0) + 1 : 0,
+      last: verdict,
     };
     this.items = this.items.map((i, j) => (j === index ? next : i));
     this.save();
-    this.record(current.en, known);
+    this.record(current, verdict);
     this.changed();
   }
 
   /** Grade a word that came from the ledger rather than from this deck. */
-  gradeWord(word: string, known: boolean): void {
-    const item = this.items.find((i) => i.en === word);
+  gradeWord(what: string | { id?: string; en: string }, verdict: Verdict): void {
+    const item = this.find(what);
     if (item) {
-      this.grade(item, known);
+      this.grade(item, verdict);
       return;
     }
-    this.record(word, known);
+    const en = typeof what === 'string' ? what : what.en;
+    this.record({ en, fa: '', level: '', id: typeof what === 'string'
+      ? identityOf({ en: what }) : identityOf(what) }, verdict);
     this.changed();
   }
 
@@ -189,23 +239,25 @@ export class ReviewDeck {
     const ledger = this.mastery.read();
     return this.mastery.due(ledger, today).map((led) => ({
       led,
-      item: this.items.find((i) => i.en.toLowerCase() === led.en.toLowerCase()) ?? null,
+      item:
+        this.items.find((i) => i.en.toLowerCase() === led.en.toLowerCase()) ??
+        this.items.find((i) => i.id === led.k.split(':').slice(1).join(':')) ??
+        null,
     }));
   }
 
   /* ---- internals ---------------------------------------------------- */
 
-  private record(word: string, known: boolean): void {
+  private record(card: { en: string; fa: string; level: string; id: string },
+                 verdict: Verdict): void {
     const ledger = this.mastery.read();
-    const key = this.mastery.itemKey('saved', word.toLowerCase());
+    const key = this.mastery.itemKey('saved', card.id);
     /* A word graded from the due line may have no deck entry at all; seeding
        it first is what gives the ledger a title to show. */
     const seeded = this.mastery.seed(ledger, [{
-      key, kind: 'saved', en: word,
-      fa: this.items.find((i) => i.en === word)?.fa ?? '',
-      level: this.items.find((i) => i.en === word)?.level ?? '',
+      key, kind: 'saved', en: card.en, fa: card.fa, level: card.level,
     }], this.mastery.keyOf(new Date()));
-    this.mastery.write(this.mastery.grade(seeded, key, known ? 2 : 0,
+    this.mastery.write(this.mastery.grade(seeded, key, verdict,
       this.mastery.keyOf(new Date())));
   }
 
@@ -213,7 +265,7 @@ export class ReviewDeck {
     if (!this.items.length) return;
     const today = this.mastery.keyOf(new Date());
     const seeds: MasterySeed[] = this.items.map((i) => ({
-      key: this.mastery.itemKey('saved', i.en.toLowerCase()),
+      key: this.mastery.itemKey('saved', i.id),
       kind: 'saved',
       en: i.en,
       fa: i.fa,

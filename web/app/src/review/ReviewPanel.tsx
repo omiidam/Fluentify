@@ -1,16 +1,23 @@
 /* The review panel, as React components.
  *
  * The markup is the page's own: every element carries the class the stylesheet
- * already styles (.rtop, .rtab, .rcard, .rword, .racts, .rbtn, .rdots, .rrow,
+ * already styles (.rtop, .rtab, .rcard, .rword, .racts, .rdots, .rrow,
  * .rlist), so the panel looks the same as before and the theme's variables
  * still colour it. What changed is who builds it - React, with keys and no
- * innerHTML - and that the Due tab now exists: the old paint() called
- * this.paintDue(), which had never been written, so the tab threw. It is a
- * real list here, over the same ledger the ledger's own page reads.
+ * innerHTML - and that the four answers to a card are icons now.
+ *
+ * Again, Hard, Good and Easy used to be four words on four buttons, which
+ * made the busiest row in the panel read as a paragraph. They are the same
+ * four answers in the same order, drawn as four glyphs with their meaning in
+ * the tooltip and the accessible name, in the colours the schedule already
+ * uses elsewhere: coral to see it again, amber for hard, emerald for good,
+ * blue for easy.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MAX_DOTS, ReviewDeck } from './deck';
-import type { ReviewItem, ReviewMode } from './types';
+import { reviewIcon } from './icons';
+import type { ReviewGlyph } from './icons';
+import type { ReviewItem, ReviewMode, Verdict } from './types';
 
 const POS_FA: Record<string, string> = {
   noun: 'اسم', verb: 'فعل', adj: 'صفت', adv: 'قید', prep: 'حرف اضافه',
@@ -19,12 +26,51 @@ const POS_FA: Record<string, string> = {
   number: 'عدد', interjection: 'حرف ندا', phrase: 'عبارت',
 };
 
-const VERDICTS: { label: string; fa: string; verdict: number; cls: string }[] = [
-  { label: 'Again', fa: 'دوباره', verdict: 0, cls: 'again' },
-  { label: 'Hard', fa: 'سخت', verdict: 1, cls: '' },
-  { label: 'Good', fa: 'خوب', verdict: 2, cls: 'know' },
-  { label: 'Easy', fa: 'آسان', verdict: 3, cls: 'know' },
+interface Answer {
+  key: string;
+  glyph: ReviewGlyph;
+  verdict: Verdict;
+  /** The English the card is graded as, and its Persian in the tooltip. */
+  label: string;
+  fa: string;
+  cls: string;
+}
+
+/* The panel's one list of answers, in schedule order. The tooltip is the
+   meaning: the card shows a glyph because four rows of words crowded it, not
+   because the words were noise. */
+const ANSWERS: Answer[] = [
+  { key: 'again', glyph: 'again', verdict: 0, label: 'Again', fa: 'دوباره', cls: 'again' },
+  { key: 'hard', glyph: 'hard', verdict: 1, label: 'Hard', fa: 'سخت', cls: 'hard' },
+  { key: 'good', glyph: 'good', verdict: 2, label: 'Good', fa: 'خوب', cls: 'good' },
+  { key: 'easy', glyph: 'easy', verdict: 3, label: 'Easy', fa: 'آسان', cls: 'easy' },
 ];
+
+interface VerdictButtonsProps {
+  onPick: (verdict: Verdict) => void;
+  /** The verdict this card last took, so its glyph can stay marked. */
+  chosen?: Verdict | null;
+}
+
+function VerdictButtons({ onPick, chosen = null }: VerdictButtonsProps) {
+  return (
+    <div className="racts rvacts">
+      {ANSWERS.map((a) => (
+        <button
+          key={a.key}
+          type="button"
+          className={`rvact ${a.cls}${chosen === a.verdict ? ' on' : ''}`}
+          title={`${a.label} — ${a.fa}`}
+          aria-label={`${a.label} — ${a.fa}`}
+          aria-pressed={chosen === a.verdict}
+          data-verdict={a.verdict}
+          onClick={() => onPick(a.verdict)}
+          dangerouslySetInnerHTML={{ __html: reviewIcon(a.glyph, 'rvact-i') }}
+        />
+      ))}
+    </div>
+  );
+}
 
 interface Props {
   deck: ReviewDeck;
@@ -59,10 +105,10 @@ export function ReviewPanel({ deck, speak }: Props) {
       <div className="rempty">
         <span className="big" aria-hidden="true">⭐</span>
         No words saved yet.<br />
-        Open any word card and tap <b>☆ Save</b> — or type{' '}
+        Open any word card and tap the bookmark — or type{' '}
         <b>&quot;save apple to review&quot;</b>.<br />
         <bdi className="fa" lang="fa" dir="rtl">
-          هنوز واژه‌ای ذخیره نشده. هر کارت واژه را باز کنید و ☆ را بزنید.
+          هنوز واژه‌ای ذخیره نشده. روی هر کارت واژه، نشانک را بزنید.
         </bdi>
       </div>
     );
@@ -78,8 +124,8 @@ export function ReviewPanel({ deck, speak }: Props) {
     setFlipped(false);
   };
 
-  const grade = (item: ReviewItem, known: boolean) => {
-    deck.grade(item, known);
+  const grade = (item: ReviewItem, verdict: Verdict) => {
+    deck.grade(item, verdict);
     setAt((n) => (n + 1 >= deck.count ? 0 : n + 1));
     setFlipped(false);
   };
@@ -134,6 +180,7 @@ export function ReviewPanel({ deck, speak }: Props) {
               type="button"
               className="rbtn play"
               title="Listen — گوش بده"
+              aria-label="Listen — گوش بده"
               onClick={() => speak(current.en)}
             >🔊</button>
             <button
@@ -145,16 +192,16 @@ export function ReviewPanel({ deck, speak }: Props) {
           </div>
 
           {flipped ? (
-            <div className="racts">
-              <button type="button" className="rbtn again" onClick={() => grade(current, false)}>🔁 Again</button>
-              <button type="button" className="rbtn know" onClick={() => grade(current, true)}>✅ Know it</button>
-            </div>
+            <VerdictButtons
+              chosen={current.last}
+              onPick={(verdict) => grade(current, verdict)}
+            />
           ) : null}
 
           <div className="rdots" aria-hidden="true">
             {dots.map((item, i) => (
               <span
-                key={item.en}
+                key={item.id}
                 className={`rdot${item.ok ? ' on' : ''}${i === at ? ' now' : ''}`}
               />
             ))}
@@ -174,17 +221,10 @@ export function ReviewPanel({ deck, speak }: Props) {
                     {item?.forms.length ? `   ·   ${item.forms.join(' · ')}` : ''}
                   </div>
                 </div>
-                <div className="racts">
-                  {VERDICTS.map((v) => (
-                    <button
-                      key={v.label}
-                      type="button"
-                      className={`rbtn ${v.cls}`}
-                      title={v.fa}
-                      onClick={() => deck.gradeWord(led.en, v.verdict >= 2)}
-                    >{v.label}</button>
-                  ))}
-                </div>
+                <VerdictButtons
+                  chosen={item?.last ?? null}
+                  onPick={(verdict) => deck.gradeWord(item?.id ?? led.en, verdict)}
+                />
               </div>
             ))}
           </div>
@@ -199,7 +239,7 @@ export function ReviewPanel({ deck, speak }: Props) {
       {mode === 'list' ? (
         <div className="rlist">
           {items.map((item) => (
-            <div className={`rrow${item.ok ? ' ok' : ''}`} key={item.en}>
+            <div className={`rrow${item.ok ? ' ok' : ''}`} key={item.id}>
               <div className="rmain">
                 <div className="ren">{item.en}</div>
                 <div className="rfa2">
@@ -209,14 +249,16 @@ export function ReviewPanel({ deck, speak }: Props) {
               <button
                 type="button"
                 className="ricon"
-                title="Listen"
+                title="Listen — گوش بده"
+                aria-label={`Listen — ${item.en}`}
                 onClick={() => speak(item.en)}
               >🔊</button>
               <button
                 type="button"
                 className="ricon del"
                 title="Remove — حذف"
-                onClick={() => deck.remove(item.en)}
+                aria-label={`Remove ${item.en} from review — حذف`}
+                onClick={() => deck.remove(item.id)}
               >✕</button>
             </div>
           ))}

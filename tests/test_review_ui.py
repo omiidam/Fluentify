@@ -115,6 +115,96 @@ class DeckRuleTests(unittest.TestCase):
                 self.assertNotIn(marker, text, f"{path.relative_to(ROOT)} suppresses a type")
 
 
+class ReviewControlTests(unittest.TestCase):
+    """The bookmark on every word card, and the four icons in the panel.
+
+    The deck is tested in bun; what is checked here is that the two surfaces
+    are wired to it and that neither grew a colour of its own - a verdict
+    icon that hardcodes a hex is an icon that breaks in the other theme.
+    """
+
+    def setUp(self) -> None:
+        self.src = webapp_source()
+        self.panel = (APP / "src" / "review" / "ReviewPanel.tsx").read_text(encoding="utf-8")
+        self.button = (APP / "src" / "review" / "ReviewButton.ts").read_text(encoding="utf-8")
+        self.icons = (APP / "src" / "review" / "icons.ts").read_text(encoding="utf-8")
+        self.mount = (APP / "src" / "review" / "mount.tsx").read_text(encoding="utf-8")
+
+    def test_every_vocabulary_card_carries_the_bookmark(self) -> None:
+        self.assertIn("const reviewMark = (en, faText) => {", self.src)
+        self.assertIn("return Review.button({en: en, fa: faText || '', level: ''});",
+                      self.src)
+        # The shelf row builds it, and so does the word's own page.
+        row = self.src.split("function wordRow(dom, pair) {", 1)[1].split("\n  }", 1)[0]
+        self.assertIn("reviewMark(pair[0], pair[1])", row)
+        self.assertIn("cell.append(mark)", row)
+        self.assertIn("const mark = reviewMark(pair[0], pair[1]);\n    if (mark) top.append(mark);",
+                      self.src, "the word page lost its own bookmark")
+
+    def test_the_card_stays_a_button_and_the_bookmark_sits_beside_it(self) -> None:
+        row = self.src.split("function wordRow(dom, pair) {", 1)[1].split("\n  }", 1)[0]
+        self.assertIn("const cell = el('div', 'vcell')", row)
+        self.assertNotIn("b.append(mark)", row,
+                         "a button inside a button is not markup a browser keeps")
+
+    def test_the_bookmark_is_one_control_over_the_one_deck(self) -> None:
+        self.assertIn("deck.toggle(entry)", self.button)
+        self.assertIn("deck.has(entry)", self.button)
+        self.assertIn("aria-pressed", self.button)
+        self.assertIn("REVIEW_CHANGED", self.button)
+        self.assertIn("button: (entry: WordEntry) => createReviewButton(deck, entry)",
+                      self.mount)
+
+    def test_the_four_answers_are_icons_with_their_meaning_kept(self) -> None:
+        answers = re.search(r"const ANSWERS: Answer\[\] = \[(.*?)\];", self.panel, re.S)
+        self.assertTrue(answers, "the panel must keep one list of answers")
+        body = answers.group(1)
+        for verdict, cls, label, fa in ((0, "again", "Again", "دوباره"),
+                                        (1, "hard", "Hard", "سخت"),
+                                        (2, "good", "Good", "خوب"),
+                                        (3, "easy", "Easy", "آسان")):
+            with self.subTest(verdict=label):
+                self.assertRegex(body, rf"verdict: {verdict},\s*label: '{label}', fa: '{fa}'")
+                self.assertIn(f"cls: '{cls}'", body)
+        # No button may print the label: the four words are the tooltip now.
+        self.assertNotIn(">{a.label}<", self.panel)
+        self.assertNotIn("v.label}", self.panel)
+        self.assertIn("title={`${a.label} — ${a.fa}`}", self.panel)
+        self.assertIn("aria-label={`${a.label} — ${a.fa}`}", self.panel)
+        self.assertIn("reviewIcon(a.glyph, 'rvact-i')", self.panel)
+
+    def test_the_verdict_reaches_the_schedule_unflattened(self) -> None:
+        self.assertIn("deck.gradeWord(item?.id ?? led.en, verdict)", self.panel)
+        self.assertIn("onPick={(verdict) => grade(current, verdict)}", self.panel)
+
+    def test_the_icons_are_drawn_here_not_imported(self) -> None:
+        for glyph in ("bookmark", "bookmarkOn", "again", "hard", "good", "easy"):
+            with self.subTest(glyph=glyph):
+                self.assertRegex(self.icons, rf"\n  {glyph}:\n")
+        self.assertIn("currentColor", self.icons)
+        self.assertNotIn("from 'lucide", self.icons)
+
+    def test_the_control_colours_come_from_the_theme(self) -> None:
+        start = self.src.index("/* ---------- the review control")
+        block = self.src[start:start + 6000]
+        self.assertNotRegex(block, r"#[0-9a-fA-F]{3,8}",
+                            "a verdict icon must not carry a colour of its own")
+        for cls, var in (("again", "--rv-again"), ("hard", "--rv-hard"),
+                         ("good", "--rv-good"), ("easy", "--rv-easy")):
+            with self.subTest(answer=cls):
+                self.assertTrue(
+                    re.search(rf"\.rvact\.{cls}\s+\{{\s*--rv:\s*var\({re.escape(var)}\)", block),
+                    f".rvact.{cls} does not take {var}")
+        self.assertIn(".rvb.on", block)
+        self.assertIn('@media (prefers-reduced-motion: reduce)', block)
+        # The four answers are their own tokens, and both themes define them:
+        # a panel that scopes --leaf to its own mood must not merge two answers.
+        tokens = dict.fromkeys(("--rv-again", "--rv-hard", "--rv-good", "--rv-easy"))
+        for var in tokens:
+            self.assertEqual(self.src.count(var + ":"), 2,
+                             f"{var} must be defined once per theme")
+
+
 class PackageTests(unittest.TestCase):
     def test_the_app_has_one_dependency_set(self) -> None:
         pkg = json.loads((APP / "package.json").read_text(encoding="utf-8"))

@@ -14,16 +14,30 @@ export interface ReviewItem {
   level: string;
   ok: boolean;
   streak: number;
+  /** The canonical word (or word-sense) this card stands for.
+   *
+   *  A shelf word has only its spelling to go on, so that becomes the id.
+   *  Anything that arrives with a real id keeps it, which is what lets two
+   *  senses of one spelling live side by side instead of merging. */
+  id: string;
+  /** The last verdict given on this card, so the four controls can show
+   *  which one was pressed. Null until the card has been graded once. */
+  last: Verdict | null;
 }
 
-/** The word card a learner taps ☆ on. */
+/** The word card a learner taps the bookmark on. */
 export interface WordEntry {
   en: string;
   fa?: string;
   pos?: string;
   forms?: { f: string }[];
   level?: string;
+  /** A canonical id, when the surface that built the card has one. */
+  id?: string;
 }
+
+/** The four answers a review card takes, in the schedule's own order. */
+export type Verdict = 0 | 1 | 2 | 3;
 
 /** One entry of the spaced-repetition ledger (`fluentify.mastery.v1`). */
 export interface MasteryItem {
@@ -55,7 +69,8 @@ export interface MasterySeed {
 /* ---- ports -------------------------------------------------------------
  * The deck is pure apart from these two: where it persists, and the spaced
  * repetition ledger it feeds. Both are injected so the store can be run in
- * node with no browser and no page, which is what tests/review.test.ts does.
+ * node with no browser and no page, which is what web/app/test/deck.test.ts
+ * does.
  */
 export interface DeckStorage {
   read(): string | null;
