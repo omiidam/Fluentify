@@ -46201,15 +46201,14 @@ const Home = (() => {
       '</button>' +
       '<div class="hplan-head">' +
       '<p class="hplan-kick"><i aria-hidden="true"></i> ' +
-      esc(HomeTerms.get('plan.from').en) +
-      (faFor('plan.from') ? faLine(faFor('plan.from'), 'hplan-kick-fa', 'i') : '') + '</p>' +
+      esc(HomeTerms.get('plan.from').en) + '</p>' +
       '<h2 id="hplan-title">' + esc(HomeTerms.get('plan.title').en) + '</h2>' +
       '<p class="hplan-fa" id="hplan-fa" dir="rtl" lang="fa"></p>' +
       '<p class="hplan-lv" id="hplan-level"></p>' +
       '</div>' +
       '<ol class="hplan-list" id="hplan-list"></ol>' +
       '<div class="hplan-foot">' +
-      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start Learning</button>' +
+      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start</button>' +
       '</div></div>';
     document.body.appendChild(host);
     host.addEventListener('click', onPlanClick);
@@ -46340,15 +46339,19 @@ const Home = (() => {
         (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>' +
         (tier === 'full' ? faLine('سطح سنجیده‌شده', 'hplan-lvfa') : '');
     }
-    list.innerHTML = plan.sections.map((s, i) =>
+    list.innerHTML = plan.sections.map((sec, i) =>
       '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
-      esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
-      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' + esc(s.title) +
-      '</b>' + (tier !== 'light' && HomeTerms.sectionFa(s.id)
-        ? faLine(HomeTerms.sectionFa(s.id), 'hplan-tfa', 'i') : '') +
+      esc(sec.id) + '"><span class="hplan-n" aria-hidden="true">' +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' + esc(sec.title) +
+      '</b>' + (tier !== 'light' && HomeTerms.sectionFa(sec.id)
+        ? faLine(HomeTerms.sectionFa(sec.id), 'hplan-tfa', 'i') : '') +
       '</span>' + CHEV + '</button></li>').join('');
-    go.innerHTML = filled(plan.action === 'continue'
-      ? HomeTerms.get('plan.resume') : HomeTerms.get('plan.start'));
+    /* The button restates the card in the same language as its title:
+       "Continue Assessment" / "Start Learning", never the Persian line that
+       already sits under the title. */
+    go.innerHTML = plan.action === 'continue'
+      ? HomeTerms.get('plan.resume').en
+      : HomeTerms.get('plan.start').en;
   }
 
   function markSeen() {
