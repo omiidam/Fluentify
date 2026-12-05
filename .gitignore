@@ -44,6 +44,10 @@ android/app/src/main/assets/www/nlp/
 # (nlp/fluentify-nlp.js) IS committed: CI never runs npm, and the APK build
 # copies that file straight into the app.
 nlp/node_modules/
+# The Adults TypeScript app's dependencies. The bundle that ships is committed
+# (web/app/adults.js); the packages it was built from are not, exactly like the
+# grammar engine's.
+web/app/node_modules/
 
 # The web dictionary's cache (dictionary_api.py). It is a record of what this
 # machine has looked up so far - machine state, not content - so it is rebuilt

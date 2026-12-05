@@ -98,6 +98,34 @@ def home_asset(name: str) -> str:
         return "/* web/%s is missing - the Home dashboard is unavailable */" % name
 
 
+def adults_ui() -> str:
+    """The Adults TypeScript app, inlined as shipped.
+
+    React, the store and the panels are one bundle (tools/build_app.py) because
+    the page and the APK inline their JavaScript: there is no module server to
+    fetch a chunk from. A missing build is not a page without a panel, it is a
+    page whose Review panel would be empty, so the fallback says so instead of
+    failing silently.
+    """
+    try:
+        return (ROOT / "web" / "app" / "adults.js").read_text(encoding="utf-8")
+    except OSError:
+        # Not a second implementation: a page whose deck is missing must still
+        # answer the word cards and the chat commands that call Review, or one
+        # forgotten build turns into a page that throws from a dozen unrelated
+        # places. Nothing is saved in this state, and the marker says why.
+        return ("/* web/app/adults.js is missing - run tools/build_app.py */\n"
+                "window.AdultsUI = { review: { open() {}, refresh() {} },"
+                " version: 'missing' };\n"
+                "window.Review = (function () {\n"
+                "  var none = [];\n"
+                "  function noop() {}\n"
+                "  function no() { return false; }\n"
+                "  return { get items() { return none; }, load: noop, paint: noop,\n"
+                "           refresh: noop, has: no, add: no, remove: noop,\n"
+                "           toggle: no, reset: noop, clear: noop };\n"
+                "})();")
+
 def cloud_client() -> str:
     """The browser API client, read from its own source file.
 
@@ -140,6 +168,7 @@ def render_page() -> str:
         "/*__CLOUD_JS__*/", cloud_client()).replace(
         "/*__STUDYPLAN_JS__*/", home_asset("study_plan.js")).replace(
         "/*__HOME_JS__*/", home_asset("home.js")).replace(
+        "/*__ADULTS_UI__*/", adults_ui()).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
         "/*__HOME_CSS__*/", home_asset("home.css")).replace(
         "/*__BOOT_CSS__*/", boot_part("stylesheet")).replace(
@@ -17469,7 +17498,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <div id="rpanel">
     <h3>Your review list — <bdi class="fa" lang="fa" dir="rtl">فهرست مرور</bdi></h3>
-    <div class="rtop" id="rtop"></div>
     <div class="rbody" id="rbody"></div>
   </div>
 
@@ -38164,7 +38192,9 @@ const PANEL_ON_OPEN = {
   // the analyser mounts its input handler and examples on first open, and
   // keeps whatever analysis is already on screen
   npanel: () => { if (Experience.kids()) Kids.analyze(); else Analyser.mount(); },
-  rpanel: () => { Review.load(); Review.paint(); },
+  // the deck lives in the TypeScript app; opening asks it to repaint, because
+  // the Due line can have moved on since the panel was last looked at
+  rpanel: () => { if (window.AdultsUI) window.AdultsUI.review.open(); },
   // seven level spaces, one course and its examination: read path.json on the
   // first open, then paint the level list
   pathpanel: () => { if (!Experience.kids()) Path.open(); },
@@ -44548,6 +44578,13 @@ const Grammar = (() => {
 
 /*__STUDYPLAN_JS__*/
 /*__HOME_JS__*/
+/* The page's own modules, handed to the TypeScript app explicitly.
+   A top-level `const` in a classic script is a lexical binding, not a property
+   of window, so a bundle that looked up window.Mastery found nothing - the
+   deck then saved its words but never reached the schedule. Passing them here
+   is also the whole of the coupling: when the ladder moves, so does this line. */
+window.FluentifyPorts = { mastery: Mastery, speech: Speech };
+/*__ADULTS_UI__*/
 
 /*__BOOT__*/
 
@@ -44648,258 +44685,12 @@ function isClearCommand(text) {
 
 document.getElementById('clear').onclick = clearChat;
 
-/* ---------- review list: save words, then drill them ----------
-   Words are saved from the word cards in the Sentences panel (⭐) or by
-   typing "save apple to review". Progress lives in localStorage so it
-   survives a reload, exactly like the daily seed. */
-const Review = {
-  KEY: 'fluentify.review',
-  items: [],            // [{en, fa, pos, forms, level, ok, streak}]
-  mode: 'cards',       // 'cards' | 'list'
-  at: 0,
-  flipped: false,
-
-  load() {
-    try {
-      const raw = localStorage.getItem(this.KEY);
-      if (raw) this.items = JSON.parse(raw) || [];
-    } catch (e) { this.items = []; }
-    /* A word saved here is a word the learner chose to keep, so it belongs in
-       the mastery line as well. Seeded once; a record that already exists
-       keeps its schedule. */
-    if (this.items.length) {
-      const today = Mastery.keyOf(new Date());
-      const seeds = this.items.filter((i) => i && i.en).map((i) => ({
-        key: Mastery.itemKey('saved', String(i.en).toLowerCase()),
-        kind: 'saved', en: i.en, fa: i.fa || '', level: i.level || '',
-      }));
-      Mastery.write(Mastery.seed(Mastery.read(), seeds, today));
-    }
-  },
-  save() {
-    try { localStorage.setItem(this.KEY, JSON.stringify(this.items)); } catch (e) {}
-  },
-  has(word) {
-    const w = (word || '').toLowerCase();
-    return this.items.some((i) => i.en.toLowerCase() === w);
-  },
-  /* Repaint only when the panel is actually on screen. Painting a hidden
-     panel is wasted work on the hot path - every word card's ☆ calls add(). */
-  refresh() {
-    const panel = document.getElementById('rpanel');
-    if (panel && panel.classList.contains('open')) this.paint();
-  },
-  add(entry) {
-    if (!entry || !entry.en) return false;
-    if (this.has(entry.en)) return false;
-    this.items.push({
-      en: entry.en, fa: entry.fa || '', pos: entry.pos || '',
-      forms: (entry.forms || []).map((f) => f.f),
-      level: entry.level || 'A1', ok: false, streak: 0,
-    });
-    this.save();
-    this.refresh();
-    return true;
-  },
-  remove(word) {
-    const w = (word || '').toLowerCase();
-    this.items = this.items.filter((i) => i.en.toLowerCase() !== w);
-    this.save();
-    this.refresh();
-  },
-  toggle(entry) { return this.has(entry.en) ? (this.remove(entry.en), false) : (this.add(entry), true); },
-  reset() { this.items.forEach((i) => { i.ok = false; i.streak = 0; }); this.at = 0; this.flipped = false; this.save(); this.paint(); },
-  clear() { this.items = []; this.at = 0; this.flipped = false; this.save(); this.paint(); },
-  get mastered() { return this.items.filter((i) => i.ok).length; },
-  current() { return this.items[this.at] || null; },
-  /* ---------- rendering ---------- */
-  paint() {
-    const top = document.getElementById('rtop');
-    const body = document.getElementById('rbody');
-    if (!top || !body) return;
-    top.innerHTML = '';
-    body.innerHTML = '';
-
-    if (!this.items.length) {
-      top.style.display = 'none';
-      body.innerHTML =
-        '<div class="rempty"><span class="big">⭐</span>' +
-        'No words saved yet.<br>Open any word card and tap <b>☆ Save</b> — or type ' +
-        '<b>"save apple to review"</b>.<br>' +
-        '<bdi class="fa" lang="fa" dir="rtl">هنوز واژه‌ای ذخیره نشده. هر کارت واژه را باز ' +
-        'کنید و ☆ را بزنید.</bdi></div>';
-      return;
-    }
-    top.style.display = '';
-
-    const pct = this.items.length ? Math.round(this.mastered / this.items.length * 100) : 0;
-    const mk = (tag, cls, txt) => {
-      const n = document.createElement(tag);
-      if (cls) n.className = cls;
-      if (txt != null) n.textContent = txt;
-      return n;
-    };
-    const today = Mastery.keyOf(new Date());
-    const mastery = Mastery.read();
-    const dueNow = Mastery.due(mastery, today).length;
-    const cardsTab = mk('button', 'rtab' + (this.mode === 'cards' ? ' on' : ''), '🃏 Cards');
-    cardsTab.onclick = () => { this.mode = 'cards'; this.at = 0; this.flipped = false; this.paint(); };
-    const dueTab = mk('button', 'rtab' + (this.mode === 'due' ? ' on' : ''),
-      '⏰ Due' + (dueNow ? ' · ' + dueNow : ''));
-    dueTab.onclick = () => { this.mode = 'due'; this.dueAt = 0; this.flipped = false; this.paint(); };
-    const listTab = mk('button', 'rtab' + (this.mode === 'list' ? ' on' : ''), '📋 List');
-    listTab.onclick = () => { this.mode = 'list'; this.paint(); };
-    const restart = mk('button', 'rtab rdanger', '↻ Restart');
-    restart.onclick = () => this.reset();
-    const wipe = mk('button', 'rtab rdanger', '🗑 Empty');
-    wipe.onclick = () => this.clear();
-
-    const prog = mk('div', 'rprog');
-    const fill = mk('i');
-    fill.style.width = pct + '%';
-    prog.appendChild(fill);
-    const count = mk('div', 'rcount',
-      `${this.mastered}/${this.items.length} mastered · ${pct}%`);
-
-    top.append(cardsTab, dueTab, listTab, prog, count, restart, wipe);
-    if (this.mode === 'due') this.paintDue(body);
-    else (this.mode === 'cards' ? this.paintCard : this.paintList).call(this, body);
-  },
-
-  paintCard(body) {
-    if (this.at >= this.items.length) this.at = 0;
-    const item = this.current();
-    if (!item) { this.paint(); return; }
-
-    const card = document.createElement('div');
-    card.className = 'rcard';
-    const word = document.createElement('div');
-    word.className = 'rword';
-    word.textContent = item.en;
-    card.appendChild(word);
-    if (item.pos) {
-      const pos = document.createElement('span');
-      pos.className = 'rpos';
-      pos.textContent = POS_FA[item.pos] || item.pos;
-      card.appendChild(pos);
-    }
-
-    const fa = document.createElement('div');
-    fa.className = 'rfa' + (this.flipped ? '' : ' rhidden');
-    fa.textContent = item.fa || '—';
-    card.appendChild(fa);
-
-    if (item.forms && item.forms.length) {
-      const forms = document.createElement('div');
-      forms.className = 'rforms' + (this.flipped ? '' : ' rhidden');
-      forms.textContent = item.forms.join(' · ');
-      card.appendChild(forms);
-    }
-    const lvl = document.createElement('div');
-    lvl.className = 'rlvl';
-    lvl.textContent = 'CEFR ' + (item.level || 'A1');
-    card.appendChild(lvl);
-
-    const acts = document.createElement('div');
-    acts.className = 'racts';
-    const play = document.createElement('button');
-    play.className = 'rbtn play';
-    play.textContent = '🔊';
-    play.title = 'Listen — گوش بده';
-    play.onclick = () => Speech.speak(item.en);
-    const flip = document.createElement('button');
-    flip.className = 'rbtn';
-    flip.style.background = 'rgba(43,48,73,0.085)';
-    flip.textContent = this.flipped ? '🙈 Hide' : '👁 Show meaning';
-    flip.onclick = () => { this.flipped = !this.flipped; this.paint(); };
-    acts.append(play, flip);
-    body.append(card, acts);
-
-    if (this.flipped) {
-      const grade = document.createElement('div');
-      grade.className = 'racts';
-      const again = document.createElement('button');
-      again.className = 'rbtn again';
-      again.textContent = '🔁 Again';
-      again.onclick = () => this.grade(false);
-      const know = document.createElement('button');
-      know.className = 'rbtn know';
-      know.textContent = '✅ Know it';
-      know.onclick = () => this.grade(true);
-      grade.append(again, know);
-      body.appendChild(grade);
-    }
-
-    const dots = document.createElement('div');
-    dots.className = 'rdots';
-    this.items.slice(0, 60).forEach((it, i) => {
-      const d = document.createElement('span');
-      d.className = 'rdot' + (it.ok ? ' on' : '') + (i === this.at ? ' now' : '');
-      dots.appendChild(d);
-    });
-    body.appendChild(dots);
-  },
-
-  paintList(body) {
-    const list = document.createElement('div');
-    list.className = 'rlist';
-    this.items.forEach((item) => {
-      const row = document.createElement('div');
-      row.className = 'rrow' + (item.ok ? ' ok' : '');
-      const main = document.createElement('div');
-      main.className = 'rmain';
-      const en = document.createElement('div');
-      en.className = 'ren';
-      en.textContent = item.en;
-      const fa = document.createElement('div');
-      fa.className = 'rfa2';
-      fa.textContent = (item.fa || '—') + (item.forms && item.forms.length
-        ? '   ·   ' + item.forms.join(' · ') : '');
-      main.append(en, fa);
-      const play = document.createElement('button');
-      play.className = 'ricon';
-      play.textContent = '🔊';
-      play.title = 'Listen';
-      play.onclick = () => Speech.speak(item.en);
-      const del = document.createElement('button');
-      del.className = 'ricon del';
-      del.textContent = '✕';
-      del.title = 'Remove — حذف';
-      del.onclick = () => this.remove(item.en);
-      row.append(main, play, del);
-      list.appendChild(row);
-    });
-    body.appendChild(list);
-  },
-
-  /* Grade the current card. The word stays in the list — it is marked known
-     or not — and the cursor moves on. Grading used to splice the word out,
-     which silently emptied the list. */
-  grade(known) {
-    const item = this.current();
-    if (!item) return;
-    if (known) {
-      item.ok = true;
-      item.streak = (item.streak || 0) + 1;
-    } else {
-      item.ok = false;
-      item.streak = 0;
-    }
-    this.at += 1;
-    if (this.at >= this.items.length) this.at = 0;   // loop round the deck
-    this.flipped = false;
-    this.save();
-    /* The deck and the due line are one schedule: an answer given on a card
-       here is an answer the mastery ledger has to see, or the word the learner
-       just called known comes back tomorrow and the one they failed is never
-       asked again. Loading the deck seeded these words, so the key exists. */
-    const key = Mastery.itemKey('saved', String(item.en).toLowerCase());
-    const verdict = known ? 2 : 0;
-    Mastery.write(Mastery.grade(Mastery.read(), key, verdict,
-      Mastery.keyOf(new Date())));
-    this.paint();
-  },
-};
+/* ---------- review list: saved words, drilled ---------------------------
+   The deck - its store, its tabs and its rendering - is TypeScript now:
+   web/app/src/review/. This is the only place it was ever defined, so there is
+   no second copy to disagree with; window.Review is the bridge the word cards
+   and the chat commands still call, installed by the bundle below.
+   ========================================================================= */
 
 /* ============================================================================
  * THE LIBRARY
@@ -46290,10 +46081,9 @@ chat.addEventListener('scroll', () => {
 
 
 /* boot */
-Review.load();          // after every declaration above
-Review.paint();         // and paint once here as well as on open, so the
-                        // panel can never be reached in a blank state even if
-                        // the on-open hook is missed
+/* The review deck is mounted by web/app/adults.js, inlined above: it loads
+   its own words and paints its own empty state, so there is nothing to do
+   here and no way for this boot to be skipped while the panel is not. */
 add(Kids.on() ? Kids.welcome() : WELCOME, 'bot');
 renderStarters();
 if (Kids.on()) Kids.load().then(() => renderStarters()).catch(() => {});

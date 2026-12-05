@@ -574,6 +574,10 @@ web/boot/boot.ts            the loading screen's module, in TypeScript
 web/boot/shell.ts           ...and its markup and stylesheet, as strings
                             (tools/build_boot.py writes boot.js / boot.html /
                             boot.css from those two; the page inlines them)
+web/app/src/                the Adults interface in TypeScript (React) — the
+                            Review deck today, one panel at a time after it;
+                            tools/build_app.py writes the inlined adults.js
+                            (docs/migration/adults-typescript.md is the audit)
 tests_js_vs_python.py       Python ⇄ JavaScript engine parity test
 tools/js_engine.js          headless harness for the JS engine
 tools/build_brand.py        cuts every mascot picture + the launcher icons
@@ -688,6 +692,7 @@ Before shipping content, run:
 python3 tools/americanize.py --check      # spelling
 python3 tools/american_usage.py --check   # vocabulary and usage
 python3 tools/build_boot.py               # only after editing web/boot/*.ts
+python3 tools/build_app.py                # only after editing web/app/src/
 python3 build_apk_ui.py                   # regenerate the APK's www/data copies
 python3 tools/check_all.py                # the full suite
 ```

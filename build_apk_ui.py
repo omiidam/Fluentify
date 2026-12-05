@@ -154,6 +154,11 @@ for path, marker, what in (
          "the study plan engine"),
         (ROOT / "web" / "home.js", "/*__HOME_JS__*/", "the Home dashboard"),
         (ROOT / "web" / "home.css", "/*__HOME_CSS__*/", "the Home stylesheet"),
+        # The Adults TypeScript app: one bundle holding React and every panel
+        # that has moved into web/app/src. Missing here means an APK whose
+        # Review panel never paints, so it is required like the rest.
+        (ROOT / "web" / "app" / "adults.js", "/*__ADULTS_UI__*/",
+         "the Adults app bundle"),
         (BOOT_DIR / "boot.js", "/*__BOOT__*/", "the boot module"),
         (BOOT_DIR / "boot.css", "/*__BOOT_CSS__*/", "the boot stylesheet"),
         (BOOT_DIR / "boot.html", "<!--__BOOT_MARKUP__-->", "the boot markup")):

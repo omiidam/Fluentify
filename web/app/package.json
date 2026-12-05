@@ -1,0 +1,20 @@
+{
+  "name": "fluentify-adults",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Fluentify Adults interface, in TypeScript.",
+  "type": "module",
+  "scripts": {
+    "build": "bun run ../../tools/build_app.py",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

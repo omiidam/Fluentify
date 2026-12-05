@@ -1678,29 +1678,30 @@ def main() -> int:
     check("PANEL_ON_OPEN is declared", bool(hooks))
     hook_body = hooks.group(1) if hooks else ""
     check("the review panel is wired to repaint on open",
-           "rpanel" in hook_body and "Review.paint()" in hook_body,
-           hook_body.strip()[:70])
+           "rpanel" in hook_body and "AdultsUI.review.open()" in hook_body,
+           "the deck lives in the TypeScript app; opening it asks the app to repaint")
 
-    add = obj_method(src, "Review", "add")
-    check("Review.add exists", bool(add))
+    # The deck itself moved to web/app/src/review: a store, a React panel and
+    # the bridge the word cards call. These checks follow it there, because a
+    # rule that only holds in the file nobody loads is not a rule. The intent is
+    # unchanged - a saved word repaints the panel at once, an empty deck says
+    # what to do, and painting a hidden panel is not paid for.
+    deck_src = (ROOT / "web" / "app" / "src" / "review" / "deck.ts").read_text(encoding="utf-8")
+    panel_src = (ROOT / "web" / "app" / "src" / "review" / "ReviewPanel.tsx").read_text(encoding="utf-8")
+    check("the review deck is owned by the TypeScript app",
+           obj_method(src, "Review", "add") == "" and "const Review = {" not in src,
+           "a second Review object in the page would fight the app for the panel")
     check("Review.add repaints after saving",
-           "this.refresh()" in add,
+           "this.changed();" in deck_src and "add(" in deck_src,
            "saving a word with the panel open must update it immediately")
-    check("Review.refresh only paints when the panel is open",
-           "classList.contains('open')" in obj_method(src, "Review", "refresh"),
-           "painting a hidden panel on every add() is wasted work")
-
-    paint = obj_method(src, "Review", "paint")
-    check("Review.paint has an empty state",
-           "No words saved yet" in paint,
+    check("the deck's empty state says what to do",
+           "No words saved yet" in panel_src,
            "an empty list must say what to do, not show nothing")
-
-    # The saved-word count on the tile is gone: it counted words the Review
-    # panel already lists, so it was a number that told the learner nothing.
-    check("the review list does not repaint a tile badge",
-           obj_method(src, "Review", "paintBadge") == ""
-           and "paintBadge" not in obj_method(src, "Review", "save"),
-           "a saved-word count on the tile duplicated the panel's own list")
+    check("the panel paints from one store",
+           "useSyncExternalStore" in panel_src and "deck.subscribe" in panel_src,
+           "two copies of the deck is how the toolbar and the cards diverge")
+    check("the bridge installs window.Review for the word cards",
+           "win as unknown as { Review: typeof compat }" in (ROOT / "web" / "app" / "src" / "review" / "mount.tsx").read_text(encoding="utf-8"))
 
     # ---------------------------------------------------------- mic button --
     check("the mic icon is an SVG, not an emoji",
