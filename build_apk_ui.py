@@ -152,6 +152,8 @@ for path, marker, what in (
         # exact files that were reviewed, not a copy that can drift.
         (ROOT / "web" / "study_plan.js", "/*__STUDYPLAN_JS__*/",
          "the study plan engine"),
+        (ROOT / "web" / "home.terms.js", "/*__HOME_TERMS_JS__*/",
+         "the Home terminology dictionary"),
         (ROOT / "web" / "home.js", "/*__HOME_JS__*/", "the Home dashboard"),
         (ROOT / "web" / "home.css", "/*__HOME_CSS__*/", "the Home stylesheet"),
         # The Adults TypeScript app: one bundle holding React and every panel

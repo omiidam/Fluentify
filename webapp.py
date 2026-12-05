@@ -167,6 +167,7 @@ def render_page() -> str:
         f"window.CLOUD_CONFIG = {cloud};").replace(
         "/*__CLOUD_JS__*/", cloud_client()).replace(
         "/*__STUDYPLAN_JS__*/", home_asset("study_plan.js")).replace(
+        "/*__HOME_TERMS_JS__*/", home_asset("home.terms.js")).replace(
         "/*__HOME_JS__*/", home_asset("home.js")).replace(
         "/*__ADULTS_UI__*/", adults_ui()).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
@@ -44577,6 +44578,7 @@ const Grammar = (() => {
 })();
 
 /*__STUDYPLAN_JS__*/
+/*__HOME_TERMS_JS__*/
 /*__HOME_JS__*/
 /* The page's own modules, handed to the TypeScript app explicitly.
    A top-level `const` in a classic script is a lexical binding, not a property

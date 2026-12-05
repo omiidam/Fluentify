@@ -28,6 +28,34 @@ const Home = (() => {
   let shownPlan = null;
   const handlers = new WeakSet();
 
+  /* ---- how much Persian this learner needs ------------------------------
+     The level check the learner has already sat decides it; nothing here
+     measures anybody. `tier` is set once per render, so every card in one
+     dashboard shows the same amount of help - a page where the morning card
+     says the Persian and the evening one does not is worse than either. */
+  let tier = 'balanced';
+  const setTier = (band) => { tier = HomeTerms.tierFor(band); };
+
+  /* One Persian line, with the two attributes that make it a Persian line.
+     Without dir and lang a browser lays Arabic script out by the first strong
+     character around it and the full stop lands on the wrong side; the class
+     adds unicode-bidi: isolate so an English word inside the line stays put. */
+  function faLine(text, cls, tag) {
+    if (!text) return '';
+    const t = tag || 'span';
+    return '<' + t + ' class="hfa' + (cls ? ' ' + cls : '') +
+      '" dir="rtl" lang="fa">' + esc(text) + '</' + t + '>';
+  }
+
+  const faFor = (key) => HomeTerms.faFor(key, tier);
+  const hintFor = (key) => HomeTerms.hintFor(key, tier);
+
+  /* A Persian counterpart to a card's English note, only at the tier that
+     asked for it. Never a second version of the English: one line, the claim
+     that matters, and nothing when the English already carries it. */
+  const fullNote = (text) => (tier === 'full' && text)
+    ? '<p class="hnote hnote-fa">' + faLine(text) + '</p>' : '';
+
   const esc = (s) => String(s == null ? '' : s)
     .replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const body = () => document.getElementById('hbody');
@@ -385,10 +413,24 @@ const Home = (() => {
   /* A card heading is the title and its Persian meaning. The English line that
      used to sit under it either counted what the card's body already lists or
      described the card again; both cost a row and told a learner nothing new. */
-  function head(icon, title, fa, action) {
+  /* A card heading: the English name the section is known by, its Persian
+     under it, and - where the English name does not say what the card is for -
+     a ? that opens one line saying exactly that. The dictionary decides what
+     appears, so `head('skills', ...)` cannot print a different Persian from the
+     one the skill rows print. */
+  function head(key, icon, action) {
+    const term = HomeTerms.get(key);
+    const meaning = faFor(key);
+    const hint = hintFor(key);
     return '<div class="hhead"><span class="hicon" aria-hidden="true">' + icon +
-      '</span><div><h3>' + title + '</h3>' +
-      (fa ? '<p class="hfa">' + fa + '</p>' : '') +
+      '</span><div class="hhead-txt"><h3>' + esc(term.en) +
+      (hint ? ' <button type="button" class="hhelp-btn" data-help="' + key +
+        '" aria-expanded="false" aria-controls="hhelp-' + key +
+        '" aria-label="What ' + esc(term.en) + ' is — راهنما" title="راهنما">?</button>' : '') +
+      '</h3>' +
+      (meaning ? faLine(meaning, 'htitle-fa') : '') +
+      (hint ? '<p class="hhelp" id="hhelp-' + key + '" data-help-panel="' + key +
+        '" hidden>' + faLine(hint) + '</p>' : '') +
       '</div><span class="hspacer"></span>' + (action || '') + '</div>';
   }
 
@@ -410,15 +452,24 @@ const Home = (() => {
        plan's own button - an icon, because the plan is one tap away and a word
        for it would be the longest thing on the line. */
     return '<section class="hhero" aria-labelledby="hgreet">' +
-      '<div><p class="hkick"><i></i> your dashboard<span class="hfa">داشبورد شما</span></p>' +
+      '<div><p class="hkick"><i></i> ' + esc(HomeTerms.get('dashboard').en) +
+      faLine(faFor('dashboard'), 'hkick-fa') + '</p>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
+      (tier === 'full'
+        ? faLine('این صفحه نمای کلی کارهای شما و قدم بعدی است.', 'hintro-fa', 'p')
+        : '') +
       '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
       'title="Study plan — برنامهٔ مطالعه" aria-label="Study plan">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
-      '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band) : 'No level yet') +
-      '</b><span>' + esc(last) + '</span></div></div></section>';
+      '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band)
+        : esc(HomeTerms.get('hero.noLevel').en)) + '</b>' +
+      (faFor('hero.assessed')
+        ? faLine(lv.overall ? HomeTerms.get('hero.level').fa
+          : faFor('hero.noLevel'), 'hlevel-fa')
+        : '') +
+      '<span>' + esc(last) + '</span></div></div></section>';
   }
 
   /* Four facts, one row. This is the strip the eye lands on after the
@@ -431,17 +482,29 @@ const Home = (() => {
       ? 'checked ' + shortDate(lv.result.at) : 'not checked yet';
     return '<div class="hglance">' +
       '<button type="button" class="hga hgl-level" data-home="check">' +
-      '<span>Level<i class="hfa">سطح</i></span><b>' + esc(band) + '</b><small>' + esc(levelNote) + '</small></button>' +
-      '<div class="hga hgl-streak"><span>Streak<i class="hfa">زنجیره</i></span><b>' + s.streak.current +
+      '<span>' + esc(HomeTerms.get('level').en) + glanceFa('level') + '</span><b>' + esc(band) +
+      '</b><small>' + esc(levelNote) + '</small></button>' +
+      '<div class="hga hgl-streak"><span>' + esc(HomeTerms.get('streak').en) + glanceFa('streak') +
+      '</span><b>' + s.streak.current +
       '<i>d</i></b><small>' + (s.streak.best > s.streak.current
         ? 'best ' + s.streak.best + ' days' : 'dated activity only') + '</small></div>' +
-      '<div class="hga hgl-week"><span>This week<i class="hfa">این هفته</i></span><b>' + s.week.active +
+      '<div class="hga hgl-week"><span>' + esc(HomeTerms.get('week').en) + glanceFa('week') +
+      '</span><b>' + s.week.active +
       '<i>/7</i></b><small>' + s.week.actions + ' action' + (s.week.actions === 1 ? '' : 's') + '</small></div>' +
       '<button type="button" class="hga hgl-review' + (m.due ? ' due' : '') +
-      '" data-home="panel" data-panel="rpanel"><span>Review<i class="hfa">مرور</i></span><b>' + m.due +
+      '" data-home="panel" data-panel="rpanel"><span>' + esc(HomeTerms.get('review').en) +
+      glanceFa('review') + '</span><b>' + m.due +
       '</b><small>' + (m.due ? 'card' + (m.due === 1 ? '' : 's') + ' due' :
         (m.total ? 'nothing due today' : 'no saved words yet')) + '</small></button></div>';
   }
+
+  /* The glance strip keeps its Persian as a small suffix, not a second line:
+     four tiles across a phone leave no room for one, and the tile's number is
+     the thing being read. */
+  const glanceFa = (key) => {
+    const meaning = faFor(key);
+    return meaning ? faLine(meaning, 'hga-fa', 'i') : '';
+  };
 
   function todayCard(s) {
     const items = s.daily.items.length ? s.daily.items.map((it) => {
@@ -459,14 +522,16 @@ const Home = (() => {
     }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
     const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
     return '<section class="hcard htoday">' +
-      head(ICON.today, 'Today’s English', 'انگلیسی امروز — مجموعهٔ روزانه',
+      head('today', ICON.today,
         '<button type="button" class="hlink" data-home="today">Open section →</button>') +
       '<div class="htasks">' + items + '</div>' +
       '<div class="hprogressline"><div class="hbar"><i style="width:' + pct + '%"></i></div>' +
       '<b>' + s.daily.done + ' / ' + s.daily.total + '</b></div>' +
       (s.daily.done === s.daily.total && s.daily.total
-        ? '<p class="hnote">Today’s set is complete. The ticks are the same record the Today panel reads.</p>'
-        : '<p class="hnote">A tick records that you met the item. The word also enters Review.</p>') +
+        ? '<p class="hnote">Today’s set is complete. The ticks are the same record the Today panel reads.</p>' +
+          fullNote('مجموعهٔ امروز کامل شد. همین تیک‌ها را بخش «امروز» هم می‌خواند.')
+        : '<p class="hnote">A tick records that you met the item. The word also enters Review.</p>' +
+          fullNote('هر تیک یعنی آن مورد را دیده‌اید؛ واژه‌اش به فهرست مرور هم می‌رود.')) +
       '</section>';
   }
 
@@ -494,7 +559,7 @@ const Home = (() => {
     }
     const dayPct = Math.round(s.week.active * 100 / 7);
     return '<section class="hcard hweek">' +
-      head(ICON.week, 'This week', 'این هفته — هفت روز گذشته',
+      head('week', ICON.week,
         '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
       (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
@@ -518,9 +583,13 @@ const Home = (() => {
 
   function goalForm(s) {
     return '<form class="hgoalform" data-home="goalsave">' +
-      '<label>Activities a day<input type="number" name="daily" min="1" max="12" value="' +
+      '<label>Activities a day' +
+      (tier === 'full' ? faLine('فعالیت در روز', 'hlabel-fa') : '') +
+      '<input type="number" name="daily" min="1" max="12" value="' +
       s.goal.daily + '" inputmode="numeric"></label>' +
-      '<label>Active days a week<input type="number" name="days" min="1" max="7" value="' +
+      '<label>Active days a week' +
+      (tier === 'full' ? faLine('روزهای فعال در هفته', 'hlabel-fa') : '') +
+      '<input type="number" name="days" min="1" max="7" value="' +
       s.goal.days + '" inputmode="numeric"></label>' +
       '<button type="submit" class="hbtn primary">Save</button>' +
       '<button type="button" class="hbtn ghost" data-home="goal">Cancel</button></form>';
@@ -529,9 +598,11 @@ const Home = (() => {
   function skillsCard(s) {
     if (!s.level.result) {
       return '<section class="hcard hskills-card">' +
-        head(ICON.skills, 'Skill map', 'نقشهٔ مهارت — نیازمند سنجش سطح',
+        head('skills', ICON.skills,
           '<button type="button" class="hlink" data-home="check">Take it →</button>') +
-        '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.</div></section>';
+        '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.' +
+        (tier === 'full' ? '<br>' + faLine('نقشهٔ مهارت‌ها بعد از سنجش سطح نمایش داده می‌شود.') : '') +
+        '</div></section>';
     }
     const rows = s.skills.map((r) => {
       const cls = r.state === 'assessed' ? '' : r.state === 'practice' ? ' weak' : ' none';
@@ -540,7 +611,8 @@ const Home = (() => {
         r.state === 'practice' ? 'practice' : '—';
       return '<button type="button" class="hskill" data-home="panel" data-panel="' +
         esc(r.panel) + '" style="border:0;background:transparent;text-align:start;cursor:pointer;color:inherit;font:inherit;width:100%">' +
-        '<span class="hsrow"><b>' + esc(r.label) + '</b>' +
+        '<span class="hsrow"><b>' + esc(r.label) +
+        (faFor('skill.' + r.id) ? faLine(faFor('skill.' + r.id), 'hsfa', 'i') : '') + '</b>' +
         (r.improved ? '<span class="hgain" title="higher band than the previous check">↑</span>' : '') +
         '<span class="hband' + cls + '">' + esc(label) + '</span></span>' +
         (r.share == null ? '' : '<span class="hsbar' + (r.state === 'practice' ? ' practice' : '') +
@@ -549,17 +621,24 @@ const Home = (() => {
     }).join('');
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
     return '<section class="hcard hskills-card">' +
-      head(ICON.skills, 'Skill map', 'نقشهٔ مهارت — هر مهارت از سنجش خودش',
+      head('skills', ICON.skills,
         '<button type="button" class="hlink" data-home="check">Retake →</button>') +
       '<div class="hskills">' + rows + '</div>' +
-      '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p></section>';
+      '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
+      fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار و تلفظ تمرین‌اند، نه سطح.') +
+      '</section>';
   }
 
   function recCard(s) {
     const r = s.rec;
     return '<section class="hcard hrec">' +
-      '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) + '</span>' +
+      '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) +
+      (faFor('skill.' + r.skill)
+        ? faLine(faFor('skill.' + r.skill), 'hrskill-fa', 'i') : '') +
+      '</span>' +
       '<h4>' + esc(r.title) + '</h4>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '') +
+      (tier === 'full' && HomeTerms.whyFa(r.skill)
+        ? '<p class="hwhy-fa">' + faLine(HomeTerms.whyFa(r.skill)) + '</p>' : '') +
       '<div class="hmeta">' + (r.meta || []).filter(Boolean).map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' +
       '<button type="button" class="hbtn primary" data-home="rec">' + esc(r.cta) + '</button>' +
       '</section>';
@@ -572,13 +651,12 @@ const Home = (() => {
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
-      return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning',
-        'ادامهٔ یادگیری — هنوز درس ثبت‌شده‌ای نیست') +
-        '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.</div>' +
+      return '<section class="hcard hcont">' + head('continue', ICON.path) +
+        '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.' +
+        (tier === 'full' ? '<br>' + faLine('درس‌ها بعد از سنجش سطح باز می‌شوند.') : '') + '</div>' +
         '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
-    return '<section class="hcard hcont">' + head(ICON.path, 'Continue learning',
-      'ادامهٔ یادگیری — از همان‌جایی که ماندی') +
+    return '<section class="hcard hcont">' + head('continue', ICON.path) +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
       ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
@@ -593,12 +671,14 @@ const Home = (() => {
       ? 'Retention appears after a review that follows a gap of a week.'
       : m.pct7 + '% of items were recalled after a week.';
     return '<section class="hcard hreview">' +
-      head(ICON.review, 'Review queue', 'صف مرور — واژه‌های ذخیره‌شده',
+      head('review', ICON.review,
         '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
       '<div class="hreviewtop"><b>' + due + '</b><span>' +
       (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
       '<p class="hnote">' + esc(retention) + (due ? '' :
-        (next ? ' Next scheduled: ' + esc(next) + '.' : '')) + '</p></section>';
+        (next ? ' Next scheduled: ' + esc(next) + '.' : '')) + '</p>' +
+      fullNote('درصد یادآوری از مرورهایی می‌آید که یک هفته بعد انجام شده‌اند.') +
+      '</section>';
   }
 
   function missionCard(s) {
@@ -606,7 +686,7 @@ const Home = (() => {
     if (next) {
       /* The card's one job is the item itself: a subtitle and its translation
          over it were two more lines saying what the title already said. */
-      return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'مأموریت کوچک') +
+      return '<section class="hcard hmission">' + head('mission', ICON.spark) +
         '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
         esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
           ? 'Read the word, its meaning and one example, then tick it.'
@@ -615,7 +695,7 @@ const Home = (() => {
             : 'Read the short conversation and tick it. It is reading material, not a test.') +
         '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
     }
-    return '<section class="hcard hmission">' + head(ICON.spark, 'Micro-mission', 'مأموریت کوچک') +
+    return '<section class="hcard hmission">' + head('mission', ICON.spark) +
       '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
       (s.path && s.path.resume
         ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
@@ -633,13 +713,15 @@ const Home = (() => {
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
     const shown = list.slice(0, 3);
-    return '<section class="hcard hach">' + head(ICON.spark, 'Milestones', 'دستاوردها') +
+    return '<section class="hcard hach">' + head('milestones', ICON.spark) +
       (shown.length
         ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
           '<b style="font-size:10.5px">' + esc(x.label) + '</b><span style="color:var(--ink-4)">' +
           esc(x.note) + '</span></span>').join('') + '</div>'
-        : '<div class="hempty">No milestone yet. They are recorded from completed work — the first tick is enough to start.</div>') +
+        : '<div class="hempty">No milestone yet. They are recorded from completed work — the first tick is enough to start.' +
+          (tier === 'full' ? '<br>' + faLine('دستاورد از کارهای کامل‌شده ثبت می‌شود؛ اولین تیک کافی است.') : '') +
+          '</div>') +
       '</section>';
   }
 
@@ -677,11 +759,17 @@ const Home = (() => {
       ? bandName(s.level.overall) + ' overall'
       : 'Not assessed';
     return '<div class="hinsights">' +
-      '<div class="hinsight"><span class="hik">This week</span><b>' + esc(focus) + '</b><p>' +
+      '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.week').en) +
+      (faFor('insight.week') ? faLine(faFor('insight.week'), 'hik-fa', 'i') : '') +
+      '</span><b>' + esc(focus) + '</b><p>' +
       esc(focusText) + '</p></div>' +
-      '<div class="hinsight"><span class="hik">Balance</span><b>' + esc(balance) + '</b><p>' +
+      '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.balance').en) +
+      (faFor('insight.balance') ? faLine(faFor('insight.balance'), 'hik-fa', 'i') : '') +
+      '</span><b>' + esc(balance) + '</b><p>' +
       esc(balanceText) + '</p></div>' +
-      '<div class="hinsight"><span class="hik">Evidence</span><b>' + esc(evidence) + '</b><p>' +
+      '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.evidence').en) +
+      (faFor('insight.evidence') ? faLine(faFor('insight.evidence'), 'hik-fa', 'i') : '') +
+      '</span><b>' + esc(evidence) + '</b><p>' +
       (s.level.result
         ? esc(checked + ' assessed skills · ' + (s.level.result.right || 0) + ' of ' +
           (s.level.result.total || 0) + ' machine-marked points')
@@ -689,17 +777,25 @@ const Home = (() => {
       '</p></div></div>';
   }
 
+  /* The quick actions read the same dictionary as the cards: a learner who has
+     just read "Vocabulary — واژگان" does not meet a different word on the pill
+     beside it. */
+  const QUICK = [
+    ['quick.grammar', 'gpanel'],
+    ['quick.vocabulary', 'vpanel'],
+    ['quick.listening', 'lpanel'],
+    ['quick.stories', 'stpanel'],
+    ['quick.sounds', 'phpanel'],
+    ['quick.sentences', 'fpanel'],
+  ];
+
   function quick(s) {
+    const item = ([key, panel]) => '<button type="button" data-home="panel" data-panel="' +
+      panel + '">' + esc(HomeTerms.get(key).en) +
+      (faFor(key) ? faLine(faFor(key), 'hq-fa', 'i') : '') + '</button>';
     return '<section class="hcard hflat"><div class="hquick">' +
-      '<button type="button" data-home="panel" data-panel="gpanel">Grammar</button>' +
-      '<button type="button" data-home="panel" data-panel="vpanel">Vocabulary</button>' +
-      '<button type="button" data-home="panel" data-panel="lpanel">Listening</button>' +
-      '<button type="button" data-home="panel" data-panel="stpanel">Stories</button>' +
-      '<button type="button" data-home="panel" data-panel="phpanel">Sounds</button>' +
-      '<button type="button" data-home="panel" data-panel="fpanel">Say it</button>' +
-      (s && s.level.result
-        ? '<button type="button" data-home="panel" data-panel="pathpanel">Learning path</button>'
-        : '') +
+      QUICK.map(item).join('') +
+      (s && s.level.result ? item(['quick.path', 'pathpanel']) : '') +
       '</div></section>';
   }
 
@@ -732,8 +828,11 @@ const Home = (() => {
       'stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"/></svg>' +
       '</button>' +
       '<div class="hplan-head">' +
-      '<p class="hplan-kick"><i aria-hidden="true"></i> from your level check</p>' +
-      '<h2 id="hplan-title">Personalized Study Plan</h2>' +
+      '<p class="hplan-kick"><i aria-hidden="true"></i> ' +
+      esc(HomeTerms.get('plan.from').en) +
+      (faFor('plan.from') ? faLine(faFor('plan.from'), 'hplan-kick-fa', 'i') : '') + '</p>' +
+      '<h2 id="hplan-title">' + esc(HomeTerms.get('plan.title').en) + '</h2>' +
+      '<p class="hplan-fa" id="hplan-fa" dir="rtl" lang="fa"></p>' +
       '<p class="hplan-lv" id="hplan-level"></p>' +
       '</div>' +
       '<ol class="hplan-list" id="hplan-list"></ol>' +
@@ -831,36 +930,53 @@ const Home = (() => {
     const lv = host.querySelector('#hplan-level');
     const go = host.querySelector('#hplan-go');
     const title = host.querySelector('#hplan-title');
+    const titleFa = host.querySelector('#hplan-fa');
     host.dataset.state = plan ? 'ready' : 'none';
+
+    /* The plan overlay is part of Home, so it follows the same tier: the
+       English title always, the Persian under it for anyone the check placed
+       below C1, and nothing extra for a learner who reads the English fine. */
+    const sayFa = (text) => {
+      if (!titleFa) return;
+      titleFa.textContent = faFor('plan.title') ? text : '';
+    };
+    const filled = (label, extra) => esc(label.en) +
+      (faFor('plan.title') ? faLine(label.fa) : '') + (extra || '');
 
     if (!plan) {
       /* Nothing to plan from at all: the honest card is the door to the check. */
       title.textContent = 'Your Starter Study Plan';
-      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
-      list.innerHTML = '<li class="hplan-empty">The level check is what a plan of '
-        + 'your own is built from.</li>';
-      go.textContent = 'Take Level Assessment';
+      sayFa('برنامهٔ شروع');
+      lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
+      list.innerHTML = '<li class="hplan-empty">' +
+        filled(HomeTerms.get('plan.empty')) + '</li>';
+      go.innerHTML = filled(HomeTerms.get('plan.take'));
       return;
     }
 
     const fallback = plan.type === 'fallback';
     title.textContent = plan.title ||
-      (fallback ? 'Your Learning Path' : 'Personalized Study Plan');
+      (fallback ? 'Your Learning Path' : HomeTerms.get('plan.title').en);
+    sayFa(fallback ? 'مسیر یادگیری شما' : HomeTerms.get('plan.title').fa);
     if (fallback) {
       /* A provisional plan has no measured level to print, so it prints what it
          is instead of a band nobody checked. */
-      lv.innerHTML = '<b class="prov">Provisional Plan</b>';
+      lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
     } else {
       const when = plan.at ? shortDate(plan.at) : '';
       lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
-        (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>';
+        (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>' +
+        (tier === 'full' ? faLine('سطح سنجیده‌شده', 'hplan-lvfa') : '');
     }
     list.innerHTML = plan.sections.map((s, i) =>
       '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
       esc(s.id) + '"><span class="hplan-n" aria-hidden="true">' +
-      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t">' + esc(s.title) +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' + esc(s.title) +
+      '</b>' + (tier !== 'light' && HomeTerms.sectionFa(s.id)
+        ? faLine(HomeTerms.sectionFa(s.id), 'hplan-tfa', 'i') : '') +
       '</span>' + CHEV + '</button></li>').join('');
-    go.textContent = plan.action === 'continue' ? 'Continue Assessment' : 'Start Learning';
+    go.innerHTML = filled(plan.action === 'continue'
+      ? HomeTerms.get('plan.resume') : HomeTerms.get('plan.start'));
   }
 
   function markSeen() {
@@ -878,6 +994,7 @@ const Home = (() => {
     if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
     const s = data || lastData;
     const level = (s && s.level) ? s.level : levelState();
+    setTier(level.overall);
     const ctx = planContext(s);
     const plan = StudyPlan.ensure(ctx.result, accountId(), ctx);
     const host = planHost();
@@ -1017,6 +1134,7 @@ const Home = (() => {
         aux = {daily: null, path: null, pron: {}, grammar: [], stories: [], listening: []};
       }
       const level = levelState();
+      setTier(level.overall);
       const skills = skillRows(level, aux.pron);
       const daily = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
       const goalRow = goal();
@@ -1080,10 +1198,32 @@ const Home = (() => {
     Panels.set(id, true, hook || null);
   }
 
+  function closeHelp(root) {
+    root.querySelectorAll('[data-help-panel]').forEach((p) => { p.hidden = true; });
+    root.querySelectorAll('[data-help]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  function toggleHelp(root, btn) {
+    const panel = root.querySelector('[data-help-panel="' + btn.dataset.help + '"]');
+    const opening = !!panel && panel.hidden;
+    closeHelp(root);
+    if (!panel || !opening) return;
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+
   function bind(root) {
     if (handlers.has(root)) return;
     handlers.add(root);
+    /* The ? on a card head: one line, one card at a time, and the same control
+       closes it again. It is a button rather than a title attribute because a
+       touch screen never shows a title, and this page runs in a WebView. */
     root.addEventListener('click', (ev) => {
+      const help = ev.target.closest('[data-help]');
+      if (help && root.contains(help)) {
+        toggleHelp(root, help);
+        return;
+      }
       const el = ev.target.closest('[data-home]');
       if (!el || !root.contains(el)) return;
       const what = el.dataset.home;
@@ -1133,6 +1273,10 @@ const Home = (() => {
       if (what === 'rec') {
         start(lastData && lastData.rec);
       }
+    });
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      if (root.querySelector('[data-help-panel]:not([hidden])')) closeHelp(root);
     });
     root.addEventListener('submit', (ev) => {
       const form = ev.target.closest('form[data-home="goalsave"]');
