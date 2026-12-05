@@ -65,31 +65,41 @@ def main() -> int:
     cols = kb.get("collections") or []
     words = kb["words"]
     src = WEBAPP.read_text(encoding="utf-8")
+    # The Vocabulary panel is TypeScript: the pages and the store that drive
+    # them are read here, and the checks below are about those files.
+    panel_src = ROOT / "web" / "app" / "src" / "vocab"
+    discover = (panel_src / "Discover.tsx").read_text(encoding="utf-8")
+    reader = (panel_src / "Reader.tsx").read_text(encoding="utf-8")
+    store = (panel_src / "store.ts").read_text(encoding="utf-8")
+    mount = (panel_src / "mount.tsx").read_text(encoding="utf-8")
 
     print("shortcuts and sequence")
     order = ["Discover", "Review", "Practice", "Progress"]
-    chips = re.search(r"box\.appendChild\(chips\(view, \[(.*?)\],\s*\(", src, re.S)
-    labels = re.findall(r"'([^']*) (Discover|Review|Practice|Progress)'", chips.group(1)) if chips else []
-    check(bool(chips), "the tab row is built from one list")
+    tabs_at = discover.index("const TABS = [")
+    tabs = discover[tabs_at:discover.index("];", tabs_at)]
+    labels = re.findall(r"id: '(\w+)', label: '[^']* (Discover|Review|Practice|Progress)'", tabs)
+    check(tabs_at >= 0, "the tab row is built from one list")
     check([b for _a, b in labels] == order, "the four shortcuts are in the required order",
           str(labels))
-    check(all(a.strip() for a, _b in labels), "each shortcut has its own icon",
-          str([a for a, _b in labels]))
+    check(len({a for a, _b in labels}) == 4 and all(a for a, _b in labels),
+          "each shortcut has its own icon", str([a for a, _b in labels]))
     # the page order the section asks for: collections, then domains, then the
     # domain's dialogue + question + new words, then the words, then the word
-    home = src.index("function homePage(body)")
-    coll = src.index("sectionHead('', 'Collections'", home)
-    allb = src.index("el('button', 'vldomall')", coll)
+    home = discover.index("function HomePage()")
+    coll = discover.index('title="Collections"', home)
+    allb = discover.index('className="vldomall"', coll)
     check(coll < allb, "Discover opens on the collections, then the whole directory")
-    check(src.find("el('button', 'vldomall')") > 0, "there is an all-domains way in")
-    dpage = src.index("function domainPage(body, id)")
-    d1 = src.index("sectionHead('1', 'Dialogue'", dpage)
-    d2 = src.index("sectionHead('2', 'Question about the dialogue'", d1)
-    d3 = src.index("sectionHead('3', 'New words'", d2)
-    d4 = src.index("sectionHead('4', 'Words'", d3)
-    check(d1 < d2 < d3 < d4,
+    check("book.openAll()" in discover[allb:allb + 400], "there is an all-domains way in")
+    dpage = discover.index("function LessonPage(")
+    d1 = discover.index('n="1"', dpage)
+    d2 = discover.index('n="2"', d1)
+    # the new words are their own component, drawn inside the question section
+    nested = discover.index("<DialogueWords dlg={dlg} />", d2)
+    d4 = discover.index('n="4"', d2)
+    said = [discover.find(f'n="3"'), discover.find('title="New words"')]
+    check(d1 < d2 < nested < d4 and all(at > 0 for at in said),
           "a domain page is dialogue, question, new words, then the words")
-    check("Vocab.openDomain(dom, () => {" in src,
+    check("book.openWords(dom, from)" in discover,
           "the words of a domain open as the next page, with a way back")
 
     print("\ncoverage")
@@ -181,48 +191,49 @@ def main() -> int:
     check(not same, "no two domains share a script", str(list(same.values())))
 
     print("\nfiltering")
-    check("col.domains.forEach((id) => {" in src and "if (byId[id]) grid.appendChild" in src,
+    check("col.domains\n    .map((domId) => byId.get(domId))" in discover,
           "a collection page renders only the ids it maps")
-    check("Missing from the shelf:" in src,
+    check("Missing from the shelf:" in discover,
           "a mapped domain that is missing is reported, not replaced")
-    check("This collection names no domain that exists in the shelf." in src,
+    check("This collection names no domain that exists in the shelf." in discover,
           "an empty collection says so")
-    check("if (shelfBox) shelfBox.hidden = true;" in src,
+    check("getElementById('domains')" not in discover and
+          "getElementById('domains')" not in store,
           "the adult Discover pages do not borrow the shelf")
-    check("function setChrome(label, fn)" in src and 'id="vchrome"' in src,
+    check('id="vchrome"' in src and "chrome.hidden = back === null;" in mount,
           "the way back sits in the panel header, above the scrolling page")
-    check("else if (route.kind === 'all') setChrome('Contents', backToHome);" in src,
+    check("if (route.kind === 'all' || route.kind === 'collection') {" in mount and
+          "label: 'Contents'" in mount,
           "the all-domains page returns to the contents page without a reload")
     check('class="pchrome" id="vchrome"' in src and
           'if (pageCtl) tools.appendChild(pageCtl);' in src and
           'class="psearch vsearchrow"' not in src,
           "the way back is a chip beside the search pill, never inside it")
-    check("b.title = 'Back to ' + label;" in src and
+    check("chrome.title = back ? `Back to ${back.label}` : 'Back';" in mount and
           'class="pchrome" id="vchrome"' in src,
           "the way back is a glyph with a tooltip, not a word")
     check('.ptools .pchrome { margin-inline-end: auto; }' in src and
-          "input.setAttribute('aria-label', placeholder);" in src and
+          "search.setAttribute('aria-label'" in mount and
           "input.placeholder = placeholder;" not in src,
           "the way back holds the left of the row, the search and exit the right")
-    check("box.hidden = route.kind !== 'all';" not in src and
-          "s.hidden = false;" in src and "function filterDiscover(term)" in src,
+    check("const shows = onDiscover && !wordPage;" in mount and
+          "AdultsUI.vocab.onSearch(ev.target.value)" in src,
           "the search field is live on every Discover page it is shown on")
-    check("const unmet = dlg.targets.filter((w) => !met(w));" in src and
-          "VocabProgress.stateOf(VocabProgress.get(prog, w)) !== 'new'" in src and
-          "const fresh = pool.slice(0, 12);" in src,
+    check("book.stateOfWord(w) === 'new'" in discover and
+          "const fresh = pool.slice(0, 12);" in discover,
           "the domain page's new words are the ones the learner has not met")
-    check("const metMost = unmet.length < 3;" in src and
-          "metMost ? dlg.targets.slice() : unmet" in src and
-          "' words still to meet'" in src,
+    check("const metMost = unmet.length < 3;" in discover and
+          "const pool = metMost ? dlg.targets : unmet;" in discover and
+          "' words still to meet'" in discover,
           "with most of them met the shelf falls back to the dialogue's words, and the count says which")
-    check("if (painted) return;" in src,
+    check("if (this.snap.domainsReady || this.loading) return;" in store,
           "a search keystroke re-reads the shelf without repainting the page")
-    check("if (route.kind === 'all') paint(search.value);" in src,
+    check("filteredDomains(): Domain[]" in store and
+          "book.bands(book.filteredDomains())" in discover,
           "the all-domains page filters its own cards as the learner types")
-    check("Vocab.showOnly" not in src.split("function openCollection")[1][:400]
-          if "function openCollection" in src else True,
+    check("showOnly" not in discover,
           "opening a collection does not fall back to filtering the shelf")
-    check("openDomainPage(d, from)" in src,
+    check("book.openDomain(dom, { kind: 'all' })" in discover,
           "a domain card opens the domain page and remembers where it came from")
 
     print(f"\nchecked {len(dl)} dialogues over {len(cols)} collections "

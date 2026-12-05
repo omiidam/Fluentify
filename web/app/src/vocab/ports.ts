@@ -1,0 +1,135 @@
+/* What the vocabulary panel asks the rest of the page for.
+ *
+ * The data files, the dictionary, the progress ledger and the voice are the
+ * page's own modules, and none of them is presentation: they are shared with
+ * the chat, the review deck and the level check. They are reached through this
+ * one typed door so the panel compiles and tests without the page, and so the
+ * day any of them moves into TypeScript the compiler names every caller.
+ */
+import type {
+  CollocationDoc,
+  ExamplesDoc,
+  LedgerItem,
+  MasteryStats,
+  ProgressApi,
+  Retention,
+  SensesRecord,
+  UseDoc,
+} from './types';
+
+export interface MasteryPort {
+  keyOf(date: Date): string;
+  itemKey(kind: string, id: string): string;
+  read(): unknown;
+  write(state: unknown): void;
+  seed(state: unknown, seeds: unknown[], today: string): unknown;
+  grade(state: unknown, key: string, verdict: number, today: string): unknown;
+  due(state: unknown, today: string): LedgerItem[];
+  stats(state: unknown, today: string): MasteryStats;
+  retention(state: unknown): Retention;
+}
+
+export interface VocabPorts {
+  /** The page's cached JSON reader: cloud copy, bundled copy, then /api/<name>. */
+  json<T>(name: string): Promise<T>;
+  /** The dictionary record for one word, or null when it is not listed. */
+  senses(word: string): Promise<SensesRecord | null>;
+  progress?: ProgressApi;
+  mastery?: MasteryPort;
+  speak?(text: string): void;
+  /** Case- and diacritic-folding search, the one the shelf always used. */
+  fold(text: string): string;
+  /** Today's day key, from the page's one calendar. */
+  dayKey?(): string;
+  /** True while a child is signed in: the adult panel is not theirs. */
+  kids?(): boolean;
+  /** A bookmark for one word card, built by the review deck. */
+  bookmark?(entry: { en: string; fa: string; level: string }): HTMLElement | null;
+}
+
+let current: VocabPorts | null = null;
+
+export function setVocabPorts(next: VocabPorts): void {
+  current = next;
+}
+
+export function ports(): VocabPorts {
+  if (!current) {
+    throw new Error('vocab: the page ports were not handed over before mounting');
+  }
+  return current;
+}
+
+export function hasPorts(): boolean {
+  return current !== null;
+}
+
+/* The reads the panel does, each with one in-flight promise: the knowledge
+   file is 1 MB and two cards opened quickly must not start two downloads. */
+
+let useRead: Promise<UseDoc> | null = null;
+let examplesRead: Promise<ExamplesDoc> | null = null;
+let collocationsRead: Promise<CollocationDoc> | null = null;
+
+function once<T>(name: string): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => {
+    if (!pending) {
+      pending = ports().json<T>(name).catch((error: unknown) => {
+        pending = null;
+        throw error;
+      });
+    }
+    return pending;
+  };
+}
+
+const useOnce = once<UseDoc>('vocab_use');
+const examplesOnce = once<ExamplesDoc>('vocab_examples');
+const collocationsOnce = once<CollocationDoc>('collocations');
+
+export function readUse(): Promise<UseDoc> {
+  useRead = useRead ?? useOnce();
+  return useRead;
+}
+
+export function readExamples(): Promise<ExamplesDoc> {
+  examplesRead = examplesRead ?? examplesOnce();
+  return examplesRead;
+}
+
+export function readCollocations(): Promise<CollocationDoc> {
+  collocationsRead = collocationsRead ?? collocationsOnce();
+  return collocationsRead;
+}
+
+export function speak(text: string): void {
+  try {
+    ports().speak?.(text);
+  } catch {
+    /* no voice on this device: the word is still readable */
+  }
+}
+
+export function fold(text: string): string {
+  try {
+    return ports().fold(text);
+  } catch {
+    return String(text || '').toLowerCase();
+  }
+}
+
+export function todayKey(date = new Date()): string {
+  const day = ports().dayKey?.();
+  if (day) return day;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function isKids(): boolean {
+  try {
+    return ports().kids?.() ?? false;
+  } catch {
+    return false;
+  }
+}

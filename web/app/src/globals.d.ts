@@ -5,6 +5,7 @@
  * each one moves they become imports and the compiler says what changed.
  */
 import type { MasteryState } from './review/types';
+import type { VocabPorts } from './vocab/ports';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -26,12 +27,23 @@ declare global {
     Speech?: SpeechApi;
     Mastery?: MasteryApi;
     /** Handed over by the page just before the bundle runs. */
-    FluentifyPorts?: { mastery?: MasteryApi; speech?: SpeechApi };
+    FluentifyPorts?: {
+      mastery?: MasteryApi;
+      speech?: SpeechApi;
+      vocab?: VocabPorts;
+    };
     AdultsUI?: {
       review: {
         open(): void;
         refresh(): void;
         button(entry: import('./review/types').WordEntry): HTMLButtonElement;
+      };
+      vocab?: {
+        mount(): void;
+        refresh(): void;
+        onSearch(value: string): boolean;
+        openNamed(word: string): boolean;
+        shelfPlaceholder(text: string): void;
       };
       version: string;
     };

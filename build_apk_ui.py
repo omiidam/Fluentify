@@ -237,12 +237,9 @@ html = sub(
     const topics = await r.json();""",
     """    const topics = grammarTopics;""",
     "loadGrammar's fetch")
-html = sub(
-    html,
-    """    const r = await fetch('/api/vocabulary');
-    const groups = await r.json();""",
-    """    const groups = vocabGroups;""",
-    "loadVocabulary's fetch")
+# The Vocabulary panel is TypeScript and reads its domains through
+# loadJSON('vocabulary'), which the data-loader rewrite below already points at
+# data/vocabulary.json. There is no fetch left in the panel to rewrite.
 # loadPhonetics now reads pronunciation.json through loadJSONOnce, which the
 # offline rewrite already points at data/*.json. There is no API call left in
 # it to rewrite, so the old phonetics substitution is gone.
@@ -427,6 +424,10 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
         };
       }),
     }));
+
+    /* The Vocabulary panel reads this grouped list instead of /api/vocabulary:
+       the APK has the glossary, not the server route. */
+    window.FluentifyOfflineVocab = vocabGroups;
 
     // speech-to-text settings, straight from the same stt.json the CLI reads.
     // STT.cfg is read once, when STT is declared - which is above this block -

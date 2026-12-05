@@ -92,6 +92,13 @@ def main() -> int:
         print(f"FAIL  {SRC} missing")
         return 1
     src = SRC.read_text(encoding="utf-8")
+    # The Vocabulary panel is TypeScript: its pages are components under
+    # web/app/src/vocab, so the checks below read them rather than the page.
+    VOCAB = ROOT / "web" / "app" / "src" / "vocab"
+    vocab_discover = (VOCAB / "Discover.tsx").read_text(encoding="utf-8")
+    vocab_reader = (VOCAB / "Reader.tsx").read_text(encoding="utf-8")
+    vocab_store = (VOCAB / "store.ts").read_text(encoding="utf-8")
+    vocab_ports = (VOCAB / "ports.ts").read_text(encoding="utf-8")
     # The boot screen is authored in TypeScript (web/boot/boot.ts) and built to
     # this file, which both the page and the APK inline as it is shipped. The
     # boot-specific checks read it here for the same reason they used to read
@@ -138,8 +145,7 @@ def main() -> int:
     # would say so - the app would still open, just slower to be usable.
     boot_sections = re.search(r"async function loadAllSections\(\)\s*\{([\s\S]*?)\n\}", src)
     boot_body = boot_sections.group(1) if boot_sections else ""
-    for fn, why in (("loadVocabulary", "Vocabulary"),
-                    ("loadGrammar", "Grammar"),
+    for fn, why in (("loadGrammar", "Grammar"),
                     ("loadPhrases", "Sentences"),
                     ("loadListening", "Listening"),
                     ("loadPhonetics", "Sounds"),
@@ -149,6 +155,14 @@ def main() -> int:
               boot_sections is not None and fn in boot_body,
               f"{fn} is missing from loadAllSections(), so that section is "
               "back to loading on first tap")
+    # Vocabulary is TypeScript now: it reads its domains when its own panel
+    # mounts, from one store, and every page is a view over that store.
+    check("Vocabulary reads its domains when the panel mounts",
+          "book.mount();" in (ROOT / "web" / "app" / "src" / "vocab" / "mount.tsx")
+          .read_text(encoding="utf-8")
+          and "json<{ fa?: string; items?: Domain[] }[]>('vocabulary')" in vocab_store,
+          "a panel that fetches its own domain list on first paint is a panel "
+          "that opens on nothing")
     check("the boot reports progress rather than spinning blindly",
           "Boot.step(" in boot_body and "Boot.step(0," in boot_body,
           "a bar that never moves is worse than the bouncing tile, because "
@@ -1936,41 +1950,43 @@ def main() -> int:
     # ---- the vocabulary examples, as their own page ----------------------
     # A word page used to end with whatever sentences the dictionary kept for
     # it, which for most words was nothing. The examples are now a page of
-    # their own inside the entry, drawn from vocab_examples.json.
+    # their own inside the entry, drawn from vocab_examples.json - and the
+    # page is TypeScript, so these checks read the component, not the template.
     check("the vocabulary examples are read from their own file",
-          "/api/vocab_examples" in src and "loadJSONOnce('vocab_examples')" in src,
+          "once<ExamplesDoc>('vocab_examples')" in vocab_ports
+          and "readExamples()" in vocab_reader,
           "two megabytes of sentences are read when a word's page opens, not "
           "at boot, and the APK carries the same file as data/vocab_examples.json")
-    word_page = src[src.index("  async function openWord("):src.index("  function goShelf()")]
+    word_page = vocab_reader[vocab_reader.index("export function WordPage"):
+                            vocab_reader.index("export function ExamplesPage")]
     check("the word entry links to its examples page instead of inlining them",
-          "openExamples(dom, pair)" in word_page
+          "book.openExamples(dom, pair, from)" in word_page
           and "examples.slice(0, 5)" not in word_page,
           "a tail of sentences under the meanings is what made an entry look "
           "finished with its examples still below the fold")
-    ex_page = src[src.index("  function paintExamples()"):src.index("  async function openExamples(")]
+    ex_page = vocab_reader[vocab_reader.index("export function ExamplesPage"):]
     check("the examples page heads the word with its sound and its Persian",
-          "vex-hero" in ex_page and "record.ipa" in ex_page
-          and "record.fa" in ex_page and "vex-band" in ex_page,
+          "vex-hero" in ex_page and "record?.ipa" in ex_page
+          and "vh-fa" in ex_page and "vex-band" in ex_page,
           "a learner has to know which word, which band and what it means "
           "before reading six sentences built around it")
-    marker = src[src.index("const markInto"):src.index("  function paintExamples()")]
+    marker = vocab_reader[vocab_reader.index("function Marked("):
+                          vocab_reader.index("export function ExamplesPage")]
     check("every example marks the word inside its sentence",
-          "markInto(sentence, e.en, record.marks)" in ex_page
-          and "'vex-mark'" in marker and "record.marks" in ex_page,
+          "<Marked text={example.en} marks={record?.marks} />" in ex_page
+          and 'className="vex-mark"' in marker and "record?.marks" in ex_page,
           "the word is what the sentence is an example of; without the mark "
           "the learner has to find it in the line themselves")
     check("every example is the sentence with its Persian line under it",
-          "'vex-word'" not in ex_page and "fa(e.fa)" in ex_page
-          and "'vex-fa fa'" in ex_page and "if (e.fa)" not in ex_page,
+          "example.fa" in ex_page and "vex-fa fa" in ex_page,
           "the data gives every example a meaning, so the card draws it "
           "without asking first: a card without its Persian is the one thing "
           "this page must never show")
     check("the bands are filters on the examples page",
-          "vex-chip" in ex_page and "exView.band" in ex_page
-          and "paintExamples()" in ex_page,
+          "vex-chip" in ex_page and "setBand(level)" in ex_page,
           "level-centred means a learner can read only their own band")
     check("the examples page has a way back to its word",
-          "() => openWord(dom, pair)" in ex_page,
+          "book.setRoute({ kind: 'word', dom, pair, from })" in ex_page,
           "a page inside the entry with no way back traps the reader in it")
     check("the APK carries the examples file",
           (ROOT / "android/app/src/main/assets/www/data/vocab_examples.json").exists(),

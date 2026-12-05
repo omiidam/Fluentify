@@ -129,21 +129,22 @@ class ReviewControlTests(unittest.TestCase):
         self.button = (APP / "src" / "review" / "ReviewButton.ts").read_text(encoding="utf-8")
         self.icons = (APP / "src" / "review" / "icons.ts").read_text(encoding="utf-8")
         self.mount = (APP / "src" / "review" / "mount.tsx").read_text(encoding="utf-8")
+        self.reader = (APP / "src" / "vocab" / "Reader.tsx").read_text(encoding="utf-8")
 
     def test_every_vocabulary_card_carries_the_bookmark(self) -> None:
-        self.assertIn("const reviewMark = (en, faText) => {", self.src)
-        self.assertIn("return Review.button({en: en, fa: faText || '', level: ''});",
-                      self.src)
-        # The shelf row builds it, and so does the word's own page.
-        row = self.src.split("function wordRow(dom, pair) {", 1)[1].split("\n  }", 1)[0]
-        self.assertIn("reviewMark(pair[0], pair[1])", row)
-        self.assertIn("cell.append(mark)", row)
-        self.assertIn("const mark = reviewMark(pair[0], pair[1]);\n    if (mark) top.append(mark);",
-                      self.src, "the word page lost its own bookmark")
+        # The bookmark is placed by the one component that draws a word card,
+        # from the deck's own button builder - never a second control.
+        self.assertIn("const node = ports().bookmark?.({ en, fa, level }) ?? null;",
+                      self.reader)
+        row = self.reader.split("export function WordsPage", 1)[1].split("export function WordPage", 1)[0]
+        self.assertIn("<Mark en={pair[0]}", row)
+        word = self.reader.split("export function WordPage", 1)[1].split("export function ExamplesPage", 1)[0]
+        self.assertIn("<Mark en={pair[0]}", word, "the word page lost its own bookmark")
 
     def test_the_card_stays_a_button_and_the_bookmark_sits_beside_it(self) -> None:
-        row = self.src.split("function wordRow(dom, pair) {", 1)[1].split("\n  }", 1)[0]
-        self.assertIn("const cell = el('div', 'vcell')", row)
+        row = self.reader.split("export function WordsPage", 1)[1].split("export function WordPage", 1)[0]
+        self.assertIn('<div className="vcell"', row)
+        self.assertIn('className="vword"', row)
         self.assertNotIn("b.append(mark)", row,
                          "a button inside a button is not markup a browser keeps")
 

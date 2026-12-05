@@ -1305,7 +1305,9 @@ def check_adults_untouched(src):
           "the band is never read")
     # The four adult views still have their boot-time content: the hooks only
     # take over when the band is kids, so nothing here can empty an adult panel.
-    for pop in ("getElementById('domains')", "getElementById('gtopics')",
+    # The Vocabulary panel is TypeScript now; #domains is the kids layer's
+    # own mount, so the adult anchor is the markup id, not a reader.
+    for pop in ('id="domains"', "getElementById('gtopics')",
                 "loadJSON('books')", "/api/vocabulary"):
         check(pop in src, f"{pop} is gone from the adult page")
     check("const STARTERS = [" in src, "the adult starter chips are gone")
