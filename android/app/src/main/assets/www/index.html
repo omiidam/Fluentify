@@ -2724,10 +2724,17 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     transition: transform .12s ease-out, box-shadow .12s ease-out;
     cursor: grabbing;
   }
+  /* Every other tile is a seat the held one can take, so while a tile is in
+     hand the row reads as a set of slots rather than a row of buttons. The
+     dashes are drawn inside the tile's own border, so no tile moves. */
+  .hbtn.ho-target {
+    border-style: dashed;
+    border-color: rgba(205,159,60,.5);
+  }
   /* the row must not snap under a tile that is in the air: that tile is being
      put somewhere, not scrolled past */
-  .tools.ho-drag { scroll-snap-type: none; }
-  .tools.ho-drag .hbtn:not(.ho-lift) { transition: none; }
+  .tools.ho-pick { scroll-snap-type: none; }
+  .tools.ho-pick .hbtn:not(.ho-lift) { transition: none; }
   @media (prefers-reduced-motion: reduce) {
     .hbtn.ho-lift { transform: none; }
   }
@@ -38417,24 +38424,37 @@ const PANEL_ON_OPEN = {
   cwpanel: () => { if (Experience.kids()) Crossword.open(); },
 };
 /* ---- the header strip, rearranged by hand --------------------------------
-   A press-and-hold lifts a tile out of the row, carrying it past another tile
-   moves it there, and letting go keeps the new order on this device. The tiles
-   are moved, never rebuilt - a reorder is insertBefore and nothing else - so
-   every onclick, every shortcut and every badge on them keeps working from the
-   new place. The order is stored in localStorage because it is a preference
-   about this toolbar, not a property of the account: signing in on another
-   phone should not send that phone's Grammar tile somewhere it never was.
-   Alt+Left / Alt+Right do the same thing from the keyboard. */
+   Pick a section up with a press that stays still, then tap the tile whose
+   seat it should take: the held tile lands there and the tile that was in it
+   moves down one. The order is kept on this device.
+
+   It is two gestures because it has to be. The strip scrolls, and a WebView
+   gives a row that scrolls to the scroll: measured on the phone, a finger that
+   travelled eleven pixels had its pointer cancelled, so a tile carried under
+   the finger was dropped before it had moved anywhere. A hold that only picks
+   asks the finger to do nothing, which is the one thing the browser never
+   takes away, and the next tap is the same tap that opens a section today.
+
+   The tiles are moved, never rebuilt - a reorder is insertBefore and nothing
+   else - so every onclick, every shortcut and every badge on them keeps
+   working from the new place. The order is stored in localStorage because it
+   is a preference about this toolbar, not a property of the account: signing
+   in on another phone should not send that phone's Grammar tile somewhere it
+   never was. Alt+Left / Alt+Right do the same thing from the keyboard. */
 const HeaderOrder = (function () {
   const KEY = 'fluentify.header.order.v1';
   /* long enough that a tap is never a pickup, short enough to feel deliberate */
-  const HOLD = 190;
-  const SLOP = 8;   /* a finger that has already travelled is scrolling, not holding */
-  const LEAVE = 320; /* how long a drop keeps the following click from opening a panel */
+  const HOLD = 170;
+  /* past this the touch was a scroll, not a hold, and the browser is already
+     doing what the finger asked for */
+  const SLOP = 22;
+  /* how long the click that ends a hold keeps from opening a panel */
+  const LEAVE = 420;
   const list = document.querySelector('.tools');
   let timer = 0;
-  let live = null;      /* the tile in the air */
-  let dropped = 0;
+  let down = null;      /* the press, while it is still down */
+  let picked = null;    /* the tile in the learner's hand */
+  let pickedAt = 0;
 
   function tiles() {
     return list ? Array.prototype.slice.call(list.querySelectorAll('.hbtn')) : [];
@@ -38470,105 +38490,126 @@ const HeaderOrder = (function () {
     });
     head.concat(Array.from(rest.values())).forEach(function (b) { list.appendChild(b); });
   }
-  function carry(x) {
-    const el = live.el;
-    /* the rightmost tile whose middle the pointer has already passed is the
-       one the carried tile goes after; passing none puts it at the front */
-    let after = null;
-    shown().forEach(function (b) {
-      if (b === el) return;
-      const r = b.getBoundingClientRect();
-      if (x > r.left + r.width / 2) after = b;
+  /* The two states the strip draws: the tile in the hand, and the seats it can
+     be put into. Both are classes on the tile, so the buttons are never rebuilt
+     and never lose a handler; aria-pressed says the same thing out loud. */
+  function mark() {
+    tiles().forEach(function (b) {
+      const held = b === picked;
+      b.classList.toggle('ho-lift', held);
+      b.classList.toggle('ho-target', !!picked && !held && b.offsetParent !== null);
+      if (held) b.setAttribute('aria-pressed', 'true');
+      else b.removeAttribute('aria-pressed');
     });
-    if (after) {
-      if (after.nextElementSibling !== el) after.after(el);
-    } else if (list.firstElementChild !== el) {
-      list.insertBefore(el, list.firstElementChild);
-    }
+    list.classList.toggle('ho-pick', !!picked);
   }
-  function lift(el, pid, x, y) {
-    if (live) return;
-    live = { el: el, pid: pid, x: x, y: y, moved: false };
-    el.classList.add('ho-lift');
-    list.classList.add('ho-drag');
-    try { el.setPointerCapture(pid); } catch (e) { /* a mouse without capture */ }
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* no motor */ }
+  function lift(el) {
+    if (picked === el) return;
+    picked = el;
+    pickedAt = Date.now();
+    mark();
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) { /* no motor */ }
   }
-  function drop() {
-    if (!live) return;
-    const el = live.el;
-    const moved = live.moved;
-    live = null;
-    el.classList.remove('ho-lift');
-    list.classList.remove('ho-drag');
-    if (moved) {
-      keep();
-      dropped = Date.now();
-    }
+  function putBack() {
+    if (!picked) return;
+    picked = null;
+    mark();
+  }
+  /* The seat of the tile that was tapped is the seat the held tile takes; the
+     tile that was in it moves down one. Tapping the held tile puts it back. */
+  function place(target) {
+    const el = picked;
+    if (!el) return;
+    if (target === el) { putBack(); return; }
+    const order = Array.prototype.slice.call(list.children);
+    if (order.indexOf(el) < order.indexOf(target)) target.after(el);
+    else list.insertBefore(el, target);
+    keep();
+    picked = null;
+    pickedAt = Date.now();
+    mark();
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
   }
   function tileAt(target) {
     return target && target.closest ? target.closest('.hbtn') : null;
   }
 
   if (list) {
+    /* A press that stays put picks a tile up; a press that travels is the strip
+       scrolling, and the browser is more than capable of that on its own. No
+       capture, no preventDefault on a move: scrolling this row is untouched. */
     list.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || (e.pointerType === 'touch' && !e.isPrimary)) return;
+      if (e.button !== 0) return;
+      clearTimeout(timer);
+      down = null;
       const el = tileAt(e.target);
       if (!el || !list.contains(el)) return;
-      const pid = e.pointerId;
-      const x = e.clientX;
-      const y = e.clientY;
-      /* A mouse comes loose as soon as it is pressed: a press that does not
-         move puts the tile back where it was, so nothing is lost. A finger
-         waits, because a swipe along this row has to keep scrolling it. */
-      if (e.pointerType === 'mouse') { lift(el, pid, x, y); return; }
-      const cancel = function (ev) {
-        if (Math.abs(ev.clientX - x) > SLOP || Math.abs(ev.clientY - y) > SLOP) {
-          clearTimeout(timer);
-          list.removeEventListener('pointermove', cancel);
-        }
-      };
-      clearTimeout(timer);
-      list.addEventListener('pointermove', cancel, { passive: true });
+      down = { el: el, x: e.clientX, y: e.clientY };
       timer = setTimeout(function () {
-        list.removeEventListener('pointermove', cancel);
-        lift(el, pid, x, y);
+        timer = 0;
+        if (down) lift(down.el);
       }, HOLD);
     }, { passive: true });
 
     list.addEventListener('pointermove', function (e) {
-      if (!live || e.pointerId !== live.pid) return;
-      if (!live.moved) {
-        if (Math.abs(e.clientX - live.x) < 4 && Math.abs(e.clientY - live.y) < 4) return;
-        live.moved = true;
+      if (!down) return;
+      if (Math.abs(e.clientX - down.x) > SLOP || Math.abs(e.clientY - down.y) > SLOP) {
+        clearTimeout(timer);
+        timer = 0;
+        down = null;
       }
-      carry(e.clientX);
-      if (e.cancelable) e.preventDefault();
+    }, { passive: true });
+
+    ['pointerup', 'pointercancel'].forEach(function (name) {
+      list.addEventListener(name, function () {
+        clearTimeout(timer);
+        timer = 0;
+        down = null;
+      }, { passive: true });
+    });
+    window.addEventListener('blur', function () {
+      clearTimeout(timer);
+      timer = 0;
+      down = null;
     });
 
-    list.addEventListener('pointerup', function (e) {
-      clearTimeout(timer);
-      if (live && e.pointerId === live.pid) drop();
-    });
-    list.addEventListener('pointercancel', function () {
-      clearTimeout(timer);
-      drop();
-    });
-    window.addEventListener('blur', function () { clearTimeout(timer); drop(); });
-
-    /* The click that ends a carry is the carry's, not a tap: without this a
-       tile dragged across the row would also open the panel it landed on. */
+    /* With a tile in hand the strip's taps place it and never open a section;
+       with nothing in hand a tap is the tap it always was, so every section
+       still opens its own panel from wherever it now sits. Captured, so a tile
+       whose own handler stops propagation cannot open a panel mid-move. */
     list.addEventListener('click', function (e) {
-      if (Date.now() - dropped < LEAVE) {
-        e.preventDefault();
-        e.stopPropagation();
+      const el = tileAt(e.target);
+      if (!el) return;
+      if (!picked) {
+        /* The click that ends a hold is that hold's, not a request to open. */
+        if (Date.now() - pickedAt < LEAVE) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        return;
       }
+      e.preventDefault();
+      e.stopPropagation();
+      if (el === picked && Date.now() - pickedAt < LEAVE) return;
+      place(el);
     }, true);
 
     list.addEventListener('keydown', function (e) {
-      if (!e.altKey || live) return;
       const el = tileAt(e.target);
       if (!el) return;
+      /* A tile in hand takes the arrows on their own: it is already picked, so
+         nothing is ambiguous about where the learner wants it to go. */
+      if (picked && el === picked && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        const to = e.key === 'ArrowLeft' ? el.previousElementSibling : el.nextElementSibling;
+        if (!to) return;
+        if (e.key === 'ArrowLeft') list.insertBefore(el, to);
+        else to.after(el);
+        keep();
+        el.focus();
+        return;
+      }
+      if (!e.altKey) return;
       if (e.key === 'ArrowLeft' && el.previousElementSibling) {
         e.preventDefault();
         list.insertBefore(el, el.previousElementSibling);
@@ -38578,6 +38619,13 @@ const HeaderOrder = (function () {
       } else { return; }
       el.focus();
       keep();
+    });
+
+    /* Escape puts a held tile back where it was. */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !picked) return;
+      e.preventDefault();
+      putBack();
     });
 
     apply();
