@@ -105,6 +105,12 @@
     /* the poster's water: the cool note the lavender chip used to carry */
     --ice: #e4ecf3; --ice2: #d4e1ed; --ice-ink: #33526e;
     --success: #4a4fa0; --red: #a8493a;
+    /* The wordmark's own spectrum: teal, emerald, aqua, blue and one violet
+       note. It is the palette's only departure from the poster's four inks,
+       declared here rather than in the rule so the brand name cannot drift
+       from the theme it is drawn on. */
+    --wm-1: #0a7a71; --wm-2: #0a7a53; --wm-3: #0c7599; --wm-4: #24549c;
+    --wm-5: #4a3fa3;
     /* Two scripts, two faces, one stack each: Inter is the Latin face of both
        the body and the display type - one standard, unfussy sans instead of a
        handwriting body and a rounded display - and Vazirmatn carries every
@@ -468,6 +474,10 @@
     --sand: #2f2c22; --sand2: #3a362a;
     --ice: #22303c; --ice2: #2a3a48; --ice-ink: #9fc7de;
     --success: #a9aef2; --red: #e69a8f;
+    /* The same five, lifted rather than inverted: these are inks that were
+       drawn to stand on cream, and on navy the light values would be mud. */
+    --wm-1: #3ad6c3; --wm-2: #3ed69b; --wm-3: #45cdf2; --wm-4: #6aa8ff;
+    --wm-5: #b191ff;
     --teal: #78b8d8; --cyan: #6ec0dd; --violet: #aab3e2;
     --indigo: #a9aef5; --amber: #e0b56b; --rose: #ee9db6;
     --leaf: #8ed3ab; --leaf-soft: #1b2a20;
@@ -2521,6 +2531,98 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
               letter-spacing: -.2px; font-weight: 700; color: var(--ink); }
   header p { font-size: 11.5px; color: var(--muted); margin-top: 3px;
               white-space: nowrap; letter-spacing: .01em; }
+
+  /* ---- the wordmark: the name beside the mascot, lit ---------------------
+     The letters carry a teal -> emerald -> aqua -> blue ramp with one violet
+     note at the end, so the word itself is not one flat colour. Behind them sit
+     two soft, uneven washes of the same light: they are pseudo-elements with
+     organic corner radii under a blur, not a filled box, so there is no edge
+     anywhere and nothing that reads as a badge or a button.
+
+     The five hues are declared here rather than pulled from the palette on
+     purpose - this is the one place the brand is allowed its own spectrum - and
+     the dark theme lifts all five instead of inverting them, because these are
+     inks standing on paper: on navy the same values would be mud. */
+  body:not(.kids) header h1.wmf {
+    position: relative; isolation: isolate;
+    /* The washes need a few pixels of their own outside the glyphs, taken back
+       with a negative margin so the name still starts where it always did. The
+       box is the word's own width, not the block's: the tagline under it is
+       wider than the name, and a wash laid on that box trailed off across the
+       seed meter instead of sitting under the letters. */
+    width: max-content;
+    padding: 1px 5px; margin: 0 -5px;
+  }
+  /* Only where the letters can actually be clipped to the ramp: without this
+     guard a browser that dropped background-clip:text would paint the brand
+     name transparent, which is the one failure worth guarding against. */
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    body:not(.kids) header h1.wmf > .wmf-t {
+      background-image: linear-gradient(97deg,
+        var(--wm-1) 2%, var(--wm-2) 24%, var(--wm-3) 46%,
+        var(--wm-4) 70%, var(--wm-5) 92%, var(--wm-1) 100%);
+      background-size: 118% 100%; background-position: 50% 50%;
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent;
+    }
+  }
+  /* The washes are soft because their gradients fall away, not because a blur
+     softens them: a filter on an animated layer is re-rasterised every frame,
+     and each stop here is already a step down in the same colour, so the wash
+     has no edge to find. Nothing extends past the point where it has faded. */
+  body:not(.kids) header h1.wmf::before,
+  body:not(.kids) header h1.wmf::after {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    border-radius: 50% 46% 54% 42% / 64% 56% 44% 60%;
+    will-change: opacity, transform;
+  }
+  /* The near wash: one soft streak per part of the ramp, so the light behind
+     the word is distributed the way the letters are coloured. */
+  body:not(.kids) header h1.wmf::before {
+    inset: -22% -20% -26% -22%; opacity: .5;
+    background:
+      radial-gradient(56% 76% at 12% 54%,
+        color-mix(in srgb, var(--wm-2) 46%, transparent) 0%,
+        color-mix(in srgb, var(--wm-2) 20%, transparent) 40%, transparent 76%),
+      radial-gradient(50% 70% at 46% 32%,
+        color-mix(in srgb, var(--wm-3) 42%, transparent) 0%,
+        color-mix(in srgb, var(--wm-3) 17%, transparent) 42%, transparent 78%),
+      radial-gradient(58% 78% at 84% 58%,
+        color-mix(in srgb, var(--wm-4) 42%, transparent) 0%,
+        color-mix(in srgb, var(--wm-4) 18%, transparent) 44%, transparent 78%);
+    transform: rotate(-1.6deg);
+    animation: wmWash 26s ease-in-out infinite alternate;
+  }
+  /* The far wash: cooler and deeper, dropped under the letters so the word
+     sits on light rather than wearing it. */
+  body:not(.kids) header h1.wmf::after {
+    inset: 20% -16% -38% -4%; opacity: .4;
+    background:
+      radial-gradient(56% 78% at 30% 56%,
+        color-mix(in srgb, var(--wm-1) 36%, transparent) 0%,
+        color-mix(in srgb, var(--wm-1) 14%, transparent) 46%, transparent 80%),
+      radial-gradient(50% 72% at 78% 54%,
+        color-mix(in srgb, var(--wm-5) 32%, transparent) 0%,
+        color-mix(in srgb, var(--wm-5) 13%, transparent) 48%, transparent 82%);
+    transform: translate3d(0, 0, 0) scale(1);
+    animation: wmGlow 31s ease-in-out infinite;
+  }
+  /* Two ambient keyframes, transform and opacity only: the letters themselves
+     never repaint, and a blurred layer is never re-rasterised on a frame. Both
+     cycles sit in the project's 18-30s band, so this reads as light moving over
+     a still object rather than as movement in the corner of the eye. */
+  @keyframes wmWash {
+    0%   { transform: rotate(-1.6deg) translate3d(-1px, 0, 0) scale(1); opacity: .5; }
+    100% { transform: rotate(.6deg) translate3d(2px, -1px, 0) scale(1.05); opacity: .62; }
+  }
+  @keyframes wmGlow {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: .32; }
+    50%      { transform: translate3d(0, -1px, 0) scale(1.05); opacity: .48; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.kids) header h1.wmf::before,
+    body:not(.kids) header h1.wmf::after { animation: none; }
+  }
   .spacer { flex: 1; }
   /* A dot and a word. The filled pill competed with the toolbar for
      attention while carrying the least information on the bar. */
@@ -18609,7 +18711,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
       <img src="brand/fox-face.png" alt="" width="38" height="38" decoding="async">
     </div>
     <div>
-      <h1>Fluentify</h1>
+      <h1 class="wmf"><span class="wmf-t">Fluentify</span></h1>
       <p>Your English course, in one place</p>
     </div>
     <div class="spacer"></div>
