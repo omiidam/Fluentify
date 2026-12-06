@@ -2007,6 +2007,30 @@ def main() -> int:
           "a stale 'bk-away' on a wrapper hides the page painted inside it, "
           "which is how Back to Grammar came up empty")
 
+    # ---- the plan card and the sign-in gate ------------------------------
+    # The plan is the only thing on the page that paints above everything else,
+    # and the gate is the door. A card shown while the gate was up covered the
+    # form a learner has to fill in before the app will let them in at all.
+    home_src = (ROOT / "web" / "home.js").read_text(encoding="utf-8")
+    gate = fn_body(home_src, "gateUp")
+    check("the page can tell when the sign-in gate is up",
+          "getElementById('auth')" in gate and "hidden" in gate,
+          "without that the plan has no way to know the door is open")
+    for name in ("maybePlan", "showPlan"):
+        check(f"{name}() refuses to paint over the sign-in gate",
+              "if (gateUp()) return;" in fn_body(home_src, name),
+              "the card would cover the login form again")
+    check("the gate moves a plan that is already on screen",
+          "window.Home.behindGate(true)" in src and "window.Home.behindGate(false)" in src,
+          "a session that runs out mid-page still leaves the card on top")
+    # The gate is opened from Auth.init, before Home's declaration is reached,
+    # so the bare name is in its dead zone: it threw and the page never booted.
+    check("the auth flow reaches Home through window, never the bare name",
+          not re.search(r"typeof Home !== 'undefined' \&\& Home\.behindGate", src)
+          and "window.Home && window.Home.behindGate" in src,
+          "reading a later const before it is initialised throws instead of "
+          "saying undefined")
+
     # ----------------------------------------------------------------------
     if FAILURES:
         print(f"FAIL  {len(FAILURES)} of {CHECKS} UI checks\n")

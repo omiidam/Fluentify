@@ -28767,6 +28767,9 @@ const Auth = (() => {
   function show(nextTab, expired) {
     account = read(ACCOUNT, null) || account;
     $('auth').hidden = false;
+    /* The plan card sits above everything and would cover the form: it steps
+       behind the gate the moment the gate opens. */
+    if (window.Home && window.Home.behindGate) window.Home.behindGate(true);
     $('authexpired').hidden = !expired;
     setTab(account ? (nextTab || 'signin') : 'signup');
     $('authname').value = account ? account.name : '';
@@ -28783,6 +28786,8 @@ const Auth = (() => {
 
   function hide() {
     $('auth').hidden = true;
+    /* Signed in and inside: the plan withheld at the door can be offered now. */
+    if (window.Home && window.Home.behindGate) window.Home.behindGate(false);
     $('authpass').value = '';
     if ($('authpass2')) $('authpass2').value = '';
     if ($('authpass')) $('authpass').type = 'password';

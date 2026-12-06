@@ -1231,6 +1231,9 @@ const Home = (() => {
   function showPlan(data) {
     if (typeof StudyPlan === 'undefined') return;
     if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+    /* One gate for every caller: the card is never painted over the sign-in
+       form, whether it was asked for by the page or by an event. */
+    if (gateUp()) return;
     const s = data || lastData;
     const level = (s && s.level) ? s.level : levelState();
     setTier(level.overall);
@@ -1348,11 +1351,30 @@ const Home = (() => {
     }
   }
 
+  /* Is the sign-in gate up? It is the page's other overlay, and it is the door:
+     a learner who has not signed in, or whose session has run out, is looking
+     at that form and nothing else. */
+  function gateUp() {
+    const gate = document.getElementById('auth');
+    return !!gate && !gate.hidden;
+  }
+
+  /* Called when the gate opens or closes. A plan already on screen steps
+     behind it - the card covered the form the learner had to fill in - and a
+     plan that was held back is offered once the gate is gone. */
+  function behindGate(up) {
+    if (up) { hidePlan(); return; }
+    if (!lastData) return;
+    maybePlan(lastData);
+  }
+
   /* The plan asks to be looked at once per session, and only when Home is the
      page on screen: a card that opened over Chat would be a pop-up, not a
-     dashboard. */
+     dashboard. And never over the gate: this card is the only thing on the page
+     that sits above everything, so it would cover the way in. */
   function maybePlan(s) {
     if (seenThisSession()) return;
+    if (gateUp()) return;
     if (typeof Panels !== 'undefined' && Panels.isOpen() !== 'hpanel') return;
     showPlan(s);
   }
@@ -1669,7 +1691,7 @@ const Home = (() => {
     });
   }
 
-  window.Home = {init, open, openChat, refresh, start};
+  window.Home = {init, open, openChat, refresh, start, behindGate};
   return window.Home;
 })();
 
