@@ -100,8 +100,17 @@ const StudyPlan = (() => {
 
   const pack = (sections) => sections.map((s) => ({id: s.id, title: s.title}));
 
+  /* The order the engine itself computed: the weakest measured section first,
+     then the rest by how much they are behind, ties by the section's place in
+     the registry. This is what the learner starts from, and what a plan without
+     a manual order falls back to. */
+  function engineOrder(result) {
+    const plan = assemble(result);
+    return plan ? plan.sections.map((s) => s.id) : [];
+  }
+
   /* The ordered sections, or null when there is no level to order them by. */
-  function assemble(result) {
+  function assemble(result, order) {
     const level = normalizeBand(result && result.overall);
     if (level === null) return null;
     const size = planSize(RANK[level]);
@@ -119,6 +128,9 @@ const StudyPlan = (() => {
     };
   }
 
+  /* The fingerprint of a plan as it is shown: its sections in their current
+     order. That is what lets a plan the learner reordered be recognised as the
+     plan it is, and what a rebuild must not quietly throw away. */
   const fingerprintOf = (plan) => plan
     ? [plan.type, plan.level].concat(plan.sections.map((s) => s.id)).join('|')
     : '';
@@ -289,6 +301,20 @@ const StudyPlan = (() => {
       sections.push({id: known.id, title: known.title});
     });
     if (!sections.length) return null;
+    /* The order the learner put on this plan. It is kept with the plan it
+       applies to, not beside it, so a retake that moves a section or a level
+       starts from the evidence order instead of dragging the old order over
+       a different plan. */
+    const order = Array.isArray(raw.order)
+      ? [...new Set(raw.order.map(String))].filter((id) => BY_ID[id])
+      : [];
+    /* The order the evidence gave, kept while the learner has an order of
+       their own: it is what "use the evidence order" restores. Without it
+       there is nothing to go back to, because the plan record itself carries
+       the learner's order. */
+    const base = Array.isArray(raw.base)
+      ? [...new Set(raw.base.map(String))].filter((id) => BY_ID[id])
+      : [];
     return {
       v: 2, type, source: String(raw.source || type), level,
       title: String(raw.title || ''),
@@ -296,11 +322,70 @@ const StudyPlan = (() => {
       at: String(raw.at || ''), created: String(raw.created || ''),
       user: String(raw.user || ''), sections,
       fingerprint: String(raw.fingerprint || ''),
+      order: order.length === sections.length ? order : [],
+      base: base.length === sections.length ? base : [],
       /* Kept so the card knows which evaluation produced it, and so a plan the
          server wrote is still identifiable after a relaunch. */
       assessment_id: String(raw.assessment_id || ''),
       evaluation_version: String(raw.evaluation_version || ''),
     };
+  }
+
+  /* The order the learner put on a plan, written to the plan itself. It is
+     only written when it is a real reordering: the same order is a no-op, and
+     a section the plan does not have is dropped rather than carried along.
+     Nothing is reordered that the learner did not move. */
+  function setOrder(plan, ids) {
+    if (!plan || !plan.sections) return plan;
+    const valid = plan.sections.map((s) => s.id);
+    if (!Array.isArray(ids) || ids.length !== valid.length) return plan;
+    if (ids.some((id) => !valid.includes(id))) return plan;
+    if (ids.every((id, i) => id === valid[i])) {
+      delete plan.order;
+      delete plan.base;
+      return plan;
+    }
+    /* The first move records the order the evidence gave, so the card can
+       always offer a way back to it. */
+    if (!plan.base || plan.base.length !== valid.length) plan.base = valid.slice();
+    const byId = Object.fromEntries(plan.sections.map((s) => [s.id, s]));
+    plan.order = ids.slice();
+    plan.sections = ids.map((id) => byId[id]);
+    plan.fingerprint = fingerprintOf(plan);
+    write(plan);
+    return plan;
+  }
+
+  /* Is this saved plan the plan for this result? Yes when it belongs to the
+     same evaluation: a retake or a restored result is a new plan even when the
+     sections look alike, and the plan of one evaluation is the plan whoever
+     wrote it. Neither the order nor the set of sections is compared on
+     purpose - a plan the learner reordered is the same plan under another
+     order, and a plan the server wrote may carry a shorter list than the
+     deterministic one - so comparing them would rebuild over both. */
+  const isSamePlan = (saved, fresh, ctx) => {
+    if (!saved || !fresh) return false;
+    if (saved.fingerprint === fresh.fingerprint) return true;
+    return fresh.type === 'assessment' && sameEvaluation(saved, ctx.result);
+  };
+
+  /* Put the plan back in the order the evidence gave, and forget the order
+     the learner chose. The plan record itself carries their order, so this is
+     the only thing that can undo it - dropping the `order` field alone would
+     leave the rows where they were. */
+  function clearOrder(plan) {
+    if (!plan || !plan.sections) return plan;
+    const base = Array.isArray(plan.base) ? plan.base.slice() : [];
+    delete plan.order;
+    delete plan.base;
+    if (base.length === plan.sections.length) {
+      const byId = Object.fromEntries(plan.sections.map((s) => [s.id, s]));
+      const back = base.map((id) => byId[id]).filter(Boolean);
+      if (back.length === plan.sections.length) plan.sections = back;
+    }
+    plan.fingerprint = fingerprintOf(plan);
+    write(plan);
+    return plan;
   }
 
   /* Which evaluation a plan belongs to. A plan is not about a learner in
@@ -319,7 +404,13 @@ const StudyPlan = (() => {
      keeps its saved plan and its creation date, so the date on the card means
      what it says; a new level, or the same level with different holes,
      replaces it. A finished assessment also replaces a provisional plan,
-     because the two never share a fingerprint. */
+     because the two never share a fingerprint.
+
+     "The same plan" is judged by its contents and its evaluation, not by its
+     fingerprint alone: a plan the learner has reordered has the same
+     contents under a different order, and its fingerprint has moved with it.
+     Comparing the two fingerprints as if they had to be equal would read a
+     reordering as a new plan and throw the order away on the next paint. */
   function ensure(result, user, context) {
     const ctx = Object.assign({}, context || {}, {result: result || null});
     const fresh = classify(ctx) === 'assessment' ? build(result) : fallback(ctx);
@@ -332,8 +423,11 @@ const StudyPlan = (() => {
     /* The plan saved for this exact evaluation is the plan, whoever wrote it.
        Rebuilding the deterministic one here would overwrite a server order on
        every render, which is the only way the two writers could disagree. */
-    if (saved && saved.user === fresh.user && fresh.type === 'assessment'
-        && sameEvaluation(saved, ctx.result)) {
+    if (saved && saved.user === fresh.user && isSamePlan(saved, fresh, ctx)) {
+      /* A plan the learner has reordered is still the plan of this
+         evaluation. Rebuilding it here would put the evidence order back on
+         top of the order they chose, which is the one thing the card must
+         never do. */
       return saved;
     }
     fresh.created = new Date().toISOString();
@@ -413,8 +507,8 @@ const StudyPlan = (() => {
     }
   }
 
-  return {KEY, SECTIONS, build, fingerprint, fallback, classify, ensure,
-          adopt, refine,
+  return {KEY, SECTIONS, engineOrder, build, fingerprint, fallback, classify,
+          ensure, adopt, refine, setOrder, clearOrder,
           current: () => coerce(read()),
           save: (plan) => write(plan),
           clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};

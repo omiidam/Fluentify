@@ -611,6 +611,52 @@ body.hplan-open #hpanel { overflow: hidden; }
   display: flex; flex-direction: column; gap: 9px;
   margin: 2px 0 0; padding: 2px; list-style: none;
 }
+/* The row is one line holding the move handle and the section itself. The
+   handle is a separate control on purpose: it is the only thing a reorder
+   starts on, so the rest of the row is still just "open this section". */
+.hplan-row {
+  display: flex; align-items: stretch; gap: 7px; flex: 1 1 auto;
+  min-height: 54px; max-height: 92px;
+}
+.hplan-row > .hplan-item { flex: 1 1 auto; width: auto; min-width: 0; }
+/* A thumb-sized target, not a decorative dot: this is the button that picks a
+   section up, so it is as easy to hit as the row it belongs to. */
+.hplan-grab {
+  flex: 0 0 auto; width: 38px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 12px;
+  background: transparent; color: var(--ink-4); font: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.hplan-grab svg { width: 15px; height: 15px; }
+.hplan-grab:hover {
+  color: var(--ink-1);
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+.hplan-grab:active { background: color-mix(in srgb, var(--line) 75%, transparent); }
+.hplan-grab:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* The row in the learner's hand, and the rows it can be put into. The held
+   row is tinted and lifted; every other row is dashed, which reads as "drop
+   me here" without a pointer that has to be steered. */
+.hplan-row.is-picked .hplan-grab {
+  color: var(--gold-ink);
+  background: color-mix(in srgb, var(--gold2) 24%, transparent);
+  border-color: color-mix(in srgb, var(--gold2) 58%, transparent);
+}
+.hplan-row.is-picked .hplan-item {
+  border-color: color-mix(in srgb, var(--gold2) 74%, transparent);
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, .5);
+}
+.hplan-row.is-picked .hplan-chev { opacity: .3; }
+.hplan-row.is-target .hplan-item {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--gold2) 42%, var(--line2));
+}
+.hplan-row.is-target .hplan-item:hover {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--gold2) 66%, var(--line2));
+}
 .hplan-item {
   /* The rows share the height of the card rather than stacking at the top of
      it: a short plan and a long one both fill the glass instead of leaving a
@@ -656,6 +702,30 @@ body.hplan-open #hpanel { overflow: hidden; }
   margin: 0; padding: 16px 2px; color: var(--ink-3);
   font-size: 13px; line-height: 1.65;
 }
+/* The bar while a section is in the learner's hand: it names the section and
+   the two controls that move it a step, so a tap is never the only way. */
+.hplan-pick {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0; padding: 6px 9px; border-radius: 11px;
+  font-size: 11.5px; line-height: 1.45; color: var(--ink-2);
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold2) 36%, transparent);
+}
+.hplan-pick[hidden] { display: none; }
+.hplan-pick-txt { min-width: 0; font-weight: 600; }
+.hplan-pick-btns { display: flex; flex: 0 0 auto; gap: 5px; }
+.hplan-pick .hbtn {
+  min-width: 36px; min-height: 34px; padding: 2px 9px;
+  font-size: 13px; border-radius: 9px;
+}
+.hplan-hint {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3);
+}
+.hplan-hint[hidden] { display: none; }
+.hplan-hint-txt { min-width: 0; }
+.hplan-hint .hbtn { flex: 0 0 auto; min-height: 34px; padding: 5px 11px;
+  font-size: 11.5px; border-radius: 9px; }
 .hplan-foot { display: flex; justify-content: flex-end; padding-top: 2px; }
 .hplan-foot .hbtn { min-width: 178px; min-height: 46px; font-size: 14px; border-radius: 13px; }
 
@@ -684,6 +754,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   .hplan-head h2 { font-size: 21px; }
   .hplan-list { max-height: 46vh; }
   .hplan-item { padding: 12px 13px; grid-template-columns: 26px minmax(0, 1fr) 14px; }
+  .hplan-grab { width: 34px; }
   .hplan-t { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -26,6 +26,15 @@ const Home = (() => {
      retake that changes the plan is worth opening again; a repaint of the same
      one is not. */
   let shownPlan = null;
+  /* The order the learner put on the current plan. It is kept here, not in the
+     plan: dragging is an act on the screen, and the order it produces is what
+     gets written to the plan when they are done. */
+  let manualOrder = null;
+  /* The section in the learner's hand, if any. It is picked up with a tap and
+     put down with a tap: there is no drag, because a drag on a phone fights
+     the list's own scrolling and a row that must be held and steered is a row
+     people drop in the wrong place. */
+  let pickedId = null;
   const handlers = new WeakSet();
 
   /* ---- how much Persian this learner needs ------------------------------
@@ -835,11 +844,33 @@ const Home = (() => {
       '<p class="hplan-lv" id="hplan-level"></p>' +
       '</div>' +
       '<ol class="hplan-list" id="hplan-list"></ol>' +
+      '<p class="hplan-pick" id="hplan-pick" hidden>' +
+      '<span class="hplan-pick-txt"></span>' +
+      '<span class="hplan-pick-btns">' +
+      '<button type="button" class="hbtn ghost" data-plan="pick-up" ' +
+      'id="hplan-up" aria-label="Move it up one place">↑</button>' +
+      '<button type="button" class="hbtn ghost" data-plan="pick-down" ' +
+      'id="hplan-down" aria-label="Move it down one place">↓</button>' +
+      '<button type="button" class="hbtn ghost" data-plan="pick-off" ' +
+      'id="hplan-pick-off">Cancel</button>' +
+      '</span></p>' +
+      '<p class="hplan-hint" id="hplan-hint" hidden>' +
+      '<span class="hplan-hint-txt"></span>' +
+      '<button type="button" class="hbtn ghost" data-plan="manual-off" ' +
+      'id="hplan-off">Use the evidence order</button>' +
+      '</p>' +
       '<div class="hplan-foot">' +
       '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start</button>' +
       '</div></div>';
     document.body.appendChild(host);
     host.addEventListener('click', onPlanClick);
+    /* Escape puts a held section down wherever it is, without leaving it in a
+       state nobody asked for. */
+    host.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !pickedId) return;
+      e.preventDefault();
+      endPick(host, host._plan);
+    });
     /* A modal card owns the keyboard while it is up: Tab cycles the close
        button, the sections and the action instead of walking out behind the
        glass into the dashboard. */
@@ -921,6 +952,180 @@ const Home = (() => {
     'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8"/></svg>';
 
+  /* ---- the learner's own order on the plan ------------------------------
+     Reordering is two taps: pick a section up by tapping its handle, then tap
+     the row it should occupy and it lands in that row's place. The order that
+     results is written onto the same plan record, so there is no second store
+     to drift out of step with it. */
+
+  /* The order the card shows for a plan. A learner's own order wins once they
+     have put one; otherwise the engine's order is the one that stands. */
+  const shownOrder = (plan) => {
+    if (!plan || !plan.sections) return [];
+    if (manualOrder && manualOrder.fingerprint === plan.fingerprint &&
+        manualOrder.ids && manualOrder.ids.length === plan.sections.length) {
+      return manualOrder.ids.slice();
+    }
+    return plan.sections.map((s) => s.id);
+  };
+
+  /* One place that finds a part of the card, so the helpers below do not each
+     re-implement it. */
+  const inCard = (sel) => {
+    const host = document.getElementById('hplan');
+    return (host && host.querySelector) ? host.querySelector(sel) : null;
+  };
+
+  const titleOf = (plan, id) => {
+    const sec = plan && plan.sections ? plan.sections.find((s) => s.id === id) : null;
+    return sec ? sec.title : id;
+  };
+
+  /* The bar while a section is in the learner's hand: which one it is, what to
+     do with it, and the two controls that move it a step without a finger. */
+  const setPickBar = (plan) => {
+    const bar = inCard('#hplan-pick');
+    if (!bar) return;
+    const holding = !!(pickedId && plan && plan.sections);
+    bar.hidden = !holding;
+    if (!holding) return;
+    const txt = bar.querySelector('.hplan-pick-txt');
+    if (txt) {
+      txt.textContent = 'Holding ' + titleOf(plan, pickedId) +
+        '. Tap the row you want it in.';
+    }
+  };
+
+  /* The line under the list: shown only while an order the learner chose is
+     what the card is showing, and carrying the way back to the evidence. */
+  const setOrderHint = (plan) => {
+    const hint = inCard('#hplan-hint');
+    if (!hint) return;
+    const manual = !!(manualOrder && plan &&
+      manualOrder.fingerprint === plan.fingerprint);
+    hint.hidden = !manual;
+    if (!manual) return;
+    const txt = hint.querySelector('.hplan-hint-txt');
+    if (txt) txt.textContent = 'Your order · ' + manualOrder.ids.length + ' sections';
+  };
+
+  const resetManualOrder = () => {
+    manualOrder = null;
+    pickedId = null;
+    setOrderHint(null);
+    setPickBar(null);
+  };
+
+  /* One row. The handle is a real button, big enough for a thumb, and it is
+     the only thing that starts a move: the row beside it still opens the
+     section, so reordering never costs anyone a tap they did not mean. */
+  const listRow = (plan, sec, i) => {
+    const picked = pickedId === sec.id;
+    const cls = 'hplan-row' +
+      (picked ? ' is-picked' : '') +
+      (pickedId && !picked ? ' is-target' : '') +
+      (manualOrder && manualOrder.fingerprint === plan.fingerprint ? ' is-manual' : '');
+    return '<li class="' + cls + '" data-row="' + esc(sec.id) + '">' +
+      '<button type="button" class="hplan-grab" data-plan="pick" data-id="' +
+      esc(sec.id) + '" aria-pressed="' + (picked ? 'true' : 'false') +
+      '" aria-label="Move ' + esc(sec.title) + '">' +
+      '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+      '<path d="M5 3.2h.01M5 8h.01M5 12.8h.01M11 3.2h.01M11 8h.01M11 12.8h.01"/>' +
+      '</svg></button>' +
+      '<button type="button" class="hplan-item" data-plan="open" data-panel="' +
+      esc(sec.id) + '"><span class="hplan-n" aria-hidden="true">' +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' +
+      esc(sec.title) + '</b>' + (tier !== 'light' && HomeTerms.sectionFa(sec.id)
+        ? faLine(HomeTerms.sectionFa(sec.id), 'hplan-tfa', 'i') : '') +
+      '</span>' + CHEV + '</button></li>';
+  };
+
+  const renderRows = (host, plan) => {
+    const list = host.querySelector('#hplan-list');
+    if (!list || !plan || !plan.sections) return;
+    list.innerHTML = shownOrder(plan).map((id, i) => {
+      const sec = plan.sections.find((s) => s.id === id);
+      return sec ? listRow(plan, sec, i) : '';
+    }).join('');
+  };
+
+  /* What the card shows right now, in order. The DOM is the truth while rows
+     are being moved, so a pick and a place both read it rather than a copy. */
+  const shownIds = (host) => [...host.querySelectorAll('#hplan-list .hplan-row')]
+    .map((row) => row.dataset.row);
+
+  /* Write the order the learner arrived at. An order that is already the
+     plan's own is not written: a plan nobody moved keeps the evidence order
+     and its record untouched. */
+  const applyOrder = (plan, ids) => {
+    if (!plan || !ids || ids.length !== plan.sections.length) return;
+    if (ids.some((id) => !plan.sections.some((s) => s.id === id))) return;
+    const same = ids.every((id, i) => id === plan.sections[i].id);
+    if (!same) {
+      StudyPlan.setOrder(plan, ids);
+      manualOrder = {fingerprint: plan.fingerprint, ids: ids.slice()};
+    }
+    const host = document.getElementById('hplan');
+    if (host) renderRows(host, plan);
+    setOrderHint(plan);
+    setPickBar(plan);
+  };
+
+  const focusGrab = (host, id) => {
+    const grab = host.querySelector('.hplan-grab[data-id="' + id + '"]');
+    if (!grab) return;
+    try { grab.focus({preventScroll: true}); } catch (e) { grab.focus(); }
+  };
+
+  const startPick = (host, plan, id) => {
+    if (!plan || !plan.sections) return;
+    pickedId = id;
+    renderRows(host, plan);
+    setPickBar(plan);
+    /* Focus stays on the section's own handle, so the arrow keys keep working
+       without the learner having to find it again. */
+    focusGrab(host, id);
+  };
+
+  const endPick = (host, plan) => {
+    if (!pickedId) return;
+    const back = pickedId;
+    pickedId = null;
+    renderRows(host, plan);
+    setPickBar(plan);
+    focusGrab(host, back);
+  };
+
+  /* The row the learner tapped is the slot they chose: the held section takes
+     that place and the row it lands on moves down one. Tapping the held row
+     itself puts it back where it was. */
+  const placeAt = (host, plan, targetId) => {
+    if (!pickedId || !targetId || !plan) return;
+    if (targetId === pickedId) { endPick(host, plan); return; }
+    const ids = shownIds(host);
+    const others = ids.filter((id) => id !== pickedId);
+    const slot = others.indexOf(targetId);
+    if (slot < 0) return;
+    const next = others.slice(0, slot).concat([pickedId], others.slice(slot));
+    pickedId = null;
+    applyOrder(plan, next);
+    focusGrab(host, targetId);
+  };
+
+  /* One step, for the two arrow buttons and for the arrow keys. */
+  const step = (host, plan, dir) => {
+    if (!pickedId) return;
+    const ids = shownIds(host);
+    const at = ids.indexOf(pickedId);
+    const to = at + dir;
+    if (at < 0 || to < 0 || to >= ids.length) return;
+    ids.splice(to, 0, ids.splice(at, 1)[0]);
+    applyOrder(plan, ids);
+    /* The row is redrawn in its new place, so focus has to go back to it: a
+       keyboard user pressing the arrow twice must not lose the section. */
+    focusGrab(host, pickedId);
+  };
+
   function paintPlan(plan) {
     const host = planHost();
     if (!host) return;
@@ -931,6 +1136,10 @@ const Home = (() => {
     const title = host.querySelector('#hplan-title');
     const titleFa = host.querySelector('#hplan-fa');
     host.dataset.state = plan ? 'ready' : 'none';
+    /* A section that is not in this plan any more cannot still be held. */
+    if (pickedId && (!plan || !plan.sections.some((s) => s.id === pickedId))) {
+      pickedId = null;
+    }
 
     /* The plan overlay is part of Home, so it follows the same tier: the
        English title always, the Persian under it for anyone the check placed
@@ -950,6 +1159,8 @@ const Home = (() => {
       list.innerHTML = '<li class="hplan-empty">' +
         filled(HomeTerms.get('plan.empty')) + '</li>';
       go.innerHTML = filled(HomeTerms.get('plan.take'));
+      setOrderHint(null);
+      setPickBar(null);
       return;
     }
 
@@ -967,19 +1178,44 @@ const Home = (() => {
         (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>' +
         (tier === 'full' ? faLine('سطح سنجیده‌شده', 'hplan-lvfa') : '');
     }
-    list.innerHTML = plan.sections.map((sec, i) =>
-      '<li><button type="button" class="hplan-item" data-plan="open" data-panel="' +
-      esc(sec.id) + '"><span class="hplan-n" aria-hidden="true">' +
-      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' + esc(sec.title) +
-      '</b>' + (tier !== 'light' && HomeTerms.sectionFa(sec.id)
-        ? faLine(HomeTerms.sectionFa(sec.id), 'hplan-tfa', 'i') : '') +
-      '</span>' + CHEV + '</button></li>').join('');
+    renderRows(host, plan);
+    setOrderHint(plan);
+    setPickBar(plan);
     /* The button restates the card in the same language as its title:
        "Continue Assessment" / "Start Learning", never the Persian line that
        already sits under the title. */
     go.innerHTML = plan.action === 'continue'
       ? HomeTerms.get('plan.resume').en
       : HomeTerms.get('plan.start').en;
+  }
+
+  /* The keyboard half of the same two taps: Enter picks a row up, the arrows
+     move it, Enter or Escape puts it down. Nothing here is a drag either. */
+  function bindPlanList(host, plan) {
+    const list = host.querySelector('#hplan-list');
+    if (!list || list.dataset.live === '1') return;
+    list.dataset.live = '1';
+    list.addEventListener('keydown', (ev) => {
+      const grab = ev.target.closest('[data-plan="pick"]');
+      if (!grab) return;
+      const id = grab.dataset.id;
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (pickedId === id) endPick(host, plan);
+        else startPick(host, plan, id);
+        return;
+      }
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        endPick(host, plan);
+        return;
+      }
+      if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (!pickedId) startPick(host, plan, id);
+        step(host, plan, ev.key === 'ArrowDown' ? 1 : -1);
+      }
+    });
   }
 
   function markSeen() {
@@ -1002,7 +1238,17 @@ const Home = (() => {
     const plan = StudyPlan.ensure(ctx.result, accountId(), ctx);
     const host = planHost();
     if (!host) return;
-    paintPlan(plan);
+    /* An order the learner put on this exact plan is where the card starts,
+       not the engine's. A plan the evidence has moved past it is painted
+       back in the engine's order: their order only ever applied to that
+       fingerprint. */
+    if (manualOrder && manualOrder.fingerprint === (plan && plan.fingerprint)) {
+      paintPlan(plan);
+    } else {
+      resetManualOrder();
+      paintPlan(plan);
+    }
+    bindPlanList(host, plan);
     shownPlan = plan ? plan.fingerprint : null;
     /* The server can order the same evidence differently from the local
        engine. Ask it once per assessment and repaint only if it answered with
@@ -1046,11 +1292,32 @@ const Home = (() => {
       return;
     }
     const what = el.dataset.plan;
+    const plan = host._plan;
     if (what === 'close') {
       markSeen();
       hidePlan();
       const tile = document.getElementById('hometoggle');
       if (tile) tile.focus();
+      return;
+    }
+    /* One tap on the handle picks a section up; the same tap puts it down. */
+    if (what === 'pick') {
+      const id = el.dataset.id;
+      if (pickedId === id) endPick(host, plan);
+      else startPick(host, plan, id);
+      return;
+    }
+    if (what === 'pick-off') { endPick(host, plan); return; }
+    if (what === 'pick-up') { step(host, plan, -1); return; }
+    if (what === 'pick-down') { step(host, plan, 1); return; }
+    if (what === 'manual-off') {
+      /* Back to the order the evidence gives. The plan itself carries the
+         learner's order, so this asks the engine to put its own back rather
+         than only forgetting the order on screen. */
+      pickedId = null;
+      manualOrder = null;
+      if (plan && typeof StudyPlan.clearOrder === 'function') StudyPlan.clearOrder(plan);
+      paintPlan(plan);
       return;
     }
     /* The assessment is a section like the others, but opening it means opening
@@ -1064,13 +1331,18 @@ const Home = (() => {
       }
     };
     if (what === 'open') {
+      /* While a section is held, a tap on a row is the place it goes, not a
+         request to open that row. Opening is what the tap means when nothing
+         is held. */
+      if (pickedId) { placeAt(host, plan, el.dataset.panel); return; }
       markSeen();
       openPanel(el.dataset.panel);
       return;
     }
     if (what === 'go') {
       markSeen();
-      const plan = host._plan;
+      /* "Start" starts the first section as the card now shows it, which for a
+         learner who has set an order is theirs and not the engine's. */
       const first = plan && plan.sections && plan.sections[0];
       openPanel(first ? first.id : 'lvlpanel');
     }
