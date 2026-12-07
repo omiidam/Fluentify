@@ -26,10 +26,10 @@ WHAT_IS = {
         ),
         T(
             "It is built for people who study alone. The app brings its own structure — seven CEFR levels, "
-            "a monthly assessment, spaced review of what you have already met, and a record of the mistakes "
+            "a one-time assessment, spaced review of what you have already met, and a record of the mistakes "
             "worth repeating — so nobody has to invent a study plan before starting.",
             "برای کسانی ساخته شده که تنها درس می‌خوانند. برنامه ساختار خودش را می‌آورد — هفت سطح CEFR، سنجش "
-            "ماهانه، مرور فاصله‌دار آنچه پیش‌تر دیده‌اید، و ثبت خطاهایی که ارزش تکرار دارند — تا کسی مجبور "
+            "یک‌باره، مرور فاصله‌دار آنچه پیش‌تر دیده‌اید، و ثبت خطاهایی که ارزش تکرار دارند — تا کسی مجبور "
             "نباشد پیش از شروع، برنامهٔ مطالعه بسازد.",
         ),
         T(
@@ -59,10 +59,10 @@ EXPERIENCES = [
         "tag": T("15 and over", "۱۵ سال و بالاتر"),
         "title": T("Fluentify Adults", "Fluentify Adults"),
         "body": T(
-            "The full app: seven CEFR levels from Pre-A1 to C2, the monthly level check, 2,314 curated words "
+            "The full app: seven CEFR levels from Pre-A1 to C2, the one-time level check, 2,314 curated words "
             "in 64 domains, 48 grammar lessons with exams, reading strategies, 50 graded stories, listening "
             "graded A1–C2, five practice drills and an offline grammar analyser.",
-            "برنامهٔ کامل: هفت سطح CEFR از Pre-A1 تا C2، سنجش ماهانهٔ سطح، ۲٬۳۱۴ واژهٔ گزیده در ۶۴ حوزه، "
+            "برنامهٔ کامل: هفت سطح CEFR از Pre-A1 تا C2، سنجش یک‌بارهٔ سطح، ۲٬۳۱۴ واژهٔ گزیده در ۶۴ حوزه، "
             "۴۸ درس دستور زبان با آزمون، راهبردهای خواندن، ۵۰ داستان سطح‌بندی‌شده، شنیدن از A1 تا C2، پنج "
             "تمرین و یک تحلیل‌گر دستور زبان آفلاین.",
         ),
@@ -107,9 +107,9 @@ FEATURE_GROUPS = [
         "icon": "route",
         "tone": "",
         "body": T(
-            "A written course for every level, a monthly assessment that places you, and a path that opens "
+            "A written course for every level, a one-time assessment that places you, and a path that opens "
             "where the assessment says you are.",
-            "دوره‌ای نوشته‌شده برای هر سطح، سنجشی ماهانه که سطح شما را تعیین می‌کند، و مسیری که از همان‌جا "
+            "دوره‌ای نوشته‌شده برای هر سطح، سنجشی یک‌باره که سطح شما را تعیین می‌کند، و مسیری که از همان‌جا "
             "باز می‌شود که سنجش می‌گوید.",
         ),
         "items": [
@@ -373,8 +373,8 @@ ROADMAP = [
             {
                 "title": T("Level check and certificate", "سنجش سطح و گواهی"),
                 "text": T(
-                    "A monthly adaptive paper across seven skills, with a printable certificate carrying the level.",
-                    "برگهٔ تطبیقی ماهانه در هفت مهارت، با گواهی چاپ‌شدنی که سطح را نشان می‌دهد.",
+                    "An adaptive paper across seven skills, sat once, with a printable certificate carrying the level.",
+                    "برگهٔ تطبیقی در هفت مهارت که یک بار انجام می‌شود، با گواهی چاپ‌شدنی که سطح را نشان می‌دهد.",
                 ),
                 "when": T("Shipped", "منتشرشده"),
             },

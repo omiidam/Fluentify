@@ -59,9 +59,9 @@ AUDIENCES = {
             "tag": T("15 and over", "۱۵ سال و بالاتر"),
             "title": T("Practical English, with the whole course behind it", "انگلیسی کاربردی، با تمام دوره پشت آن"),
             "body": T(
-                "For work, travel, study and the everyday. Seven CEFR levels from Pre-A1 to C2, a monthly level "
+                "For work, travel, study and the everyday. Seven CEFR levels from Pre-A1 to C2, a one-time level "
                 "check, 2,314 curated words, 48 grammar lessons, reading, listening and 50 graded stories.",
-                "برای کار، سفر، تحصیل و زندگی روزمره. هفت سطح CEFR از Pre-A1 تا C2، سنجش ماهانهٔ سطح، ۲٬۳۱۴ "
+                "برای کار، سفر، تحصیل و زندگی روزمره. هفت سطح CEFR از Pre-A1 تا C2، سنجش یک‌بارهٔ سطح، ۲٬۳۱۴ "
                 "واژهٔ گزیده، ۴۸ درس دستور زبان، خواندن، شنیدن و ۵۰ داستان سطح‌بندی‌شده.",
             ),
             "points": [

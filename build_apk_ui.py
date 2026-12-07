@@ -54,7 +54,7 @@ LAZY_DATA = [
     # Mini stories: the story, its Persian and its answer keys, read when the
     # panel opens
     "stories.json",
-    # The monthly level check: 47 banded questions, marked in the page
+    # The one-time level check: banded questions, marked in the page
     "level_test.json",
     # Word partners for the practice sheet: read when a drill is opened, not at
     # boot, and only about 40 KB

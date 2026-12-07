@@ -47,7 +47,7 @@ no network path at all.
 | Area | Claim used on the site |
 | --- | --- |
 | Learning path | 7 CEFR levels (Pre-A1 → C2), 216 lessons, 749 exercises, final paper per level |
-| Level check | monthly adaptive, 7 skills, ≤65 questions, 25–45 min, printable certificate, 30-day retake |
+| Level check | one-time adaptive, 7 skills, ≤65 questions, 25–45 min, printable certificate, no retake |
 | Vocabulary | 2,314 curated words in 64 domains; Discover/Review/Practice/Progress loop |
 | Dictionary | 70,392 headwords / 111,588 senses, 739 shards, offline |
 | Grammar | 48 lessons A1–C2, 6 practice questions gate a 20-question exam |

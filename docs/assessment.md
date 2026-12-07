@@ -32,7 +32,7 @@ The audit of the previous assessment (v2, 55 questions) found:
 | Writing | 5 tasks, one per band, 4 rubric points each |
 | Maximum paper | 65 questions (60 + 5) |
 | Typical time | 25–45 minutes, untimed |
-| Retake window | 30 days; history keeps the last 12 results |
+| Sitting | one time; the report and the last 12 results are kept |
 
 `tools/level_test.py` is the source of truth. `tools/build_level.py` validates
 it and writes `level_test.json`; `tools/check_level.py` audits the result and

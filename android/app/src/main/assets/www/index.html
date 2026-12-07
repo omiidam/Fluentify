@@ -3692,7 +3692,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     text-transform: uppercase; font-size: 9px;
   }
 
-  /* ---------- level check: the monthly CEFR assessment ---------------------
+     /* ---------- level check: the one-time CEFR assessment --------------------
      One panel with three faces: the invitation, the paper, and the report.
      The colors are the app's own; the only new decision is that a band is
      always the same color wherever it appears, so the badge in the header,
@@ -4089,7 +4089,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   .lv-rung.on { background: var(--lvc); color: var(--on-fill); box-shadow: 0 6px 14px -10px var(--lvc); }
 
-  /* --- the month, as a ring -------------------------------------------- */
+  /* --- the one-time sitting, and what the paper gives back -------------- */
   .lv-wait {
     display: flex; align-items: center; gap: 12px; margin-top: 12px;
     padding: 10px 13px; border-radius: 14px;
@@ -4097,18 +4097,6 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   .lv-wait b { display: block; font-size: 12.5px; color: var(--gold-ink); }
   .lv-wait .lv-fa { margin: 2px 0 0; font-size: 11.5px; color: var(--gold-ink); }
-  .lv-ringwrap { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; }
-  .lv-ring { position: absolute; inset: 0; width: 60px; height: 60px; transform: rotate(-90deg); }
-  .lv-ringbg { fill: none; stroke: rgba(155,106,18,.16); stroke-width: 6; }
-  .lv-ringfg {
-    fill: none; stroke: var(--gold-line); stroke-width: 6; stroke-linecap: round;
-    transition: stroke-dashoffset .5s ease;
-  }
-  .lv-ringwrap b {
-    position: relative; font-family: var(--font-display); font-size: 17px;
-    color: var(--gold-ink); line-height: 1; text-align: center;
-  }
-  .lv-ringwrap small { display: block; font-size: 8.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
 
   /* --- what you get, in three tiles ------------------------------------ */
   .lv-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -4146,7 +4134,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lv-btn, .lv-toptrack i, .lv-q, .lv-ringfg { transition: none; }
+    .lv-btn, .lv-toptrack i, .lv-q { transition: none; }
   }
   @media (max-width: 420px) {
     .lv-h { font-size: 18px; }
@@ -15119,7 +15107,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      appearing behind a stray Escape or a stale hash. */
   body.kids #dpanel, body.kids #dailyset, body.kids #dcardtoggle { display: none !important; }
   body.kids #wqpanel, body.kids #weeklyquiz { display: none !important; }
-  /* The four adult course tools a child never opens: the monthly level check,
+  /* The four adult course tools a child never opens: the one-time level check,
      the seven-level learning path built from it, the phonetics/rhythm panel
      and the course-book library. The button and the panel both go; the code
      behind them stays for adults, whose copy is untouched. */
@@ -16403,7 +16391,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   }
   body:not(.kids) #fpanel .jn-note { font-size: 10px; color: var(--ink-4); }
 
-  /* ---- Level check — the monthly CEFR assessment -------------------------
+  /* ---- Level check — the one-time CEFR assessment ------------------------
      One paper, three faces: the invitation, the questions and the report. It
      had grown its own language - a three-layer hero, navy pill-less buttons, a
      dashed passage, chips drawn on --line and labels in old lavender - so the
@@ -16769,14 +16757,13 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     border-bottom: 1px solid var(--line);
   }
 
-  /* the month until the next sitting, and what the paper gives back */
+  /* when the one-time sitting happened, and what the paper gives back */
   body:not(.kids) #lvlpanel .lv-wait {
     border-radius: 14px; background: var(--surf-2); border: 1px solid var(--line);
   }
   body:not(.kids) #lvlpanel .lv-wait b {
     font-family: var(--font-display); font-size: 12.5px;
   }
-  body:not(.kids) #lvlpanel .lv-ringbg { stroke: var(--line); }
   body:not(.kids) #lvlpanel .lv-perks { gap: 7px; }
   body:not(.kids) #lvlpanel .lv-perk {
     padding: 10px 7px; border-radius: 13px;
@@ -18823,7 +18810,7 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 5.2a1.8 1.8 0 0 1 1.8-1.8h3.2A1.8 1.8 0 0 1 11.2 5.2v13.4H6.2a1.8 1.8 0 0 0-1.8 1.8Z"/><path d="M19.6 5.2a1.8 1.8 0 0 0-1.8-1.8h-3.2a1.8 1.8 0 0 0-1.8 1.8v13.4h5a1.8 1.8 0 0 1 1.8 1.8Z"/></svg></i><span>Books</span></button>
       <button class="hbtn tint-violet" id="ntoggle" aria-expanded="false" title="Analyze a sentence — تحلیل گرامری جمله" aria-label="Analyze a sentence">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.6" r="5.8"/><path d="M15.2 15.2 20 20"/><path d="M8 12.4V9.2M10.8 12.4V7.4M13.6 12.4v-3"/></svg></i><span>Analyze</span></button>
-      <button class="hbtn tint-indigo" id="lvltoggle" data-cloud-feature="assessments" aria-expanded="false" title="Level check — سنجش سطح" aria-label="Level check — a monthly assessment across grammar, vocabulary, reading, listening, writing and speaking"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2"/><path d="M11 15.6V7.6"/><path d="M15.6 15.6v-3"/><path d="M20.2 15.6V4.6"/></svg></i><span>Level</span><span class="rbadge" id="lvlbadge" hidden>B1</span></button>
+      <button class="hbtn tint-indigo" id="lvltoggle" data-cloud-feature="assessments" aria-expanded="false" title="Level check — سنجش سطح" aria-label="Level check — a one-time assessment across grammar, vocabulary, reading, listening, writing and speaking"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2"/><path d="M11 15.6V7.6"/><path d="M15.6 15.6v-3"/><path d="M20.2 15.6V4.6"/></svg></i><span>Level</span><span class="rbadge" id="lvlbadge" hidden>B1</span></button>
       <button class="hbtn tint-leaf" id="pathtoggle" aria-expanded="false" hidden
               title="Learning path — مسیر یادگیری" aria-label="Learning path — seven CEFR levels, from Pre-A1 to C2">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg></i><span>Path</span><span class="rbadge" id="pathbadge" hidden></span></button>
@@ -28481,9 +28468,10 @@ const Stories = (() => {
 
    Writing and speaking cannot be marked offline, so they are rated by the
    learner against a rubric - and every screen that shows a level says which
-   skills were machine-marked and which were not. A result is kept for
-   retakeDays and then the check opens again; the last twelve results stay in
-   the history so the trend is visible.
+   skills were machine-marked and which were not. The check is sat once: a
+   second sitting would reassess the same bank and spend the same model budget
+   for a number the learner already has, so a saved result closes the paper for
+   good. Earlier results stay in the history so an old sitting is still visible.
    ==========================================================================*/
 /* ==========================================================================
    Level assessment: six skills, five of them measured, none of them guessed
@@ -29036,19 +29024,6 @@ const Level = (() => {
     BANDS.map((b) => `<span class="lv-rung${active && bandIndex(active) >= bandIndex(b) ? ' on' : ''}" data-band="${b}">${b}</span>`).join('') +
     '</div>';
 
-  const ring = (daysLeft) => {
-    const c = 2 * Math.PI * 26;
-    const gone = Math.max(0, Math.min(1, 1 - daysLeft / doc.retakeDays));
-    return `<div class="lv-ringwrap" aria-hidden="true">
-      <svg class="lv-ring" viewBox="0 0 64 64">
-        <circle class="lv-ringbg" cx="32" cy="32" r="26"/>
-        <circle class="lv-ringfg" cx="32" cy="32" r="26"
-          stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - gone)).toFixed(1)}"/>
-      </svg>
-      <b>${daysLeft}<small>${daysLeft === 1 ? 'day' : 'days'}</small></b>
-    </div>`;
-  };
-
   function chips() {
     const assessed = doc.blueprint.assessed.length;
     return `<div class="lv-meta">
@@ -29062,11 +29037,8 @@ const Level = (() => {
   function renderIntro() {
     const result = read(KEY.result, null);
     const history = read(KEY.history, []);
-    const until = result ? Date.parse(result.at) + doc.retakeDays * DAY : 0;
-    const locked = !!result && Date.now() < until;
-    const days = Math.max(1, Math.ceil((until - Date.now()) / DAY));
     const resumed = read(KEY.attempt, null);
-    const touched = resumable(resumed);
+    const touched = resumable(resumed) && !result;
 
     const hero = result
       ? `<div class="lv-bigband" data-band="${bandKey(result.overall)}">
@@ -29077,24 +29049,22 @@ const Level = (() => {
            </div>
          </div>
          ${ladder(result.overall)}
-         ${locked ? `<div class="lv-wait">
-             ${ring(days)}
-             <div>
-               <b>Next check opens in ${days} ${days === 1 ? 'day' : 'days'}.</b>
-               <p class="lv-fa" dir="rtl" lang="fa">سنجش بعدی ${days} روز دیگر باز می‌شود.</p>
-             </div>
-           </div>` : ''}`
+         <div class="lv-wait">
+           <div>
+             <b>Sat once, on ${fmtDate(result.at)}.</b>
+             <p class="lv-fa" dir="rtl" lang="fa">این سنجش یک بار انجام می‌شود و دوباره باز نمی‌شود.</p>
+           </div>
+         </div>`
       : `${ladder(null)}${chips()}`;
 
-    const actions = locked
+    const actions = result
       ? `<button class="lv-btn lv-cta" data-act="result">
            <span>See the full report
              <small>${fmtDate(result.at)} · ${bandLabel(result.overall)} · ${result.right}/${result.total} correct${durLabel(result.minutes)}</small>
            </span>${ARROW}</button>`
       : `<button class="lv-btn lv-cta" data-act="start">
-           <span>${touched ? 'Continue the assessment' : result ? "Take this month's assessment" : 'Start the assessment'}${touched ? '<small>Your place is saved</small>' : ''}</span>${ARROW}</button>
-         ${touched ? `<button class="lv-btn ghost" data-act="restart">Start over</button>` : ''}
-         ${result ? `<button class="lv-btn ghost" data-act="result">Last report</button>` : ''}`;
+           <span>${touched ? 'Continue the assessment' : 'Start the assessment'}${touched ? '<small>Your place is saved</small>' : ''}</span>${ARROW}</button>
+         ${touched ? `<button class="lv-btn ghost" data-act="restart">Start over</button>` : ''}`;
 
     /* A result saved before this bank had interaction and mediation has no
        entry for them. Reading `.band` off that absence threw during a paint,
@@ -29130,11 +29100,11 @@ const Level = (() => {
 
     body().innerHTML = `<div class="lv-wrap">
       <section class="lv-hero">
-        <div class="lv-eyebrow"><span class="lv-mark">${MARK}</span><span>${locked ? 'This month' : 'Level check'} · ${doc.retakeDays} days apart${doc.content && doc.content.version ? ` · content ${esc(doc.content.version)}` : ''}</span></div>
-        <h2 class="lv-h">${locked ? 'Your level this month' : 'Where does your English actually sit?'}</h2>
+        <div class="lv-eyebrow"><span class="lv-mark">${MARK}</span><span>${result ? 'Assessment complete' : 'Level check'} · one-time${doc.content && doc.content.version ? ` · content ${esc(doc.content.version)}` : ''}</span></div>
+        <h2 class="lv-h">${result ? 'Your level, assessed once' : 'Where does your English actually sit?'}</h2>
         ${hero}
         <div class="lv-actions">${actions}</div>
-        ${locked ? '' : expect}
+        ${result ? '' : expect}
         <details class="lv-about">
           <summary>About this paper · <bdi class="fa" lang="fa" dir="rtl">دربارهٔ این برگه</bdi></summary>
           <p class="lv-sub">${esc(doc.blurb.en)}</p>
@@ -29511,8 +29481,6 @@ const Level = (() => {
   function renderResult() {
     const result = read(KEY.result, null);
     if (!result) { view = 'intro'; renderIntro(); return; }
-    const until = Date.parse(result.at) + doc.retakeDays * DAY;
-    const days = Math.max(0, Math.ceil((until - Date.now()) / DAY));
     const history = read(KEY.history, []);
     const prev = history[1] || null;
 
@@ -29699,10 +29667,8 @@ const Level = (() => {
       </div>` : ''}
 
       <p class="lv-note">${esc(doc.caveat.en)}</p>
-      <p class="lv-note">${days > 0
-        ? `The next assessment opens in <b>${days} ${days === 1 ? 'day' : 'days'}</b>, on ${fmtDate(new Date(until).toISOString())}.`
-        : 'This assessment is a month old — you can take it again.'}</p>
-      ${days > 0 ? '' : '<div class="lv-actions"><button class="lv-btn" data-act="restart">Take this month\'s assessment</button></div>'}
+      <p class="lv-note">This check is sat once. The report above is the one the path, the
+        certificate and the study plan all use.</p>
     </div>`;
   }
 
@@ -38578,7 +38544,7 @@ const PANEL_ON_OPEN = {
   rdpanel: () => (Experience.kids() ? Kids.reading() : Reading.mount()),
   // the story library is fetched the first time the panel opens
   stpanel: () => (Experience.kids() ? Kids.stories() : Stories.mount()),
-  // the monthly level check: a banded item bank, read the first time it opens
+  // the one-time level check: a banded item bank, read the first time it opens
   lvlpanel: () => { if (!Experience.kids()) Level.mount(); },
   // the account panel is local: a name, a session clock, and the exit
   acpanel: () => Auth.paintAccount({full: false}),
@@ -46492,9 +46458,9 @@ const Home = (() => {
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
     return '<section class="hcard hskills-card">' +
       head('skills', ICON.skills,
-        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
+        '<button type="button" class="hlink" data-home="check">Report →</button>') +
       '<div class="hskills">' + rows + '</div>' +
-      '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
+      '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
       fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار و تلفظ تمرین‌اند، نه سطح.') +
       '</section>';
   }

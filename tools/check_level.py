@@ -3,7 +3,7 @@
 
   * the bank - every item carries the metadata the report needs, every band
     has a full block for every assessed skill, every Persian line is Persian;
-  * the wiring - a tile, a panel, a route, a retake window, and the offline
+  * the wiring - a tile, a panel, a route, a one-time gate, and the offline
     APK carrying the file;
   * the bank's provenance - every item carries a domain, a task type, a CEFR
     descriptor, an accessibility line, rights, a version and a review date,
@@ -64,7 +64,7 @@ def check_fresh() -> None:
 
 
 def check_content(doc: dict) -> dict:
-    check(doc.get("retakeDays") == 30, "the result is not kept for one month")
+    check(doc.get("oneTime") is True, "the assessment is not one-time")
     check(doc.get("version") == 3, "the bank is not the third-format bank")
 
     skills = doc.get("skills") or []

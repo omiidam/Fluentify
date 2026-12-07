@@ -631,9 +631,9 @@ const Home = (() => {
     const assessed = s.skills.filter((r) => r.state === 'assessed').length;
     return '<section class="hcard hskills-card">' +
       head('skills', ICON.skills,
-        '<button type="button" class="hlink" data-home="check">Retake →</button>') +
+        '<button type="button" class="hlink" data-home="check">Report →</button>') +
       '<div class="hskills">' + rows + '</div>' +
-      '<p class="hnote">CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
+      '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
       fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار و تلفظ تمرین‌اند، نه سطح.') +
       '</section>';
   }

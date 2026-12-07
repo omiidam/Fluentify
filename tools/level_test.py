@@ -1112,7 +1112,9 @@ LEVEL = {
                "جایی بالا می‌رود که شواهد پشتیبانی کند."),
     "minutes": 45,
     "minutesRange": [25, 45],
-    "retakeDays": 30,
+    # Sat once, for good: a second sitting would reassess the same bank and
+    # spend the same model budget for a number the learner already has.
+    "oneTime": True,
     "skills": SKILLS,
     "bands": BANDS,
     "testedBands": TESTED,
