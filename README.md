@@ -368,11 +368,14 @@ What that buys, and what it does not:
   `reads` is present simple, `finished` after `have` is a past participle,
   `will have finished` is the future perfect.
 * **There is no dependency parser**, and the app never pretends there is: no
-  `nsubj`, `dobj` or `ROOT` is ever emitted, the only roles reported are
-  subject and object inferred from word order, and every one of them is marked
-  `roleStatus: "inferred"` in both languages. A suite that finds a dependency
-  label, an offset that does not slice back to its token, or a lesson chip
-  whose topic the Knowledge Base cannot answer fails the build.
+  `nsubj`, `dobj` or `ROOT` is ever emitted. The main verb is reported as a
+  tagger fact (`roleStatus: "pattern"`) and is named by its clause when it has
+  one ("main verb of the if-clause"); the only roles *inferred* from word order
+  are subject and object, and every one of those is marked
+  `roleStatus: "inferred"`. A word with no known role gets no role line at all
+  rather than a placeholder. A suite that finds a dependency label, an offset
+  that does not slice back to its token, or a lesson chip whose topic the
+  Knowledge Base cannot answer fails the build.
 * **Ambiguity is stated, not hidden** — a second sentence in the box, a paste
   longer than 40 words, a word the tagger could not read, or a verb spelled the
   same in the present and the past (`read`, `put`, `cut`) each add a line to

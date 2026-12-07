@@ -8,12 +8,14 @@
  *
  *   tokens[].pos, tokens[].lemma          model predictions
  *   structures[].basis: 'model' | 'pattern'
- *   tokens[].roleStatus: 'inferred' | 'unknown'
+ *   tokens[].roleStatus: 'pattern' | 'inferred' | 'unknown'
  *
  * winkNLP has **no dependency parser**, so no nsubj/dobj/ROOT labels are ever
  * produced here. A role is only reported when a short, checkable pattern
- * supports it, and it is always marked "inferred" — an NP before the first
- * finite verb is *probably* the subject, not certainly one. Where a pattern
+ * supports it: the main verb is a tag the model already made (roleStatus
+ * 'pattern', named by its clause when it has one), while an NP before the
+ * first finite verb is *probably* the subject and is marked 'inferred'.
+ * Where a pattern
  * cannot decide (a contraction that could be "had" or "would", an -ing word
  * that could be a noun), the doubt is written into limitations[] instead of
  * being hidden behind a confident-looking label.
@@ -36,23 +38,57 @@ var MAX_CHARS = 400;
    term a Persian speaker learns in school — دترمینر is not a word, حرف تعیین
    is — so these are context-sensitive labels, not transliterations. */
 var POS_INFO = {
-  NOUN:  {en: 'Noun', fa: 'اسم', note: 'names a person, place, thing or idea'},
-  PROPN: {en: 'Proper noun', fa: 'اسم خاص', note: 'a name — a person, place or brand'},
-  PRON:  {en: 'Pronoun', fa: 'ضمیر', note: 'stands in for a noun'},
-  VERB:  {en: 'Verb', fa: 'فعل', note: 'the action or state'},
-  AUX:   {en: 'Auxiliary verb', fa: 'فعل کمکی', note: 'carries tense, aspect, voice or mood'},
-  ADJ:   {en: 'Adjective', fa: 'صفت', note: 'describes a noun'},
-  ADV:   {en: 'Adverb', fa: 'قید', note: 'says how, when or where'},
-  DET:   {en: 'Determiner', fa: 'حرف تعیین', note: 'introduces a noun: a, the, this, my, some'},
-  ADP:   {en: 'Adposition', fa: 'حرف اضافه', note: 'links a noun to the rest: in, on, by, for'},
-  CCONJ: {en: 'Coordinating conjunction', fa: 'حرف ربط هم‌پایه', note: 'joins equals: and, but, or'},
-  SCONJ: {en: 'Subordinating conjunction', fa: 'حرف ربط وابسته', note: 'opens a dependent clause: if, because, that'},
-  PART:  {en: 'Particle', fa: 'جزء', note: 'a function word: to, not, ’s'},
-  NUM:   {en: 'Numeral', fa: 'عدد', note: 'a number'},
-  INTJ:  {en: 'Interjection', fa: 'شبه‌جمله', note: 'an exclamation: oh, wow'},
-  PUNCT: {en: 'Punctuation', fa: 'نشانه‌گذاری', note: 'marks the structure of the sentence'},
-  SYM:   {en: 'Symbol', fa: 'نماد', note: 'a sign rather than a word'},
-  X:     {en: 'Other', fa: 'نامشخص', note: 'the tagger could not classify this word'},
+  NOUN:  {en: 'Noun', fa: 'اسم',
+    note: 'names a person, place, thing or idea',
+    noteFa: 'نامیدنِ یک شخص، جا، چیز یا ایده'},
+  PROPN: {en: 'Proper noun', fa: 'اسم خاص',
+    note: 'a name — a person, place or brand',
+    noteFa: 'نامِ یک شخص، جا یا برند'},
+  PRON:  {en: 'Pronoun', fa: 'ضمیر',
+    note: 'stands in for a noun',
+    noteFa: 'جانشینِ اسم می‌شود'},
+  VERB:  {en: 'Verb', fa: 'فعل',
+    note: 'the action or state',
+    noteFa: 'کار یا حالت را می‌گوید'},
+  AUX:   {en: 'Auxiliary verb', fa: 'فعل کمکی',
+    note: 'carries tense, aspect, voice or mood',
+    noteFa: 'زمان، استمرار، مجهول یا وجه را می‌سازد'},
+  ADJ:   {en: 'Adjective', fa: 'صفت',
+    note: 'describes a noun',
+    noteFa: 'اسم را توصیف می‌کند'},
+  ADV:   {en: 'Adverb', fa: 'قید',
+    note: 'says how, when or where',
+    noteFa: 'چگونگی، زمان یا مکان را می‌گوید'},
+  DET:   {en: 'Determiner', fa: 'حرف تعیین',
+    note: 'introduces a noun: a, the, this, my, some',
+    noteFa: 'اسم را معرفی می‌کند: a, the, this, my'},
+  ADP:   {en: 'Adposition', fa: 'حرف اضافه',
+    note: 'links a noun to the rest: in, on, by, for',
+    noteFa: 'اسم را به بقیهٔ جمله وصل می‌کند: in, on, by'},
+  CCONJ: {en: 'Coordinating conjunction', fa: 'حرف ربط هم‌پایه',
+    note: 'joins equals: and, but, or',
+    noteFa: 'دو جزء هم‌ارز را وصل می‌کند: and, but, or'},
+  SCONJ: {en: 'Subordinating conjunction', fa: 'حرف ربط وابسته',
+    note: 'opens a dependent clause: if, because, that',
+    noteFa: 'جملهٔ پیرو را آغاز می‌کند: if, because'},
+  PART:  {en: 'Particle', fa: 'جزء',
+    note: 'a function word: to, not, ’s',
+    noteFa: 'واژهٔ نقش‌ساز بدون معنای مستقل: to, not, ’s'},
+  NUM:   {en: 'Numeral', fa: 'عدد',
+    note: 'a number',
+    noteFa: 'شمار یا مقدار'},
+  INTJ:  {en: 'Interjection', fa: 'شبه‌جمله',
+    note: 'an exclamation: oh, wow',
+    noteFa: 'احساس یا واکنش: oh, wow'},
+  PUNCT: {en: 'Punctuation', fa: 'نشانه‌گذاری',
+    note: 'marks the structure of the sentence',
+    noteFa: 'ساختار جمله را نشان می‌دهد'},
+  SYM:   {en: 'Symbol', fa: 'نماد',
+    note: 'a sign rather than a word',
+    noteFa: 'نشانه‌ای به‌جای واژه'},
+  X:     {en: 'Other', fa: 'نامشخص',
+    note: 'the tagger could not classify this word',
+    noteFa: 'دسته‌بند نتوانست این واژه را بشناسد'},
 };
 
 var MODALS = ['can', 'could', 'may', 'might', 'must', 'shall', 'should', 'will', 'would'];
@@ -682,7 +718,24 @@ function negationRule(tokens) {
   }];
 }
 
-/* Roles: only what a short pattern can defend, and always marked inferred. */
+/* The finite verb of an if/unless clause is not an inference: the tagger has
+   already called it a verb, and the conjunction in front of it says which
+   clause it belongs to. Returns the index of that conjunction, or -1. */
+function ifClauseOf(tokens, verbIndex) {
+  for (var i = verbIndex - 1; i >= 0; i -= 1) {
+    var t = tokens[i];
+    if (t.pos === 'SCONJ' && (lower(t) === 'if' || lower(t) === 'unless')) return i;
+    // a second finite verb means this one belongs to a later clause
+    if (t.pos === 'VERB') return -1;
+    // the clause closed at a comma or a semicolon before this verb
+    if (t.pos === 'PUNCT' && /^[,;]$/.test(lower(t))) return -1;
+  }
+  return -1;
+}
+
+/* Roles: only what a short pattern can defend. Subject and object are word-order
+   inferences and stay marked as such; the main verb is a tagger fact, so it is
+   labelled plainly, and named by its clause when it has one. */
 function roles(tokens) {
   var finite = -1;
   for (var i = 0; i < tokens.length; i += 1) {
@@ -703,20 +756,34 @@ function roles(tokens) {
     out.push({
       indices: subj.indices,
       role: 'subject',
-      label_en: 'subject (inferred)',
-      label_fa: 'فاعل (استنباطی)',
+      label_en: 'subject · from word order',
+      label_fa: 'فاعل · از ترتیب واژه‌ها',
       note_en: 'The noun phrase before the first main verb. Inferred from word order, not from a parse.',
       note_fa: 'گروه اسمی پیش از نخستین فعل اصلی. از ترتیب واژه‌ها استنباط شده، نه از تجزیهٔ نحوی.',
     });
   }
-  out.push({
-    indices: [finite],
-    role: 'verb',
-    label_en: 'main verb (inferred)',
-    label_fa: 'فعل اصلی (استنباطی)',
-    note_en: 'The first verb that is not an auxiliary.',
-    note_fa: 'نخستین فعلی که کمکی نیست.',
-  });
+  var ifAt = ifClauseOf(tokens, finite);
+  if (ifAt !== -1) {
+    out.push({
+      indices: [finite],
+      role: 'verb',
+      label_en: 'main verb of the ' + lower(tokens[ifAt]) + '-clause',
+      label_fa: 'فعل اصلی جملهٔ ' + (lower(tokens[ifAt]) === 'if' ? 'شرطی' : 'شرطی منفی'),
+      note_en: '"' + tokens[finite].text + '" is the finite verb of the clause that "' +
+        tokens[ifAt].text + '" opens — not a guess about the sentence as a whole.',
+      note_fa: '«' + tokens[finite].text + '» فعلِ صرف‌شدهٔ همان جمله‌ای است که «' +
+        tokens[ifAt].text + '» آغاز کرده؛ این یک استنباط نیست.',
+    });
+  } else {
+    out.push({
+      indices: [finite],
+      role: 'verb',
+      label_en: 'main verb',
+      label_fa: 'فعل اصلی',
+      note_en: 'The first verb that is not an auxiliary — a tag from the model, not a guess.',
+      note_fa: 'نخستین فعلی که کمکی نیست؛ این برچسبِ مدل است، نه حدس.',
+    });
+  }
 
   // direct object: an NP right after the verb, with no preposition between
   var obj = nounPhraseAt(tokens, finite + 1, tokens.length);
@@ -724,8 +791,8 @@ function roles(tokens) {
     out.push({
       indices: obj.indices,
       role: 'object',
-      label_en: 'object (inferred)',
-      label_fa: 'مفعول (استنباطی)',
+      label_en: 'object · from word order',
+      label_fa: 'مفعول · از ترتیب واژه‌ها',
       note_en: 'The noun phrase directly after the verb. A prepositional phrase or a second verb ends it.',
       note_fa: 'گروه اسمی که بی‌واسطه پس از فعل می‌آید؛ گروه حرف اضافه یا فعل دوم آن را پایان می‌دهد.',
     });
@@ -824,15 +891,20 @@ function createAnalyser() {
         posLabel: info.en,
         posLabelFa: info.fa,
         posNote: info.note,
+        posNoteFa: info.noteFa || '',
         lemma: t.lemma && t.lemma !== t.text ? t.lemma : (t.lemma || ''),
         negation: t.negation,
         contraction: t.contraction,
-        roleStatus: role ? 'inferred' : 'unknown',
+        // 'pattern' is a tagger fact plus a clause boundary; 'inferred' is a
+        // word-order guess. The two are never written as the same thing.
+        roleStatus: role ? (role.role === 'verb' ? 'pattern' : 'inferred') : 'unknown',
       };
       if (role) {
         token.grammaticalRole = role.role;
         token.roleLabel = role.label_en;
         token.roleLabelFa = role.label_fa;
+        token.roleNote = role.note_en;
+        token.roleNoteFa = role.note_fa;
       }
       return token;
     });
@@ -881,7 +953,7 @@ function createAnalyser() {
           role: r.role,
           words: r.indices.map(function (i) { return tokens[i].text; }),
           indices: r.indices,
-          status: 'inferred',
+          status: r.role === 'verb' ? 'pattern' : 'inferred',
           label_en: r.label_en, label_fa: r.label_fa,
           note_en: r.note_en, note_fa: r.note_fa,
         };

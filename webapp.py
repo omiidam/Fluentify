@@ -6679,6 +6679,69 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .nlemma { font-size: 11.5px; color: var(--dim); }
   .nunknown { font-size: 10.5px; color: var(--dim); font-style: italic; }
+  /* The words, as cards rather than a table: the word and its speaker, the
+     kind of word it is, what that kind does in Persian, and the role only
+     when a role is actually known. The sentence above is the map: every word
+     there is a button that lights its card. */
+  .nsay {
+    display: inline-grid; place-items: center; flex: none;
+    width: 26px; height: 26px; padding: 0; border-radius: 999px; cursor: pointer;
+    color: var(--ice-ink); border: 1px solid rgba(51,82,110,.28); background: var(--ice);
+  }
+  .nsay svg { width: 14px; height: 14px; }
+  .nsay:hover { filter: brightness(.96); }
+  .nsay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .nhead { display: flex; align-items: flex-start; gap: 7px; }
+  .nhead b { min-width: 0; }
+  .nsent { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 2px; }
+  .nwtok {
+    font-family: var(--font-body); font-size: 13px; font-weight: 600;
+    color: var(--navy2); background: var(--card); border: 1px solid var(--line);
+    border-radius: 9px; padding: 5px 9px; cursor: pointer;
+  }
+  .nwtok:hover { border-color: var(--gold); }
+  .nwtok.on { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .nwgrid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 7px;
+  }
+  .nwcard {
+    padding: 8px 10px 9px; border-radius: 12px; text-align: start;
+    border: 1px solid var(--line); background: var(--card);
+    border-inline-start: 3px solid var(--ice);
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+  .nwcard.on {
+    border-color: var(--gold); border-inline-start-color: var(--gold);
+    background: var(--surf-1); box-shadow: 0 0 0 2px rgba(205,159,60,.22);
+  }
+  .nwrow { display: flex; align-items: center; gap: 6px; }
+  .nw-en {
+    font-family: var(--font-display); font-size: 14.5px; color: var(--navy2);
+    word-break: break-word;
+  }
+  .nwpos {
+    font-size: 10px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase;
+    color: var(--indigo-ink); margin-top: 3px;
+  }
+  .nwpos bdi {
+    display: block; font-family: var(--font-fa); font-size: 10.5px; font-weight: 400;
+    letter-spacing: 0; text-transform: none; color: var(--muted); line-height: 1.8;
+  }
+  .nwfn {
+    font-family: var(--font-fa); font-size: 11.5px; color: var(--text);
+    line-height: 1.75; margin-top: 3px;
+  }
+  .nwrole {
+    margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--line);
+    font-size: 10.5px; font-weight: 700; color: var(--gold-ink);
+  }
+  .nwrole bdi {
+    display: block; font-family: var(--font-fa); font-size: 10.5px; font-weight: 400;
+    color: var(--muted); line-height: 1.8;
+  }
+  .nwbase { margin-top: 3px; font-size: 10px; color: var(--dim); }
+  .nwbase bdi { font-family: var(--font-fa); }
   .ncard {
     border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px;
     background: var(--card); margin-bottom: 8px;
@@ -11984,6 +12047,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: flex; flex-wrap: wrap; gap: 8px;
   }
   .kpos {
+    position: relative;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
     padding: 9px 13px 10px; border-radius: 14px; min-width: 68px;
     border: 2px solid var(--k-c1); background: var(--k-c1-w); color: var(--k-c1-i);
@@ -11994,6 +12058,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .kpos > span { font-size: 15px; line-height: 1; }
   .kpos small { font-size: 10.5px; font-weight: 700; line-height: 1.25; text-align: center; opacity: .95; }
   .kpos small i { display: block; font-style: normal; direction: rtl; unicode-bidi: isolate; }
+  .kpos small em {
+    display: block; font-style: normal; font-size: 9.5px; font-weight: 600;
+    opacity: .85; line-height: 1.4; margin-top: 2px;
+  }
+  .kpos .ksay {
+    position: absolute; top: 3px; inset-inline-end: 3px;
+    width: 21px; height: 21px; padding: 0; cursor: pointer;
+    display: inline-grid; place-items: center; border-radius: 999px;
+    color: inherit; background: rgba(255,255,255,.62); border: 1px solid currentColor;
+    opacity: .8;
+  }
+  .kpos .ksay svg { width: 12px; height: 12px; }
+  .kpos .ksay:hover { opacity: 1; }
+  .kan-say {
+    display: inline-grid; place-items: center; vertical-align: middle;
+    width: 24px; height: 24px; padding: 0; margin-inline-end: 5px; cursor: pointer;
+    border-radius: 999px; color: var(--k-ink-2); background: var(--k-surface);
+    border: 1.5px solid var(--k-line-strong);
+  }
+  .kan-say svg { width: 13px; height: 13px; }
   .kpos.k-c1 { border-color: var(--k-c1); background: var(--k-c1-w); color: var(--k-c1-i); box-shadow: 0 3px 0 var(--k-c1); }
   .kpos.k-c2 { border-color: var(--k-c2); background: var(--k-c2-w); color: var(--k-c2-i); box-shadow: 0 3px 0 var(--k-c2); }
   .kpos.k-c3 { border-color: var(--k-c3); background: var(--k-c3-w); color: var(--k-c3-i); box-shadow: 0 3px 0 var(--k-c3); }
@@ -13650,12 +13734,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     pointer-events: none;
   }
   body.kids .hqw-fox svg { display: block; width: 100%; height: auto; }
-  body.kids .hqw-fox .fox-tail { transform-origin: 34px 78px; animation: kWag 1.8s ease-in-out infinite; }
-  body.kids .hqw-fox .fox-ear-l, body.kids .hqw-fox .fox-ear-r { transform-origin: 50% 90%; }
-  body.kids .hqw-fox .fox-brow { opacity: 0; transition: opacity .2s; }
+  /* the same joints as everywhere else: the map token is the master fox, not
+     a second drawing, so these origins are the drawing's own coordinates */
+  body.kids .hqw-fox .fox-tail { transform-box: view-box; transform-origin: 84px 86px;
+    animation: kWag 1.8s ease-in-out infinite; }
+  body.kids .hqw-fox .fox-arm-l, body.kids .hqw-fox .fox-arm-r { transform-box: view-box; }
+  body.kids .hqw-fox .fox-arm-l { transform-origin: 37px 62px; }
+  body.kids .hqw-fox .fox-arm-r { transform-origin: 83px 62px; }
+  body.kids .hqw-fox .fox-leg-a { transform-box: view-box; transform-origin: 52px 76px; }
+  body.kids .hqw-fox .fox-leg-b { transform-box: view-box; transform-origin: 68px 76px; }
+  body.kids .hqw-fox .fox-ear-l { transform-box: view-box; transform-origin: 44px 31px; }
+  body.kids .hqw-fox .fox-ear-r { transform-box: view-box; transform-origin: 76px 31px; }
   body.kids .hqw-fox.sad .fox-ear-l { animation: kEarDown .4s forwards; }
   body.kids .hqw-fox.sad .fox-ear-r { animation: kEarDown .4s .06s forwards; }
-  body.kids .hqw-fox.sad .fox-mouth { d: path('M44 66 q8 -6 16 0'); }
+  body.kids .hqw-fox.sad .fox-mouth-happy { opacity: 0; }
+  body.kids .hqw-fox.sad .fox-mouth-flat { opacity: 1; }
+  body.kids .hqw-fox.cheer .fox-arm-l { transform: rotate(120deg); }
+  body.kids .hqw-fox.cheer .fox-arm-r { transform: rotate(-120deg); }
   body.kids .hqw-fox.walk .fox-leg-a { animation: kWalkA .4s linear infinite; }
   body.kids .hqw-fox.walk .fox-leg-b { animation: kWalkB .4s linear infinite; }
   body.kids .hqw-fox.walk { animation: kBob .4s ease-in-out infinite; }
@@ -13844,24 +13939,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* the character */
   .kfox { display: inline-block; line-height: 0; }
   .kchar { display: block; width: 74px; height: auto; overflow: visible; }
-  .kchar .fox-tail { transform-box: fill-box; transform-origin: 100% 40%;
+  /* Every moving part turns around its own joint, in the drawing's own
+     coordinates: the hip for the tail, the shoulder for an arm, the top of the
+     leg for a leg, the base of the ear, the neck for the head. */
+  .kchar .fox-tail { transform-box: view-box; transform-origin: 84px 86px;
     animation: kFoxTail 3.6s ease-in-out infinite; }
-  .kchar .fox-ear-l { transform-box: fill-box; transform-origin: 70% 100%; }
-  .kchar .fox-ear-r { transform-box: fill-box; transform-origin: 30% 100%; }
-  /* the arm hangs from the shoulder, which is the bottom-left corner of its
-     own box now that she waves upward; the grin squashes from the top */
-  .kchar .fox-arm-r, .kchar .fox-arm-r2 { transform-box: fill-box; transform-origin: 12% 86%; }
-  .kchar .fox-mouth-happy { transform-box: fill-box; transform-origin: 50% 12%; }
-  .kchar .fox-leg-a { transform-box: fill-box; transform-origin: 50% 0%; }
-  .kchar .fox-leg-b { transform-box: fill-box; transform-origin: 50% 0%; }
-  .kchar .fox-head { transform-box: fill-box; transform-origin: 50% 100%; }
+  .kchar .fox-ear-l { transform-box: view-box; transform-origin: 44px 31px; }
+  .kchar .fox-ear-r { transform-box: view-box; transform-origin: 76px 31px; }
+  .kchar .fox-arm-l { transform-box: view-box; transform-origin: 37px 62px; }
+  .kchar .fox-arm-r { transform-box: view-box; transform-origin: 83px 62px; }
+  .kchar .fox-leg-a { transform-box: view-box; transform-origin: 52px 76px; }
+  .kchar .fox-leg-b { transform-box: view-box; transform-origin: 68px 76px; }
+  .kchar .fox-head { transform-box: view-box; transform-origin: 60px 64px; }
+  .kchar .fox-mouth-happy { transform-box: view-box; transform-origin: 60px 56px; }
   .kchar .fox-mouth-flat { opacity: 0; }
+
+  /* standing still, breathing */
   .kchar[data-mood="idle"] .fox-head { animation: kFoxBreathe 4.2s ease-in-out infinite; }
 
-  /* waving hello */
-  .kchar[data-mood="wave"] .fox-arm-r, .kchar[data-mood="wave"] .fox-arm-r2 {
-    animation: kFoxWave .9s ease-in-out infinite; }
+  /* welcome: both paws a little open, a slow lift, the head tipping hello */
+  .kchar[data-mood="welcome"] { animation: kFoxWelcome 4.6s ease-in-out infinite; }
+  .kchar[data-mood="welcome"] .fox-arm-l { transform: rotate(10deg); }
+  .kchar[data-mood="welcome"] .fox-arm-r { transform: rotate(-10deg); }
+  .kchar[data-mood="welcome"] .fox-head { animation: kFoxTilt 5.4s ease-in-out infinite; }
+
+  /* greeting: one arm waves from the shoulder, the other stays put */
+  .kchar[data-mood="wave"] .fox-arm-r { animation: kFoxWave .9s ease-in-out infinite; }
   .kchar[data-mood="wave"] .fox-head { animation: kFoxTilt 2.8s ease-in-out infinite; }
+
+  /* teaching: the right paw held out, toward the words beside her */
+  /* the pointing paw is the free one, held out away from the tail, so at
+     48px the arm and the brush never merge into one orange mass */
+  .kchar[data-mood="point"] .fox-arm-l { transform: rotate(55deg); }
+  .kchar[data-mood="point"] .fox-head { animation: kFoxNod 3.4s ease-in-out infinite; }
 
   /* listening: ears up, a ring of attention */
   .kchar[data-mood="listen"] .fox-ear-l { animation: kFoxEarUp .8s ease-in-out infinite alternate; }
@@ -13872,19 +13982,41 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .kchar[data-mood="speak"] .fox-mouth-happy { animation: kFoxMouth .42s ease-in-out infinite; }
   .kchar[data-mood="speak"] .fox-head { animation: kFoxNod 1.6s ease-in-out infinite; }
 
-  /* thinking */
+  /* thinking: head tipped, one paw up under the chin */
   .kchar[data-mood="think"] .fox-head { animation: kFoxTilt 3.2s ease-in-out infinite; }
+  .kchar[data-mood="think"] .fox-arm-l { transform: rotate(-70deg); }
   .kchar[data-mood="think"] .fox-ear-l { transform: rotate(-12deg); }
 
-  /* cheering: up on the toes, tail going */
+  /* celebrating: up on the toes, both paws up, tail going */
   .kchar[data-mood="cheer"] { animation: kFoxCheer .78s cubic-bezier(.3,1.4,.5,1); }
   .kchar[data-mood="cheer"] .fox-tail { animation: kFoxTailFast .3s linear infinite; }
-  .kchar[data-mood="cheer"] .fox-arm-r, .kchar[data-mood="cheer"] .fox-arm-r2 {
-    animation: kFoxArmUp .78s ease-in-out; }
+  .kchar[data-mood="cheer"] .fox-arm-l { transform: rotate(120deg); }
+  .kchar[data-mood="cheer"] .fox-arm-r { transform: rotate(-120deg); }
 
   /* reading: still, eyes down the page */
   .kchar[data-mood="read"] .fox-head { transform: rotate(6deg); }
   .kchar[data-mood="read"] .fox-tail { animation-duration: 5s; }
+
+  /* encouraging: ears a touch down, a small paw-forward, still smiling - a
+     wrong answer is never met with a cross face */
+  .kchar[data-mood="try"] .fox-ear-l { transform: rotate(10deg); }
+  .kchar[data-mood="try"] .fox-ear-r { transform: rotate(-10deg); }
+  .kchar[data-mood="try"] .fox-arm-r { animation: kFoxSmallWave 2.2s ease-in-out infinite; }
+  .kchar[data-mood="try"] .fox-head { animation: kFoxTilt 4.2s ease-in-out infinite; }
+
+  /* walking: the two legs take turns and the arms swing against them */
+  .kchar[data-mood="walk"] { animation: kFoxStepBob .62s ease-in-out infinite; }
+  .kchar[data-mood="walk"] .fox-leg-a { animation: kFoxStepA .62s ease-in-out infinite; }
+  .kchar[data-mood="walk"] .fox-leg-b { animation: kFoxStepB .62s ease-in-out infinite; }
+  .kchar[data-mood="walk"] .fox-arm-l { animation: kFoxStepB .62s ease-in-out infinite; }
+  .kchar[data-mood="walk"] .fox-arm-r { animation: kFoxStepA .62s ease-in-out infinite; }
+
+  /* sad: ears down and the grin put away, without looking frightening */
+  .kchar[data-mood="sad"] .fox-ear-l { transform: rotate(16deg); }
+  .kchar[data-mood="sad"] .fox-ear-r { transform: rotate(-16deg); }
+  .kchar[data-mood="sad"] .fox-head { transform: rotate(-4deg); }
+  .kchar[data-mood="sad"] .fox-mouth-happy { opacity: 0; }
+  .kchar[data-mood="sad"] .fox-mouth-flat { opacity: 1; }
 
   /* a small fox and a line of guidance, above a section's work */
   .khintfox {
@@ -14220,6 +14352,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .knudge { animation: kShake .34s ease; }
 
   @keyframes kFoxTail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+  @keyframes kFoxWelcome { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes kFoxSmallWave { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-30deg); } }
+  @keyframes kFoxStepA { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+  @keyframes kFoxStepB { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
+  @keyframes kFoxStepBob { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-2px); } }
   @keyframes kFoxTailFast { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(20deg); } }
   @keyframes kFoxBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
   @keyframes kFoxTilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
@@ -29446,7 +29583,7 @@ const Auth = (() => {
     screen.setAttribute('aria-live', 'polite');
     screen.innerHTML = kids
       ? '<div class="kr-card">' +
-        '<div class="kr-fox"><img src="brand/kids-fox-face.png" alt="" width="92" height="92"></div>' +
+        '<div class="kr-fox"><img src="brand/kids-fox-face.svg" alt="" width="92" height="92"></div>' +
         '<div class="kr-letters" aria-hidden="true"><i>A</i><i>B</i><i>C</i></div>' +
         '<b>Loading…</b>' +
         '<span dir="rtl" lang="fa">در حال بارگذاری…</span>' +
@@ -32174,104 +32311,117 @@ const KAnim = (() => {
      front paws, and the white-tipped brush every fox carries. The tail, legs,
      ears, head, mouth and waving arm keep their class names, so every mood in
      the CSS still moves the piece it was written for. */
-  const FOX = '<svg class="kchar" viewBox="0 0 120 112" aria-hidden="true" focusable="false">'
-    + '<ellipse cx="60" cy="107" rx="27" ry="4" fill="rgba(30,20,10,.14)"/>'
-    /* the brush: three strokes, one under the other, so the outline, the fur
-       and the cream tip all follow the same curve and it stays bushy. It lies
-       along the ground behind her hip, clear of the face and of the waving
-       paw, which is the only way all three read at 48px. */
-    + '<g class="fox-tail">'
-    + '<path d="M46 94 C 24 98, 6 86, 12 68" fill="none" stroke="var(--k-fox-ink)" '
-    + 'stroke-width="24" stroke-linecap="round"/>'
-    + '<path d="M46 94 C 24 98, 6 86, 12 68" fill="none" stroke="var(--k-fox)" '
-    + 'stroke-width="19" stroke-linecap="round"/>'
-    + '<path d="M9 74 C 9 72, 10 70, 12 68" fill="none" stroke="var(--k-fox-2)" '
-    + 'stroke-width="14" stroke-linecap="round"/>'
-    + '</g>'
-    + '<ellipse class="fox-leg-a" cx="47" cy="96" rx="7" ry="5" fill="var(--k-fox-2)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<ellipse class="fox-leg-b" cx="73" cy="96" rx="7" ry="5" fill="var(--k-fox-2)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<path class="fox-body" d="M60 52 C 81 52, 91 66, 91 80 C 91 91, 78 96, 60 96 '
-    + 'C 42 96, 29 91, 29 80 C 29 66, 39 52, 60 52 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.4"/>'
-    + '<path d="M60 64 C 73 64, 80 74, 79 82 C 78 90, 70 94, 60 94 C 50 94, 42 90, 41 82 '
-    + 'C 40 74, 47 64, 60 64 Z" fill="var(--k-fox-2)"/>'
-    + '<ellipse cx="52" cy="93" rx="7" ry="5" fill="var(--k-fox-2)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<ellipse cx="68" cy="93" rx="7" ry="5" fill="var(--k-fox-2)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<path d="M50 95 v2.2 M54 95 v2.2 M66 95 v2.2 M70 95 v2.2" fill="none" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="1.6" stroke-linecap="round"/>'
-    + '<g class="fox-arm-r">'
-    + '<path d="M88 82 C 98 82, 104 78, 106 72" fill="none" stroke="var(--k-fox-ink)" '
-    + 'stroke-width="12" stroke-linecap="round"/>'
-    + '<path d="M88 82 C 98 82, 104 78, 106 72" fill="none" stroke="var(--k-fox)" '
-    + 'stroke-width="8" stroke-linecap="round"/>'
-    + '<circle cx="107" cy="69" r="5.4" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<path d="M105 67.6 v2.6 M109 67.6 v2.6" fill="none" stroke="var(--k-fox-ink)" '
-    + 'stroke-width="1.5" stroke-linecap="round"/>'
-    + '</g>'
-    + '<g class="fox-head">'
-    + '<path class="fox-ear-l" d="M44 33 L30 6 L64 24 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.2" stroke-linejoin="round"/>'
-    + '<path d="M43 30 L35 13 L54 25 Z" fill="var(--k-fox-2)"/>'
-    + '<path d="M30 6 L33.5 12.8 L38.5 10.5 Z" fill="var(--k-fox-ink)"/>'
-    + '<path class="fox-ear-r" d="M76 33 L90 6 L56 24 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.2" stroke-linejoin="round"/>'
-    + '<path d="M77 30 L85 13 L66 25 Z" fill="var(--k-fox-2)"/>'
-    + '<path d="M90 6 L86.5 12.8 L81.5 10.5 Z" fill="var(--k-fox-ink)"/>'
-    /* the cheek ruffs: the two fur points that make the silhouette a fox */
-    + '<path d="M31 53 L19 57 L31 63 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
-    + '<path d="M89 53 L101 57 L89 63 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
-    + '<path d="M60 22 C 83 22, 93 36, 93 51 C 93 64, 79 75, 60 75 '
-    + 'C 41 75, 27 64, 27 51 C 27 36, 37 22, 60 22 Z" fill="var(--k-fox)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.4"/>'
-    /* the cream mask: muzzle, mouth and throat in one heart */
-    + '<path d="M60 75 C 51 75, 39 69, 39 58 C 39 50, 48 47, 60 56 '
-    + 'C 72 47, 81 50, 81 58 C 81 69, 69 75, 60 75 Z" fill="var(--k-fox-2)"/>'
-    + '<ellipse cx="46.5" cy="42" rx="6.6" ry="7.2" fill="#fff" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<ellipse cx="73.5" cy="42" rx="6.6" ry="7.2" fill="#fff" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2"/>'
-    + '<circle cx="47.8" cy="43" r="3.5" fill="var(--k-fox-ink)"/>'
-    + '<circle cx="72.2" cy="43" r="3.5" fill="var(--k-fox-ink)"/>'
-    + '<circle cx="49.2" cy="41.2" r="1.5" fill="#fff"/>'
-    + '<circle cx="70.8" cy="41.2" r="1.5" fill="#fff"/>'
-    /* one brow up: the joke is in the face, not only in the words */
-    + '<path d="M39 33 Q46 28 54 31" fill="none" stroke="var(--k-fox-ink)" '
-    + 'stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path d="M66 30 Q74 26 81 32" fill="none" stroke="var(--k-fox-ink)" '
-    + 'stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path d="M55 54 Q60 50 65 54 Q65.6 59 60 62 Q54.4 59 55 54 Z" '
-    + 'fill="var(--k-fox-ink)"/>'
-    + '<path class="fox-mouth-happy" d="M52 65 Q60 73 68 65" fill="none" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path d="M56 68 Q58.5 77 64 70 Q61 66.5 56 68 Z" fill="var(--k-fox-cheek)" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="1.4"/>'
-    + '<path class="fox-mouth-flat" d="M53 69 H67" fill="none" '
-    + 'stroke="var(--k-fox-ink)" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<circle cx="37" cy="57" r="4" fill="var(--k-fox-cheek)" opacity=".5"/>'
-    + '<circle cx="83" cy="57" r="4" fill="var(--k-fox-cheek)" opacity=".5"/>'
-    + '</g>'
-    + '</svg>';
+  /* ------------------------------------------------------------------------
+     THE FOX
+     One character, drawn once, here. Every Kids surface asks for this same
+     geometry with a mood and a size: the home greeting, Fox says, the lesson
+     comics and tiles, the reading shelf, the map token and the chat avatar.
+     Nothing else in the app draws a fox, so no two screens can disagree
+     about how many legs she has.
 
-  const MOODS = { idle: 1, wave: 1, listen: 1, speak: 1, think: 1, cheer: 1, read: 1, sad: 1 };
+     Anatomy is fixed in the source and never in a pose: one head, two ears,
+     two eyes, one nose, one mouth, one muzzle, one torso, two arms with two
+     paws, two legs with two feet, one tail. A mood may rotate an arm, a leg,
+     an ear, the tail or the head; no mood adds, hides or duplicates a limb.
+     The tail leaves the hip to the right and stays clear of the legs, which
+     is what stops it reading as a third leg at 48px.
+
+     viewBox 0 0 120 112. The parts are named so CSS can move them:
+       fox-tail, fox-leg-a, fox-leg-b, fox-body, fox-arm-l, fox-arm-r,
+       fox-head, fox-ear-l, fox-ear-r, fox-mouth-happy, fox-mouth-flat.
+     tools/build_kids_fox.py exports brand/kids-fox.svg and
+     brand/kids-fox-face.svg from this same text and fails if the anatomy
+     stops adding up, so the drawn character and the shipped files cannot
+     drift apart.
+     ------------------------------------------------------------------------ */
+  const FOX_GEOMETRY = {
+    shadow:
+      '<ellipse cx="60" cy="104" rx="23" ry="3.2" fill="rgba(30,20,10,.13)"/>',
+    tail:
+      '<g class="fox-tail">'
+      + '<path d="M84 86 C 100 92, 114 80, 110 60" fill="none" stroke="var(--k-fox-ink)" stroke-width="23" stroke-linecap="round"/>'
+      + '<path d="M84 86 C 100 92, 114 80, 110 60" fill="none" stroke="var(--k-fox)" stroke-width="18" stroke-linecap="round"/>'
+      + '<path d="M111 72 C 111 68, 110.5 64, 110 60" fill="none" stroke="var(--k-fox-2)" stroke-width="13" stroke-linecap="round"/>'
+      + '</g>',
+    legs:
+      '<path class="fox-leg-a" d="M46 76 h12 v16 q0 6 -6 6 q-6 0 -6 -6 z" fill="var(--k-fox-2)" stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path class="fox-leg-b" d="M62 76 h12 v16 q0 6 -6 6 q-6 0 -6 -6 z" fill="var(--k-fox-2)" stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M49.5 95 v2 M53 95 v2 M65.5 95 v2 M69 95 v2" fill="none" stroke="var(--k-fox-ink)" stroke-width="1.4" stroke-linecap="round"/>',
+    body:
+      '<path class="fox-body" d="M60 50 C 78 50, 87 61, 87 73 C 87 83, 76 88, 60 88 C 44 88, 33 83, 33 73 C 33 61, 42 50, 60 50 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2.4"/>'
+      + '<path d="M60 61 C 73 61, 81 70, 80 77 C 79 84, 70 87, 60 87 C 50 87, 41 84, 40 77 C 39 70, 47 61, 60 61 Z" fill="var(--k-fox-2)"/>',
+    arms:
+      '<g class="fox-arm-l">'
+      + '<path d="M37 62 C 33 69, 30 75, 29 80" fill="none" stroke="var(--k-fox-ink)" stroke-width="11" stroke-linecap="round"/>'
+      + '<path d="M37 62 C 33 69, 30 75, 29 80" fill="none" stroke="var(--k-fox)" stroke-width="7.5" stroke-linecap="round"/>'
+      + '<circle cx="28.5" cy="82" r="5.6" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2"/>'
+      + '<path d="M26.8 81 v2.2 M29.6 81 v2.2" fill="none" stroke="var(--k-fox-ink)" stroke-width="1.3" stroke-linecap="round"/>'
+      + '</g>'
+      + '<g class="fox-arm-r">'
+      + '<path d="M83 62 C 87 69, 90 75, 91 80" fill="none" stroke="var(--k-fox-ink)" stroke-width="11" stroke-linecap="round"/>'
+      + '<path d="M83 62 C 87 69, 90 75, 91 80" fill="none" stroke="var(--k-fox)" stroke-width="7.5" stroke-linecap="round"/>'
+      + '<circle cx="91.5" cy="82" r="5.6" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2"/>'
+      + '<path d="M89.8 81 v2.2 M92.6 81 v2.2" fill="none" stroke="var(--k-fox-ink)" stroke-width="1.3" stroke-linecap="round"/>'
+      + '</g>',
+    head:
+      '<g class="fox-head">'
+      + '<path class="fox-ear-l" d="M44 31 L33 5 L64 24 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M44 28 L38 12 L56 23 Z" fill="var(--k-fox-2)"/>'
+      + '<path d="M33 5 L36.5 12 L41 9.5 Z" fill="var(--k-fox-ink)"/>'
+      + '<path class="fox-ear-r" d="M76 31 L87 5 L56 24 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M76 28 L82 12 L64 23 Z" fill="var(--k-fox-2)"/>'
+      + '<path d="M87 5 L83.5 12 L79 9.5 Z" fill="var(--k-fox-ink)"/>'
+      + '<path d="M34 45 L24 48.5 L34 53 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M86 45 L96 48.5 L86 53 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M60 20 C 81 20, 89 31, 89 44 C 89 56, 77 64, 60 64 C 43 64, 31 56, 31 44 C 31 31, 39 20, 60 20 Z" fill="var(--k-fox)" stroke="var(--k-fox-ink)" stroke-width="2.4"/>'
+      + '<path d="M60 64 C 51 64, 40 59, 40 50 C 40 43, 48 41, 60 49 C 72 41, 80 43, 80 50 C 80 59, 69 64, 60 64 Z" fill="var(--k-fox-2)"/>'
+      + '<ellipse cx="47" cy="38.5" rx="6.4" ry="7.2" fill="#fff" stroke="var(--k-fox-ink)" stroke-width="2"/>'
+      + '<ellipse cx="73" cy="38.5" rx="6.4" ry="7.2" fill="#fff" stroke="var(--k-fox-ink)" stroke-width="2"/>'
+      + '<circle cx="47.8" cy="39.5" r="3.4" fill="var(--k-fox-ink)"/>'
+      + '<circle cx="72.2" cy="39.5" r="3.4" fill="var(--k-fox-ink)"/>'
+      + '<circle cx="49.2" cy="37.6" r="1.5" fill="#fff"/>'
+      + '<circle cx="70.8" cy="37.6" r="1.5" fill="#fff"/>'
+      + '<path d="M40 28 Q46 24.5 52 27" fill="none" stroke="var(--k-fox-ink)" stroke-width="1.9" stroke-linecap="round"/>'
+      + '<path d="M68 26.5 Q74 23 80 27" fill="none" stroke="var(--k-fox-ink)" stroke-width="1.9" stroke-linecap="round"/>'
+      + '<path d="M55 47 Q60 43.5 65 47 Q65 51 60 53.5 Q55 51 55 47 Z" fill="var(--k-fox-ink)"/>'
+      + '<path class="fox-mouth-happy" d="M52 56 Q60 63 68 56" fill="none" stroke="var(--k-fox-ink)" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<path class="fox-mouth-flat" d="M53.5 59.5 H66.5" fill="none" stroke="var(--k-fox-ink)" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<circle cx="37.5" cy="52" r="4.2" fill="var(--k-fox-cheek)" opacity=".45"/>'
+      + '<circle cx="82.5" cy="52" r="4.2" fill="var(--k-fox-cheek)" opacity=".45"/>'
+      + '</g>',
+  };
+
+  /* Draw order: shadow, then what is behind the body, then the body, then the
+     arms in front of it, then the head over everything. */
+  const FOX_ORDER = ['shadow', 'tail', 'legs', 'body', 'arms', 'head'];
+  /* A face-only viewBox for the avatars: the same head, cropped, so an avatar
+     is not a second drawing of the character. */
+  const FOX_FACE_VIEWBOX = '26 4 68 63';
+
+  function foxSVGMarkup(opts) {
+    const o = opts || {};
+    const face = o.face === true;
+    const parts = (face ? ['head'] : FOX_ORDER).map((k) => FOX_GEOMETRY[k]).join('');
+    return '<svg class="kchar" viewBox="' + (face ? FOX_FACE_VIEWBOX : '0 0 120 112') +
+      '" aria-hidden="true" focusable="false">' + parts + '</svg>';
+  }
+
+  /* The moods that actually exist in the UI. 'teaching' and 'greeting' are
+     named the way the brief names them and resolve to point/wave, so a caller
+     can ask for the job rather than for the motion. */
+  const FOX_MOODS = {
+    welcome: 1, idle: 1, greeting: 1, wave: 1, listen: 1, speak: 1, think: 1,
+    teaching: 1, point: 1, cheer: 1, read: 1, try: 1, walking: 1, walk: 1, sad: 1,
+  };
+  const FOX_MOOD_ALIAS = { greeting: 'wave', teaching: 'point', walking: 'walk' };
+
   function fox(mood, size) {
     const wrap = document.createElement('span');
     wrap.className = 'kfox';
-    wrap.innerHTML = FOX;
+    wrap.innerHTML = foxSVGMarkup();
     const svg = wrap.firstChild;
-    svg.setAttribute('data-mood', MOODS[mood] ? mood : 'idle');
-    if (mood === 'sad') {
-      const happy = svg.querySelector('.fox-mouth-happy');
-      const flat = svg.querySelector('.fox-mouth-flat');
-      if (happy) happy.setAttribute('opacity', '0');
-      if (flat) flat.setAttribute('opacity', '1');
-    }
+    const want = FOX_MOODS[mood] ? mood : 'idle';
+    svg.setAttribute('data-mood', FOX_MOOD_ALIAS[want] || want);
     if (size) svg.style.width = size + 'px';
     wrap.setAttribute('aria-hidden', 'true');
     return wrap;
@@ -32535,8 +32685,8 @@ const KAnim = (() => {
     });
   }
 
-  return { calm, apply, toggle, fox, hint, art, wave, say, celebrate, scene,
-           stagger, playLines, stopLines, watch, boot };
+  return { calm, apply, toggle, fox, markup: foxSVGMarkup, hint, art, wave, say,
+           celebrate, scene, stagger, playLines, stopLines, watch, boot };
 })();
 
 /* ==========================================================================
@@ -33118,9 +33268,9 @@ const Kids = (() => {
     el.className = 'khero';
     const face = document.createElement('div');
     face.className = 'kface';
-    /* The mascot herself, drawn as parts so she can wave. The PNG stays on
-       the loading screen; this is the same fox in a form that can move. */
-    face.appendChild(KAnim.fox('wave', 56));
+    /* The mascot herself: the welcome pose, standing, smiling, one paw ready
+       to wave. It is the same master character every other card draws. */
+    face.appendChild(KAnim.fox('welcome', 56));
     const greet = document.createElement('div');
     greet.className = 'kgreet';
     const hi = document.createElement('b');
@@ -33243,7 +33393,8 @@ const Kids = (() => {
     row.className = 'kfoxrow';
     const face = document.createElement('div');
     face.className = 'kfoxface';
-    face.appendChild(KAnim.fox('wave', 48));
+    /* She is saying the line in the bubble, so her mouth moves with it. */
+    face.appendChild(KAnim.fox('speak', 48));
     const bubble = document.createElement('button');
     bubble.type = 'button';
     bubble.className = 'kfoxline';
@@ -33794,27 +33945,32 @@ const Kids = (() => {
      kind in plain words ("🍎 thing") in both languages, and the whole table
      kept behind a fold marked for grown-ups. Nothing is hidden from a parent
      - it is one tap down - and nothing on the surface needs a grammar term. */
+  /* [emoji, plain name, Persian name, colour, what that kind of word does in
+     Persian] — the fifth slot is the part a child is actually learning: not
+     what the word is called, but what it does in the sentence. */
   const KID_POS = {
-    NOUN: ['🍎', 'thing', 'چیز', 1],
-    PROPN: ['🏷️', 'name', 'نام', 2],
-    VERB: ['🏃', 'action', 'کار', 3],
-    AUX: ['🔧', 'helper word', 'واژهٔ کمکی', 4],
-    ADJ: ['🎨', 'describing word', 'صفت', 5],
-    ADV: ['💨', 'how or when', 'قید', 6],
-    PRON: ['👤', 'someone', 'ضمیر', 7],
-    DET: ['👉', 'which one', 'حرف تعریف', 8],
-    ADP: ['🔗', 'linking word', 'حرف اضافه', 1],
-    CCONJ: ['➕', 'joining word', 'حرف ربط', 2],
-    SCONJ: ['🔀', 'joining word', 'حرف ربط', 3],
-    NUM: ['🔢', 'number', 'عدد', 4],
-    PART: ['✨', 'little word', 'واژهٔ کوچک', 6],
-    INTJ: ['😮', 'a feeling', 'احساس', 5],
-    X: ['❓', 'word', 'واژه', 7],
+    NOUN: ['🍎', 'thing', 'چیز', 1, 'چیز، جا یا ایده‌ای را نام می‌برد'],
+    PROPN: ['🏷️', 'name', 'نام', 2, 'نام یک شخص یا یک جا'],
+    VERB: ['🏃', 'action', 'کار', 3, 'کاری را که انجام می‌شود می‌گوید'],
+    AUX: ['🔧', 'helper word', 'واژهٔ کمکی', 4, 'به فعل کمک می‌کند تا زمانش را بسازد'],
+    ADJ: ['🎨', 'describing word', 'صفت', 5, 'چیزی را توصیف می‌کند'],
+    ADV: ['💨', 'how or when', 'قید', 6, 'می‌گوید چطور یا کِی'],
+    PRON: ['👤', 'someone', 'ضمیر', 7, 'جانشین اسم می‌شود'],
+    DET: ['👉', 'which one', 'حرف تعریف', 8, 'نشان می‌دهد کدام یکی'],
+    ADP: ['🔗', 'linking word', 'حرف اضافه', 1, 'یک اسم را به بقیهٔ جمله وصل می‌کند'],
+    CCONJ: ['➕', 'joining word', 'حرف ربط', 2, 'دو چیز هم‌ارز را به هم وصل می‌کند'],
+    SCONJ: ['🔀', 'joining word', 'حرف ربط', 3, 'دو جمله را به هم وصل می‌کند'],
+    NUM: ['🔢', 'number', 'عدد', 4, 'یک عدد را می‌گوید'],
+    PART: ['✨', 'little word', 'واژهٔ کوچک', 6, 'واژهٔ کوچکی که به ساخت جمله کمک می‌کند'],
+    INTJ: ['😮', 'a feeling', 'احساس', 5, 'یک احساس را نشان می‌دهد'],
+    X: ['❓', 'word', 'واژه', 7, 'واژه‌ای که دسته‌اش روشن نیست'],
   };
   const KID_SENTENCES = [
     'I have a dog.',
     'She is very happy.',
     'We play football in the park.',
+    'My cat sleeps on the bed.',
+    'The birds are singing.',
     'Can you help me?',
   ];
 
@@ -33822,9 +33978,11 @@ const Kids = (() => {
     const toks = (r.tokens || []).filter((t) => ['PUNCT', 'SYM'].indexOf(t.pos) === -1);
     const chips = toks.map((t) => {
       const meta = KID_POS[t.pos] || KID_POS.X;
-      return '<li class="kpos k-c' + meta[3] + '"><b>' + esc(t.text) + '</b>' +
+      return '<li class="kpos k-c' + meta[3] + '">' + sayBtn(t.text, 'ksay') +
+        '<b>' + esc(t.text) + '</b>' +
         '<span aria-hidden="true">' + meta[0] + '</span>' +
-        '<small>' + esc(meta[1]) + '<i lang="fa" dir="rtl">' + esc(meta[2]) + '</i></small></li>';
+        '<small>' + esc(meta[1]) + '<i lang="fa" dir="rtl">' + esc(meta[2]) + '</i>' +
+        '<em lang="fa" dir="rtl">' + esc(meta[4]) + '</em></small></li>';
     }).join('');
     const shapes = (r.structureDetails || []).filter((d) => d.label_en).slice(0, 3).map((d) =>
       '<div class="kshape"><b>✨ ' + esc(d.label_en) + '</b>' +
@@ -33832,9 +33990,11 @@ const Kids = (() => {
       (d.note_fa ? '<p lang="fa" dir="rtl">' + esc(d.note_fa) + '</p>' : '') + '</div>').join('');
 
     return '<div class="kan">' +
-      '<p class="kan-lead">I found <b>' + toks.length + '</b> word' + (toks.length === 1 ? '' : 's') +
-        '. One colour means one kind of word. ' +
-        '<i lang="fa" dir="rtl">' + toks.length + ' واژه پیدا کردم. هر رنگ یعنی یک نوع واژه.</i></p>' +
+      '<p class="kan-lead">' + sayBtn(r.analysedSentence || r.originalSentence, 'kan-say') +
+        'I found <b>' + toks.length + '</b> word' + (toks.length === 1 ? '' : 's') +
+        '. One colour means one kind of word, and every card says what that kind does. ' +
+        '<i lang="fa" dir="rtl">' + toks.length + ' واژه پیدا کردم. هر رنگ یعنی یک نوع واژه؛ ' +
+        'هر کارت می‌گوید آن نوع واژه چه کاری می‌کند.</i></p>' +
       '<ul class="kwl">' + chips + '</ul>' +
       (shapes ? '<div class="kan-lead">What kind of sentence? ' +
         '<i lang="fa" dir="rtl">این جمله چه شکلی است؟</i></div><div class="kshapes">' + shapes + '</div>' : '') +
@@ -33862,7 +34022,7 @@ const Kids = (() => {
     const row = $('nexamples');
     if (row) {
       row.textContent = '';
-      KID_SENTENCES.forEach((s) => {
+      dailyExamples(KID_SENTENCES, 4).forEach((s) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'nex kex';
@@ -44294,24 +44454,42 @@ function renderAnalysis(r, opts) {
 
   out.push(grammarReadout(r));
 
-  out.push('<div class="nhead"><b>' + escapeHtml(r.analysedSentence || r.originalSentence) +
-    '</b>' + (r.analysedSentence && r.analysedSentence !== r.originalSentence
+  const sentence = r.analysedSentence || r.originalSentence;
+  out.push('<div class="nhead">' + sayBtn(sentence, 'nsay-s') +
+    '<b>' + escapeHtml(sentence) + '</b>' +
+    (r.analysedSentence && r.analysedSentence !== r.originalSentence
       ? '<div class="dfa">فقط بخش انگلیسی همین جمله تحلیل شد.</div>' : '') + '</div>');
 
-  out.push('<div class="nlabel">Words — <bdi class="fa" lang="fa" dir="rtl">کلمات</bdi></div><div class="ntable">');
-  out.push('<div class="nrow nrowh" aria-hidden="true"><span>Word</span>' +
-    '<span>Part of speech</span><span>Base form</span><span>Role</span></div>');
-  for (const t of words) {
-    out.push('<div class="nrow">' +
-      '<span class="nw">' + escapeHtml(t.text) + '</span>' +
-      '<span class="npos">' + escapeHtml(t.posLabel) + '<small>' + escapeHtml(t.posLabelFa) + '</small></span>' +
-      '<span class="nlemma">' + (t.lemma && t.lemma !== t.text.toLowerCase()
-        ? '→ ' + escapeHtml(t.lemma) : '') + '</span>' +
-      '<span class="nrole">' + (t.grammaticalRole
-        ? escapeHtml(t.roleLabel || t.grammaticalRole) + '<small>' + escapeHtml(t.roleLabelFa || '') + '</small>'
-        : '<span class="nunknown">role: not claimed</span>') + '</span>' +
+  /* The sentence is the map and the cards are the territory: each word in the
+     sentence is a button that lights its card below. A card says the word,
+     what kind of word it is, what that kind does in Persian, and its role only
+     when a role is actually known — no placeholder is ever printed. */
+  out.push('<div class="nsent" role="group" aria-label="Tap a word to find its card">');
+  words.forEach((t, i) => {
+    out.push('<button type="button" class="nwtok" data-wi="' + i + '">' +
+      escapeHtml(t.text) + '</button>');
+  });
+  out.push('</div>');
+
+  out.push('<div class="nlabel">Words — <bdi class="fa" lang="fa" dir="rtl">کلمات · روی واژه بزن</bdi></div>');
+  out.push('<div class="nwgrid">');
+  words.forEach((t, i) => {
+    const base = t.lemma && t.lemma !== t.text.toLowerCase() ? t.lemma : '';
+    out.push('<div class="nwcard" data-wi="' + i + '">' +
+      '<div class="nwrow">' + sayBtn(t.text, 'nsay-w') +
+      '<b class="nw-en">' + escapeHtml(t.text) + '</b></div>' +
+      '<div class="nwpos">' + escapeHtml(t.posLabel || t.pos) +
+      '<bdi class="fa" lang="fa" dir="rtl">' + escapeHtml(t.posLabelFa || '') + '</bdi></div>' +
+      (t.posNoteFa ? '<div class="nwfn" lang="fa" dir="rtl">' + escapeHtml(t.posNoteFa) + '</div>' : '') +
+      (t.grammaticalRole
+        ? '<div class="nwrole">' + escapeHtml(t.roleLabel || t.grammaticalRole) +
+          (t.roleLabelFa ? '<bdi class="fa" lang="fa" dir="rtl">' + escapeHtml(t.roleLabelFa) + '</bdi>' : '') +
+          '</div>'
+        : '') +
+      (base ? '<div class="nwbase">base form · <bdi class="fa" lang="fa" dir="rtl">ساده</bdi> ' +
+        escapeHtml(base) + '</div>' : '') +
       '</div>');
-  }
+  });
   out.push('</div>');
 
   if (details.length) {
@@ -44348,6 +44526,56 @@ function renderAnalysis(r, opts) {
   return out.join('');
 }
 
+/* A speaker beside a sentence or a single word. One delegated handler below
+   serves the chat bubble and the panel alike, so the icon is markup and never
+   a per-render event listener. */
+const SAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M4.6 9.4h3.2L12.4 6v12L7.8 14.6H4.6z"/>' +
+  '<path d="M15.4 9.4a3.4 3.4 0 0 1 0 5.2"/><path d="M18 6.8a7 7 0 0 1 0 10.4"/></svg>';
+
+function sayBtn(text, cls) {
+  const safe = escapeHtml(String(text == null ? '' : text)).replace(/"/g, '&quot;');
+  return '<button type="button" class="nsay ' + (cls || '') + '" data-say="' + safe +
+    '" aria-label="Hear it · بشنو" title="Hear it · بشنو">' + SAY_ICON + '</button>';
+}
+
+/* The examples are a curated progression, easiest first. The panel offers the
+   same slice all day and moves the slice on by one each new day, so tomorrow
+   brings a new set that is still in the order it was written in. */
+function dailyExamples(pool, count) {
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const n = Math.min(count, pool.length);
+  const picks = [];
+  for (let i = 0; i < n; i += 1) picks.push((day + i) % pool.length);
+  picks.sort((a, b) => a - b);
+  return picks.map((i) => pool[i]);
+}
+
+/* One click: a word in the sentence lights its card, and a card lights its
+   word in the sentence. Both carry the same data-wi index, so the two views
+   can never drift apart. */
+document.addEventListener('click', (ev) => {
+  const say = ev.target.closest && ev.target.closest('[data-say]');
+  if (say) {
+    const line = say.getAttribute('data-say') || '';
+    if (line && typeof Speech !== 'undefined') Speech.speak(line);
+    return;
+  }
+  const hit = ev.target.closest && ev.target.closest('[data-wi]');
+  if (!hit) return;
+  const scope = hit.closest('.nresult, .msg') || document;
+  const wi = hit.getAttribute('data-wi');
+  scope.querySelectorAll('[data-wi]').forEach((el) => {
+    el.classList.toggle('on', el.getAttribute('data-wi') === wi);
+  });
+  const card = scope.querySelector('.nwcard[data-wi="' + wi + '"]');
+  if (card && card !== hit && card.scrollIntoView) {
+    card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+});
+
 /* One click on a lesson chip opens the grammar lesson that claims that
    structure - the lesson, not a chat reply about it: the analysis names a
    structure, and the section that teaches it is Grammar. Bound once, on the
@@ -44363,14 +44591,18 @@ document.addEventListener('click', (ev) => {
   send(ask);
 });
 
-/* The sentences the panel offers as a first click: three the analyser is
-   confidently right about, and one question, which is the shape learners
-   most often want explained. */
+/* The sentences the panel offers as a first click, easiest first: a question,
+   then a perfect, a gerund, a passive, a negative past, a conditional and the
+   heaviest tense. Each day shows four of them, in this order. */
 const ANALYZE_EXAMPLES = [
-  'She has been learning English.',
-  'The book was written by George.',
-  'If it rains, we will stay home.',
   'Can you help me?',
+  'They have finished their homework.',
+  'I enjoy reading books.',
+  'The book was written by George.',
+  'He did not understand the question.',
+  'If it rains, we will stay home.',
+  'She has been learning English.',
+  'I was walking home when it started to rain.',
 ];
 
 const ANALYSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -44436,7 +44668,7 @@ const Analyser = (() => {
     const row = document.getElementById('nexamples');
     if (row) {
       row.textContent = '';
-      ANALYZE_EXAMPLES.forEach((s) => {
+      dailyExamples(ANALYZE_EXAMPLES, 4).forEach((s) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'nex';
@@ -45071,7 +45303,7 @@ const Crossword = (() => {
     const stages = CW_DATA.reduce((n, w) => n + w.stages.length, 0);
     const done = CW_DATA.reduce((n, w) => n + w.stages.filter((s, i) => solved(w.id, i)).length, 0);
     let h = '<div class="cw-wrap">';
-    h += '<div class="cw-hero"><img src="brand/kids-fox-face.png" alt="" width="64" height="64">' +
+    h += '<div class="cw-hero"><img src="brand/kids-fox-face.svg" alt="" width="64" height="64">' +
       '<div><h4>Let’s solve a crossword! 🧩</h4><p>Look at the picture, read the Farsi, then build the English word.' +
       '<br><bdi dir="rtl" lang="fa">به تصویر نگاه کن، فارسی را بخوان و کلمهٔ انگلیسی را بساز.</bdi></p></div></div>';
     h += '<div class="cw-bar" style="justify-content:space-between">' +
@@ -45130,7 +45362,7 @@ const Crossword = (() => {
     const mood = view.done ? ' win' : view.mood === 'happy' ? ' happy'
       : view.mood === 'oops' ? ' oops' : '';
     return '<div class="cw-coach"><span class="cw-fox' + mood + '" aria-hidden="true">' +
-      '<img src="brand/kids-fox-face.png" alt="" width="34" height="34" decoding="async"></span>' +
+      '<img src="brand/kids-fox-face.svg" alt="" width="34" height="34" decoding="async"></span>' +
       '<span class="cw-say"><b dir="ltr">' + esc(line.en) + '</b>' +
       '<span dir="rtl" lang="fa">' + esc(line.fa) + '</span></span></div>';
   }
@@ -46537,7 +46769,7 @@ const WordQuest = (() => {
     const fox = el('span', 'wqfox' + (play.mood === 'happy' ? ' happy' : play.mood === 'oops' ? ' oops' : ''));
     fox.setAttribute('aria-hidden', 'true');
     const face = document.createElement('img');
-    face.src = 'brand/kids-fox-face.png';
+    face.src = 'brand/kids-fox-face.svg';
     face.alt = '';
     face.width = 38;
     face.height = 38;
@@ -47819,34 +48051,24 @@ const Quest = (() => {
   })();
 
   /* --------------------------------------------------------------- the fox
-     One SVG, drawn from five shapes and a tail, with the accessories the
-     child has earned. Animation lives in CSS classes on the wrapper (.walk,
-     .run, .jump, .cheer, .sad), so a state change is one class name. */
+     The map token is the same master character every other Kids surface
+     draws - KAnim.markup() is the only fox geometry in the project - painted
+     in the fur the child has earned and wearing what they have earned. It is
+     not a second drawing, so the token cannot drift away from the mascot.
+     Animation still lives in CSS classes on the wrapper (.walk, .run, .jump,
+     .cheer, .sad), so a state change is one class name. */
   function foxSVG(scale) {
     const l = look();
     const f = FURS[l.fur];
-    const hat = l.hat ? '<g class="fox-hat"><path d="M38 26 h26 l-3 -9 q-10 -6 -20 0 Z" fill="#e0533f"/><path d="M36 27 h30 v4 h-30 Z" fill="#b83f2f"/><circle cx="51" cy="13" r="3" fill="#ffe9a3"/></g>' : '';
-    const scarf = l.scarf ? '<g class="fox-scarf"><path d="M36 62 q14 7 30 0 l2 7 q-16 7 -34 0 Z" fill="#3f8f86"/><path d="M64 66 l7 13 l-6 2 l-6 -11 Z" fill="#33756e"/></g>' : '';
-    const glasses = l.glasses ? '<g class="fox-glasses" fill="none" stroke="#2b3a40" stroke-width="2"><circle cx="44" cy="47" r="7"/><circle cx="61" cy="47" r="7"/><path d="M51 47 h3"/></g>' : '';
-    return '<svg viewBox="0 0 100 104" width="' + (scale || 100) + '" aria-hidden="true">' +
-      '<ellipse cx="50" cy="98" rx="24" ry="4" fill="rgba(24,34,60,.18)"/>' +
-      '<g class="fox-tail"><path d="M30 74 q-20 4 -22 -14 q-2 -16 14 -18 q-8 12 2 22 q6 6 10 6 Z" fill="' + f.shade + '"/>' +
-      '<path d="M10 44 q8 -8 14 -6 q-6 8 -4 16 q-8 -2 -10 -10 Z" fill="' + f.light + '"/></g>' +
-      '<g class="fox-leg-a"><rect x="38" y="82" width="9" height="15" rx="4" fill="' + f.shade + '"/></g>' +
-      '<g class="fox-leg-b"><rect x="56" y="82" width="9" height="15" rx="4" fill="' + f.shade + '"/></g>' +
-      '<g class="fox-body"><rect x="31" y="52" width="41" height="34" rx="14" fill="' + f.body + '"/>' +
-      '<rect x="38" y="62" width="26" height="22" rx="10" fill="' + f.light + '" opacity=".55"/></g>' +
-      '<g class="fox-head">' +
-      '<g class="fox-ear-l"><path d="M33 36 L30 12 L47 26 Z" fill="' + f.body + '"/><path d="M35 32 L34 19 L44 27 Z" fill="#4a2c1e"/></g>' +
-      '<g class="fox-ear-r"><path d="M63 36 L72 14 L76 32 Z" fill="' + f.body + '"/><path d="M66 32 L71 21 L73 31 Z" fill="#4a2c1e"/></g>' +
-      '<ellipse cx="53" cy="44" rx="22" ry="19" fill="' + f.body + '"/>' +
-      '<path d="M53 62 q-10 0 -14 -6 q14 -3 28 0 q-4 6 -14 6 Z" fill="' + f.light + '"/>' +
-      '<circle cx="43" cy="42" r="5.4" fill="#fff"/><circle cx="63" cy="42" r="5.4" fill="#fff"/>' +
-      '<circle cx="44" cy="43" r="2.8" fill="#2b3a40"/><circle cx="62" cy="43" r="2.8" fill="#2b3a40"/>' +
-      '<circle cx="45" cy="42" r="1" fill="#fff"/><circle cx="63" cy="42" r="1" fill="#fff"/>' +
-      '<path class="fox-mouth" d="M48 56 q6 5 12 0" stroke="#5b4438" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="54" cy="52" r="3.2" fill="#3a2a22"/>' + hat + glasses +
-      '</g>' + scarf + '</svg>';
+    const hat = l.hat ? '<g class="fox-hat"><path d="M44 22 h32 l-3 -9 q-13 -7 -26 0 Z" fill="#e0533f"/><path d="M42 22 h36 v4 h-36 Z" fill="#b83f2f"/><circle cx="60" cy="11" r="3.2" fill="#ffe9a3"/></g>' : '';
+    const scarf = l.scarf ? '<g class="fox-scarf"><path d="M38 60 q22 9 44 0 l2 7 q-24 9 -48 0 Z" fill="#3f8f86"/><path d="M78 65 l8 14 l-7 2 l-6 -12 Z" fill="#33756e"/></g>' : '';
+    const glasses = l.glasses ? '<g class="fox-glasses" fill="none" stroke="#2b3a40" stroke-width="2"><circle cx="47" cy="38.5" r="7.6"/><circle cx="73" cy="38.5" r="7.6"/><path d="M54.6 38.5 h10.8"/></g>' : '';
+    const inner = KAnim.markup().split('>').slice(1).join('>').replace('</svg>', '');
+    const painted = inner.replace('<g class="fox-head">', scarf + '<g class="fox-head">');
+    return '<svg class="kchar" viewBox="0 0 120 112" width="' + (scale || 100) +
+      '" aria-hidden="true" data-mood="idle">' +
+      '<g style="--k-fox:' + f.body + ';--k-fox-2:' + f.light + ';--k-fox-cheek:#ff9f92">' +
+      painted + hat + glasses + '</g></svg>';
   }
 
   /* ------------------------------------------------------------ the island
@@ -49232,7 +49454,7 @@ def merge_quest_events(stored, incoming):
 class Handler(BaseHTTPRequestHandler):
     def _finish(self, raw: bytes, content_type: str,
                 cache_seconds: int = 0, status: int = 200,
-                no_store: bool = False) -> None:
+                no_store: bool = False, csp: str = "") -> None:
         """Send one body, gzipped when the client accepts it.
 
         Everything this app serves is text - the page, its JSON, the grammar
@@ -49266,6 +49488,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", f"public, max-age={cache_seconds}")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if csp:
+            # Only pictures that are also documents (SVG) ask for this: it lets
+            # the drawing paint and nothing else run.
+            self.send_header("Content-Security-Policy", csp)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
@@ -49462,13 +49688,23 @@ class Handler(BaseHTTPRequestHandler):
                                            status=404)
                 self._finish(path.read_bytes(), "image/jpeg", 604800)
                 return
-            if not re.fullmatch(r"[a-z0-9-]+\.png", name):
+            # The Kids mascot is SVG (one drawing, exported by
+            # tools/build_kids_fox.py); the adult mark stayed a PNG. Both are
+            # named by a flat [a-z0-9-] file name, so no path can be typed in.
+            if not re.fullmatch(r"[a-z0-9-]+\.(?:png|svg)", name):
                 return self._send_text("not found", "text/plain; charset=utf-8",
                                        status=404)
             path = ROOT / "brand" / name
             if not path.exists():
                 return self._send_text("not found", "text/plain; charset=utf-8",
                                        status=404)
+            if name.endswith(".svg"):
+                # An SVG opened on its own is a document, not only a picture.
+                # These files carry no script, and the CSP keeps it that way if
+                # one ever grows something it should not.
+                self._finish(path.read_bytes(), "image/svg+xml", 604800,
+                             csp="default-src 'none'; style-src 'unsafe-inline'")
+                return
             # PNG is already compressed; gzip would only add bytes.
             self._finish(path.read_bytes(), "image/png", 604800)
             return

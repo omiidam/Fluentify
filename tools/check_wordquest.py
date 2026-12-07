@@ -292,7 +292,7 @@ def check_feel() -> None:
             bad(f"feel: {what} has no style")
     for needle, what in (
         ("function coach(world)", "the coach builder"),
-        ("brand/kids-fox-face.png", "the fox's face"),
+        ("brand/kids-fox-face.svg", "the fox's face"),
         ("fox.setAttribute('aria-hidden', 'true')", "the fox is read out as text"),
         ("function coachLine()", "the coach's lines"),
         ("'این واژه ' + word.length + ' حرف دارد", "the coach says nothing in Persian"),

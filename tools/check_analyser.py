@@ -296,8 +296,12 @@ for (const c of payload.cases) {
                     ' slice ' + JSON.stringify(c.input.slice(t.start, t.end)));
     }
     checks++;
-    if (t.grammaticalRole && t.roleStatus !== 'inferred') {
-      problems.push(JSON.stringify(c.input) + ': role ' + t.grammaticalRole + ' is not marked inferred');
+    // the main verb is a tagger fact ('pattern'); subject/object are word-order
+    // guesses and must never be presented as anything else
+    const expected = t.grammaticalRole === 'verb' ? 'pattern' : 'inferred';
+    if (t.grammaticalRole && t.roleStatus !== expected) {
+      problems.push(JSON.stringify(c.input) + ': role ' + t.grammaticalRole +
+                    ' is marked ' + t.roleStatus + ', not ' + expected);
     }
     checks++;
     if (payload.fabricated.indexOf(t.grammaticalRole) !== -1) {

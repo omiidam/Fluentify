@@ -1493,7 +1493,7 @@ def check_crossword_feel(src):
     for needle, what in (
         ("function coachLine()", "the fox says nothing"),
         ("function coach()", "the fox is never built"),
-        ("brand/kids-fox-face.png", "the fox has no face"),
+        ("brand/kids-fox-face.svg", "the fox has no face"),
         ("' happy'", "the fox never looks pleased"),
         ("' oops'", "the fox never reacts to a wrong word"),
     ):

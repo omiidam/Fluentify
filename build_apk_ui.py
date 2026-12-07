@@ -562,12 +562,13 @@ BRAND_DIR = ROOT / "brand"
 # own cream veil sits over it at 89%, so the art reads at about 11%. It has to
 # travel with the page for the same reason the mascot does - inside the APK the
 # background would otherwise be a 404 and the page would fall back to flat cream.
-# kids-fox.png and kids-fox-face.png are the children's mascot - the painted fox
-# standing, and its face for the header and every reply. They are swapped in by
-# CSS inside body.kids, so inside the APK they must exist at the same relative
-# path or the kids page would fall back to the adult logo.
-BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png",
-               "kids-fox.png", "kids-fox-face.png",
+# kids-fox.svg and kids-fox-face.svg are the children's mascot, exported from
+# the one drawing in webapp.py by tools/build_kids_fox.py: the whole fox for
+# the loading screen, the face for the header and every reply. They are swapped
+# in by CSS inside body.kids, so inside the APK they must exist at the same
+# relative path or the kids page would fall back to the adult logo.
+BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png",
+               "kids-fox-face.png", "kids-fox.svg", "kids-fox-face.svg",
                # One photograph per adult journey card. The card draws it
                # at 58px, so the file is 256px - sharp on a 3x phone and
                # about 20 KB, which is what keeps four of them cheap in

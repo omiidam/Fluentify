@@ -52,7 +52,9 @@ entities.
 
 It does **not** contain a syntactic dependency parser. Nothing in Fluentify
 claims otherwise: the analyser never emits a dependency label (`nsubj`, `dobj`,
-`ROOT`, …), the only roles it reports are subject and object inferred from word
-order, and each of those is labelled `roleStatus: "inferred"` with the phone's
-own wording. `tools/check_analyser.py` fails the build if a dependency label
-ever appears in the output.
+`ROOT`, …). The main verb is a tag the model already made and is reported as
+such (`roleStatus: "pattern"`), named by its clause when it has one; the only
+roles inferred from word order are subject and object, and each of those is
+labelled `roleStatus: "inferred"` with the phone's own wording.
+`tools/check_analyser.py` fails the build if a dependency label ever appears in
+the output, or if a role is presented as more certain than its basis.
