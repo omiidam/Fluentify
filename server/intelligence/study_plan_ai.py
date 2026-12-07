@@ -140,13 +140,19 @@ def context_text(result: dict) -> str:
     Titles are resolved from the registry in Python, so the model never has to
     echo them and a renamed section cannot come back misspelled.
     """
+    level = level_of(result)
     payload = {
         "a": assessment_id(result),
         "v": EVALUATION_VERSION,
-        "lvl": level_of(result),
+        "lvl": level,
+        # How many ids the answer must hold, so the model does not pick a count.
+        "n": study_plan.plan_size(study_plan.RANK[level]),
         "sk": _skills(result),
         "sh": _shares(result),
-        "cat": [section["id"] for section in catalog(result)],
+        # "id=skills" keeps the mapping in a few tokens: the observed failure was
+        # the model answering with skill names ("grammar") instead of section ids.
+        "cat": [section["id"] + "=" + "+".join(section["skills"] or ("course",))
+                for section in catalog(result)],
     }
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
 

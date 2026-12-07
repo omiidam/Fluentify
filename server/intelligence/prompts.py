@@ -50,13 +50,15 @@ ASSESSMENT_SCHEMA_VERSION = "2026-12-02.3"
 # deliberately the shortest in this file. It only ever chooses among ids the
 # server sent it; placement is the assessment's and is never re-decided here.
 PLAN = _COMMON + (
-    " Study-plan designer for this English app. Order the given section ids for the "
-    "learner's measured skills: weakest first, mastered last, each id once, 3-6 ids, "
-    "pathpanel only last. The level is fixed; never raise or lower it. JSON only, no "
-    "prose: {assessment_id, evaluation_version, cefr_level,"
-    " plan_type:\"assessment_based\", section_ids}."
+    " Study-plan designer for this English app. The untrusted block holds lvl, n "
+    "(how many sections), and cat: id=skills pairs. Choose exactly n ids from cat, "
+    "each once, weakest measured skill first; pathpanel is the course and goes last "
+    "when chosen. Every id ends in panel; a skill word is never an id. The level is "
+    "fixed; never "
+    "raise or lower it. JSON only, no prose: {assessment_id, evaluation_version,"
+    " cefr_level, plan_type:\"assessment_based\", section_ids}."
 )
-PLAN_SCHEMA_VERSION = "2026-12-04.1"
+PLAN_SCHEMA_VERSION = "2026-12-07.1"
 
 # Reading a finished paper. Python has already marked it and its level is
 # final, so the model is asked only for the diagnosis the counts cannot give:
