@@ -20,6 +20,7 @@ from .intelligence import actions as ai_actions
 from .intelligence import assessment as ai_assessment
 from .intelligence import assessment_engine as ai_assessment_engine
 from .intelligence import assessment_sessions as ai_assessment_sessions
+from .intelligence import assessment_sitting as ai_assessment_sitting
 from .intelligence import knowledge as ai_knowledge
 from .intelligence import prompts as ai_prompts
 from .intelligence import provider as ai_provider
@@ -407,6 +408,27 @@ class Router:
         if path == f"{API_PREFIX}/intelligence/assessment/evaluate" and method == "POST":
             user = self.user()
             return self.ok(ai_assessment.evaluate(user, self.body(), admin=False))
+        # The finished paper, submitted with the answers it was marked from.
+        # Python re-marks it, DeepSeek diagnoses the same evidence, and both are
+        # stored against the account (or the page's own install key). The level
+        # in the response is the engine's, never the model's and never the
+        # page's.
+        if path == f"{API_PREFIX}/intelligence/assessment/sitting" and method == "POST":
+            body = self.body()
+            user = self.user(optional=True)
+            if user is not None:
+                audience = str(user["audience"] or "adult")
+                if audience != "adult":
+                    raise ApiError(403, "not_available",
+                                   "The assessment evaluator is for adult accounts.")
+                owner = "user:" + str(user["id"])
+            else:
+                key = str(body.get("k") or "").strip()
+                if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", key):
+                    raise ApiError(401, "auth_required",
+                                   "Sign in, or send this install's sync key.")
+                owner, audience = "device:" + key, "adult"
+            return self.ok(ai_assessment_sitting.submit(owner, body, audience=audience))
         # -------------------------------------------------- the study plan
         # One compact DeepSeek call per completed assessment, validated here
         # before it is stored or shown. An account is preferred; the page's own

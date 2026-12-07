@@ -3644,6 +3644,43 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   .lv-reliability ul { margin: 0 0 5px; padding-inline-start: 16px; }
   .lv-reliability li { margin-bottom: 3px; }
   .lv-reliability p { margin: 0; line-height: 1.55; }
+  /* The evidence report is the paper's own record, so it reads like a document
+     rather than a second opinion: a quiet closed drawer that opens onto the
+     answers, the rubric points and what was not tested. */
+  .lv-proof {
+    margin-top: 10px; border-radius: 12px; background: var(--surf-1);
+    border: 1px solid var(--line); font-size: 11px; color: var(--ink-3);
+    overflow: hidden;
+  }
+  .lv-proof > summary {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; cursor: pointer; list-style: none;
+    font-family: var(--font-display); font-size: 12.5px; color: var(--ink);
+  }
+  .lv-proof > summary::-webkit-details-marker { display: none; }
+  .lv-proof > summary::after {
+    content: '+'; font-weight: 700; color: var(--ink-4); margin-inline-start: auto;
+  }
+  .lv-proof[open] > summary::after { content: '\2212'; }
+  .lv-proof[open] > summary { border-bottom: 1px solid var(--line); }
+  .lv-proof .lv-proofcount { font-size: 10px; color: var(--ink-4); }
+  .lv-proof .lv-proofbody { padding: 9px 12px 11px; }
+  .lv-proof ul { margin: 0 0 7px; padding-inline-start: 16px; }
+  .lv-proof li { margin-bottom: 4px; line-height: 1.55; }
+  /* The mark on a row is not a CEFR band, so it gets its own quieter pill:
+     full-strength ink (the band colors are tuned for larger type) and a
+     dashed edge on a miss, so a miss reads without relying on color. */
+  .lv-proof li .lv-proofmark {
+    display: inline-block; padding: 0 6px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 10px; font-weight: 600;
+    color: var(--ink); white-space: nowrap;
+  }
+  .lv-proof li .lv-proofmark[data-mark="wrong"] { border-style: dashed; }
+  .lv-proof .lv-proofmeta { color: var(--ink-4); font-size: 10.5px; }
+  .lv-proof b.lv-proofmeta {
+    display: block; margin: 8px 0 4px; letter-spacing: .04em;
+    text-transform: uppercase; font-size: 9px;
+  }
 
   /* ---------- level check: the monthly CEFR assessment ---------------------
      One panel with three faces: the invitation, the paper, and the report.
@@ -16615,6 +16652,12 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   body:not(.kids) #lvlpanel .lv-reliability b {
     font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
   }
+  body:not(.kids) #lvlpanel .lv-proof {
+    border-radius: 13px; background: var(--surf-2); border: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-3);
+  }
+  body:not(.kids) #lvlpanel .lv-proof > summary { font-size: 13px; }
+  body:not(.kids) #lvlpanel .lv-proof .lv-proofmeta { font-size: 11px; color: var(--ink-4); }
   body:not(.kids) #lvlpanel .lv-next {
     padding: 12px 13px; border-radius: 15px;
     background: var(--surf-2); border: 1px solid var(--line);
@@ -29499,6 +29542,28 @@ const Level = (() => {
       ? `${result.right} of ${result.asked} asked correct — ${result.share}% of the whole paper`
       : `${result.right} of ${result.total} correct (${result.share}%)`;
 
+    /* Two different things, kept apart on purpose. `aiNotes` are the model's
+       brief signals about this evidence; `proof` is the assessment itself,
+       rendered from the answers the server stored for this evaluation. Only an
+       evaluation that produced this result is shown - a retake outdates both. */
+    const aiSaved = (() => {
+      const saved = read('fluentify.level.ai', null);
+      return saved && saved.at === result.at ? saved : null;
+    })();
+    const aiNotes = (() => {
+      if (!aiSaved || !aiSaved.skills) return [];
+      return Object.keys(aiSaved.skills)
+        .map((id) => ({id: id, points: (aiSaved.skills[id] || {}).weaknesses || []}))
+        .filter((x) => x.points.length);
+    })();
+    const proof = (aiSaved && aiSaved.evidence
+      && Array.isArray(aiSaved.evidence.tasks) && aiSaved.evidence.tasks.length)
+      ? aiSaved.evidence : null;
+    const skillName = (id) => {
+      try { const row = skillTitle(id); return (row && row.en) || String(id || ''); }
+      catch (e) { return String(id || ''); }
+    };
+
     const weakItems = Object.entries(stats)
       .filter(([, r]) => r.a >= 2 && r.c / r.a <= 0.5)
       .map(([id]) => doc.items.find((it) => it.id === id))
@@ -29553,6 +29618,24 @@ const Level = (() => {
             : '<li>An even profile: no skill is holding the others back.</li>'}</ul>
         </div>
       </div>` : ''}
+
+      ${aiNotes.length ? `<div class="lv-reliability">
+        <b>AI diagnostic signals</b>
+        <ul>${aiNotes.slice(0, 4).map((x) => `<li>${esc(skillName(x.id))} — ${esc(x.points[0])}</li>`).join('')}</ul>
+        <p>Brief signals from one model call about this paper - not an examiner report.
+          The evidence below is what the level was actually decided on.</p>
+      </div>` : ''}
+
+      ${proof ? `<details class="lv-proof">
+        <summary>Assessment evidence <span class="lv-proofcount">${proof.tasks.length} items</span></summary>
+        <div class="lv-proofbody">
+          <ul>${proof.tasks.map((t) => `<li><b>${esc(skillName(t.skill))}${t.band ? ' \u00b7 ' + esc(t.band) : ''}</b>
+            ${esc(t.task || '')} <span class="lv-proofmark" data-mark="${esc(t.mark || '')}">${t.mark === 'wrong' ? 'missed' : t.mark === 'correct' ? 'correct' : esc(t.mark || '')}</span>${t.detail ? ' \u00b7 ' + esc(t.detail) : ''}${t.answer ? ` <span class="lv-proofmeta">\u201c${esc(t.answer)}\u201d</span>` : ''}</li>`).join('')}</ul>
+          ${(proof.limits || []).length ? `<b class="lv-proofmeta">What this paper could not show</b>
+          <ul class="lv-proofmeta">${proof.limits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+          <p class="lv-proofmeta">${esc(proof.note || '')}</p>
+        </div>
+      </details>` : ''}
 
       <div class="lv-next" data-band="${bandKey(result.overall)}">
         <h4>Next — <bdi class="fa" lang="fa" dir="rtl">گام بعدی</bdi></h4>
@@ -29695,6 +29778,48 @@ const Level = (() => {
     if (typeof Path !== 'undefined') Path.sync();
     render();
     body().scrollIntoView({block: 'start'});
+    submitSitting(result, a);
+  }
+
+  /* The paper is marked here, and this is the one copy of it until the server
+     re-marks the same answers: Python stores the level it recomputes, reads the
+     evidence with DeepSeek, and attaches the study plan. Nothing on this panel
+     waits for it, an install with no account sends its own sync key, and an
+     offline phone simply keeps the local result. */
+  /* The same rule as the plan call: the endpoint is named once, in a constant,
+     so the offline page is not a list of server urls. */
+  const SITTING_URL = '/api/v1/intelligence/assessment/sitting';
+
+  async function submitSitting(result, attempt) {
+    if (typeof fetch !== 'function' || typeof location === 'undefined'
+        || location.protocol === 'file:') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const writing = {};
+    const picks = (attempt.practice && attempt.practice.writing) || {};
+    Object.keys(picks).forEach((id) => {
+      const text = String((picks[id] || {}).text || '').trim();
+      if (text) writing[id] = text;
+    });
+    let key = '';
+    try {
+      if (typeof StudyPlan !== 'undefined' && StudyPlan.deviceKey) key = StudyPlan.deviceKey();
+    } catch (e) { key = ''; }
+    const url = SITTING_URL;
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify({k: key, result: result, answers: attempt.answers || {},
+                              writing: writing}),
+      });
+      if (!r.ok) return;
+      const data = await r.json();
+      const stored = data && data.data ? data.data : null;
+      if (!stored) return;
+      write('fluentify.level.ai', stored);
+      if (view === 'result') render();
+    } catch (e) { /* offline: the local result is already stored */ }
   }
 
   function paintBadge() {
@@ -45472,7 +45597,7 @@ const StudyPlan = (() => {
   }
 
   return {KEY, SECTIONS, engineOrder, build, fingerprint, fallback, classify,
-          ensure, adopt, refine, setOrder, clearOrder,
+          ensure, adopt, refine, setOrder, clearOrder, deviceKey,
           current: () => coerce(read()),
           save: (plan) => write(plan),
           clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};

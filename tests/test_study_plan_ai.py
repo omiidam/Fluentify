@@ -28,10 +28,12 @@ os.environ["FLUENTIFY_NO_DOTENV"] = "1"
 os.environ.pop("ARVAN_AI_API_KEY", None)
 
 from server import db  # noqa: E402
+from tests import dbutil  # noqa: E402
 from server.intelligence import prompts, provider, study_plan, study_plan_ai as plan  # noqa: E402
 
 
 def tearDownModule():
+    dbutil.cleanup()
     if not PRELOADED:
         shutil.rmtree(TMP, ignore_errors=True)
 
@@ -152,6 +154,7 @@ class Advisor(FakeProvider):
 class PlanTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        dbutil.isolate("study-plan")
         db.migrate()
 
 

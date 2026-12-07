@@ -22,15 +22,18 @@ os.environ["FLUENTIFY_CONTENT_DIR"] = str(TMP / "content")
 os.environ["FLUENTIFY_NO_DOTENV"] = "1"  # never load a developer's real secrets
 
 from server import admin, appdata, auth, config, db, security, sync  # noqa: E402
+from tests import dbutil  # noqa: E402
 
 
 def tearDownModule():
+    dbutil.cleanup()
     shutil.rmtree(TMP, ignore_errors=True)
 
 
 class ServerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        dbutil.isolate("server")
         db.migrate()
         cls.admin = admin.create_admin("root@test.local", "Admin-Test-1234!", "Root", "superadmin")
         cls.support = admin.create_admin("help@test.local", "Support-Test-123!", "Help", "support")

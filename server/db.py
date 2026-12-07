@@ -15,13 +15,13 @@ from pathlib import Path
 from . import config
 
 _LOCK = threading.Lock()
-_INITIALISED = False
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 
 
 def connect() -> sqlite3.Connection:
-    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_PATH, timeout=10, check_same_thread=False)
+    path = config.db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=10, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
@@ -42,27 +42,66 @@ def db():
         conn.close()
 
 
+def migration_versions() -> list[tuple[int, Path]]:
+    """Every migration on disk, in order, as (version, file)."""
+    found = []
+    for path in sorted(MIGRATIONS.glob("*.sql")):
+        try:
+            found.append((int(path.name.split("_", 1)[0]), path))
+        except ValueError:
+            continue
+    return found
+
+
+def target_version() -> int:
+    return max((version for version, _ in migration_versions()), default=0)
+
+
+def applied_version(conn: sqlite3.Connection) -> int:
+    """What this particular database has, read from the database itself."""
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
+    ).fetchone()
+    if not row:
+        return 0
+    latest = conn.execute("SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations").fetchone()
+    return int(latest["v"] or 0)
+
+
+def schema_version() -> int:
+    """The migration level of the database this process is pointed at."""
+    with db() as conn:
+        return applied_version(conn)
+
+
 def migrate() -> None:
-    global _INITIALISED
+    """Bring *this* database file up to date.
+
+    There is no process-wide "already migrated" flag: the answer lives in the
+    database, so a suite that points FLUENTIFY_DB at its own file gets its own
+    schema, a file deleted by someone else is rebuilt on the next call, and two
+    workers cannot believe the other one's migration happened. Idempotent, and
+    cheap enough to call at every start-up and test class.
+    """
+    target = target_version()
     with _LOCK:
-        if _INITIALISED:
-            return
+        path = config.db_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
         with db() as conn:
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS schema_migrations ("
                 "version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')))")
             applied = {row[0] for row in conn.execute("SELECT version FROM schema_migrations")}
-            for path in sorted(MIGRATIONS.glob("*.sql")):
-                try:
-                    version = int(path.name.split("_", 1)[0])
-                except ValueError:
-                    continue
+            for version, migration in migration_versions():
                 if version in applied:
                     continue
-                conn.executescript(path.read_text(encoding="utf-8"))
-                conn.execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES (?)", (version,))
+                conn.executescript(migration.read_text(encoding="utf-8"))
+                conn.execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES (?)",
+                             (version,))
+            if applied_version(conn) < target:
+                raise RuntimeError("migrations did not reach the target schema version")
+        # Seed is idempotent and is what a half-finished first run needs.
         seed()
-        _INITIALISED = True
 
 
 DEFAULT_CONFIG = {

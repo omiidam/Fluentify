@@ -270,6 +270,9 @@ def summary(state: dict) -> dict:
         skills[skill] = {
             "right": right, "total": total, "asked": asked,
             "band": level_from(right, total), "bands": by_band,
+            # The share is what the planner and the page read to tell two
+            # learners at the same band apart; it is measured, not estimated.
+            "share": round(right / total * 100) if total else 0,
             **_confidence(right, total),
         }
     writing_marks = []
@@ -293,6 +296,7 @@ def summary(state: dict) -> dict:
         "right": writing_right, "total": writing_total, "asked": writing_texts,
         "band": level_from(writing_right, writing_total),
         "scored": "rubric", "marks": writing_marks,
+        "share": round(writing_right / writing_total * 100) if writing_total else 0,
         **_confidence(writing_right, writing_total),
     }
 

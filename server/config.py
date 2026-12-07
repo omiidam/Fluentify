@@ -50,6 +50,15 @@ if os.environ.get("FLUENTIFY_NO_DOTENV") != "1":
 
 VAR = Path(os.environ.get("FLUENTIFY_VAR", ROOT / "var"))
 DB_PATH = Path(os.environ.get("FLUENTIFY_DB", VAR / "fluentify.sqlite3"))
+
+def db_path() -> Path:
+    """The database file this process is using right now.
+
+    Read on every connection rather than cached at import, so a test suite or a
+    worker can point the process at its own file without reloading the module.
+    Production never changes FLUENTIFY_DB, so the value is unchanged there.
+    """
+    return Path(os.environ.get("FLUENTIFY_DB", DB_PATH))
 SECRET_FILE = Path(os.environ.get("FLUENTIFY_SECRET_FILE", VAR / "secret.key"))
 CONTENT_DIR = Path(os.environ.get("FLUENTIFY_CONTENT_DIR", VAR / "content"))
 

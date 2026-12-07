@@ -508,7 +508,7 @@ const StudyPlan = (() => {
   }
 
   return {KEY, SECTIONS, engineOrder, build, fingerprint, fallback, classify,
-          ensure, adopt, refine, setOrder, clearOrder,
+          ensure, adopt, refine, setOrder, clearOrder, deviceKey,
           current: () => coerce(read()),
           save: (plan) => write(plan),
           clear: () => { try { localStorage.removeItem(KEY); } catch (e) { /* private */ } }};

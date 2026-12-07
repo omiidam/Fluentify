@@ -286,6 +286,7 @@ Other controls:
 | POST | `/api/v1/intelligence/admin/chat` | admin read-only copilot |
 | POST | `/api/v1/intelligence/developer/chat` | non-production developer mode |
 | POST | `/api/v1/intelligence/assessment/evaluate` | learner writing evaluation |
+| POST | `/api/v1/intelligence/assessment/sitting` | finished paper: re-marked, evaluated and stored |
 | POST | `/api/v1/intelligence/assessment/admin/evaluate` | staff evaluation for an account |
 | GET | `/api/v1/intelligence/assessment/blueprint` | approved bank metadata/rubric |
 | POST | `/api/v1/intelligence/assessment/sessions` | start adaptive assessment |
@@ -413,3 +414,140 @@ fallbacks, and a model that reads the evidence so two B1 learners with different
 weaknesses get different orders. In the app, a B1 card with Grammar at A1 and
 Listening at A2 renders "Grammar · Listening · Vocabulary · Reading strategies ·
 Learning path" from DeepSeek, and the same plan is still there after a reload.
+
+## 15. The finished sitting (evidence → evaluation → plan)
+
+`POST /api/v1/intelligence/assessment/sitting` is the step the app was missing:
+until it existed, the paper was marked in the page and the only thing the
+server ever saw was the result the page had already computed, sent to
+`/study-plan` so DeepSeek could order sections. The answers never left the
+device. `server/intelligence/assessment_sitting.py` now takes them.
+
+Flow:
+
+```
+page finishes the paper
+  → POST {k or session, result, answers{}, writing{}}
+  → assessment_engine rebuilds the state and re-marks every answer   (Python)
+  → level, per-skill bands, confidence, missing evidence              (engine)
+  → one DeepSeek read of the same evidence: per-skill weakness/strength
+  → reconciliation: the engine's level stands, a model level that differs
+    is stored as a disagreement and never applied
+  → one row in assessment_evaluations (owner, assessment, version)
+  → the plan for that evaluation from study_plan_ai.ensure
+  → the page stores the notes with the result and shows them in the report
+```
+
+* **The level is Python's, in both directions.** Every answer is validated
+  against the approved bank (`item_by_id`, `validate_answer`) and marked by
+  `assessment_engine.is_correct`; unknown ids, wrong types and text no writing
+  task owns are dropped. A page that reports C1 from A1 answers stores A1, and
+  the difference is written to `drift` rather than rejected, so an old build or
+  a hand-edited storage entry is visible instead of silent.
+* **The model diagnoses, it does not place.** It receives the level, the status,
+  the per-skill counts, the three most frequent missed subskills and one writing
+  sample (70 characters) — nothing else. Notes naming a skill the paper did not
+  measure are dropped, and an answer that volunteers another level is recorded
+  as `disagreement: {engine, model, resolution: "engine_kept"}`.
+* **Insufficient evidence is a result.** Fewer answers than the A1 block is
+  stored as `insufficient` with a null level, no plan and no model call.
+* **One call, 300 tokens.** The read uses `InteractionBudget` with
+  `thinking: {type: "disabled"}`; the measured payload for a B1 paper with a
+  writing sample is 286 estimated tokens. A refusal (unconfigured provider,
+  budget, rate limit, unreadable JSON, provider error) leaves the engine's
+  evaluation intact, records the reason and stores it.
+* **One row per evaluation.** The unique index on (owner, assessment, version)
+  makes a resubmission a read: the same level, the same notes, the same plan,
+  no new call. The deterministic plan is attached to a stored read without a
+  model call, so an offline retry cannot bill for the same paper twice.
+* **The plan is the existing one.** `study_plan_ai.ensure` and the 500-token
+  `PlanBudget` are unchanged; the evaluation's `assessment_id` is the same id
+  the client's `/study-plan` call uses, so both paths land on one row.
+* **The page never waits.** `Level.submitSitting()` posts after the report is
+  painted, sends its anonymous install key when there is no account, ignores
+  every failure, and only shows the notes for the evaluation it produced
+  (`saved.at === result.at`).
+
+## 16. Evidence, and what has not been validated
+
+Four tools keep the assessment honest, and none of them is a substitute for
+validation. They are run by hand and their outputs are committed.
+
+### 16.1 Two different things on the report
+
+The model's notes were being read as an examiner report. They are not, and the
+page no longer suggests they are.
+
+* **AI diagnostic signals** — the one 300-token reply, unchanged. Compact,
+  evidence-quoted, labelled as a model's signals about this paper.
+* **Assessment evidence report** — rendered in Python from the evidence stored
+  with the evaluation (`assessment_sitting._evidence`), in a closed drawer under
+  the skill profile: skill, band, task, the learner's own answer (a chosen
+  option is shown in words, not as an index), the mark and its detail, plus what
+  the paper could not show. No model call is made to render it.
+
+The drawer shows the answers that were actually submitted. If the stored
+evaluation has no evidence, the drawer is not rendered at all rather than
+rendered empty.
+
+### 16.2 C2 coverage (pilot, not validation)
+
+`docs/backend/c2_suite.json` holds four C2 tasks with a matched C1/C2 response
+pair each, reference notes for every response, and `tools/c2_reference.py` to
+check the suite and run it through the real writing evaluator.
+
+* Descriptor coverage: seven of the nine abilities the brief names. Complex
+  language comprehension is not covered (it needs a C2 reading task, and the
+  paper's bank stops at C1); this is declared by `--check`, not hidden.
+* The reference labels are editorial, written against the CEFR descriptors by
+  the assessment team. They are not independent examiner ratings.
+* Results at the app's 300-token budget: 8 replies, none usable — the model
+  runs out of tokens mid-object on ~100-word C2 samples. That is a finding
+  about the budget, recorded in `docs/backend/c2_results.json`.
+* Results at a 700-token diagnostic cap (same prompt, not a product change):
+  4/8 exact, 6/8 within one band, 1 pair separated, 1 tied, 2 inverted. The
+  evaluator does **not** reliably place a C2 sample above its matched C1
+  sample. C2 is therefore not established for any skill, and the live paper
+  still stops at C1 by design.
+
+### 16.3 Speaking and listening
+
+`tools/check_audio.py` asserts the media claims against the code and writes
+`docs/backend/audio_audit.json`. Ten checks pass.
+
+* Speaking: practice only. No recording, no upload, no pronunciation mark; the
+  bank's speaking skill is `assessed: false`, and the level check lists speaking
+  as untested. A practice task is not a speaking assessment and no speaking
+  level is assigned.
+* Listening: scored, but the stimulus is the device's own voice
+  (`speechSynthesis`, 18 call sites, 10 items each with a script). Voice, rate
+  and accent differ between browser, phone and the Android WebView, so a
+  listening score is not reproducible across devices. No recorded audio ships
+  in the repository; a controlled audio benchmark does not exist yet.
+
+### 16.4 Calibration
+
+`tools/build_calibration_pilot.py` writes a clearly labelled **synthetic** pilot
+(20 simulated learners, 60 items, 1200 responses, fixed seed, checksum).
+`tools/calibrate_assessment.py` produces `docs/backend/calibration_report.md`
+and `calibration_results.json`: item difficulty and point-biserial
+discrimination, the level confusion matrix, agreement, flagged items with a
+recommendation and an audit-trail table.
+
+Status, stated plainly: editorial alignment done; expert review partial
+(editorial, internal); empirical performance pilot only; statistical
+calibration pending; validation pending; monitoring not started. Quadratic
+weighted kappa is deliberately not computed (20 paired ratings, threshold 40),
+Rasch is not attempted (20 learners cannot separate item difficulty from
+ability), and no held-out comparison is reported (10 learners per arm is noise).
+No number from the pilot describes a real learner.
+
+### 16.5 Test database isolation
+
+`config.db_path()` resolves `FLUENTIFY_DB` per connection and `db.migrate()`
+reads the applied schema version from the database it is given, so there is no
+process-wide "already migrated" flag. `tests/dbutil.py` gives each suite its own
+file and an explicit owner; `tests/test_db_isolation.py` covers sequential,
+concurrent, repeated, interrupted and partial-setup lifecycles, and
+`tools/check_isolation.py` runs the suites concurrently and repeatedly against
+separate paths.

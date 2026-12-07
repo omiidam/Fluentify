@@ -372,6 +372,12 @@ paths:
       summary: Rubric-based writing evaluation; final placement stays with the engine.
       security: [{bearer: []}]
       responses: {"200": {description: Validated evaluation}, "502": {description: Invalid model output}}
+  /intelligence/assessment/sitting:
+    post:
+      tags: [Intelligence]
+      summary: A finished paper re-marked in Python, read by the model, stored against the learner; the engine's level is final.
+      security: [{bearer: []}]
+      responses: {"200": {description: Stored evaluation with skill notes and plan}, "400": {description: Result or evidence missing}, "401": {description: No account, and no install key in the body}}
   /intelligence/assessment/admin/evaluate:
     post:
       tags: [Intelligence]

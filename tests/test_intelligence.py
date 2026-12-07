@@ -26,12 +26,14 @@ os.environ["FLUENTIFY_NO_DOTENV"] = "1"  # isolated tests must not use a real ke
 os.environ.pop("ARVAN_AI_API_KEY", None)
 
 from server import admin, auth, config, db, security  # noqa: E402
+from tests import dbutil  # noqa: E402
 from server.intelligence import (actions, assessment, knowledge, prompts,  # noqa: E402
                                  provider, service, tools, usage)
 from server.auth import ApiError  # noqa: E402
 
 
 def tearDownModule():
+    dbutil.cleanup()
     shutil.rmtree(TMP, ignore_errors=True)
 
 
@@ -157,10 +159,9 @@ class EnvFileTests(unittest.TestCase):
 class IntelligenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if PRELOADED:
-            # The earlier module may have removed its temporary database, and
-            # db.migrate() caches success per process; force a clean rebuild.
-            db._INITIALISED = False
+        # This suite owns its database file: migrate() reads the schema from the
+        # database itself, so no other suite's start-up can make it a no-op.
+        dbutil.isolate("intelligence")
         db.migrate()
         cls.superadmin = admin.create_admin("ai-root@test.local", "Admin-Test-1234!",
                                             "AI Root", "superadmin")
