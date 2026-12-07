@@ -248,6 +248,13 @@ def page_block(src: str, marker: str) -> str:
     return src[start:end]
 
 
+def module_block(src: str, opener: str) -> str:
+    """The source of one `const Name = (() => { ... })();` module."""
+    start = src.index(opener)
+    end = src.index("\n})();", start) + len("\n})();")
+    return src[start:end]
+
+
 HARNESS = r"""
 const fs = require('fs');
 const path = require('path');
@@ -599,10 +606,17 @@ def wiring(src: str, cat: dict) -> None:
     # card look like a player instead of a card. Asserted on the two strings the
     # removed controls owned, because a future edit that reintroduces one would
     # otherwise look like a feature.
+    #
+    # Scoped to the Daily module, not the whole page: the analyse and news
+    # panels have their own sayBtn() helper and delegate clicks on [data-say],
+    # and a page-wide search failed on that unrelated markup instead of on a
+    # daily card.
+    daily = module_block(src, "const Daily = (() => {")
+    check("function paintCard(" in daily, "the Daily module block could not be read")
     for gone, what in (("data-say", "a per-line speaker button"),
                        ("data-play", "a \"listen to it all\" button"),
                        ("Listen to it all", "the listen-all control")):
-        check(gone not in src, f"the Daily feature has {what} again")
+        check(gone not in daily, f"the Daily feature has {what} again")
 
     # The card in the conversation. Every one of its rows was styled and the
     # box around them was not, so it inherited the transcript's handwriting
