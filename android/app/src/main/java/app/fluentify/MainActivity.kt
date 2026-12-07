@@ -16,6 +16,7 @@ import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -280,7 +281,16 @@ class MainActivity : AppCompatActivity() {
         web = view
 
         setContentView(view)
-        view.loadUrl(PAGE_URL)
+        /* A recreated activity restores the WebView's own state instead of
+           starting over: the page is a single document, and reloading it threw
+           away the section the learner was reading. `restoreState` returns the
+           history it restored, or null when there is nothing to restore. */
+        val restored = try {
+            savedInstanceState?.let { view.restoreState(it) }
+        } catch (e: Exception) {
+            null
+        }
+        if (restored == null) view.loadUrl(PAGE_URL)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -352,7 +362,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onRenderProcessGone(
                     dying: WebView,
                     detail: RenderProcessGoneDetail
-                ): Boolean = recoverFromRendererLoss(dying)
+                ): Boolean = recoverFromRendererLoss(dying, detail.didCrash())
             }
         }
     }
@@ -367,19 +377,37 @@ class MainActivity : AppCompatActivity() {
     private var rendererRestarts = 0
     private var firstRestartAt = 0L
 
-    private fun recoverFromRendererLoss(dying: WebView): Boolean {
+    private fun recoverFromRendererLoss(dying: WebView, crashed: Boolean): Boolean {
         releaseRecognizer()
         clearSttCallbacks()
         web = null
+        Log.w(
+            "FluentifyWeb",
+            if (crashed) "WebView renderer crashed" else "WebView renderer was killed by the system"
+        )
+        /* Detach and destroy the dead instance before anything else. Its
+           renderer is gone, so every API on it is a call into a dead process;
+           leaving it in the tree also keeps a full Chromium view - and the
+           activity's reference to it - alive for as long as the screen is.
+           Nothing may reuse it afterwards. */
         try {
             (dying.parent as? android.view.ViewGroup)?.removeView(dying)
         } catch (ignored: Exception) {
             // already detached, or the process is gone; nothing left to do
         }
         try {
+            dying.destroy()
+        } catch (ignored: Exception) {
+        }
+
+        // The window is going away anyway: rebuilding here would race onFinish.
+        if (isFinishing || isDestroyed) return true
+
+        try {
             Toast.makeText(
                 this,
-                "Reloading — Android stopped the page renderer",
+                if (crashed) "Reloading — the page renderer crashed"
+                else "Reloading — Android stopped the page renderer",
                 Toast.LENGTH_SHORT
             ).show()
         } catch (ignored: Exception) {
@@ -394,7 +422,6 @@ class MainActivity : AppCompatActivity() {
             // Three automatic restarts inside a minute already failed on this
             // device. Another one would be a loop with a fixed period, so hand
             // the choice back instead.
-            try { dying.destroy() } catch (ignored: Exception) { }
             setContentView(rendererFallback())
             return true
         }
@@ -403,7 +430,10 @@ class MainActivity : AppCompatActivity() {
         val fresh = buildWebView()
         web = fresh
         setContentView(fresh)
-        fresh.loadUrl(PAGE_URL)
+        /* ?recover=1 tells the page to reopen the section the learner was in
+           (recorded in sessionStorage by the panel code) instead of landing on
+           Home as if this were a fresh launch. */
+        fresh.loadUrl(PAGE_URL + "?recover=1")
         return true
     }
 
@@ -434,10 +464,24 @@ class MainActivity : AppCompatActivity() {
                 val fresh = buildWebView()
                 web = fresh
                 setContentView(fresh)
-                fresh.loadUrl(PAGE_URL)
+                fresh.loadUrl(PAGE_URL + "?recover=1")
             }
         })
         return box
+    }
+
+    /**
+     * The WebView's own state, so a recreated activity (or a process death)
+     * comes back to the same page and history instead of a fresh load. The
+     * section inside the page is kept by the page itself in sessionStorage.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        try {
+            web?.saveState(outState)
+        } catch (ignored: Exception) {
+            // a renderer that is already gone has nothing to save
+        }
     }
 
     override fun onPause() {
