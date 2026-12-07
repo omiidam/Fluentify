@@ -150,17 +150,21 @@ def main() -> int:
     # --- the Activity Result API, if used, must be registered before onCreate
     for path in files:
         src = path.read_text(encoding="utf-8")
+        # These are about the file as a whole, not about whether it uses the
+        # Activity Result API, so they must not be skipped by that early exit:
+        # they were skipped for every file without it, and the count then
+        # stopped reflecting the page.
+        check(f"{path.name}: recogniser results are read from a nullable Intent",
+              not re.search(r"result\.data\s*\?:", src),
+              "an elvis fallback of the wrong type widens the expression")
+        check(f"{path.name}: Char.toInt() is not used",
+              not re.search(r"\bc\.toInt\(\)", src))
         if "registerForActivityResult" not in src:
             continue
         check(f"{path.name}: Activity result launchers are properties, not locals",
               all(re.search(rf"(private )?val \w+ =\s*\n?\s*registerForActivityResult",
                             src) for _ in [0]),
               "registering in onCreate is too late and throws at runtime")
-        check(f"{path.name}: recogniser results are read from a nullable Intent",
-              not re.search(r"result\.data\s*\?:", src),
-              "an elvis fallback of the wrong type widens the expression")
-        check(f"{path.name}: Char.toInt() is not used",
-              not re.search(r"\bc\.toInt\(\)", src))
 
         # --- speech recognition -------------------------------------------------
         # A SpeechRecognizer that is never destroyed holds the microphone, and
@@ -249,9 +253,10 @@ def main() -> int:
               bool(rb) and "return false" not in rb and "return true" in rb,
               "a false anywhere on this path is Android's cue to end the process")
         check("a replacement WebView is built and reloaded",
-              "buildWebView()" in rb and "loadUrl(PAGE_URL)" in rb,
+              "buildWebView()" in rb and bool(re.search(r"loadUrl\s*\(\s*PAGE_URL", rb)),
               "a handled renderer death still leaves a dead view on screen unless "
-              "something reloads it")
+              "something reloads it; the recovery loads the page, with or without "
+              "the ?recover=1 suffix")
         check("the dead view is detached from its parent",
               "removeView(dying)" in rb,
               "leaving it attached leaks it for the life of the activity")
