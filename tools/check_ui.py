@@ -1860,6 +1860,12 @@ def main() -> int:
     check("the reference is folded away under the drill",
           "el('details', 'gref vnode')" in lesson,
           "the full chapter stays available, but not before the three-minute lesson")
+    check("the reference is numbered stops, forms first",
+          "gref-step" in lesson and "gref-n" in lesson
+          and 0 < lesson.find("The forms") < lesson.find("How it is built")
+          < lesson.find("When to use it") < lesson.find("Examples")
+          < lesson.find("Remember"),
+          "the chapter has to read in an order, not as four lists in one fold")
     check("the pattern is one line of formula",
           "gpat-f" in lesson and "topic.structure || [])[0]" in lesson,
           "the formula is the first structure row, not the whole table again")

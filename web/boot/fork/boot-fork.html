@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluentify · adults loading page — fork</title>
+<!--
+  A fork of the adults loading page, drawn from the reference composition:
+  one frosted card, the mascot in a lit well, the green-to-gold wordmark, the
+  three tiles, a sprout marker on the bar and a book rule under it.
+
+  Nothing here is shipped. web/boot/shell.ts still draws the live loader; this
+  file exists so the two themes of the new composition can be looked at side
+  by side before anything is adopted. The palette is the app's own: the light
+  values are the cream ladder from webapp.py, the dark values its graphite
+  ladder, and the inks are --gold-ink / --green-ink in each theme.
+
+  Open it directly, or serve it — it needs nothing but the brand and font files
+  beside it in the repo.
+-->
+<style>
+  @font-face {
+    font-family: 'Inter';
+    src: url('../../../fonts/inter-latin.woff2') format('woff2');
+    font-weight: 400 800; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('../../../fonts/vazirmatn.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+  }
+
+  :root {
+    --font-body: 'Inter', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    --font-fa: 'Vazirmatn', Tahoma, 'IranSans', sans-serif;
+    --lab-bg: #0e1014;
+    --lab-ink: #e8ecf3;
+    --lab-muted: #96a0b2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 80% at 50% -20%, #1b1f28 0%, transparent 60%),
+      var(--lab-bg);
+    color: var(--lab-ink);
+    font-family: var(--font-body);
+    padding: 44px 22px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lab-head { max-width: 960px; margin: 0 auto 30px; }
+  .lab-eyebrow {
+    margin: 0 0 10px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .2em; text-transform: uppercase; color: #8fb06a;
+  }
+  .lab-head h1 {
+    margin: 0 0 10px; font-size: 26px; font-weight: 700; letter-spacing: -.5px;
+  }
+  .lab-head p { margin: 0; max-width: 62ch; font-size: 13.5px; line-height: 1.65; color: var(--lab-muted); }
+
+  .lab-stage {
+    max-width: 960px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 34px; justify-content: center;
+    align-items: flex-start;
+  }
+  .lab-shot { margin: 0; display: grid; gap: 12px; justify-items: center; }
+  .lab-shot figcaption {
+    font-size: 11px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--lab-muted);
+  }
+
+  /* A phone, so the composition is judged at the size it will actually be
+     seen rather than as a wide web card. */
+  .phone {
+    position: relative; width: 390px; height: 844px;
+    border-radius: 46px; overflow: hidden;
+    box-shadow: 0 40px 90px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08);
+    isolation: isolate;
+  }
+
+  /* ---- the sheet ------------------------------------------------------ */
+  .boot {
+    position: absolute; inset: 0;
+    display: flex;
+    padding: 14px;
+    overflow: hidden; isolation: isolate;
+    background-color: var(--paper);
+    background-image: var(--paper-wash);
+    color: var(--ink-1);
+    font-family: var(--font-body);
+  }
+
+  .orb, .bub { position: absolute; display: block; border-radius: 50%; pointer-events: none; }
+  .orb { filter: blur(0px); }
+  .orb-1 { width: 420px; height: 420px; top: -180px; left: -170px; background: var(--orb-1); }
+  .orb-2 { width: 470px; height: 470px; top: 120px; right: -230px; background: var(--orb-2); }
+  .orb-3 { width: 460px; height: 460px; bottom: -220px; left: -80px; background: var(--orb-3); }
+  .bub {
+    background: var(--bub);
+    border: 1px solid var(--bub-line);
+    box-shadow: inset -6px -8px 14px var(--bub-shade), inset 6px 8px 16px var(--bub-light);
+    backdrop-filter: blur(2px);
+  }
+  .bub-1 { width: 58px; height: 58px; top: 62px; right: 52px; }
+  .bub-2 { width: 26px; height: 26px; top: 44px; left: 112px; }
+  .bub-3 { width: 70px; height: 70px; top: 320px; left: -22px; }
+  .bub-4 { width: 30px; height: 30px; bottom: 76px; left: 44px; }
+
+  /* ---- the card ------------------------------------------------------- */
+  .card {
+    position: relative; z-index: 1; margin: auto;
+    width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 18px;
+    padding: 46px 26px 26px;
+    border-radius: 34px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(30px) saturate(150%);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    overflow: hidden;
+  }
+  /* a lit top edge, so the glass reads as a sheet and not as a tint */
+  .card::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, var(--sheen) 0%, transparent 26%);
+    pointer-events: none;
+  }
+  .card > * { position: relative; }
+
+  /* ---- the mark -------------------------------------------------------- */
+  .mark {
+    position: relative; width: 168px; height: 168px; flex: none;
+    display: grid; place-items: center; border-radius: 50%;
+    background: var(--well);
+    box-shadow: var(--well-shadow);
+  }
+  .mark::before {
+    content: ''; position: absolute; inset: -5px; border-radius: 50%;
+    background: var(--ring);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  }
+  .mark img {
+    width: 132px; height: 132px; display: block;
+    filter: drop-shadow(0 10px 16px rgba(74, 58, 30, .22));
+  }
+
+  /* ---- the wordmark ---------------------------------------------------- */
+  .name {
+    margin: 0;
+    font-size: 46px; font-weight: 800; letter-spacing: -1.8px; line-height: 1;
+    background: var(--name-ink);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .tag {
+    margin: -6px 0 4px;
+    font-size: 14.5px; line-height: 1.45; color: var(--tag-ink);
+    letter-spacing: .1px; text-align: center;
+  }
+
+  /* ---- the three things the app does ----------------------------------- */
+  .trio { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .tile {
+    display: grid; justify-items: center; gap: 4px;
+    padding: 16px 6px 14px; border-radius: 20px;
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-line);
+    box-shadow: var(--tile-shadow);
+    text-align: center;
+  }
+  .tile svg { width: 23px; height: 23px; color: var(--icon-ink); }
+  .tile b { font-size: 12.5px; font-weight: 700; color: var(--tile-ink); letter-spacing: .1px; }
+  .tile small {
+    font-family: var(--font-fa); font-size: 11.5px; line-height: 1.7;
+    color: var(--tile-muted); direction: rtl;
+  }
+
+  /* ---- the bar --------------------------------------------------------- */
+  .progress { width: 100%; margin-top: auto; display: grid; gap: 9px; }
+  .barrow { display: flex; align-items: center; gap: 12px; }
+  .sprout {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 24px;
+    background: var(--sprout-bg);
+    border: 1px solid var(--sprout-line);
+    box-shadow: var(--sprout-shadow);
+  }
+  .track {
+    position: relative; flex: 1 1 auto; height: 15px; border-radius: 999px;
+    background: var(--track-bg);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px var(--track-line);
+    overflow: hidden;
+  }
+  .track i {
+    position: absolute; inset: 0; transform-origin: 0 50%;
+    transform: scaleX(var(--p, 1));
+    border-radius: inherit;
+    background: var(--fill);
+    box-shadow: 0 0 14px var(--fill-glow);
+  }
+  .track i::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg,
+      rgba(255,255,255,.34) 0 5px, transparent 5px 12px);
+  }
+  .meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 4px 0 2px;
+    font-size: 13.5px; color: var(--meta-ink);
+  }
+  .meta b { font-size: 15px; font-weight: 800; color: var(--pct-ink); font-variant-numeric: tabular-nums; }
+
+  /* ---- the rule under it ----------------------------------------------- */
+  .foot {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    padding-top: 16px; color: var(--foot-ink);
+  }
+  .foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .45; }
+  .foot svg { width: 24px; height: 24px; flex: none; opacity: .9; }
+
+  /* ---- light ----------------------------------------------------------- */
+  .theme-light {
+    --paper: #fdf7e8;
+    --paper-wash:
+      radial-gradient(70% 46% at 4% 6%, rgba(255, 205, 130, .55), transparent 68%),
+      radial-gradient(72% 50% at 102% 22%, rgba(150, 205, 132, .58), transparent 70%),
+      radial-gradient(80% 46% at 46% 106%, rgba(255, 196, 84, .42), transparent 72%),
+      linear-gradient(168deg, #fdf4de 0%, #fbf3e0 46%, #f6efd9 100%);
+    --orb-1: radial-gradient(circle, rgba(255, 206, 140, .60), rgba(255, 206, 140, 0) 70%);
+    --orb-2: radial-gradient(circle, rgba(154, 206, 130, .55), rgba(154, 206, 130, 0) 70%);
+    --orb-3: radial-gradient(circle, rgba(255, 214, 120, .40), rgba(255, 214, 120, 0) 72%);
+    --bub: linear-gradient(150deg, rgba(255,255,255,.75), rgba(255,255,255,.18));
+    --bub-line: rgba(255,255,255,.75);
+    --bub-light: rgba(255,255,255,.85);
+    --bub-shade: rgba(190,175,140,.18);
+    --card-bg: linear-gradient(168deg, rgba(255,253,244,.62), rgba(250,249,233,.42) 56%, rgba(238,246,226,.40));
+    --card-line: rgba(255,255,255,.85);
+    --card-shadow: 0 50px 90px -34px rgba(120, 92, 34, .40),
+                   0 1px 0 rgba(255,255,255,.95) inset;
+    --sheen: rgba(255,255,255,.30);
+    --ink-1: #2f3327;
+    --well: radial-gradient(circle at 34% 24%, #ffffff, #fdf6e4 55%, #f0e7cf 100%);
+    --well-shadow: inset 0 0 0 1px rgba(255,255,255,.9),
+                   inset 0 -14px 26px rgba(205,185,140,.30),
+                   0 10px 26px -10px rgba(120,95,40,.35);
+    --ring: conic-gradient(from 200deg, rgba(126,180,74,.95), rgba(226,182,74,.85) 32%,
+            rgba(255,255,255,.95) 56%, rgba(120,175,72,.9) 78%, rgba(126,180,74,.95));
+    --name-ink: linear-gradient(96deg, #3f6f1c 0%, #62851f 40%, #a8931c 64%, #e6a72b 88%, #eeb036 100%);
+    --tag-ink: #6d6a56;
+    --tile-bg: linear-gradient(170deg, rgba(255,255,255,.78), rgba(255,255,255,.46));
+    --tile-line: rgba(255,255,255,.85);
+    --tile-shadow: 0 8px 18px -12px rgba(120,95,40,.55),
+                   0 1px 0 rgba(255,255,255,.9) inset;
+    --icon-ink: #3f6f38;
+    --tile-ink: #33402a;
+    --tile-muted: #7a7b66;
+    --sprout-bg: linear-gradient(160deg, rgba(255,255,255,.9), rgba(250,242,222,.65));
+    --sprout-line: rgba(255,255,255,.9);
+    --sprout-shadow: 0 8px 20px -10px rgba(120,95,40,.55), 0 1px 0 #fff inset;
+    --track-bg: linear-gradient(180deg, rgba(238,231,208,.95), rgba(228,220,196,.9));
+    --track-line: rgba(255,255,255,.7);
+    --fill: linear-gradient(90deg, #4f8f33 0%, #7db83a 34%, #b5c02f 62%, #e3a72c 100%);
+    --fill-glow: rgba(150, 190, 60, .45);
+    --meta-ink: #6f6c58;
+    --pct-ink: #3f6f38;
+    --foot-ink: #6b7b52;
+  }
+
+  /* ---- dark ------------------------------------------------------------ */
+  .theme-dark {
+    --paper: #14161b;
+    --paper-wash:
+      radial-gradient(70% 46% at 2% 4%, rgba(214, 168, 84, .16), transparent 68%),
+      radial-gradient(74% 50% at 104% 20%, rgba(126, 186, 96, .20), transparent 70%),
+      radial-gradient(80% 50% at 50% 108%, rgba(90, 140, 80, .16), transparent 72%),
+      linear-gradient(168deg, #171a20 0%, #15181d 48%, #121419 100%);
+    --orb-1: radial-gradient(circle, rgba(226, 176, 88, .20), rgba(226, 176, 88, 0) 70%);
+    --orb-2: radial-gradient(circle, rgba(126, 196, 96, .22), rgba(126, 196, 96, 0) 70%);
+    --orb-3: radial-gradient(circle, rgba(96, 150, 110, .16), rgba(96, 150, 110, 0) 72%);
+    --bub: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.02));
+    --bub-line: rgba(255,255,255,.14);
+    --bub-light: rgba(255,255,255,.22);
+    --bub-shade: rgba(0,0,0,.22);
+    --card-bg: linear-gradient(168deg, rgba(255,255,255,.075), rgba(255,255,255,.028) 60%, rgba(255,255,255,.055));
+    --card-line: rgba(255,255,255,.11);
+    --card-shadow: 0 50px 90px -34px rgba(0, 0, 0, .8),
+                   0 1px 0 rgba(255,255,255,.09) inset;
+    --sheen: rgba(255,255,255,.10);
+    --ink-1: #e9eef9;
+    --well: radial-gradient(circle at 34% 24%, #3a4030, #262a24 58%, #1b1e1a 100%);
+    --well-shadow: inset 0 0 0 1px rgba(255,255,255,.10),
+                   inset 0 -14px 26px rgba(0,0,0,.45),
+                   0 10px 26px -10px rgba(0,0,0,.6);
+    --ring: conic-gradient(from 200deg, rgba(150,206,96,.85), rgba(230,186,96,.75) 32%,
+            rgba(255,255,255,.55) 56%, rgba(140,200,96,.8) 78%, rgba(150,206,96,.85));
+    --name-ink: linear-gradient(96deg, #9ed36a 0%, #c2d75d 40%, #e4bc58 66%, #f5c46c 90%, #f9cf7a 100%);
+    --tag-ink: #a9b2c5;
+    --tile-bg: linear-gradient(170deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+    --tile-line: rgba(255,255,255,.10);
+    --tile-shadow: 0 8px 18px -12px rgba(0,0,0,.8),
+                   0 1px 0 rgba(255,255,255,.07) inset;
+    --icon-ink: #9ad07c;
+    --tile-ink: #dfe7d6;
+    --tile-muted: #97a08f;
+    --sprout-bg: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    --sprout-line: rgba(255,255,255,.12);
+    --sprout-shadow: 0 8px 20px -10px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08) inset;
+    --track-bg: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+    --track-line: rgba(255,255,255,.10);
+    --fill: linear-gradient(90deg, #6fae52 0%, #9ccc58 34%, #d0c453 62%, #efb45a 100%);
+    --fill-glow: rgba(150, 200, 90, .35);
+    --meta-ink: #a9b2c5;
+    --pct-ink: #a8d884;
+    --foot-ink: #8fa07a;
+  }
+
+  .lab-notes { max-width: 960px; margin: 40px auto 0; }
+  .lab-notes h2 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--lab-muted);
+  }
+  .lab-notes ul {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  .lab-notes li {
+    font-size: 12.5px; line-height: 1.6; color: #aeb8c8;
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);
+  }
+  .lab-notes b { color: #e8ecf3; font-weight: 700; }
+
+  @media (max-width: 880px) {
+    body { padding: 28px 12px 44px; }
+    .phone { width: min(390px, calc(100vw - 32px)); height: 780px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="lab-head">
+  <p class="lab-eyebrow">Fluentify · adults</p>
+  <h1>Loading page — fork</h1>
+  <p>The reference composition, drawn in the app's own cream and graphite ladders. The shipped loader in
+    <code>web/boot/shell.ts</code> is unchanged; this page is only for judging the fork in both themes at phone size.</p>
+</header>
+
+<main class="lab-stage">
+  <figure class="lab-shot">
+    <figcaption>Light</figcaption>
+    <div class="phone">
+      <div class="boot theme-light" role="status" aria-live="polite" aria-label="Loading Fluentify">
+        <div aria-hidden="true">
+          <i class="orb orb-1"></i><i class="orb orb-2"></i><i class="orb orb-3"></i>
+          <span class="bub bub-1"></span><span class="bub bub-2"></span>
+          <span class="bub bub-3"></span><span class="bub bub-4"></span>
+        </div>
+        <div class="card">
+          <div class="mark" aria-hidden="true">
+            <img src="../../../brand/fox-mark.png" alt="" width="132" height="132">
+          </div>
+          <h2 class="name">Fluentify</h2>
+          <p class="tag">A step a day, a win a day</p>
+          <div class="trio" aria-hidden="true">
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 1-1.5-1.5Z"/>
+                <path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+              </svg>
+              <b>A word</b><small lang="fa">یک واژه</small>
+            </div>
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 7H6.5A1.5 1.5 0 0 0 5 8.5v0A1.5 1.5 0 0 0 6.5 10H9V6.5A1.5 1.5 0 0 0 7.5 5"/>
+                <path d="M15 17h2.5a1.5 1.5 0 0 0 1.5-1.5v0a1.5 1.5 0 0 0-1.5-1.5H15v3.5a1.5 1.5 0 0 0 1.5 1.5"/>
+                <path d="M9 17H6.5A1.5 1.5 0 0 1 5 15.5v0A1.5 1.5 0 0 1 6.5 14H9v3.5A1.5 1.5 0 0 1 7.5 19"/>
+                <path d="M15 7h2.5A1.5 1.5 0 0 1 19 8.5v0A1.5 1.5 0 0 1 17.5 10H15V6.5A1.5 1.5 0 0 1 16.5 5"/>
+              </svg>
+              <b>An expression</b><small lang="fa">یک عبارت</small>
+            </div>
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 4v-4.2A2.5 2.5 0 0 1 4 13.5Z"/>
+              </svg>
+              <b>A conversation</b><small lang="fa">یک گفت‌وگو</small>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="barrow">
+              <span class="sprout" aria-hidden="true">🌱</span>
+              <span class="track"><i class="fill"></i></span>
+            </div>
+            <div class="meta"><span>Getting your day ready…</span><b class="pct">100%</b></div>
+          </div>
+          <div class="foot" aria-hidden="true">
+            <i></i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5C10.5 5.2 8.4 4.5 6 4.5H3.5v13H6c2.4 0 4.5.7 6 2 1.5-1.3 3.6-2 6-2h2.5v-13H18c-2.4 0-4.5.7-6 2Z"/>
+              <path d="M12 6.5v13"/>
+            </svg>
+            <i></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <figure class="lab-shot">
+    <figcaption>Dark</figcaption>
+    <div class="phone">
+      <div class="boot theme-dark" role="status" aria-live="polite" aria-label="Loading Fluentify">
+        <div aria-hidden="true">
+          <i class="orb orb-1"></i><i class="orb orb-2"></i><i class="orb orb-3"></i>
+          <span class="bub bub-1"></span><span class="bub bub-2"></span>
+          <span class="bub bub-3"></span><span class="bub bub-4"></span>
+        </div>
+        <div class="card">
+          <div class="mark" aria-hidden="true">
+            <img src="../../../brand/fox-mark.png" alt="" width="132" height="132">
+          </div>
+          <h2 class="name">Fluentify</h2>
+          <p class="tag">A step a day, a win a day</p>
+          <div class="trio" aria-hidden="true">
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 1-1.5-1.5Z"/>
+                <path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+              </svg>
+              <b>A word</b><small lang="fa">یک واژه</small>
+            </div>
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 7H6.5A1.5 1.5 0 0 0 5 8.5v0A1.5 1.5 0 0 0 6.5 10H9V6.5A1.5 1.5 0 0 0 7.5 5"/>
+                <path d="M15 17h2.5a1.5 1.5 0 0 0 1.5-1.5v0a1.5 1.5 0 0 0-1.5-1.5H15v3.5a1.5 1.5 0 0 0 1.5 1.5"/>
+                <path d="M9 17H6.5A1.5 1.5 0 0 1 5 15.5v0A1.5 1.5 0 0 1 6.5 14H9v3.5A1.5 1.5 0 0 1 7.5 19"/>
+                <path d="M15 7h2.5A1.5 1.5 0 0 1 19 8.5v0A1.5 1.5 0 0 1 17.5 10H15V6.5A1.5 1.5 0 0 1 16.5 5"/>
+              </svg>
+              <b>An expression</b><small lang="fa">یک عبارت</small>
+            </div>
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 4v-4.2A2.5 2.5 0 0 1 4 13.5Z"/>
+              </svg>
+              <b>A conversation</b><small lang="fa">یک گفت‌وگو</small>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="barrow">
+              <span class="sprout" aria-hidden="true">🌱</span>
+              <span class="track"><i class="fill"></i></span>
+            </div>
+            <div class="meta"><span>Getting your day ready…</span><b class="pct">100%</b></div>
+          </div>
+          <div class="foot" aria-hidden="true">
+            <i></i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5C10.5 5.2 8.4 4.5 6 4.5H3.5v13H6c2.4 0 4.5.7 6 2 1.5-1.3 3.6-2 6-2h2.5v-13H18c-2.4 0-4.5.7-6 2Z"/>
+              <path d="M12 6.5v13"/>
+            </svg>
+            <i></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</main>
+
+<section class="lab-notes">
+  <h2>What the fork changes</h2>
+  <ul>
+    <li><b>Palette.</b> The reference's spring green into gold replaces the gold-on-violet aurora, so the
+      loader and the app's green/gold accents agree.</li>
+    <li><b>Glass.</b> One frosted sheet over a warm wash and four floating bubbles, instead of three aurora
+      blooms behind a solid card.</li>
+    <li><b>Bar.</b> The sprout medallion marks the start of the track; the fill keeps the moving stripe.</li>
+    <li><b>Dark.</b> The same composition on the graphite ladder: the glass drops to 7% white, the ring and
+      wordmark lift toward light, and the washes go to 16–22% so nothing glares at 1am.</li>
+  </ul>
+</section>
+
+<script>
+  // Fill the bar once, the way the real loader does, and hold at 100%.
+  (function () {
+    const fills = document.querySelectorAll('.track i');
+    const pcts = document.querySelectorAll('.pct');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const set = (p) => {
+      fills.forEach((el) => el.style.setProperty('--p', p));
+      pcts.forEach((el) => { el.textContent = Math.round(p * 100) + '%'; });
+    };
+    if (reduce) { set(1); return; }
+    set(0);
+    const start = performance.now(), span = 2600;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / span);
+      set(1 - Math.pow(1 - t, 3));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+</script>
+</body>
+</html>

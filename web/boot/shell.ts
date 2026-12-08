@@ -10,6 +10,13 @@
  * script: the loader has to be in the first frame a phone paints, and an
  * overlay created after the first long frame is exactly the blank screen it
  * exists to cover.
+ *
+ * The adults' card is the reference composition: one frosted sheet over a warm
+ * peach-and-mint wash, the mascot in a lit well inside a green-to-gold ring,
+ * a green-into-gold wordmark, the three tiles, and a book rule under the bar.
+ * The palette is the app's own ladder; the greens and golds are boot-local
+ * tokens declared on .boot and answered again by the dark block, so the card
+ * is drawn twice from one set of rules.
  */
 
 export const BOOT_CSS = `
@@ -19,7 +26,7 @@ export const BOOT_CSS = `
      megabyte of JSON, and a script-added overlay arrives after the first
      long frame - which is the blank screen it was meant to cover.
 
-     The composition is a lit glass card floating over a slow aurora, rather
+     The composition is a lit glass card floating over a warm wash, rather
      than a logo on an empty field. Everything that moves is transform- or
      opacity-only, so the five seconds this is on screen do not compete with
      the JSON reads behind it for the phone's main thread.
@@ -30,10 +37,10 @@ export const BOOT_CSS = `
   */
   .boot {
     position: fixed; inset: 0; z-index: 9998;
-    display: grid; place-items: center;
+    display: flex;
     overflow: hidden; isolation: isolate;
-    padding: max(24px, env(safe-area-inset-top)) 24px
-             max(24px, env(safe-area-inset-bottom));
+    padding: max(14px, env(safe-area-inset-top)) 14px
+             max(14px, env(safe-area-inset-bottom));
     /* Solid first, gradients second. A background made only of gradients is
        transparent until those gradients rasterise, so the very first frame of
        the cold start showed the page's own field, not this screen's; the
@@ -41,12 +48,103 @@ export const BOOT_CSS = `
        is invisible rather than a flash of something else. */
     background-color: var(--surf-3);
     background-image:
-      radial-gradient(95% 70% at 50% -10%, var(--surf-1) 0%, transparent 62%),
-      radial-gradient(80% 60% at 108% 108%, var(--surf-3) 0%, transparent 58%),
-      linear-gradient(158deg, var(--surf-2) 0%, var(--surf-3) 52%, var(--surf-3) 100%);
+      radial-gradient(70% 46% at 4% 6%, var(--boot-wash-a) 0%, transparent 68%),
+      radial-gradient(72% 50% at 102% 22%, var(--boot-wash-b) 0%, transparent 70%),
+      radial-gradient(80% 46% at 46% 106%, var(--boot-wash-c) 0%, transparent 72%),
+      linear-gradient(168deg, var(--surf-2) 0%, var(--surf-3) 52%, var(--surf-3) 100%);
     transition: opacity .4s cubic-bezier(.22,1,.36,1), visibility .4s;
+
+    /* ---- the boot's own palette -----------------------------------------
+       Peach, mint and gold washes, a glass sheet, a lit well, and the one
+       gradient the eye lands on: the wordmark, spring green into gold. These
+       are local to the loading page - the app's ladder supplies the field,
+       the inks and the lines - and the dark block below answers every one of
+       them, so no colour here is written once and hoped to fit both themes. */
+    --boot-wash-a: rgba(255, 205, 130, .55);
+    --boot-wash-b: rgba(150, 205, 132, .58);
+    --boot-wash-c: rgba(255, 196, 84, .42);
+    --boot-card-solid: rgba(255, 252, 239, .55);
+    --boot-card-1: rgba(255, 253, 244, .62);
+    --boot-card-2: rgba(250, 249, 233, .42);
+    --boot-card-3: rgba(238, 246, 226, .40);
+    --boot-card-line: rgba(255, 255, 255, .85);
+    --boot-card-shadow: 0 50px 90px -34px rgba(120, 92, 34, .40),
+      0 1px 0 rgba(255, 255, 255, .95) inset;
+    --boot-sheen: rgba(255, 255, 255, .30);
+    --boot-well: radial-gradient(circle at 34% 24%, #ffffff, #fdf6e4 55%, #f0e7cf 100%);
+    --boot-well-shadow: inset 0 0 0 1px rgba(255, 255, 255, .90),
+      inset 0 -14px 26px rgba(205, 185, 140, .30),
+      0 10px 26px -10px rgba(120, 95, 40, .35);
+    --boot-ring: conic-gradient(from 200deg, rgba(126, 180, 74, .95),
+      rgba(226, 182, 74, .85) 32%, rgba(255, 255, 255, .95) 56%,
+      rgba(120, 175, 72, .90) 78%, rgba(126, 180, 74, .95));
+    --boot-name-a: #3f6f1c; --boot-name-b: #62851f;
+    --boot-name-c: #a8931c; --boot-name-d: #eeb036;
+    --boot-tag-ink: #6d6a56;
+    --boot-tile-bg: linear-gradient(170deg, rgba(255, 255, 255, .78),
+      rgba(255, 255, 255, .46));
+    --boot-tile-line: rgba(255, 255, 255, .85);
+    --boot-tile-shadow: 0 8px 18px -12px rgba(120, 95, 40, .55),
+      0 1px 0 rgba(255, 255, 255, .90) inset;
+    --boot-icon-ink: #3f6f38;
+    --boot-tile-ink: #33402a;
+    --boot-tile-muted: #6b6c58;
+    --boot-track-bg: linear-gradient(180deg, rgba(238, 231, 208, .95),
+      rgba(228, 220, 196, .90));
+    --boot-track-line: rgba(255, 255, 255, .70);
+    --boot-fill: linear-gradient(90deg, #4f8f33 0%, #7db83a 34%,
+      #b5c02f 62%, #e3a72c 100%);
+    --boot-fill-glow: rgba(150, 190, 60, .45);
+    --boot-meta-ink: #6f6c58;
+    --boot-pct-ink: #3f6f38;
+    --boot-foot-ink: #5b6a45;
   }
   .boot.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  /* The same palette, read against graphite: the washes drop to a fifth of
+     their strength, the glass to single-digit white, and the greens and golds
+     lift toward the light so the card keeps its shape at 1am. A shadow on a
+     dark field shows nothing, so the dark card is held by its edge instead. */
+  [data-theme="dark"] .boot {
+    --boot-wash-a: rgba(226, 176, 88, .20);
+    --boot-wash-b: rgba(126, 196, 96, .22);
+    --boot-wash-c: rgba(96, 150, 110, .16);
+    --boot-card-solid: rgba(37, 42, 53, .58);
+    --boot-card-1: rgba(255, 255, 255, .075);
+    --boot-card-2: rgba(255, 255, 255, .028);
+    --boot-card-3: rgba(255, 255, 255, .055);
+    --boot-card-line: rgba(255, 255, 255, .11);
+    --boot-card-shadow: 0 50px 90px -34px rgba(0, 0, 0, .80),
+      0 1px 0 rgba(255, 255, 255, .09) inset;
+    --boot-sheen: rgba(255, 255, 255, .10);
+    --boot-well: radial-gradient(circle at 34% 24%, #3a4030, #262a24 58%, #1b1e1a 100%);
+    --boot-well-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10),
+      inset 0 -14px 26px rgba(0, 0, 0, .45),
+      0 10px 26px -10px rgba(0, 0, 0, .60);
+    --boot-ring: conic-gradient(from 200deg, rgba(150, 206, 96, .85),
+      rgba(230, 186, 96, .75) 32%, rgba(255, 255, 255, .55) 56%,
+      rgba(140, 200, 96, .80) 78%, rgba(150, 206, 96, .85));
+    --boot-name-a: #9ed36a; --boot-name-b: #c2d75d;
+    --boot-name-c: #e4bc58; --boot-name-d: #f9cf7a;
+    --boot-tag-ink: #a9b2c5;
+    --boot-tile-bg: linear-gradient(170deg, rgba(255, 255, 255, .075),
+      rgba(255, 255, 255, .025));
+    --boot-tile-line: rgba(255, 255, 255, .10);
+    --boot-tile-shadow: 0 8px 18px -12px rgba(0, 0, 0, .80),
+      0 1px 0 rgba(255, 255, 255, .07) inset;
+    --boot-icon-ink: #9ad07c;
+    --boot-tile-ink: #dfe7d6;
+    --boot-tile-muted: #97a08f;
+    --boot-track-bg: linear-gradient(180deg, rgba(255, 255, 255, .10),
+      rgba(255, 255, 255, .05));
+    --boot-track-line: rgba(255, 255, 255, .10);
+    --boot-fill: linear-gradient(90deg, #6fae52 0%, #9ccc58 34%,
+      #d0c453 62%, #efb45a 100%);
+    --boot-fill-glow: rgba(150, 200, 90, .35);
+    --boot-meta-ink: #a9b2c5;
+    --boot-pct-ink: #a8d884;
+    --boot-foot-ink: #8fa07a;
+  }
 
   /* Static color, moving light. No filter on an animated layer: a blur here
      is re-rasterised every frame on the one screen that must stay smooth. */
@@ -54,20 +152,32 @@ export const BOOT_CSS = `
   .boot-aurora i {
     position: absolute; display: block;
     width: 62vmax; height: 62vmax; border-radius: 50%;
-    background: radial-gradient(circle, rgba(160,58,99,.22) 0%, rgba(160,58,99,0) 68%);
+    background: radial-gradient(circle, var(--boot-wash-a) 0%, transparent 68%);
     animation: bootDrift 19s ease-in-out infinite alternate;
   }
   .boot-aurora i:nth-child(1) { top: -34vmax; left: -26vmax; }
   .boot-aurora i:nth-child(2) {
     top: 18vmax; right: -34vmax;
-    background: radial-gradient(circle, rgba(110,90,168,.26) 0%, rgba(110,90,168,0) 68%);
+    background: radial-gradient(circle, var(--boot-wash-b) 0%, transparent 68%);
     animation-duration: 24s; animation-delay: -7s;
   }
   .boot-aurora i:nth-child(3) {
     bottom: -38vmax; left: 8vmax;
-    background: radial-gradient(circle, rgba(79,70,160,.14) 0%, rgba(79,70,160,0) 70%);
+    background: radial-gradient(circle, var(--boot-wash-c) 0%, transparent 70%);
     animation-duration: 29s; animation-delay: -13s;
   }
+  /* Four glass bubbles: the small, still objects that make the wash read as a
+     room with light in it rather than as a gradient. They are inside the
+     aurora wrapper, so the child's band switches them off with it. */
+  .boot-bub {
+    position: absolute; display: block; border-radius: 50%;
+    background: linear-gradient(150deg, var(--glint) 0%, transparent 78%);
+    border: 1px solid var(--boot-card-line); opacity: .55;
+  }
+  .boot-bub-1 { width: 58px; height: 58px; top: 62px; right: 52px; }
+  .boot-bub-2 { width: 26px; height: 26px; top: 44px; left: 112px; }
+  .boot-bub-3 { width: 70px; height: 70px; top: 320px; left: -22px; opacity: .38; }
+  .boot-bub-4 { width: 30px; height: 30px; bottom: 76px; left: 44px; opacity: .42; }
   @keyframes bootDrift {
     0%   { transform: translate3d(-2%, -1%, 0) scale(1); }
     50%  { transform: translate3d(4%, 3%, 0) scale(1.08); }
@@ -77,20 +187,26 @@ export const BOOT_CSS = `
   /* The card is most of the screen on purpose. A loader that is a small badge
      in the middle of a large field reads as a stalled page; one that fills the
      frame, names the section it is on and shows how much is left reads as
-     work in progress. 62vh, not 100: the aurora still has edges to show. */
+     work in progress. It is measured from its own contents, so a phone that
+     is shorter than the design turns its padding down (see the media query at
+     the end) rather than clipping the foot. */
   .boot-in {
-    position: relative; width: min(100%, 460px);
-    min-height: min(66vh, 620px);
-    display: grid; grid-template-rows: auto auto 1fr auto;
-    justify-items: center; align-items: center; gap: 14px;
-    padding: 30px 26px 20px;
-    border-radius: 32px;
+    position: relative; z-index: 1; margin: auto;
+    width: min(100%, 420px);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 16px;
+    padding: 40px 24px 22px;
+    border-radius: 34px;
     /* The same two-step as the backdrop, for the same reason: the card has to
-       be an opaque rounded rect in its first raster, and a gradient alone is
-       not opaque until it has been rasterised. */
-    background-color: var(--surf-2);
-    background-image: linear-gradient(168deg, var(--surf-1), var(--surf-2) 58%, var(--surf-3));
-    border: 1px solid rgba(205,159,60,.30);
+       be a rounded rect in its first raster, and a gradient alone is not
+       opaque until it has been rasterised. The colour under the glass is the
+       raised surface; the three gradient stops are what make it glass. */
+    background-color: var(--boot-card-solid);
+    background-image: linear-gradient(168deg, var(--boot-card-1),
+      var(--boot-card-2) 56%, var(--boot-card-3));
+    border: 1px solid var(--boot-card-line);
+    backdrop-filter: blur(30px) saturate(150%);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
     overflow: hidden;
     /* No entrance animation. It was a .72s rise-and-settle, and it cost the
        first frame the whole card's contents: a transform animation promotes
@@ -99,12 +215,18 @@ export const BOOT_CSS = `
        with nothing in it, then the fox, the wordmark and a bar at 0%. The
        loading screen is the first thing anyone sees; it arrives complete. */
   }
-  /* The card's drop shadow - a 90px blur under a 460px rounded rect - is its
+  /* The card's drop shadow - a 90px blur under a 420px rounded rect - is its
      most expensive paint, and the part of the card the eye reads last. Like
      the sweep below, it is added one frame after the card has painted. */
   html.boot-lit .boot-in {
-    box-shadow: 0 40px 90px -28px rgba(74,58,30,.42),
-      0 2px 0 var(--edge-light) inset;
+    box-shadow: var(--boot-card-shadow);
+  }
+  /* A lit top edge: a sheet picks up the light along its first centimetre, and
+     without it the glass reads as a flat tint. */
+  .boot-in::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, var(--boot-sheen) 0%, transparent 26%);
+    pointer-events: none;
   }
   /* One slow band of light crosses the card, so the surface is never still
      even while the bar is waiting. Transform only, and behind the content.
@@ -131,129 +253,128 @@ export const BOOT_CSS = `
   }
   .boot-in > * { position: relative; z-index: 1; }
 
-  /* The mark: the mascot inside a slowly turning gradient ring, with a soft
-     inner well so the bird reads against the card rather than floating. */
+  /* The mark: the mascot inside a lit well, with a green-to-gold ring drawn
+     round it. The ring is a masked conic ring rather than a border, so it can
+     carry the two colours and a white highlight in one stroke; it turns very
+     slowly, which is the only motion on the card that is not the bar. */
   .boot-mark {
-    position: relative; width: 126px; height: 126px;
+    position: relative; flex: none; isolation: isolate;
+    width: 168px; height: 168px; border-radius: 50%;
     display: grid; place-items: center;
+    background: var(--boot-well);
+    box-shadow: var(--boot-well-shadow);
   }
   .boot-halo {
-    position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(from 0deg,
-      var(--fill-slate), var(--gold-line), var(--surf-3), var(--fill-slate), var(--gold-ink), var(--fill-slate));
-    opacity: .95;
-    box-shadow: 0 0 42px rgba(232,191,95,.38), 0 0 80px rgba(60,64,91,.12);
-    animation: bootSpin 7s linear infinite;
-  }
-  .boot-halo::after {
-    content: ''; position: absolute; inset: 4px; border-radius: 50%;
-    background: radial-gradient(circle at 32% 24%, var(--surf-1), var(--surf-3) 72%);
-    box-shadow: 0 1px 0 var(--edge-light) inset;
+    position: absolute; inset: -5px; border-radius: 50%;
+    background: var(--boot-ring);
+    /* the ring is a stroke cut out of a disc, and a mask reads alpha, not
+       colour; kept on the element so the well's background shows through */
+    -webkit-mask: radial-gradient(farthest-side,
+      transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side,
+      transparent calc(100% - 3px), #000 calc(100% - 3px));
+    animation: bootSpin 22s linear infinite;
   }
   @keyframes bootSpin {
     to { transform: rotate(1turn); }
   }
   /* The mascot itself, not a redrawn copy of it: the same cut-out the header
-     and the launcher show, standing in the well behind it. The picture brings
-     its own transparent background, so it needs no disc and no border - a
-     rounded frame around a figure that is already ragged would show as a
-     square behind it. The shadow is a drop-shadow for the same reason: it
-     follows the silhouette instead of the box the PNG is drawn in. */
+     and the launcher show, standing in the well. The picture brings its own
+     transparent background, so it needs no disc and no border. The shadow is
+     a drop-shadow for the same reason: it follows the silhouette instead of
+     the box the PNG is drawn in. */
   .boot-fox-bob {
     position: relative; z-index: 1; display: grid; place-items: center;
     transform-origin: 50% 62%;
   }
   /* The bob is on the wrapper and the shadow on the picture: a filter on an
      animated element is re-rasterised every frame (see the backdrop's own
-     note), and this shadow is a per-pixel blur of a 100px cut-out. 86px of
-     picture is 79px of figure inside the well's 100px - the first cut at
-     100px put the beret and the tail through the ring. */
+     note), and this shadow is a per-pixel blur of a 132px cut-out. */
   .boot-fox {
-    width: 100px; height: 100px; display: block;
-    filter: drop-shadow(0 8px 14px rgba(74,58,30,.32));
+    width: 132px; height: 132px; display: block;
+    filter: drop-shadow(0 10px 16px rgba(74, 58, 30, .22));
   }
 
-  /* Every line in the brand block is centred on the card's axis: the wordmark,
-     the English line and the Persian one under it. The Persian line is its own
-     rtl run, so it needs the alignment said out loud as well as the direction -
-     rtl on its own puts it against the right edge, which is what made the two
-     lines look like two separate columns. */
-  .boot-brand { display: grid; justify-items: center; gap: 5px; text-align: center; }
+  /* Every line in the brand block is centred on the card's axis: the
+     wordmark, the English line and the Persian one under it. The Persian line
+     is its own rtl run, so it needs the alignment said out loud as well as the
+     direction - rtl on its own puts it against the right edge, which is what
+     made the two lines look like two separate columns. */
+  .boot-brand { display: grid; justify-items: center; gap: 4px; text-align: center; }
   .boot-name {
-    font-size: 33px; font-weight: 700; letter-spacing: -.7px;
-    line-height: 1.05;
+    font-size: 46px; font-weight: 800; letter-spacing: -1.8px;
+    line-height: 1;
     /* The wordmark is a gradient clipped to the letters. It has to be built
        from inks, not from fills: a fill is chosen to sit behind text, so in
-       the dark theme the first two stops were a near-black gradient with the
-       letters cut out of it - a title made of background. */
-    background: linear-gradient(102deg, var(--navy-ink) 8%, var(--purple-ink) 58%, var(--gold2) 96%);
+       the dark theme a fill-based gradient was a near-black run with the
+       letters cut out of it - a title made of background. The greens and
+       golds are declared in both blocks above. */
+    background: linear-gradient(96deg, var(--boot-name-a) 0%,
+      var(--boot-name-b) 40%, var(--boot-name-c) 64%, var(--boot-name-d) 96%);
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent; color: transparent;
   }
   .boot-tag {
-    font-size: 12.5px; letter-spacing: .2px; color: var(--muted);
-    line-height: 1.5;
+    font-size: 14px; letter-spacing: .1px; color: var(--boot-tag-ink);
+    line-height: 1.45; margin-top: 2px;
   }
   /* The second line is the meaning of the first, not a second slogan, so it is
      set as one block under it and isolated as Persian: its own punctuation has
      to read right to left even though the line above it is English. */
   .boot-tag em {
-    display: block; margin-top: 2px; color: var(--gold-ink); font-style: normal;
+    display: block; margin-top: 3px; color: var(--boot-pct-ink); font-style: normal;
     font-family: var(--font-fa); direction: rtl; unicode-bidi: isolate;
-    font-size: 12px; line-height: 1.95; text-align: center;
+    font-size: 11.5px; line-height: 1.95; text-align: center;
   }
 
-  /* A bouncing tile with its shadow on the floor. The shape is borrowed from
-     a well-known loading animation; the color is the tutor's. Transform
-     only, so it stays on the compositor. */
   /* The three things the app does every day, as a preview of the product
      rather than as decoration: a loading screen is the one place a first-time
      reader sees the shape of the app before anything has loaded. */
   .boot-trio {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
     width: 100%;
   }
   .boot-tile {
-    display: grid; justify-items: center; gap: 3px; text-align: center;
-    padding: 10px 4px 9px; border-radius: 14px;
-    background: var(--surf-1);
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 0 var(--edge-light) inset;
+    display: grid; justify-items: center; gap: 4px; text-align: center;
+    padding: 15px 4px 13px; border-radius: 20px;
+    background: var(--boot-tile-bg);
+    border: 1px solid var(--boot-tile-line);
+    box-shadow: var(--boot-tile-shadow);
   }
-  .boot-tile svg { width: 17px; height: 17px; color: var(--gold-ink); opacity: .85; }
+  .boot-tile svg { width: 23px; height: 23px; color: var(--boot-icon-ink); }
+  /* Three labels in a third of a 390px phone: "An expression" has to fit on
+     one line, or one tile grows taller than its neighbours and the row reads
+     as three separate cards. */
   .boot-tile b {
-    font-size: 10.5px; font-weight: 700; color: var(--navy2);
-    letter-spacing: .2px;
+    font-size: 11.5px; font-weight: 700; color: var(--boot-tile-ink);
+    letter-spacing: 0;
   }
   .boot-tile small {
-    font-family: var(--font-fa); font-size: 10px; color: var(--muted);
-    direction: rtl; line-height: 1.85;
+    font-family: var(--font-fa); font-size: 11px; color: var(--boot-tile-muted);
+    direction: rtl; line-height: 1.7;
   }
-  /* One thing the app actually does, said while the day is being read. The
-     section name that used to sit here ("Sentences") repeated the three tiles
-     above it and told the reader nothing they could use; a fact about the app
-     earns the line instead. */
-  .boot-wait { width: 100%; display: grid; gap: 7px; }
+  /* One thing the app actually does, said while the day is being read. */
+  .boot-wait { width: 100%; display: grid; gap: 9px; }
   .boot-facts { display: grid; justify-items: center; gap: 1px; min-height: 34px; }
   .boot-fact, .boot-factfa { transition: opacity .45s ease; }
   .boot-fact {
-    font-size: 11px; font-weight: 600; color: var(--gold-ink); letter-spacing: .1px;
+    font-size: 11px; font-weight: 600; color: var(--boot-pct-ink); letter-spacing: .1px;
     text-align: center; line-height: 1.5;
   }
   .boot-factfa {
-    font-family: var(--font-fa); font-size: 10.5px; color: var(--muted);
+    font-family: var(--font-fa); font-size: 10.5px; color: var(--boot-meta-ink);
     direction: rtl; line-height: 1.9; text-align: center;
   }
   .boot-facts.swap .boot-fact, .boot-facts.swap .boot-factfa { opacity: 0; }
+  /* The rule under the bar: two hairlines with an open book between them. It
+     says "reading" with a picture rather than a sentence - the tagline above
+     the tiles has already said what the day is. */
   .boot-foot {
-    width: 100%; display: grid; justify-items: center; gap: 2px;
-    padding-top: 6px; border-top: 1px solid rgba(205,159,60,.20);
-    font-size: 10.5px; color: var(--muted); text-align: center;
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    padding-top: 14px; color: var(--boot-foot-ink);
   }
-  .boot-foot span {
-    font-family: var(--font-fa); font-size: 10.5px; direction: rtl;
-    line-height: 1.9; color: var(--gold-ink);
-  }
+  .boot-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .45; }
+  .boot-foot svg { width: 22px; height: 22px; flex: none; opacity: .9; }
 
   /* ---- the child's loading page ---------------------------------------
      The adult boot is a glass card with a tagline, three labelled tiles, a
@@ -270,13 +391,17 @@ export const BOOT_CSS = `
       radial-gradient(55% 36% at 96% 6%, rgba(52, 120, 246, .22), transparent 72%),
       radial-gradient(62% 42% at 50% 106%, rgba(237, 106, 168, .26), transparent 72%),
       linear-gradient(160deg, var(--k-bg) 0%, var(--k-surface) 55%, var(--k-surface-2) 100%);
+    padding: max(20px, env(safe-area-inset-top)) 18px
+             max(20px, env(safe-area-inset-bottom));
   }
   html[data-band="kids"] .boot-aurora { display: none; }
   html[data-band="kids"] .boot-in {
-    width: min(100%, 420px); min-height: min(58vh, 500px); gap: 10px;
+    width: min(100%, 420px); gap: 10px;
     padding: 34px 26px 22px; border-radius: 38px;
     border: 3px solid var(--k-boot-edge);
-    background: linear-gradient(170deg, var(--k-surface) 0%, var(--k-surface-2) 100%);
+    background-color: var(--k-surface);
+    background-image: linear-gradient(170deg, var(--k-surface) 0%, var(--k-surface-2) 100%);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
     box-shadow: 0 10px 0 var(--k-boot-foot),
       0 34px 60px -26px rgba(120, 70, 20, .50),
       0 0 0 12px rgba(255, 255, 255, .40),
@@ -321,63 +446,97 @@ export const BOOT_CSS = `
   }
   html[data-band="kids"] .boot-halo { display: none; }
   html[data-band="kids"] .boot-fox { width: 146px; height: 146px; }
-body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"] .boot-name { font-size: 34px; letter-spacing: -.4px; }.boot-burst { position: absolute; inset: 0; pointer-events: none; z-index: -1; }.boot-burst i {
+  body.kids .boot-fox { content: url("brand/kids-fox.png"); }
+  html[data-band="kids"] .boot-name { font-size: 34px; letter-spacing: -.4px; }
+  .boot-burst { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+  .boot-burst i {
     position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 50%;
     background: var(--k-c1); box-shadow: 0 0 10px rgba(255, 255, 255, .9);
     transform: translate(-50%, -50%) rotate(var(--a)) translateY(-40px) scale(.2);
     opacity: 0;
     animation: bkBurst 2.9s cubic-bezier(.2, .7, .3, 1) infinite;
     animation-delay: var(--d, 0s);
-  }.boot-burst i:nth-child(2) { background: var(--k-c8); }.boot-burst i:nth-child(3) { background: var(--k-c3); }.boot-burst i:nth-child(4) { background: var(--k-c6); }.boot-burst i:nth-child(5) { background: var(--k-c5); }.boot-burst i:nth-child(6) { background: var(--k-c7); }.boot-burst i:nth-child(7) { background: var(--k-c2); }.boot-burst i:nth-child(8) { background: var(--k-c4); }html[data-band="kids"] .boot-tag,
+  }
+  .boot-burst i:nth-child(2) { background: var(--k-c8); }
+  .boot-burst i:nth-child(3) { background: var(--k-c3); }
+  .boot-burst i:nth-child(4) { background: var(--k-c6); }
+  .boot-burst i:nth-child(5) { background: var(--k-c5); }
+  .boot-burst i:nth-child(6) { background: var(--k-c7); }
+  .boot-burst i:nth-child(7) { background: var(--k-c2); }
+  .boot-burst i:nth-child(8) { background: var(--k-c4); }
+  html[data-band="kids"] .boot-tag,
   html[data-band="kids"] .boot-trio,
   html[data-band="kids"] .boot-facts,
   html[data-band="kids"] .boot-foot,
   html[data-band="kids"] .boot-meta,
-  html[data-band="kids"] .loader { display: none; }html[data-band="kids"] .boot-wait { gap: 12px; }html[data-band="kids"] .boot-loading { gap: 0; }html[data-band="kids"] .boot-track {
+  html[data-band="kids"] .loader { display: none; }
+  html[data-band="kids"] .boot-wait { gap: 12px; }
+  html[data-band="kids"] .boot-loading { gap: 0; }
+  html[data-band="kids"] .boot-track {
     height: 18px; border-radius: 999px; background: var(--k-boot-track);
     box-shadow: inset 0 2px 0 rgba(120, 70, 20, .08), 0 0 18px rgba(255, 176, 64, .28);
-  }html[data-band="kids"] .boot-track i {
+  }
+  html[data-band="kids"] .boot-track i {
     position: relative;
     background: linear-gradient(90deg, var(--k-c1) 0%, var(--k-c8) 34%,
       var(--k-c7) 62%, var(--k-c6) 100%);
     border-radius: 999px;
     box-shadow: 0 0 16px rgba(255, 176, 64, .55);
-  }html[data-band="kids"] .boot-track i::before {
+  }
+  html[data-band="kids"] .boot-track i::before {
     content: ''; position: absolute; right: -4px; top: 50%; width: 22px; height: 22px;
     transform: translateY(-50%); border-radius: 50%;
     background: radial-gradient(circle, var(--k-c8) 0%, rgba(255, 205, 95, .85) 40%, rgba(255, 200, 90, 0) 74%);
     box-shadow: 0 0 22px rgba(255, 180, 60, .95);
     animation: bkGlow 1.7s ease-in-out infinite;
-  }html[data-band="kids"] .boot-kid {
+  }
+  html[data-band="kids"] .boot-kid {
     position: relative; display: flex; align-items: flex-end; justify-content: center;
     width: 100%; height: 78px;
-  }.boot-kid .bk-letters { display: flex; gap: 10px; align-items: flex-end; }.boot-kid .bk-letters i {
+  }
+  .boot-kid .bk-letters { display: flex; gap: 10px; align-items: flex-end; }
+  .boot-kid .bk-letters i {
     width: 58px; height: 58px; display: grid; place-items: center;
     border-radius: 18px; font-style: normal; font-size: 32px; font-weight: 800;
     color: var(--k-on-primary);
     box-shadow: 0 6px 0 rgba(90, 45, 10, .24), 0 0 26px rgba(255, 255, 255, .70),
       inset 0 -5px 0 rgba(0, 0, 0, .10);
     animation: bkHop 1.35s cubic-bezier(.4, 1.5, .5, 1) infinite;
-  }.boot-kid .bk-letters i:nth-child(1) { background: var(--k-c1); }.boot-kid .bk-letters i:nth-child(2) { background: var(--k-c3); animation-delay: .16s; }.boot-kid .bk-letters i:nth-child(3) { background: var(--k-c6); animation-delay: .32s; }.boot-kid .bk-fly { position: absolute; font-size: 20px; opacity: .95;
-    animation: bkFloat 5.2s ease-in-out infinite; }.boot-kid .bk-a { left: 3%; top: 6px; animation-delay: -1s; }.boot-kid .bk-b { right: 5%; top: 0; animation-delay: -2.4s; }.boot-kid .bk-c { left: 15%; bottom: 2px; font-size: 18px; animation-delay: -3.3s; }.boot-kid .bk-d { right: 16%; bottom: 0; font-size: 17px; animation-delay: -.6s; }@keyframes bkHop {
+  }
+  .boot-kid .bk-letters i:nth-child(1) { background: var(--k-c1); }
+  .boot-kid .bk-letters i:nth-child(2) { background: var(--k-c3); animation-delay: .16s; }
+  .boot-kid .bk-letters i:nth-child(3) { background: var(--k-c6); animation-delay: .32s; }
+  .boot-kid .bk-fly { position: absolute; font-size: 20px; opacity: .95;
+    animation: bkFloat 5.2s ease-in-out infinite; }
+  .boot-kid .bk-a { left: 3%; top: 6px; animation-delay: -1s; }
+  .boot-kid .bk-b { right: 5%; top: 0; animation-delay: -2.4s; }
+  .boot-kid .bk-c { left: 15%; bottom: 2px; font-size: 18px; animation-delay: -3.3s; }
+  .boot-kid .bk-d { right: 16%; bottom: 0; font-size: 17px; animation-delay: -.6s; }
+  @keyframes bkHop {
     0%, 100% { transform: translateY(0) scale(1, 1); }
     35% { transform: translateY(-13px) scale(.96, 1.04); }
     60% { transform: translateY(0) scale(1.04, .96); }
-  }@keyframes bkBurst {
+  }
+  @keyframes bkBurst {
     0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-42px) scale(.2); }
     18% { opacity: 1; }
     62% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-104px) scale(1.15); }
     100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-104px) scale(.2); }
-  }@keyframes bkSpin { to { transform: rotate(1turn); } }@keyframes bkGlow {
+  }
+  @keyframes bkSpin { to { transform: rotate(1turn); } }
+  @keyframes bkGlow {
     0%, 100% { opacity: .55; }
     50% { opacity: 1; }
-  }@keyframes bkFloat {
+  }
+  @keyframes bkFloat {
     0%, 100% { transform: translateY(0) rotate(-7deg); }
     50% { transform: translateY(-9px) rotate(9deg); }
-  }@keyframes bkBob {
+  }
+  @keyframes bkBob {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
-  }@media (prefers-reduced-motion: reduce) {
+  }
+  @media (prefers-reduced-motion: reduce) {
     html[data-band="kids"] .boot-in,
     html[data-band="kids"] .boot-mark,
     html[data-band="kids"] .boot-in::after,
@@ -387,9 +546,10 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
     .boot-burst i,
     .boot-kid .bk-letters i,
     .boot-kid .bk-fly { animation: none; }
-  }.boot-loading {
-    width: 100%; display: flex; align-items: center; gap: 15px;
-    margin-top: 2px;
+  }
+
+  .boot-loading {
+    width: 100%; display: flex; align-items: center; gap: 12px;
   }
   /* ---- the chronograph ------------------------------------------------
      A luxury loader is an object, not a spinner. A minute track, a seconds
@@ -459,15 +619,6 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      the three tiles, the reading line and the footer each land a beat after
      the one above, so the eye is led down the card while the app boots under
      it. Adults only: a child's screen is one picture, not a sequence. */
-  .boot-eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 9.5px; font-weight: 600; letter-spacing: .22em;
-    text-transform: uppercase; color: var(--ink-4);
-  }
-  .boot-eyebrow::before, .boot-eyebrow::after {
-    content: ''; width: 22px; height: 1px; background: currentColor; opacity: .45;
-  }
-  html[data-band="kids"] .boot-eyebrow { display: none; }
   html:not([data-band="kids"]) .boot-mark,
   html:not([data-band="kids"]) .boot-brand,
   html:not([data-band="kids"]) .boot-tile,
@@ -522,9 +673,10 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
      only, so filling it costs no layout on a phone. */
   .boot-track {
     position: relative; flex: 1 1 auto;
-    height: 8px; border-radius: 999px;
-    background: var(--line2); overflow: hidden;
-    box-shadow: 0 1px 0 var(--line) inset;
+    height: 15px; border-radius: 999px;
+    background: var(--boot-track-bg); overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 0 0 1px var(--boot-track-line);
   }
   /* A stripe moving inside the filled part, so a bar that is waiting on a slow
      read still looks alive. Kept to the bar's own painted width. */
@@ -544,30 +696,42 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
   .boot-track i {
     position: relative;
     display: block; width: 100%; height: 100%; border-radius: inherit;
-    background: linear-gradient(90deg, var(--fill-slate), var(--gold-ink) 55%, var(--gold-line) 100%);
-    box-shadow: 0 0 12px rgba(232,191,95,.55);
+    background: var(--boot-fill);
+    box-shadow: 0 0 14px var(--boot-fill-glow);
     transform: scaleX(0); transform-origin: 0 50%;
   }
   .boot-meta {
     width: 100%; display: flex; justify-content: space-between;
     align-items: baseline; gap: 8px;
-    margin-top: -3px;
-    font-size: 11.5px; color: var(--muted);
+    font-size: 13px; color: var(--boot-meta-ink);
   }
-  .boot-meta .boot-left { font-size: 10.5px; color: var(--gold-ink); }
+  .boot-meta .boot-left { font-size: 12px; }
   .boot-meta #bootpct {
-    flex: none; color: var(--gold-ink); font-weight: 700;
+    flex: none; color: var(--boot-pct-ink); font-weight: 800; font-size: 14.5px;
     font-variant-numeric: tabular-nums;
   }
 
+  /* A phone shorter than the design gets the same card, drawn a size down,
+     rather than a card whose foot is cut off. */
+  @media (max-height: 720px) {
+    .boot-in { gap: 12px; padding: 28px 20px 18px; }
+    .boot-mark { width: 138px; height: 138px; }
+    .boot-fox { width: 106px; height: 106px; }
+    .boot-name { font-size: 38px; }
+    .boot-tag { font-size: 13px; }
+    .boot-tile { padding: 12px 6px 10px; gap: 3px; }
+    .boot-facts { min-height: 30px; }
+    .boot-foot { padding-top: 10px; gap: 10px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .ch-hand, .ch-sub i, .boot-meta #bootpct.tick { animation: none; }
     .boot { transition: none; }
     .boot-in { animation: none; }
     .boot-in::after { animation: none; opacity: 0; }
     .boot-track i::after { animation: none; }
     .boot-aurora i, .boot-halo { animation: none; }
     .boot-fox-bob { animation: none; }
-    .ch-hand, .ch-sub i, .boot-meta #bootpct.tick { animation: none; }
     .boot-track i { transition: none; }
     /* reduced motion still gets out, but by the shortest route: no curtain,
        no rise, no zoom - the sheet is just gone */
@@ -582,20 +746,25 @@ body.kids .boot-fox { content: url("brand/kids-fox.png"); }html[data-band="kids"
 
 export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live="polite"
      aria-label="Loading Fluentify / در حال بارگذاری">
-    <div class="boot-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="boot-aurora" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <span class="boot-bub boot-bub-1"></span><span class="boot-bub boot-bub-2"></span>
+      <span class="boot-bub boot-bub-3"></span><span class="boot-bub boot-bub-4"></span>
+    </div>
     <div class="boot-in">
       <div class="boot-mark" aria-hidden="true">
         <span class="boot-halo"></span>
         <!-- the burst: eight sparks thrown outward from the mascot, each its
-             own hue, staggered so the ring never fires all at once -->
+             own hue, staggered so the ring never fires all at once. It is the
+             child's band that gives them colours; on the adult card the ring
+             and the wordmark are the only colour. -->
         <span class="boot-burst"><i style="--a:0deg;--d:0s"></i><i style="--a:45deg;--d:.35s"></i><i style="--a:90deg;--d:.7s"></i><i style="--a:135deg;--d:1.05s"></i><i style="--a:180deg;--d:1.4s"></i><i style="--a:225deg;--d:1.75s"></i><i style="--a:270deg;--d:2.1s"></i><i style="--a:315deg;--d:2.45s"></i></span>
         <span class="boot-fox-bob">
-          <img class="boot-fox" src="brand/fox-mark.png" alt="" width="100"
-               height="100" fetchpriority="high" decoding="sync">
+          <img class="boot-fox" src="brand/fox-mark.png" alt="" width="132"
+               height="132" fetchpriority="high" decoding="sync">
         </span>
       </div>
       <div class="boot-brand">
-        <span class="boot-eyebrow" aria-hidden="true">English · Persian · every day</span>
         <div class="boot-name">Fluentify</div>
         <div class="boot-tag">A step a day, a win a day
           <em dir="rtl" lang="fa">هر روز یک قدم، هر روز یک برد</em></div>
@@ -658,9 +827,14 @@ export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live=
         <span class="bk-fly bk-d">📚</span>
         <span class="bk-letters"><i>A</i><i>B</i><i>C</i></span>
       </div>
-      <div class="boot-foot">
-        Reading, listening and stories at your level
-        <span dir="rtl" lang="fa">خواندن، شنیدن و داستان، در سطح خودت</span>
+      <div class="boot-foot" aria-hidden="true">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.5C10.5 5.2 8.4 4.5 6 4.5H3.5v13H6c2.4 0 4.5.7 6 2 1.5-1.3 3.6-2 6-2h2.5v-13H18c-2.4 0-4.5.7-6 2Z"/>
+          <path d="M12 6.5v13"/>
+        </svg>
+        <i></i>
       </div>
     </div>
   </div>
