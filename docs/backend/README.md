@@ -67,9 +67,17 @@ behaves as the previous offline build.
 
 ## 3. Authentication
 
-* Passwords: scrypt (N=2^14, r=8, p=1), per-user 16-byte salt; policy enforced
-  on the server (8–128 chars, upper/lower, letter+digit, one of `@#$%!`,
+* Passwords: Argon2id (m=19 MiB, t=2, p=1) when `argon2-cffi` is
+  installed, otherwise stdlib scrypt (N=2^16, r=8, p=1 — 64 MiB per hash,
+  benchmarked at ~185 ms). Per-password 16-byte salt; the scheme and its
+  parameters are stored in the hash, so an older hash still verifies and is
+  upgraded on the next successful sign-in. SHA-256 is used only for random
+  refresh/reset token digests, never for a password. Policy enforced on the
+  server (8–128 chars, upper/lower, letter+digit, one of `@#$%!`,
   common-password blocklist, no username/name inside).
+* Duplicate accounts: `users.username` and `users.email` are `UNIQUE COLLATE
+  NOCASE`; the pre-check is a courtesy and the index is the guarantee, so a
+  lost race answers 409 `account_exists` instead of half-registering.
 * Access token: HMAC-SHA256 signed, 15 minutes, bound to a server session row;
   the server checks the session on every authenticated request.
 * Refresh token: 48 random bytes, only its SHA-256 stored; rotated on every
@@ -78,7 +86,13 @@ behaves as the previous offline build.
 * Logout revokes the session; logout-all revokes every session for the user.
   Suspension/disable revokes sessions immediately.
 * Rate limits: 10 failed logins per identifier/IP per 15 minutes, 5 reset
-  requests, 20 registrations; generic reset response avoids enumeration.
+  requests, 20 registrations, 10 password-change and 20 verification attempts;
+  failed attempts are committed before the error is raised, so the counter is
+  not rolled back with the failing request.
+* Password change keeps the device that made it signed in (its refresh token
+  is rotated) and revokes every other session. `python3 -m unittest
+  tests.test_auth_security tests.test_server` covers hashing, uniqueness races,
+  sessions, recovery tokens, enumeration and audit contents.
 * Offline: the client keeps the last authenticated profile and local data.
   It records `verifiedAt` only when a server call succeeds and stops treating
   the session as open after `FLUENTIFY_OFFLINE_GRACE_DAYS` (default 14), or

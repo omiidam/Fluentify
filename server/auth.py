@@ -101,6 +101,22 @@ def _attempt(conn: sqlite3.Connection, identifier: str, ip: str, action: str) ->
                  (identifier[:200].lower(), ip[:64], action))
 
 
+def _existing_account(conn: sqlite3.Connection, username: str, email: str) -> sqlite3.Row | None:
+    """The preliminary uniqueness look-up.
+
+    It is a courtesy, not the guarantee: two registrations can pass it at the
+    same instant. The unique indexes on users.username and users.email are what
+    actually prevent a duplicate, and register() translates that conflict into
+    the same answer this check gives.
+    """
+    return conn.execute("SELECT id FROM users WHERE username=? OR email=?",
+                        (username, email)).fetchone()
+
+
+def _duplicate() -> ApiError:
+    return ApiError(409, "account_exists", "That username or email already has an account.")
+
+
 def _too_many(conn: sqlite3.Connection, identifier: str, ip: str, action: str,
               limit: int = 10, minutes: int = 15) -> bool:
     since = iso(utc_now() - timedelta(minutes=minutes))
@@ -109,6 +125,21 @@ def _too_many(conn: sqlite3.Connection, identifier: str, ip: str, action: str,
         "AND (identifier=? OR ip=?)",
         (action, since, identifier[:200].lower(), ip[:64])).fetchone()
     return bool(row and row["n"] >= limit)
+
+
+def _record_failure(identifier: str, ip: str, action: str, audit_action: str = "") -> None:
+    """Count one failed attempt, on its own transaction, before raising.
+
+    Every caller raises immediately after this. A raise inside db.db() rolls
+    the request's transaction back, so an attempt row and its audit row written
+    there would disappear at exactly the moment the throttle needs them - the
+    counter would read zero forever and ten thousand wrong passwords would be
+    free. This commits the attempt first, in a transaction of its own.
+    """
+    with db.db() as conn:
+        _attempt(conn, identifier, ip, action)
+        if audit_action:
+            db.audit(conn, None, identifier, audit_action, "", {}, ip)
 
 
 def _clear_attempts(conn: sqlite3.Connection, identifier: str, action: str) -> None:
@@ -157,17 +188,21 @@ def register(payload: dict, ip: str = "") -> dict[str, Any]:
     with db.db() as conn:
         if _too_many(conn, email, ip, "register", limit=20):
             raise ApiError(429, "rate_limited", "Too many attempts. Try again later.")
-        existing = conn.execute(
-            "SELECT id FROM users WHERE username=? OR email=?",
-            (username, email)).fetchone()
-        if existing:
-            raise ApiError(409, "account_exists", "That username or email already has an account.")
+        if _existing_account(conn, username, email):
+            raise _duplicate()
         uid = security.new_id("u")
         status = "unverified" if _require_verification() else "active"
-        conn.execute(
-            "INSERT INTO users(id, username, email, name, age, audience, status, password_hash)"
-            " VALUES (?,?,?,?,?,?,?,?)",
-            (uid, username, email, name, age, audience, status, security.hash_password(password)))
+        try:
+            conn.execute(
+                "INSERT INTO users(id, username, email, name, age, audience, status, password_hash)"
+                " VALUES (?,?,?,?,?,?,?,?)",
+                (uid, username, email, name, age, audience, status, security.hash_password(password)))
+        except sqlite3.IntegrityError:
+            # Two requests reached the insert together and the second lost the
+            # race at the unique index. The loser gets the same 409 a slower
+            # duplicate gets, and the transaction is rolled back by db.db(), so
+            # no half-registered account or subscription is left behind.
+            raise _duplicate()
         conn.execute("INSERT INTO subscriptions(user_id) VALUES (?)", (uid,))
         _attempt(conn, email, ip, "register")
         db.audit(conn, None, email, "auth.register", uid, {"audience": audience}, ip)
@@ -229,8 +264,7 @@ def login(payload: dict, ip: str = "") -> dict[str, Any]:
             "SELECT * FROM users WHERE lower(username)=? OR lower(email)=?",
             (identifier, identifier)).fetchone()
         if not row or not security.verify_password(password, row["password_hash"]):
-            _attempt(conn, identifier, ip, "login")
-            db.audit(conn, None, identifier, "auth.login_failed", "", {}, ip)
+            _record_failure(identifier, ip, "login", "auth.login_failed")
             raise ApiError(401, "invalid_credentials", "Wrong username or password.")
         if row["status"] == "suspended":
             raise ApiError(403, "account_suspended", "This account is suspended. Contact support.")
@@ -238,6 +272,12 @@ def login(payload: dict, ip: str = "") -> dict[str, Any]:
             raise ApiError(403, "account_disabled", "This account is not available.")
         if row["status"] == "unverified" and _require_verification():
             raise ApiError(403, "account_unverified", "Verify your email before signing in.")
+        if security.needs_rehash(row["password_hash"]):
+            # The one moment the plain password is in hand: an older or weaker
+            # hash is replaced by the current policy without asking the learner
+            # to do anything, and without changing the password itself.
+            conn.execute("UPDATE users SET password_hash=?, updated_at=? WHERE id=?",
+                         (security.hash_password(password), iso(), row["id"]))
         _clear_attempts(conn, identifier, "login")
         db.audit(conn, None, row["email"], "auth.login", row["id"], {}, ip)
         return _start_session(conn, row, payload, ip)
@@ -324,7 +364,11 @@ def forgot(payload: dict, ip: str = "") -> dict[str, Any]:
             db.audit(conn, None, row["email"], "auth.reset_requested", row["id"], {}, ip)
             if not config.is_production() or __import__("os").environ.get("FLUENTIFY_EXPOSE_RESET_TOKEN") == "1":
                 result["reset_token"] = raw
-    # same shape whether or not the account exists
+    # The body is {"ok": True} for every request, so the answer cannot be used
+    # to test whether an address has an account. The one exception is the
+    # development-only token above: it exists because this build has no mail
+    # provider, and production never adds it (asserted by
+    # tests/test_auth_security.py).
     return result
 
 
@@ -335,28 +379,46 @@ def reset(payload: dict, ip: str = "") -> None:
     if problem:
         raise ApiError(400, "weak_password", problem)
     with db.db() as conn:
+        if _too_many(conn, "", ip, "reset", limit=10):
+            raise ApiError(429, "rate_limited", "Too many attempts. Try again later.")
         row = conn.execute(
             "SELECT * FROM one_time_tokens WHERE token_hash=? AND purpose='reset' AND used_at IS NULL",
             (security.token_hash(raw),)).fetchone()
         if not row or not parse_iso(row["expires_at"]) or parse_iso(row["expires_at"]) < utc_now():
+            _record_failure("", ip, "reset")
             raise ApiError(400, "invalid_token", "That reset link is invalid or expired.")
         user = user_by_id(conn, row["user_id"])
         if not user:
             raise ApiError(400, "invalid_token", "That reset link is invalid or expired.")
         conn.execute("UPDATE users SET password_hash=?, updated_at=? WHERE id=?",
                      (security.hash_password(password), iso(), user["id"]))
-        conn.execute("UPDATE one_time_tokens SET used_at=? WHERE id=?", (iso(), row["id"]))
+        # Every other outstanding reset link for this account dies with it: a
+        # second link mailed earlier must not be usable afterwards.
+        conn.execute("UPDATE one_time_tokens SET used_at=? WHERE user_id=? AND purpose='reset' "
+                     "AND used_at IS NULL", (iso(), user["id"]))
+        _clear_attempts(conn, "", "reset")
         conn.execute("UPDATE sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL",
                      (iso(), user["id"]))
         db.audit(conn, None, user["email"], "auth.password_reset", user["id"], {}, ip)
 
 
-def change_password(user_id: str, payload: dict, session_id: str, ip: str = "") -> None:
+def change_password(user_id: str, payload: dict, session_id: str, ip: str = "") -> str:
+    """Change the password from inside the app.
+
+    The current password is required, the new one must satisfy the same policy
+    as sign-up, every other device is signed out, and this device keeps its
+    session: its refresh credential is rotated rather than dropped, and the
+    caller sets the new one as a cookie. Returns that new refresh token, or an
+    empty string when the request was made with a cookie-only session.
+    """
     current = str(payload.get("current_password") or "")
     new = str(payload.get("new_password") or "")
     with db.db() as conn:
+        if _too_many(conn, user_id, ip, "change_password", limit=10):
+            raise ApiError(429, "rate_limited", "Too many attempts. Try again later.")
         row = user_by_id(conn, user_id)
         if not row or not security.verify_password(current, row["password_hash"]):
+            _record_failure(user_id, ip, "change_password")
             raise ApiError(403, "wrong_password", "That is not the current password.")
         problem = password_problems(new, row["username"], row["name"])
         if problem:
@@ -365,15 +427,25 @@ def change_password(user_id: str, payload: dict, session_id: str, ip: str = "") 
                      (security.hash_password(new), iso(), user_id))
         conn.execute("UPDATE sessions SET revoked_at=? WHERE user_id=? AND id<>? AND revoked_at IS NULL",
                      (iso(), user_id, session_id))
+        raw, _ = security.refresh_token()
+        kept = conn.execute(
+            "UPDATE sessions SET refresh_hash=?, last_seen_at=? WHERE id=? AND user_id=? "
+            "AND revoked_at IS NULL",
+            (security.hash_refresh(raw), iso(), session_id, user_id))
+        _clear_attempts(conn, user_id, "change_password")
         db.audit(conn, None, row["email"], "auth.password_changed", user_id, {}, ip)
+        return raw if kept.rowcount else ""
 
 
-def verify_email(raw: str) -> None:
+def verify_email(raw: str, ip: str = "") -> None:
     with db.db() as conn:
+        if _too_many(conn, "", ip, "verify", limit=20):
+            raise ApiError(429, "rate_limited", "Too many attempts. Try again later.")
         row = conn.execute(
             "SELECT * FROM one_time_tokens WHERE token_hash=? AND purpose='verify' AND used_at IS NULL",
             (security.token_hash(raw),)).fetchone()
         if not row or not parse_iso(row["expires_at"]) or parse_iso(row["expires_at"]) < utc_now():
+            _record_failure("", ip, "verify")
             raise ApiError(400, "invalid_token", "That verification link is invalid or expired.")
         conn.execute("UPDATE users SET email_verified=1, status='active', updated_at=? "
                      "WHERE id=? AND status='unverified'", (iso(), row["user_id"]))

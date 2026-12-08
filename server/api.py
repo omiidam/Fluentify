@@ -34,6 +34,11 @@ MAX_BODY = 256 * 1024
 API_PREFIX = "/api/v1"
 
 
+def _session_id(token: str | None) -> str | None:
+    """The session an access token belongs to, for "this device" marking."""
+    return (security.read_token(token or "") or {}).get("sid")
+
+
 def _json_safe(value):
     return value
 
@@ -258,7 +263,7 @@ class Router:
             auth.reset(self.body(), self.ip)
             return self.ok({"reset": True})
         if path == f"{API_PREFIX}/auth/verify-email" and method == "POST":
-            auth.verify_email(str(self.body().get("token") or ""))
+            auth.verify_email(str(self.body().get("token") or ""), self.ip)
             return self.ok({"verified": True})
 
         # ------------------------------------------------------------ user
@@ -267,7 +272,7 @@ class Router:
             with db.db() as conn:
                 sub = conn.execute("SELECT * FROM subscriptions WHERE user_id=?",
                                    (user["id"],)).fetchone()
-                sessions = auth.devices(user["id"], None)
+                sessions = auth.devices(user["id"], _session_id(self.bearer()))
             return self.ok({"user": auth.public_user(user),
                             "subscription": {
                                 "plan": sub["plan"], "status": sub["status"],
@@ -285,7 +290,7 @@ class Router:
             return self.ok({"subscription": dict(sub) if sub else None})
         if path == f"{API_PREFIX}/me/devices" and method == "GET":
             user = self.user()
-            return self.ok({"devices": auth.devices(user["id"], None)})
+            return self.ok({"devices": auth.devices(user["id"], _session_id(self.bearer()))})
         match = re.fullmatch(rf"{API_PREFIX}/me/devices/([A-Za-z0-9_-]+)", path)
         if match and method == "DELETE":
             user = self.user()
@@ -296,7 +301,16 @@ class Router:
             payload = self.body()
             token = self.bearer()
             session_id = (security.read_token(token or "") or {}).get("sid", "")
-            auth.change_password(user["id"], payload, session_id, self.ip)
+            raw = auth.change_password(user["id"], payload, session_id, self.ip)
+            if raw:
+                # This device stays signed in: its refresh credential is
+                # replaced instead of dropped, so changing the password does
+                # not throw the learner out of the account they just secured.
+                self.cookie(config.USER_COOKIE, raw, config.REFRESH_TTL)
+                result = {"changed": True}
+                if self._wants_body_refresh():
+                    result["refresh_token"] = raw
+                return self.ok(result)
             self.clear_cookie(config.USER_COOKIE)
             return self.ok({"changed": True})
 

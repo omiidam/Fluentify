@@ -45,7 +45,9 @@ class ServerTests(unittest.TestCase):
 
     def test_password_hash_and_token(self):
         stored = security.hash_password("Strong-Pass1!")
-        self.assertTrue(stored.startswith("scrypt$"))
+        # Argon2id when the package is installed, stdlib scrypt otherwise; both
+        # record their scheme and parameters in the stored string.
+        self.assertTrue(stored.startswith(("scrypt$", "$argon2id$")))
         self.assertTrue(security.verify_password("Strong-Pass1!", stored))
         self.assertFalse(security.verify_password("wrong", stored))
         token, ttl = security.access_token(subject="u1", session_id="s1", kind="user", ttl=60)
