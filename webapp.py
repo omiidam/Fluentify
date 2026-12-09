@@ -20731,7 +20731,14 @@ const Panels = (() => {
   function ensureShell(panelId) {
     const panel = document.getElementById(panelId);
     if (!panel || panel.querySelector('.phead')) return;
-    const h3 = panel.querySelector('h3');
+    /* Only a heading of the panel's own, a direct child, can be adopted.
+       Today's English is drawn by the TypeScript app inside #dapp, so the
+       heading React draws sits below a child of the panel - inserting before
+       it from here threw NotFoundError, and the throw happened before the
+       open class was added, so the tap did nothing. A panel with no heading
+       of its own simply has no shell row, like the React panels' own header
+       already draws. */
+    const h3 = panel.querySelector(':scope > h3');
     if (!h3) return;
 
     const head = document.createElement('div');
