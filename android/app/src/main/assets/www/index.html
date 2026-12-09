@@ -1757,109 +1757,272 @@ body.hplan-open #hpanel { overflow: hidden; }
   .boot-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .45; }
   .boot-foot svg { width: 22px; height: 22px; flex: none; opacity: .9; }
 
-  /* ---- the adult loading page -----------------------------------------
-     The adults' screen is one picture, not a card built from rules:
-     brand/boot-day.webp for the light theme and brand/boot-night.webp for
-     the dark one. They are drawn at 800x1600 and shown at their own ratio,
-     so the fox, the shelf, the cities and the crown keep the shapes they
-     were drawn in - nothing here redraws any of them.
+  /* ---- the adults' loading page -----------------------------------------
+     The two drawings are the design, and this is that design written as
+     markup and rules, element for element: the hero strip is the drawings'
+     own sky and fox (the top of brand/boot-day.webp or boot-night.webp, never
+     the whole picture), and every part under it is built here - the glass
+     sheet, the brand lockup with its brush stroke, the tagline between two
+     hairlines, the three tiles, the seed medallion, the bar with its bead,
+     the line under the bar with the number, and the crown rule.
 
-     A picture cannot carry the progress, though. Its bar is a still frame
-     of a finished load, and this screen has to say how much is left. So the
-     picture is shown as it is and the readout is drawn over the row it
-     leaves for it: a track, the fill and the number, in that picture's own
-     colours and at that picture's own coordinates. The gauge is one SVG at
-     a 800x1600 viewBox, so every coordinate below is a pixel of the picture
-     and stays one at any screen size.
+     Nothing is painted on top of a finished loading page. The card that a
+     child sees is a separate branch of the same overlay and is not in the
+     tree on this band, so the two designs cannot stack.
 
-     Two rows are declared because the two pictures place the row
-     differently - the day picture has the sprout medallion at the left of
-     its bar, the night one does not - and the theme picks which pair of
-     coordinates is used.
+     The bar is the only part that moves: it is painted from the same ratio as
+     the number beside it, and the bead rides the filled end, so the bar, the
+     bead and the number cannot come apart.
 
-     The boot-in card is still the child's screen. It is not drawn over
-     the picture: the band picks one or the other, and neither is hidden by
-     a wrapper that could fail to appear. */
+     The variables are declared twice - once for the daylight drawing and
+     once for the night one - because each drawing answers its own palette:
+     green and gold on cream, violet and amber on indigo. */
+  .boot-adult { display: none; }
+  html[data-band="kids"] .boot-adult { display: none; }
   html:not([data-band="kids"]) .boot { padding: 0; }
-  .boot-shot { display: none; }
+  html:not([data-band="kids"]) .boot {
+    --boot-sky-end: #e6e9c2;
+    background-color: #f4f1d6;
+    background-image:
+      radial-gradient(70% 44% at 84% 4%, rgba(255, 226, 150, .55), transparent 70%),
+      radial-gradient(80% 50% at 8% 20%, rgba(212, 238, 172, .72), transparent 74%),
+      linear-gradient(180deg, #faf7e3 0%, #f0f0d2 52%, #e6e9c2 100%);
+  }
+  html:not([data-band="kids"])[data-theme="dark"] .boot {
+    --boot-sky-end: #2d1a5c;
+    background-color: #1b1240;
+    background-image:
+      radial-gradient(64% 40% at 86% 2%, rgba(255, 168, 96, .32), transparent 70%),
+      radial-gradient(78% 50% at 6% 22%, rgba(124, 96, 255, .40), transparent 72%),
+      linear-gradient(178deg, #150f33 0%, #221650 48%, #2d1a5c 100%);
+  }
   html:not([data-band="kids"]) .boot-in {
-    /* the picture's frame: the viewport when the phone is narrower than the
-       picture's ratio, wider than it when the phone is wider, so the screen
-       is always filled and never letterboxed by a hairline */
-    position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    width: max(100%, 50vh); max-width: none;
-    aspect-ratio: 800 / 1600;
-    margin: 0; padding: 0; border: 0; border-radius: 0;
-    display: block; overflow: hidden;
-    background-color: #f7eccb;
-    background-image: none;
-    box-shadow: none;
+    width: 100%; max-width: none; height: 100%; margin: 0;
+    padding: 0; border: 0; border-radius: 0;
+    display: flex; flex-direction: column;
+    background: none; box-shadow: none; overflow: visible;
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
-  /* the bands either side of a wide screen are the picture's own edge
-     colour, so the seam is a continuation of the picture, not a stripe of
-     the app's surface down the middle of the loading screen */
-  [data-theme="dark"] html:not([data-band="kids"]) .boot-in {
-    background-color: #1a1440;
+  html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
+  html:not([data-band="kids"]) .boot-adult {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 520px; min-height: 100%;
+    margin: 0 auto;
+    /* the daylight drawing: cream sheet, green into gold */
+    --bc-sheet-1: rgba(255, 253, 244, .64);
+    --bc-sheet-2: rgba(246, 245, 221, .46);
+    --bc-sheet-line: rgba(255, 255, 255, .88);
+    --bc-sheet-shadow: 0 30px 60px -32px rgba(80, 70, 20, .40),
+      inset 0 1px 0 rgba(255, 255, 255, .92);
+    --bc-logo-a: #6a8f1f; --bc-logo-b: #2f7f46;
+    --bc-name-a: #4f8f2c; --bc-name-b: #6ea52c;
+    --bc-name-c: #d2a32a; --bc-name-d: #e8892a;
+    --bc-tag-ink: #4d6b2f;
+    --bc-tile-bg: rgba(255, 255, 255, .52);
+    --bc-tile-line: rgba(255, 255, 255, .80);
+    --bc-tile-edge: rgba(255, 255, 255, .70);
+    --bc-tile-ink: #2f4a24;
+    --bc-tile-muted: #5e6b4b;
+    --bc-ic-1: #2f8f4a; --bc-ic-2: #d9662a; --bc-ic-3: #2f7a46;
+    --bc-ic-glow: rgba(120, 170, 60, .35);
+    --bc-track-bg: linear-gradient(180deg, #e2e6c2, #d4d9ae);
+    --bc-track-line: rgba(255, 255, 255, .62);
+    --bc-fill: linear-gradient(90deg, #3f8b2b 0%, #7cb538 34%,
+      #cfb62c 70%, #ee9c2a 100%);
+    --bc-fill-glow: rgba(150, 190, 60, .45);
+    --bc-bead-a: #fff8dd; --bc-bead-b: #f2b73e;
+    --bc-bead-glow: rgba(245, 185, 70, .55);
+    --bc-meta-ink: #4d6b2f; --bc-pct-ink: #2f6110; --bc-foot-ink: #4d6b2f;
+    --bc-seed-rim: rgba(255, 255, 255, .75);
+    --bc-seed-glass: radial-gradient(circle at 36% 26%, #ffffff,
+      #f4f8e0 58%, #dbe8b8 100%);
   }
-  /* the card's sheen and sweep belong to the glass card; the picture is the
-     surface now, and a white band crossing a fox's face is not a highlight */
-  html:not([data-band="kids"]) .boot-in::before,
-  html:not([data-band="kids"]) .boot-in::after { content: none; }
-  html:not([data-band="kids"]) .boot-shot {
-    display: block; position: absolute; inset: 0;
-  }
-  /* Everything the card drew for itself - the well, the wordmark, the three
-     tiles, the facts, the chronograph, the book rule - is in the picture now.
-     The card is the child's screen and keeps all of it; on the adult band
-     only the picture is left in it. The rule is written against every child
-     of the card rather than a list of names, so a part added to the card
-     later cannot quietly reappear on top of the adults' loading page. */
-  html:not([data-band="kids"]) .boot-in > *:not(.boot-shot) { display: none; }
-  .boot-art {
-    display: block; width: 100%; height: 100%; object-fit: cover;
-    /* one file is fetched, not two: the theme swaps the source, the way the
-       child's mascot is swapped below */
-    content: url("brand/boot-day.webp");
-  }
-  [data-theme="dark"] .boot-art { content: url("brand/boot-night.webp"); }
-  .boot-gauge {
-    position: absolute; inset: 0; display: block;
-    width: 100%; height: 100%;
-  }
-  .boot-row-night { display: none; }
-  [data-theme="dark"] .boot-row-day { display: none; }
-  [data-theme="dark"] .boot-row-night { display: inline; }
-  /* The patch under the number is the glass it covers: the picture has a
-     still frame at 100% and this is where the live one goes. A soft
-     rectangle in the row's own two colours - measured off both pictures -
-     leaves no edge to see. */
-  .bg-patch { fill: url(#bootNumDay); }
-  .bg-track { fill: url(#bootTrackDay); }
-  .bg-fill { fill: url(#bootFillDay); }
-  [data-theme="dark"] .bg-patch { fill: url(#bootNumNight); }
-  [data-theme="dark"] .bg-track { fill: url(#bootTrackNight); }
-  [data-theme="dark"] .bg-fill { fill: url(#bootFillNight); }
-  /* the fill grows from its own left edge, and it is inside a clip of the
-     track's pill, so the end it reaches keeps the rounded cap and the end
-     it has not reached stays cut straight */
-  .bg-fill {
-    transform-box: fill-box; transform-origin: 0 50%;
-    transform: scaleX(0);
-  }
-  .bg-num {
-    font-family: var(--font-en, Inter), system-ui, sans-serif;
-    font-size: 40px; font-weight: 800; letter-spacing: -.6px;
-    fill: #2f6110; font-variant-numeric: tabular-nums;
-  }
-  [data-theme="dark"] .bg-num { fill: #fffac9; }
-  /* a phone on its side gets the picture whole, with its own colour either
-     side, rather than the middle band of a two-metre-tall drawing */
-  @media (orientation: landscape) {
-    html:not([data-band="kids"]) .boot-in { width: 50vh; }
+  /* the night drawing: indigo sheet, violet into gold, and the same order of
+     parts - only the palette is answered again. The selector carries html so
+     it outranks the daylight block above, which qualifies itself with
+     :not([data-band="kids"]). */
+  html[data-theme="dark"] .boot-adult {
+    --bc-sheet-1: rgba(48, 31, 100, .76);
+    --bc-sheet-2: rgba(26, 17, 58, .64);
+    --bc-sheet-line: rgba(190, 160, 255, .24);
+    --bc-sheet-shadow: 0 34px 70px -30px rgba(6, 2, 24, .85),
+      inset 0 1px 0 rgba(255, 255, 255, .10);
+    --bc-logo-a: #a06bff; --bc-logo-b: #ffc873;
+    --bc-name-a: #c9baff; --bc-name-b: #b48cff;
+    --bc-name-c: #ffc27a; --bc-name-d: #ffdd93;
+    --bc-tag-ink: #d6cdf7;
+    --bc-tile-bg: rgba(255, 255, 255, .07);
+    --bc-tile-line: rgba(188, 166, 255, .22);
+    --bc-tile-edge: rgba(255, 255, 255, .12);
+    --bc-tile-ink: #efe9ff;
+    --bc-tile-muted: #b8ade2;
+    --bc-ic-1: #6cc2ff; --bc-ic-2: #b58cff; --bc-ic-3: #ffb15c;
+    --bc-ic-glow: rgba(180, 140, 255, .40);
+    --bc-track-bg: rgba(255, 255, 255, .09);
+    --bc-track-line: rgba(255, 255, 255, .12);
+    --bc-fill: linear-gradient(90deg, #a24bf5 0%, #e07fd6 42%,
+      #ffb877 76%, #ffd98a 100%);
+    --bc-fill-glow: rgba(226, 130, 240, .40);
+    --bc-bead-a: #fff4cf; --bc-bead-b: #ffb64a;
+    --bc-bead-glow: rgba(255, 190, 90, .70);
+    --bc-meta-ink: #d8cff8; --bc-pct-ink: #ffd77a; --bc-foot-ink: #d8cff8;
+    --bc-seed-rim: rgba(210, 190, 255, .35);
+    --bc-seed-glass: radial-gradient(circle at 36% 26%,
+      rgba(255, 255, 255, .58), rgba(176, 146, 255, .26) 62%,
+      rgba(86, 56, 150, .38) 100%);
   }
 
+  /* the hero: the top of the drawing, cropped to the fox and the books and
+     faded into the sky the sheet sits on, so the two are one scene */
+  .boot-hero { position: relative; flex: 1 1 auto; min-height: 150px; width: 100%; overflow: hidden; }
+  .boot-hero img {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 0;
+  }
+  /* the drawing for the theme: one file is fetched, not two - the theme swaps
+     the source, the way the child's mascot is swapped further down */
+  [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-night.webp"); }
+  .boot-hero::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 70px;
+    background: linear-gradient(180deg, transparent, var(--boot-sky-end));
+    pointer-events: none;
+  }
+
+  /* the sheet: frosted glass with a lit rim, the same object in both themes */
+  .bcard {
+    position: relative; z-index: 1; flex: none;
+    margin: -34px 14px 14px; padding: 20px 16px 12px;
+    border-radius: 30px;
+    background-color: var(--bc-sheet-2);
+    background-image: linear-gradient(168deg, var(--bc-sheet-1),
+      var(--bc-sheet-2) 62%, var(--bc-sheet-2));
+    border: 1px solid var(--bc-sheet-line);
+    box-shadow: var(--bc-sheet-shadow);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+  }
+
+  /* the lockup: the open book, the wordmark, and the brush stroke under it */
+  .bcard-brand {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    align-items: center; gap: 10px; text-align: center;
+  }
+  .bcard-logo { width: 42px; height: 42px; display: block; }
+  .bcard-name {
+    font-size: 37px; font-weight: 800; letter-spacing: -1.5px; line-height: 1;
+    background: linear-gradient(96deg, var(--bc-name-a) 0%, var(--bc-name-b) 38%,
+      var(--bc-name-c) 66%, var(--bc-name-d) 96%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .bcard-brand::after {
+    content: ''; flex: 0 0 100%; height: 3px; width: 64%;
+    margin: 2px auto 0; border-radius: 3px;
+    background: linear-gradient(90deg, transparent,
+      var(--bc-name-b) 24%, var(--bc-name-c) 76%, transparent);
+    opacity: .85;
+  }
+
+  /* the tagline: one line, a hairline either side, exactly as it is set */
+  .bcard-tag {
+    display: flex; align-items: center; gap: 10px;
+    margin: 15px 2px 14px; color: var(--bc-tag-ink);
+  }
+  .bcard-tag i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
+  .bcard-tag span { font-size: 13px; letter-spacing: .1px; white-space: nowrap; }
+
+  /* the three things the day holds, as three glass tiles */
+  .bcard-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bcard-tile {
+    display: grid; justify-items: center; gap: 6px; text-align: center;
+    padding: 15px 4px 12px; border-radius: 19px;
+    background: var(--bc-tile-bg);
+    border: 1px solid var(--bc-tile-line);
+    box-shadow: inset 0 1px 0 var(--bc-tile-edge),
+      0 12px 22px -18px rgba(20, 10, 50, .55);
+  }
+  .bcard-tile svg { width: 28px; height: 28px; }
+  .bcard-tile:nth-child(1) svg { color: var(--bc-ic-1); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
+  .bcard-tile:nth-child(2) svg { color: var(--bc-ic-2); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
+  .bcard-tile:nth-child(3) svg { color: var(--bc-ic-3); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
+  .bcard-tile b { font-size: 11.5px; font-weight: 700; color: var(--bc-tile-ink); }
+  .bcard-tile small {
+    font-family: var(--font-fa); font-size: 10.5px; color: var(--bc-tile-muted);
+    direction: rtl; line-height: 1.7;
+  }
+
+  /* the seed and its bar: a glass globe at the left, the bar beside it, and
+     the line under the bar with the percentage at its right edge */
+  .bcard-load {
+    display: grid; grid-template-columns: auto 1fr; gap: 9px 11px;
+    align-items: center; margin-top: 15px;
+  }
+  .bcard-seed {
+    grid-row: 1 / span 2; position: relative;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--bc-seed-glass);
+    border: 1px solid var(--bc-seed-rim);
+    box-shadow: 0 0 20px var(--bc-bead-glow),
+      inset 0 0 14px rgba(255, 255, 255, .18),
+      inset 0 -8px 14px rgba(20, 10, 40, .22);
+    display: grid; place-items: center;
+  }
+  .bcard-seed svg { width: 54px; height: 54px; display: block; }
+  .bcard-track {
+    position: relative; height: 13px; border-radius: 999px;
+    background: var(--bc-track-bg);
+    box-shadow: inset 0 0 0 1px var(--bc-track-line);
+  }
+  .bcard-track i {
+    position: relative; display: block; width: 100%; height: 100%;
+    border-radius: inherit; background: var(--bc-fill);
+    box-shadow: 0 0 12px var(--bc-fill-glow);
+    transform: scaleX(0); transform-origin: 0 50%;
+  }
+  /* the bead: centred on the filled end, so it reads as the head of the bar */
+  .boot-bead {
+    position: absolute; left: 0; top: 50%; width: 22px; height: 22px;
+    margin: -11px 0 0 -11px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, var(--bc-bead-a), var(--bc-bead-b));
+    box-shadow: 0 0 12px var(--bc-bead-glow), 0 0 0 1px rgba(255, 255, 255, .35) inset;
+  }
+  .bcard-meta {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; color: var(--bc-meta-ink);
+  }
+  .bcard-pct {
+    flex: none; font-size: 19px; font-weight: 800;
+    color: var(--bc-pct-ink); font-variant-numeric: tabular-nums;
+  }
+  .bcard-pct.tick { animation: bootTick .22s cubic-bezier(.2, 1.7, .5, 1); }
+
+  /* the crown rule: two hairlines and a small crown between them */
+  .bcard-foot {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 12px; color: var(--bc-foot-ink);
+  }
+  .bcard-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
+  .bcard-foot svg {
+    width: 22px; height: 22px; flex: none; opacity: .95;
+    color: var(--bc-name-c);
+  }
+
+  /* a phone that is shorter than the design keeps every part and gives the
+     hero less room, rather than clipping the sheet's foot */
+  @media (max-height: 700px) {
+    .boot-hero { min-height: 110px; }
+    .bcard { margin: -22px 12px 10px; padding: 16px 14px 10px; border-radius: 26px; }
+    .bcard-name { font-size: 32px; }
+    .bcard-tag { margin: 11px 2px 11px; }
+    .bcard-tile { padding: 12px 4px 10px; gap: 5px; }
+    .bcard-tile svg { width: 24px; height: 24px; }
+    .bcard-seed { width: 50px; height: 50px; }
+    .bcard-seed svg { width: 47px; height: 47px; }
+    .bcard-load { margin-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bcard-pct.tick { animation: none; }
+  }
   /* ---- the child's loading page ---------------------------------------
      The adult boot is a glass card with a tagline, three labelled tiles, a
      rotating fact and a footer: four sentences to read before the app has
@@ -18991,62 +19154,94 @@ body.hplan-open #hpanel { overflow: hidden; }
       <!-- The adult loading page: the picture for the theme, with the live
            readout drawn over the row it reserves for one. The child's card
            below is not drawn on this band - CSS shows one or the other. -->
-      <div class="boot-shot" aria-hidden="true">
-        <img class="boot-art" src="brand/boot-day.webp" alt="" width="800" height="1600"
-             fetchpriority="high" decoding="sync">
-        <svg class="boot-gauge" viewBox="0 0 800 1600" preserveAspectRatio="none"
-             aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="bootTrackDay" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#ffeaa4"/><stop offset="1" stop-color="#f7df92"/>
-            </linearGradient>
-            <linearGradient id="bootTrackNight" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#91574f"/><stop offset="1" stop-color="#b37155"/>
-            </linearGradient>
-            <linearGradient id="bootFillDay" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#4f8f33"/><stop offset=".45" stop-color="#8fb32e"/>
-              <stop offset=".72" stop-color="#d9b12c"/><stop offset="1" stop-color="#f0a52a"/>
-            </linearGradient>
-            <linearGradient id="bootFillNight" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#943ffb"/><stop offset=".42" stop-color="#e884c6"/>
-              <stop offset=".72" stop-color="#ffba84"/><stop offset="1" stop-color="#ffdd90"/>
-            </linearGradient>
-            <!-- The glass under the number, measured corner to corner off each
-                 picture: it falls to the bottom and warms to the right, so a
-                 diagonal rather than a flat tint is what leaves no edge. -->
-            <linearGradient id="bootNumDay" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f9de88"/><stop offset="1" stop-color="#e4d07a"/>
-            </linearGradient>
-            <linearGradient id="bootNumNight" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#452a40"/><stop offset="1" stop-color="#7d4b4c"/>
-            </linearGradient>
-            <clipPath id="bootBarDay">
-              <rect x="205" y="1189" width="495" height="30" rx="15"/>
-            </clipPath>
-            <clipPath id="bootBarNight">
-              <rect x="205" y="1204" width="495" height="30" rx="15"/>
-            </clipPath>
-          </defs>
-          <!-- the day picture: the bar sits right of the sprout medallion -->
-          <g class="boot-row-day">
-            <rect class="bg-patch" x="608" y="1236" width="122" height="52" rx="14"/>
-            <rect class="bg-track" x="205" y="1189" width="495" height="30" rx="15"/>
-            <g clip-path="url(#bootBarDay)">
-              <rect class="bg-fill" x="205" y="1189" width="495" height="30"/>
-            </g>
-            <text class="bg-num" x="713" y="1274" text-anchor="end">0%</text>
-          </g>
-          <!-- the night picture: same row as the day one, one pixel higher,
-               and its glass falls from the top right instead of the top -->
-          <g class="boot-row-night">
-            <rect class="bg-patch" x="606" y="1244" width="124" height="50" rx="14"/>
-            <rect class="bg-track" x="205" y="1204" width="495" height="30" rx="15"/>
-            <g clip-path="url(#bootBarNight)">
-              <rect class="bg-fill" x="205" y="1204" width="495" height="30"/>
-            </g>
-            <text class="bg-num" x="714" y="1279" text-anchor="end">0%</text>
-          </g>
-        </svg>
+      <!-- The adults' loading page, built from the design's own parts. The
+           hero strip is the top of the drawing for the theme; the sheet, the
+           lockup, the tagline, the tiles, the seed and the bar are markup and
+           rules below it. -->
+      <div class="boot-adult">
+        <div class="boot-hero">
+          <img class="boot-art" src="brand/boot-day.webp" alt="" width="800" height="1600"
+               fetchpriority="high" decoding="sync">
+        </div>
+        <div class="bcard">
+          <div class="bcard-brand">
+            <svg class="bcard-logo" viewBox="0 0 48 48" aria-hidden="true">
+              <defs>
+                <linearGradient id="bootLogo" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="var(--bc-logo-a)"/>
+                  <stop offset="1" stop-color="var(--bc-logo-b)"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 8.5C19 6.2 13 6 8.5 8.8v28.4C13 34.4 19 34.6 24 37V8.5Z"
+                    fill="url(#bootLogo)"/>
+              <path d="M24 8.5C29 6.2 35 6 39.5 8.8v28.4C35 34.4 29 34.6 24 37V8.5Z"
+                    fill="url(#bootLogo)" opacity=".78"/>
+            </svg>
+            <span class="bcard-name">Fluentify</span>
+          </div>
+          <div class="bcard-tag">
+            <i></i><span>A step a day, a win a day</span><i></i>
+          </div>
+          <div class="bcard-trio" aria-hidden="true">
+            <span class="bcard-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 1-1.5-1.5Z"/>
+                <path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+              </svg>
+              <b>A word</b><small>یک واژه</small>
+            </span>
+            <span class="bcard-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 17.5 6.6 6.5l4.1 11"/>
+                <path d="M4.2 14h4.8"/>
+                <path d="M14 7.5h7.5"/>
+                <path d="M17.7 7.5c0 4.4-2.1 7.6-5.7 9.8"/>
+                <path d="M15.4 12.4c1.2 2.2 3.2 3.7 5.9 4.4"/>
+              </svg>
+              <b>An expression</b><small>یک عبارت</small>
+            </span>
+            <span class="bcard-tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6.8A2.8 2.8 0 0 1 6.8 4h10.4A2.8 2.8 0 0 1 20 6.8v6.4A2.8 2.8 0 0 1 17.2 16H9l-4 4v-4.4A2.8 2.8 0 0 1 4 13.2Z"/>
+                <circle cx="8.4" cy="10" r=".9" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="10" r=".9" fill="currentColor" stroke="none"/>
+                <circle cx="15.6" cy="10" r=".9" fill="currentColor" stroke="none"/>
+              </svg>
+              <b>A conversation</b><small>یک گفت‌وگو</small>
+            </span>
+          </div>
+          <div class="bcard-load">
+            <div class="bcard-seed" aria-hidden="true">
+              <svg viewBox="0 0 60 60">
+                <ellipse cx="30" cy="45" rx="16" ry="6.6" fill="#6b4326"/>
+                <ellipse cx="30" cy="43" rx="16" ry="6" fill="#8a5730"/>
+                <path d="M30 43V27" stroke="#4f9b3a" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M30 31c-6.4 0-10.4-4-11.4-9.6 6.4 0 10.4 3.6 11.4 9.6Z" fill="#61b84a"/>
+                <path d="M30 28c6 0 9.8-3.6 10.8-8.8-6 0-9.8 3.2-10.8 8.8Z" fill="#83d660"/>
+              </svg>
+            </div>
+            <div class="bcard-track">
+              <i class="boot-fill" id="bootfilladult"></i>
+              <b class="boot-bead" aria-hidden="true"></b>
+            </div>
+            <div class="bcard-meta">
+              <span>Getting your day ready…</span>
+              <span class="bcard-pct" id="bootpctadult">0%</span>
+            </div>
+          </div>
+          <div class="bcard-foot" aria-hidden="true">
+            <i></i>
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M6.5 23.5h19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M7.5 22 6.5 11.8l6.2 4.4L16 7.5l3.3 8.7 6.2-4.4L24.5 22Z"
+                    fill="currentColor" opacity=".9"/>
+            </svg>
+            <i></i>
+          </div>
+        </div>
       </div>
       <div class="boot-mark" aria-hidden="true">
         <span class="boot-halo"></span>
@@ -48132,47 +48327,10 @@ var Boot = (() => {
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
   const pct = document.getElementById("bootpct");
-  const bars = document.querySelectorAll(".boot-shot .bg-fill");
-  const nums = document.querySelectorAll(".boot-shot .bg-num");
-  const factBox = document.getElementById("bootfacts");
-  const fact = document.getElementById("bootfact");
-  const factFa = document.getElementById("bootfactfa");
-  const FACTS = [
-    ["50 graded stories, A1 to C1", "۵۰ داستان سطح‌بندی‌شده، از A1 تا C1"],
-    [
-      "A word, an expression, a conversation — every day",
-      "هر روز یک واژه، یک عبارت، یک گفت‌وگو"
-    ],
-    [
-      "A level check across five skills, once a month",
-      "سنجش سطح در پنج مهارت، ماهی یک بار"
-    ],
-    [
-      "Listening from A1 to C2, read aloud on your device",
-      "شنیدن از A1 تا C2، با صدای دستگاه"
-    ],
-    [
-      "48 grammar lessons and an analyser that runs offline",
-      "۴۸ درس گرامر و تحلیل‌گری که آفلاین کار می‌کند"
-    ]
-  ];
+  const adultFill = document.getElementById("bootfilladult");
+  const adultPct = document.getElementById("bootpctadult");
+  const bead = document.querySelector(".boot-bead");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let factAt = 0;
-  let factTimer = 0;
-  function showFact(k) {
-    const pair = FACTS[k % FACTS.length];
-    if (!factBox || !fact || !factFa)
-      return;
-    factBox.classList.add("swap");
-    setTimeout(() => {
-      fact.textContent = pair[0];
-      factFa.textContent = pair[1];
-      factBox.classList.remove("swap");
-    }, 320);
-  }
-  if (!calm.matches && FACTS.length > 1) {
-    factTimer = setInterval(() => showFact(++factAt), 2100);
-  }
   let gone = false;
   let floorUp = false;
   let dataIn = false;
@@ -48186,25 +48344,29 @@ var Boot = (() => {
     const scale = "scaleX(" + shown + ")";
     if (fill)
       fill.style.transform = scale;
-    bars.forEach((bar) => {
-      bar.style.transform = scale;
-    });
-    if (!pct && !nums.length)
+    if (adultFill)
+      adultFill.style.transform = scale;
+    if (bead)
+      bead.style.left = shown * 100 + "%";
+    if (!pct)
       return;
     const n = Math.round(shown * 100);
     if (n === lastPct)
       return;
     lastPct = n;
     const label = n + "%";
+    if (adultPct) {
+      adultPct.textContent = label;
+      adultPct.classList.remove("tick");
+      adultPct.offsetWidth;
+      adultPct.classList.add("tick");
+    }
     if (pct) {
       pct.textContent = label;
       pct.classList.remove("tick");
       pct.offsetWidth;
       pct.classList.add("tick");
     }
-    nums.forEach((num) => {
-      num.textContent = label;
-    });
   }
   function tick() {
     timer = 0;
@@ -48246,9 +48408,6 @@ var Boot = (() => {
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);
-    clearInterval(factTimer);
-    if (factBox)
-      factBox.classList.remove("swap");
     const kid = document.documentElement.dataset.band === "kids";
     const app = document.querySelector(".app");
     if (!kid && app) {

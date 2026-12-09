@@ -87,6 +87,7 @@ const makeEl = (tag) => ({
 });
 const fill = makeEl('i');
 const pct = makeEl('span');
+const bead = makeEl('b');
 const bootEl = makeEl('div');
 const boot = makeEl('div');
 
@@ -96,9 +97,10 @@ global.document = {
   getElementById: (id) => ({
     bootfill: fill, bootpct: pct, boot: bootEl, input: makeEl('input'),
   })[id] || null,
-  /* The adults' bar and number are SVG in the loading page's picture and are
-     found by class, so the stub answers an empty list: nothing to paint on a
-     two-element DOM, and the card's own readouts are still exercised. */
+  /* The bead rides the filled end of the bar, so it is one more element the
+     module paints; the stub answers it by class and the harness below holds
+     it to the same number as the label. */
+  querySelector: (sel) => (sel === '.boot-bead' ? bead : null),
   querySelectorAll: () => [],
   createElement: makeEl,
   addEventListener() {},
@@ -118,9 +120,10 @@ __BOOT__
 
 const bar = () => parseFloat((fill.style.transform.match(/scaleX\(([\d.]+)\)/) || [0, '0'])[1]);
 const say = () => pct.textContent;
+const beadAt = () => parseFloat(bead.style.left || '0');
 const states = [];
 let watcher = setInterval(() => {
-  states.push({bar: bar(), label: say()});
+  states.push({bar: bar(), label: say(), bead: beadAt()});
   if (states.length > 400) clearInterval(watcher);
 }, 10);
 
@@ -130,6 +133,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   /* before a single section has landed */
   check(say() === '0%', 'the label starts at ' + say() + ', not 0%');
   check(bar() === 0, 'the bar starts at ' + bar() + ', not empty');
+  check(beadAt() === 0, 'the bead starts at ' + beadAt() + '%, not at the bar\'s left edge');
 
   /* seven sections, landing the way the real boot lands them */
   for (let i = 1; i <= 7; i++) {
@@ -147,6 +151,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   for (let i = 1; i < states.length; i++)
     if (states[i].bar < states[i - 1].bar - 1e-9) back = states[i].bar;
   check(!back, 'the bar went backwards, to ' + back);
+
+  const odd = states.find((s) => Math.abs(s.bead - s.bar * 100) > 0.001);
+  check(!odd, 'the bead sat at ' + (odd && odd.bead) + '% over a bar at ' +
+        (odd && odd.bar) + ': the bead is not on the filled end');
 
   check(say() === '100%', 'the boot finished on ' + say() + ', not 100%');
   check(Math.abs(bar() - 1) < 1e-9, 'the boot finished with the bar at ' + bar());

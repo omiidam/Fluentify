@@ -9,47 +9,10 @@ var Boot = (() => {
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
   const pct = document.getElementById("bootpct");
-  const bars = document.querySelectorAll(".boot-shot .bg-fill");
-  const nums = document.querySelectorAll(".boot-shot .bg-num");
-  const factBox = document.getElementById("bootfacts");
-  const fact = document.getElementById("bootfact");
-  const factFa = document.getElementById("bootfactfa");
-  const FACTS = [
-    ["50 graded stories, A1 to C1", "۵۰ داستان سطح‌بندی‌شده، از A1 تا C1"],
-    [
-      "A word, an expression, a conversation — every day",
-      "هر روز یک واژه، یک عبارت، یک گفت‌وگو"
-    ],
-    [
-      "A level check across five skills, once a month",
-      "سنجش سطح در پنج مهارت، ماهی یک بار"
-    ],
-    [
-      "Listening from A1 to C2, read aloud on your device",
-      "شنیدن از A1 تا C2، با صدای دستگاه"
-    ],
-    [
-      "48 grammar lessons and an analyser that runs offline",
-      "۴۸ درس گرامر و تحلیل‌گری که آفلاین کار می‌کند"
-    ]
-  ];
+  const adultFill = document.getElementById("bootfilladult");
+  const adultPct = document.getElementById("bootpctadult");
+  const bead = document.querySelector(".boot-bead");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let factAt = 0;
-  let factTimer = 0;
-  function showFact(k) {
-    const pair = FACTS[k % FACTS.length];
-    if (!factBox || !fact || !factFa)
-      return;
-    factBox.classList.add("swap");
-    setTimeout(() => {
-      fact.textContent = pair[0];
-      factFa.textContent = pair[1];
-      factBox.classList.remove("swap");
-    }, 320);
-  }
-  if (!calm.matches && FACTS.length > 1) {
-    factTimer = setInterval(() => showFact(++factAt), 2100);
-  }
   let gone = false;
   let floorUp = false;
   let dataIn = false;
@@ -63,25 +26,29 @@ var Boot = (() => {
     const scale = "scaleX(" + shown + ")";
     if (fill)
       fill.style.transform = scale;
-    bars.forEach((bar) => {
-      bar.style.transform = scale;
-    });
-    if (!pct && !nums.length)
+    if (adultFill)
+      adultFill.style.transform = scale;
+    if (bead)
+      bead.style.left = shown * 100 + "%";
+    if (!pct)
       return;
     const n = Math.round(shown * 100);
     if (n === lastPct)
       return;
     lastPct = n;
     const label = n + "%";
+    if (adultPct) {
+      adultPct.textContent = label;
+      adultPct.classList.remove("tick");
+      adultPct.offsetWidth;
+      adultPct.classList.add("tick");
+    }
     if (pct) {
       pct.textContent = label;
       pct.classList.remove("tick");
       pct.offsetWidth;
       pct.classList.add("tick");
     }
-    nums.forEach((num) => {
-      num.textContent = label;
-    });
   }
   function tick() {
     timer = 0;
@@ -123,9 +90,6 @@ var Boot = (() => {
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);
-    clearInterval(factTimer);
-    if (factBox)
-      factBox.classList.remove("swap");
     const kid = document.documentElement.dataset.band === "kids";
     const app = document.querySelector(".app");
     if (!kid && app) {

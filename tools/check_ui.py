@@ -674,7 +674,9 @@ def main() -> int:
           "after the box she would paint over the input and the buttons")
 
     check("she climbs once the boot card is gone, not during it",
-          "ChatFox.mount()" in boot_src and "clearInterval(factTimer);" in boot_src,
+          "ChatFox.mount()" in boot_src
+          and "const lift = kid ? 0 : 660;" in boot_src
+          and boot_src.index("const lift = kid ? 0 : 660;") < boot_src.index("ChatFox.mount()"),
           "the only moment to meet her is the moment the page is handed over")
     check("a sent message earns a nod",
           "ChatFox.nod();" in src
@@ -959,12 +961,17 @@ def main() -> int:
           re.search(r"@media \(prefers-reduced-motion: reduce\)[\s\S]{0,1400}?"
                     r"\.ch-hand, \.ch-sub i, \.boot-meta #bootpct\.tick \{ animation: none", boot_css) is not None,
           "an endless sweep is what that setting is for")
-    # The dial is an object, not a spinner: a minute track, a sweeping hand and
-    # a sub-dial, all in the boot card rather than dropped in as an image.
-    check("the loader is a chronograph, not a spinner",
-          'class="chrono"' in boot_html and 'class="ch-hand"' in boot_html
-          and 'class="ch-sub"' in boot_html,
-          "the luxury object the screen promises has to be the actual loader")
+    # The loading page's own row is the loader: the bar the drawings show, the
+    # bead that rides its filled end and the number under it - all three built
+    # in markup rather than painted into the artwork.
+    # The chronograph is the child's card; the adults' page is the row the two
+    # drawings show, built in markup. Neither is a spinner, and the adult
+    # block comes before the child's card in the markup.
+    check("the loader is the bar the drawings show, not a spinner",
+          'class="bcard-track"' in boot_html and 'id="bootfilladult"' in boot_html
+          and 'class="boot-bead"' in boot_html and 'id="bootpctadult"' in boot_html
+          and boot_html.index('class="boot-adult"') < boot_html.index('class="chrono"'),
+          "the loading page's bar, bead and number have to be the loader")
     # The exit is part of the loader: the whole sheet travels up and off the
     # screen, and the app opens behind it once it has cleared. Cancelled by
     # reduced motion.

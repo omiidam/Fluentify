@@ -61,49 +61,14 @@ const Boot: BootApi = (() => {
 
   const fill = document.getElementById('bootfill') as HTMLElement | null;
   const pct = document.getElementById('bootpct') as HTMLElement | null;
-  /* The adults' screen is a picture with the readout drawn over it, and its
-     bar and number are SVG rather than HTML, so they are found by class: the
-     theme decides which pair of coordinates the picture uses, and both pairs
-     are painted from the one ratio below. A child's screen paints the card's
-     bar instead, and the two never show at once. */
-  const bars = document.querySelectorAll<SVGGraphicsElement>('.boot-shot .bg-fill');
-  const nums = document.querySelectorAll<SVGTextElement>('.boot-shot .bg-num');
-  const factBox = document.getElementById('bootfacts') as HTMLElement | null;
-  const fact = document.getElementById('bootfact') as HTMLElement | null;
-  const factFa = document.getElementById('bootfactfa') as HTMLElement | null;
-  /* What the app is, not which file is being read: the three tiles above say
-     what the day holds, and this line says what the rest of the shelf does.
-     Both languages are written here so they cannot drift apart. */
-  const FACTS: ReadonlyArray<readonly [string, string]> = [
-    ['50 graded stories, A1 to C1', '۵۰ داستان سطح‌بندی‌شده، از A1 تا C1'],
-    ['A word, an expression, a conversation — every day',
-     'هر روز یک واژه، یک عبارت، یک گفت‌وگو'],
-    ['A level check across five skills, once a month',
-     'سنجش سطح در پنج مهارت، ماهی یک بار'],
-    ['Listening from A1 to C2, read aloud on your device',
-     'شنیدن از A1 تا C2، با صدای دستگاه'],
-    ['48 grammar lessons and an analyser that runs offline',
-     '۴۸ درس گرامر و تحلیل‌گری که آفلاین کار می‌کند'],
-  ];
+  /* The adults' bar is markup now, not a picture: the fill, the bead that
+     rides its filled end, and the number. A child's screen keeps the card's
+     own bar, element for element as it always was; the two never show at
+     once, and both are painted from the one ratio below. */
+  const adultFill = document.getElementById('bootfilladult') as HTMLElement | null;
+  const adultPct = document.getElementById('bootpctadult') as HTMLElement | null;
+  const bead = document.querySelector('.boot-bead') as HTMLElement | null;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let factAt = 0;
-  let factTimer = 0;
-
-  function showFact(k: number): void {
-    const pair = FACTS[k % FACTS.length];
-    if (!factBox || !fact || !factFa) return;
-    factBox.classList.add('swap');
-    setTimeout(() => {
-      fact.textContent = pair[0];
-      factFa.textContent = pair[1];
-      factBox.classList.remove('swap');
-    }, 320);
-  }
-
-  if (!calm.matches && FACTS.length > 1) {
-    factTimer = setInterval(() => showFact(++factAt), 2100);
-  }
-
   let gone = false;
   let floorUp = false;
   let dataIn = false;
@@ -128,12 +93,23 @@ const Boot: BootApi = (() => {
   function paint(): void {
     const scale = 'scaleX(' + shown + ')';
     if (fill) fill.style.transform = scale;
-    bars.forEach((bar) => { bar.style.transform = scale; });
-    if (!pct && !nums.length) return;
+    if (adultFill) adultFill.style.transform = scale;
+    /* the bead sits on the filled end: one percentage of the track, so it is
+       the same number as the bar it rides and the label under it */
+    if (bead) bead.style.left = (shown * 100) + '%';
+    if (!pct) return;
     const n = Math.round(shown * 100);
     if (n === lastPct) return;
     lastPct = n;
     const label = n + '%';
+    /* the same landing as the card's number: the class is re-applied only
+       when the whole number changes, so the overshoot fires once a percent */
+    if (adultPct) {
+      adultPct.textContent = label;
+      adultPct.classList.remove('tick');
+      void adultPct.offsetWidth;
+      adultPct.classList.add('tick');
+    }
     if (pct) {
       pct.textContent = label;
       /* the counter lands, it does not slide: the class is re-applied only
@@ -143,7 +119,6 @@ const Boot: BootApi = (() => {
       void pct.offsetWidth;
       pct.classList.add('tick');
     }
-    nums.forEach((num) => { num.textContent = label; });
   }
 
   /* Timed, not frame-based. A rAF loop stops dead whenever the page is hidden —
@@ -187,8 +162,6 @@ const Boot: BootApi = (() => {
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);
-    clearInterval(factTimer);
-    if (factBox) factBox.classList.remove('swap');
     /* Adults get the curtain: card out, sheet lifted, app settling in from a
        slow zoom behind it. A child gets the plain fade, which is the screen
        they already know. Both still leave the tree. */
