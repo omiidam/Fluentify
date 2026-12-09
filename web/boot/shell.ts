@@ -406,20 +406,12 @@ export const BOOT_CSS = `
   html[data-band="kids"] .boot-adult { display: none; }
   html:not([data-band="kids"]) .boot { padding: 0; }
   html:not([data-band="kids"]) .boot {
-    --boot-sky-end: #e6e9c2;
-    background-color: #f4f1d6;
-    background-image:
-      radial-gradient(70% 44% at 84% 4%, rgba(255, 226, 150, .55), transparent 70%),
-      radial-gradient(80% 50% at 8% 20%, rgba(212, 238, 172, .72), transparent 74%),
-      linear-gradient(180deg, #faf7e3 0%, #f0f0d2 52%, #e6e9c2 100%);
+    --boot-sky-end: transparent;
+    background: none;
   }
   html:not([data-band="kids"])[data-theme="dark"] .boot {
-    --boot-sky-end: #2d1a5c;
-    background-color: #1b1240;
-    background-image:
-      radial-gradient(64% 40% at 86% 2%, rgba(255, 168, 96, .32), transparent 70%),
-      radial-gradient(78% 50% at 6% 22%, rgba(124, 96, 255, .40), transparent 72%),
-      linear-gradient(178deg, #150f33 0%, #221650 48%, #2d1a5c 100%);
+    --boot-sky-end: transparent;
+    background: none;
   }
   html:not([data-band="kids"]) .boot-in {
     width: 100%; max-width: none; height: 100%; margin: 0;
@@ -431,8 +423,8 @@ export const BOOT_CSS = `
   html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
   html:not([data-band="kids"]) .boot-adult {
     display: flex; flex-direction: column;
-    width: 100%; max-width: 520px; min-height: 100%;
-    margin: 0 auto;
+    width: 100%; height: 100dvh;
+    margin: 0;
     /* the daylight drawing: cream sheet, green into gold */
     --bc-sheet-1: rgba(255, 253, 244, .64);
     --bc-sheet-2: rgba(246, 245, 221, .46);
@@ -505,30 +497,26 @@ export const BOOT_CSS = `
      and the panel's card was drawn over it: two logos, one above the other.
      The files are cut above that card, and the strip is now exactly their
      shape, so what the drawing has painted is never seen again here. */
-  .boot-hero { position: relative; flex: 0 1 auto; min-height: 96px; width: 100%; overflow: hidden; }
+  .boot-hero { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; }
   /* the picture is capped in height on a short screen and cropped from the
      top, so the fox and the books it sits on stay in frame and the part that
      leaves is empty sky at the top - never the books under the card */
-  .boot-hero img { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: cover; object-position: 50% 100%; }
+  .boot-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   /* the drawing for the theme: one file is fetched, not two - the theme swaps
      the source, the way the child's mascot is swapped further down */
   [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-hero-night.webp"); }
-  .boot-hero::after {
-    content: ''; position: absolute; inset: auto 0 0; height: 70px;
-    background: linear-gradient(180deg, transparent, var(--boot-sky-end));
-    pointer-events: none;
-  }
+  .boot-hero::after { content: none; }
 
   /* the sheet: frosted glass with a lit rim, the same object in both themes */
   .bcard {
-    position: relative; z-index: 1; flex: none;
-    /* The top edge sits below the fox and the book stack, never over them:
-       the hero picture ends at the books, so any negative top margin paints
-       the sheet across the fox's body and the books it sits on. A small
-       positive gap keeps the card clear, and the tighter padding and foot
-       margins below give that gap's height back so the sheet still fits. */
-    margin: 10px 14px 14px; padding: 18px 16px 12px;
-    border-radius: 30px;
+    position: relative; z-index: 1; flex: 1 0 auto;
+    /* Flush with the edges and stretched to the bottom of the screen: no
+       side or bottom margin, and the top corners square, so the sheet meets
+       the picture's lower edge with no strip of the parent's field between
+       them. The picture ends at the books, so the sheet's top edge sits
+       below the fox and the book stack, never over them. */
+    margin: 0; padding: 18px 16px 12px;
+    border-radius: 30px 30px 0 0;
     background-color: var(--bc-sheet-2);
     background-image: linear-gradient(168deg, var(--bc-sheet-1),
       var(--bc-sheet-2) 62%, var(--bc-sheet-2));

@@ -203,8 +203,9 @@ engine = """    await sleep(160);                       // a beat so the typing 
     // finishing a practice unlocks that topic's exam — refresh the panel so
     // the 🎓 button stops showing the lock
     if (/exam is now open|آزمون باز شد/i.test(reply) &&
-        document.getElementById('gpanel').classList.contains('open')) {
-      loadGrammar();
+        document.getElementById('gpanel').classList.contains('open') &&
+        typeof window.loadGrammar === 'function') {
+      window.loadGrammar();
     }"""
 
 # The offline app has no server to lose, so it reports the engine's own error
@@ -231,12 +232,9 @@ html = html[:m.start()] + m.group(1) + engine + m.group(3) + failure + m.group(5
 # 2) the panels: read from the bundled JSON instead of the API. The Sentences
 #    panel fetches nothing any more - it is five journey cards built from the
 #    bundled journeys.json - so there is no fetch there to rewrite.
-html = sub(
-    html,
-    """    const r = await fetch('/api/grammar');
-    const topics = await r.json();""",
-    """    const topics = grammarTopics;""",
-    "loadGrammar's fetch")
+#    Grammar is TypeScript now and reads its shelf through the page's loadJSON
+#    door (the grammar port's topics()), so the data-loader rewrite below
+#    serves it too; there is no fetch left to rewrite here.
 # The Vocabulary panel is TypeScript and reads its domains through
 # loadJSON('vocabulary'), which the data-loader rewrite below already points at
 # data/vocabulary.json. There is no fetch left in the panel to rewrite.

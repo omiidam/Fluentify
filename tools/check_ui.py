@@ -99,6 +99,15 @@ def main() -> int:
     vocab_reader = (VOCAB / "Reader.tsx").read_text(encoding="utf-8")
     vocab_store = (VOCAB / "store.ts").read_text(encoding="utf-8")
     vocab_ports = (VOCAB / "ports.ts").read_text(encoding="utf-8")
+    # Grammar is TypeScript too: its lesson, its drill, its schedule and its
+    # dashboard are components and a store under web/app/src/grammar, so the
+    # checks in the grammar section below read those, not the page - the same
+    # split Vocabulary has had since its own move.
+    GRAMMAR = ROOT / "web" / "app" / "src" / "grammar"
+    grammar_panel = (GRAMMAR / "GrammarPanel.tsx").read_text(encoding="utf-8")
+    grammar_store = (GRAMMAR / "store.ts").read_text(encoding="utf-8")
+    grammar_search = (GRAMMAR / "search.tsx").read_text(encoding="utf-8")
+    grammar_mount = (GRAMMAR / "mount.tsx").read_text(encoding="utf-8")
     # The boot screen is authored in TypeScript (web/boot/boot.ts) and built to
     # this file, which both the page and the APK inline as it is shipped. The
     # boot-specific checks read it here for the same reason they used to read
@@ -145,7 +154,7 @@ def main() -> int:
     # would say so - the app would still open, just slower to be usable.
     boot_sections = re.search(r"async function loadAllSections\(\)\s*\{([\s\S]*?)\n\}", src)
     boot_body = boot_sections.group(1) if boot_sections else ""
-    for fn, why in (("loadGrammar", "Grammar"),
+    for fn, why in (("window.loadGrammar", "Grammar"),
                     ("loadPhrases", "Sentences"),
                     ("loadListening", "Listening"),
                     ("loadPhonetics", "Sounds"),
@@ -1855,23 +1864,26 @@ def main() -> int:
               "the APK was not rebuilt after the starter changed")
 
     # ---- the grammar lesson, as the template lays it out -------------------
-    # Six blocks in reading order, a drill that mixes its question shapes, a
+    # Grammar is TypeScript now, so these read its components and its store
+    # under web/app/src/grammar rather than the page string - the same split
+    # the Vocabulary checks above already make. The claims are unchanged:
+    # six blocks in reading order, a drill that mixes its question shapes, a
     # recall check that books the next one at 1, 3, 7 and 21 days, and a
     # dashboard built from what the learner actually answered. Each is checked
     # here because each is the thing the lesson is for: a lesson that only
     # reads well but never comes back is a page, not a course.
-    lesson = src[src.index("  function renderLesson(topic) {"):]
-    lesson = lesson[:lesson.index("  function stageList(")]
-    order = [lesson.find("'" + label + "'") for label in
+    lesson = grammar_panel[grammar_panel.index("function LessonView("):]
+    lesson = lesson[:lesson.index("function BlankQuestion(")]
+    order = [lesson.find('title="' + label + '"') for label in
              ("In context", "The pattern", "Persian contrast", "Common mistakes", "Practice")]
     check("the lesson is the template's six blocks, in its order",
           all(i >= 0 for i in order) and order == sorted(order),
           f"found at {order}: a learner reads the rule before the example otherwise")
     check("the reference is folded away under the drill",
-          "el('details', 'gref vnode')" in lesson,
+          'className="gref vnode"' in lesson,
           "the full chapter stays available, but not before the three-minute lesson")
     check("the reference is numbered stops, forms first",
-          "gref-step" in lesson and "gref-n" in lesson
+          "gref-step" in lesson and "gref-n" in grammar_panel
           and 0 < lesson.find("The forms") < lesson.find("How it is built")
           < lesson.find("When to use it") < lesson.find("Examples")
           < lesson.find("Remember"),
@@ -1901,8 +1913,35 @@ def main() -> int:
           "five labelled rows above the button repeated what the questions "
           "themselves say")
 
-    drill = src[src.index("  function items(topic, stage) {"):]
-    drill = drill[:drill.index("  function dueIds(")]
+    # the shelf's header search is the page's static field now (#gsearch in
+    # #gpanel), adopted into the header row like Vocabulary's: without it the
+    # header row hides itself and the shelf loses its magnifier too.
+    check("the shelf search is page markup the header row adopts",
+          'id="gsearch"' in src and 'class="psearch"' in src
+          and "FluentifyGrammarSearch" in src
+          and "پ.searchField ?? searchField" not in (src + grammar_mount)
+          and "searchPort.ensure()" in grammar_mount
+          and "book.setSearch(searchField.value)" in grammar_mount
+          and 'id="gsearch"' not in grammar_panel,
+          "a search drawn inside the React root is never adopted by the header "
+          "row, so the magnifier hides itself over the shelf")
+    check("the shelf search filters from the store and says its count",
+          "book.shown(t)" in grammar_panel and "SearchCount" in grammar_panel
+          and "gpanelcount" in grammar_search
+          and "نمایش همه" in grammar_search
+          and "چیزی پیدا نشد" in grammar_search
+          and "PanelSearch.attachAll" not in src.split("gpanel: () => {")[1].split("},")[0],
+          "a filter that never painted its count, or a second box beside it, "
+          "leaves the shelf looking unsearched when it is not")
+    check("the search field leaves with the lesson and returns with the words",
+          "route.kind === 'shelf'" in grammar_mount
+          and "hideShelf" in (grammar_panel + grammar_mount)
+          and "book.setSearch(searchField.value)" in grammar_mount,
+          "the magnifier must not sit over a drill, and the typed words are "
+          "kept when the learner comes back to the shelf")
+
+    drill = grammar_store[grammar_store.index("  items(topic: GrammarTopic"):]
+    drill = drill[:drill.index("  /* ---- the recall schedule")]
     for kind in ("gap", "choose", "fix", "translate", "order"):
         check(f"the drill mixes a '{kind}' item",
               "'" + kind + "'" in drill,
@@ -1916,28 +1955,29 @@ def main() -> int:
           "five items of the same kind is a taster, not a practice")
     check("every attempt draws its own order, never two shapes in a row",
           "shuffleShapes(pool)" in drill
-          and "item.kind !== last" in src
-          and "legal[Math.floor(Math.random() * legal.length)]" in src,
+          and "item.kind !== last" in grammar_store
+          and "legal[Math.floor(Math.random() * legal.length)]" in grammar_store,
           "a fixed sequence turns a repeat visit into the same test twice")
 
     # a word-order item is assembled from a bank of buttons, not typed into a
     # field: on a phone, typing the sentence is the very skill the item is not
     # testing
-    quick = src[src.index("  function renderQuestion() {"):]
-    quick = quick[:quick.index("  function finish() {")]
+    quick = grammar_panel[grammar_panel.index("function DrillView("):]
+    quick = quick[:quick.index("function ResultView(")]
     check("a word-order item is built by tapping, not typed",
-          "'gorder'" in quick and "picked.push(k)" in quick
-          and "picked.splice(at, 1)" in quick,
+          "gorder" in quick and 'className="gchip word placed"' in quick
+          and "setPicked((p) => p.filter((_, x) => x !== at))" in quick
+          and "setPicked((p) => [...p, k])" in quick,
           "the words have to be clicked into place, and clicked back out")
     check("the order item has no text field to type into",
           "q.kind === 'order' && (q.chips || []).length" in quick
-          and "input = el('input', 'ginput')" in quick,
+          and 'className="ginput"' in quick,
           "one branch or the other: a bank of chips, or a field")
 
-    srs = src[src.index("  const STEPS = "):]
-    srs = srs[:srs.index("  function noteMiss(")]
+    srs = grammar_store[grammar_store.index("export const STEPS"):]
+    srs = srs[:srs.index("  /* One miss, one tag")]
     check("the review intervals are 1, 3, 7 and 21 days",
-          "const STEPS = [1, 3, 7, 21]" in srs,
+          "export const STEPS = [1, 3, 7, 21]" in srs,
           "the schedule the template asks for, in one place")
     check("a miss restarts the schedule instead of advancing it",
           "rec.step = 0" in srs and "rec.lapses" in srs,
@@ -1946,8 +1986,8 @@ def main() -> int:
           "rec.step = Math.min(STEPS.length, (rec.step || 0) + 1)" in srs,
           "correct answers move the lesson forward one step")
 
-    dash = src[src.index("  function dashboard() {"):]
-    dash = dash[:dash.index("  function renderLesson(topic) {")]
+    dash = grammar_panel[grammar_panel.index("function DashboardCard("):]
+    dash = dash[:dash.index("function RefFormCard(")]
     for needle, what in (
             ("first attempt", "first-attempt accuracy"),
             ("held at 7 days", "day-7 retention"),
@@ -1957,10 +1997,10 @@ def main() -> int:
         check(f"the dashboard reports {what}", needle in dash,
               "a number nobody can act on is decoration")
     check("the dashboard's weak points come from the error tags",
-          "noteMiss(q.tag)" in src and "s.tags[tag]" in dash,
+          "book.noteMiss(q.tag)" in grammar_panel and "s.tags[tag]" in grammar_store,
           "counted by error type, not by lesson failed")
     check("a child's panel never draws the adult dashboard",
-          "document.body.classList.contains('kids')" in dash,
+          "book.isKids()" in dash and "ports.isKids()" in grammar_store,
           "the adult shelf and the child's are different screens")
 
     # ---- the vocabulary examples, as their own page ----------------------

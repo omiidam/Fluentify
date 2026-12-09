@@ -1307,9 +1307,16 @@ def check_adults_untouched(src):
     # take over when the band is kids, so nothing here can empty an adult panel.
     # The Vocabulary panel is TypeScript now; #domains is the kids layer's
     # own mount, so the adult anchor is the markup id, not a reader.
-    for pop in ('id="domains"', "getElementById('gtopics')",
+    # Grammar is TypeScript now too: #gtopics is drawn by its root over the
+    # shelf, so the anchor that proves the adult panel still stands is the
+    # mount id (#gbody) plus the lesson list it draws, not a reader.
+    grammar_panel = (ROOT / "web" / "app" / "src" / "grammar"
+                     / "GrammarPanel.tsx").read_text(encoding="utf-8")
+    for pop in ('id="domains"', 'id="gbody"',
                 "loadJSON('books')", "/api/vocabulary"):
         check(pop in src, f"{pop} is gone from the adult page")
+    check('id="gtopics"' in grammar_panel,
+          "the TypeScript Grammar shelf no longer draws its topic list")
     check("const STARTERS = [" in src, "the adult starter chips are gone")
     check("let WELCOME" in src or "const WELCOME" in src,
           "the adult opening message is gone")

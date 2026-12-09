@@ -1,12 +1,15 @@
 /* ---- the Adults page's globals, as the TypeScript app sees them --------
- * This app owns the Review panel and the mastery ledger. The chat and the
- * speech engine are still the page's own modules; they are reached through
- * these declarations and nothing else, so the day each one moves they become
- * imports and the compiler says what changed. The page's remaining modules
- * reach the ledger as window.Mastery, installed by review/mount.tsx.
+ * This app owns the Review panel and mastery ledger, Today's English, and
+ * the Grammar panel with its lessons. The chat and the speech engine are
+ * still the page's own modules; they are reached through these declarations
+ * and nothing else, so the day each one moves they become imports and the
+ * compiler says what changed. The page's remaining modules reach the ledger
+ * as window.Mastery, installed by review/mount.tsx, and Grammar as
+ * window.Grammar, installed by grammar/mount.tsx.
  */
 import type { VocabPorts } from './vocab/ports';
 import type { TodayPorts } from './today/ports';
+import type { GrammarPorts } from './grammar/types';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -24,7 +27,16 @@ declare global {
       speech?: SpeechApi;
       vocab?: VocabPorts;
       today?: TodayPorts;
+      grammar?: GrammarPorts;
     };
+
+    /** The grammar bridge: the chat chip, stories and Home call these; every
+     *  one lands on the one TypeScript store (grammar/mount.tsx). */
+    Grammar?: import('./grammar/mount').GrammarApi;
+    /** The shelf search's field and count host, handed over by the page just
+     *  before the bundle runs (the static #gsearch in #gpanel). */
+    FluentifyGrammarSearch?: import('./grammar/types').GrammarSearchPort;
+    loadGrammar?: () => Promise<void>;
     AdultsUI?: {
       review: {
         open(): void;
@@ -43,6 +55,7 @@ declare global {
         toggleDone(id: string): boolean;
         snapshot(): Promise<import('./today/store').TodayDay | null>;
       };
+      grammar?: import('./grammar/mount').GrammarApi;
       version: string;
     };
     /** The page's bridge to the review deck, kept for the word cards and the

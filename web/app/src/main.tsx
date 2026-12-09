@@ -5,15 +5,16 @@
  * ledger, the dictionary and the speech engine can be resolved at mount time.
  *
  * Sections move here one at a time, each owning its panel outright. Review
- * (deck, panel and the mastery ledger every section shares) and Vocabulary
- * and Today have moved; the rest are still the page's until they move, and
- * no route is drawn by both.
+ * (deck, panel and the mastery ledger every section shares), Vocabulary,
+ * Today and Grammar have moved; the rest are still the page's until they
+ * move, and no route is drawn by both.
  */
 import { mountReview } from './review/mount';
 import { mountVocab } from './vocab/mount';
 import { setVocabPorts } from './vocab/ports';
 import { mountToday } from './today/mount';
 import { setTodayPorts } from './today/ports';
+import { mountGrammar } from './grammar/mount';
 
 export const VERSION = '1.1.0';
 
@@ -40,4 +41,16 @@ const todayPorts = window.FluentifyPorts?.today;
 if (todayPorts) setTodayPorts(todayPorts);
 const today = todayPorts ? mountToday(document, window) : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, version: VERSION };
+/* Grammar owns its panel and its lesson record outright. The page's doors -
+   opening the panel, the chat line a child sends, the offline bot's flag -
+   arrive through its ports; window.Grammar / window.loadGrammar are the
+   bridge the chat chip, stories and Home already call. */
+const grammarPorts = window.FluentifyPorts?.grammar;
+const grammarSearch = (window as unknown as {
+  FluentifyGrammarSearch?: import('./grammar/types').GrammarSearchPort;
+}).FluentifyGrammarSearch;
+const grammar = grammarPorts && grammarSearch
+  ? mountGrammar(document, window, grammarPorts, grammarSearch)
+  : null;
+
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, version: VERSION };

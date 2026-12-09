@@ -17991,13 +17991,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <div id="gpanel">
     <h3>Grammar — <bdi class="fa" lang="fa" dir="rtl">دستور زبان</bdi></h3>
-    <div class="gbody" id="gbody">
-      <!-- what is due and what keeps going wrong, read off the learner's own
-           answers: a shelf of forty-eight lessons says nothing about which one
-           to open today, and this is what says it. -->
-      <div id="gdash" class="gdash-host" hidden></div>
-      <div class="domains" id="gtopics"></div>
+    <!-- The shelf, the lessons and the drills are the TypeScript app's
+         (web/app/src/grammar/); it draws #gdash and #gtopics inside #gbody,
+         and Panels.ensureShell still owns this heading.
+         The search field is the one control that stays page markup, like
+         Vocabulary's #vsearch: ensureShell adopts a direct-child .psearch
+         into the header row, and a field drawn inside #gbody would never be
+         adopted, so the header row (and its magnifier) would hide itself.
+         The app filters on its input events; PanelSearch no longer attaches
+         to this panel. -->
+    <div class="psearch">
+      <input id="gsearch" type="search" autocomplete="off"
+             aria-label="Search 48 lessons… / جست‌وجوی درس‌ها…">
     </div>
+    <div class="gbody" id="gbody"></div>
   </div>
 
   <div id="fpanel">
@@ -19207,8 +19214,9 @@ async function send(text) {
     // finishing a practice unlocks that topic's exam — refresh the panel so
     // the 🎓 button stops showing the lock
     if (/exam is now open|آزمون باز شد/i.test(data.reply) &&
-        document.getElementById('gpanel').classList.contains('open')) {
-      loadGrammar();
+        document.getElementById('gpanel').classList.contains('open') &&
+        typeof window.loadGrammar === 'function') {
+      window.loadGrammar();
     }
   } catch (e) {
     hideTyping();
@@ -21200,8 +21208,10 @@ const PanelSearch = (() => {
     // Vocabulary is deliberately absent. It shipped with a search box of its
     // own that filters the 56 domain names; attaching a second one here would
     // put two identical-looking inputs in one panel.
-    attach('gpanel', '.gbtn',
-      'Search 48 lessons… / جست‌وجوی درس‌ها…', {group: '.glevel'});
+    // Grammar is TypeScript now and filters its shelf from its own header
+    // search (#gsearch, adopted by ensureShell); attaching a second box here
+    // would put two magnifiers in the panel. The remaining panels keep the
+    // generic filter.
     // The Sounds panel has no topic rail any more: the studio keeps its own
     // search inside the chart, where it filters sounds by symbol, keyword or
     // example word. A generic box over a selector that no longer exists would
@@ -25762,7 +25772,13 @@ const Book = (() => {
     bbooks: {pin: '.bstick, .bback, .bhead2, .bmeta'},
     phstage: {pin: ''},
     vbody: {pin: '.vbar'},
-    gbody: {pin: '.vbar'},
+    // gbody is deliberately absent: Grammar is a React root there (the
+    // TypeScript app), and this frame adopts a host's children into its own
+    // page and moves them back out on a re-render. Moving a React root's
+    // children makes every later render fail to remove the nodes it placed
+    // there, so the shelf empties and the panel goes blank. Vocabulary's
+    // root sits one level deeper (#vbody > #vapp, with #vbody's own children
+    // static), which is why it coexists; Grammar's root is #gbody itself.
   };
   const books = new Map();
   let guardTimer = 0;
@@ -26403,7 +26419,8 @@ const Stories = (() => {
             const b = ev.currentTarget;
             if (b.disabled) return;
             b.disabled = true;
-            const ok = await Grammar.reference(g.topic);
+            const ok = (typeof window.Grammar !== 'undefined' && window.Grammar.reference)
+              ? await window.Grammar.reference(g.topic) : false;
             if (!ok) {
               b.disabled = false;
               b.replaceChildren('That lesson is not on the shelf');
@@ -36918,7 +36935,7 @@ const PANEL_ON_OPEN = {
   // search is attached on first open rather than at boot, because the panels
   // are filled asynchronously and a search with nothing to filter is useless
   // Kids draw their own six mini lessons; adults keep the topic pills
-  gpanel: () => { if (Experience.kids()) Kids.grammar(); else PanelSearch.attachAll(); },
+  gpanel: () => { if (Experience.kids()) Kids.grammar(); /* adults: the shelf is drawn by the TypeScript app, which owns its search */ },
   // kids replace the boot-time domain list with their own word themes. An
   // adult hook does nothing at all: the Vocabulary panel is filled at boot and
   // has never had a search box of its own.
@@ -41341,1267 +41358,12 @@ async function loadDaily() {
   Slip.init();
 }
 
-/* grammar lessons panel (fetched from grammar.json via the server) */
-/* English name first, Persian second, each in its own script run: these were
-   one string that opened Persian and closed English, on a line the reader
-   enters from the left. */
-const LEVEL_NAMES = {
-  A1: ['Beginner', 'مبانی'],
-  A2: ['Elementary', 'پایه'],
-  B1: ['Intermediate', 'متوسط'],
-  B2: ['Upper-Int.', 'پیشرفته'],
-  C1: ['Advanced', 'پیشرفته'],
-  C2: ['Proficiency', 'تسلط'],
-};
-/* Online the server reports the unlock state; offline (APK) the flag lives on
-   the local bot engine, so ask whichever one is present. */
-function isExamUnlocked(t) {
-  if (typeof Grammar !== 'undefined' && Grammar.done(t.id)) return true;
-  if (typeof bot !== 'undefined' && bot && bot.practiceDone && t.id) {
-    return bot.practiceDone.has(t.id);
-  }
-  return !!t.unlocked;
-}
-
-async function loadGrammar() {
-  try {
-    const r = await fetch('/api/grammar');
-    const topics = await r.json();
-    const box = document.getElementById('gtopics');
-    box.innerHTML = '';
-    // group by CEFR level so 30+ topics stay compact
-    const groups = {};
-    topics.forEach(t => {
-      const lv = t.level || 'other';
-      (groups[lv] = groups[lv] || []).push(t);
-    });
-    Object.keys(groups).sort().forEach(lv => {
-      const wrap = document.createElement('div');
-      wrap.className = 'glevel';
-      const head = document.createElement('div');
-      head.className = 'glevel-head';
-      const band = LEVEL_NAMES[lv];
-      head.append(
-        document.createTextNode(lv + ' · '),
-        Object.assign(document.createElement('b'), {textContent: band ? band[0] : lv}),
-        Object.assign(document.createElement('span'), {
-          className: 'fa', textContent: band ? band[1] : '',
-        }),
-        Object.assign(document.createElement('span'), {
-          className: 'count', textContent: groups[lv].length,
-        }),
-      );
-      wrap.appendChild(head);
-
-      const row = document.createElement('div');
-      row.className = 'gtopic';
-      groups[lv].forEach(t => {
-        Grammar.remember(t);
-        // one card per lesson: the name opens the lesson, and the ruled footer
-        // runs the practice and the exam, named rather than drawn as icons
-        const pill = document.createElement('div');
-        pill.className = 'gbtn';
-        pill.dataset.topic = t.id;
-        pill.dataset.level = lv;
-
-        const b = document.createElement('button');
-        b.className = 'gmain';
-        b.type = 'button';
-        b.title = t.title_en + ' — ' + t.title_fa;
-        const top = document.createElement('span');
-        top.className = 'gb-top';
-        top.append(
-          Object.assign(document.createElement('span'), {
-            className: 'gb-lv', textContent: lv,
-          }),
-          Object.assign(document.createElement('span'), {
-            className: 'gb-open', textContent: '\u203a',
-          }),
-        );
-        const en = document.createElement('span');
-        en.className = 'gb-t';
-        en.textContent = t.title_en;
-        const fa = document.createElement('span');
-        fa.className = 'fa gb-fa';
-        fa.textContent = t.title_fa;
-        b.append(top, en, fa);
-        b.onclick = () => Grammar.open(t);
-
-        const acts = document.createElement('div');
-        acts.className = 'gacts';
-        acts.dataset.nosearch = '1';
-
-        const go = document.createElement('button');
-        go.type = 'button';
-        go.className = 'go';
-        const n = Grammar.count(t);
-        go.textContent = 'Practice ' + n;
-        go.title = n + ' practice questions — ' + t.title_en;
-        go.setAttribute('aria-label', 'Practice ' + t.title_en);
-        go.onclick = () => Grammar.start(t, 'practice');
-
-        // the 20-question exam — locked until the practice is finished
-        const ex = document.createElement('button');
-        const open = isExamUnlocked(t);
-        ex.type = 'button';
-        ex.className = 'go exam' + (open ? '' : ' locked');
-        ex.textContent = 'Exam ' + (t.exam_n || 0);
-        ex.title = open
-          ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
-          : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)';
-        ex.setAttribute('aria-label', 'Exam ' + t.title_en);
-        ex.onclick = () => Grammar.start(
-          t, ex.classList.contains('locked') ? 'practice' : 'exam');
-
-        acts.append(go, ex);
-        pill.append(b, acts);
-        row.appendChild(pill);
-      });
-      wrap.appendChild(row);
-      box.appendChild(wrap);
-    });
-    /* The shelf is drawn before the dashboard can name a lesson, so this is
-       the one place the two are joined. A dashboard with nothing to say -
-       a first visit - stays hidden. */
-    Grammar.dashboard();
-  } catch (e) { /* panel stays empty offline */ }
-}
-/* ============================================================================
- * GRAMMAR
- * The panel teaches the lesson itself now: structure, how it works, when to
- * use it, examples, a tip, and then the two things a lesson is for. Practice
- * and the exam run here, question by question, with typed answers checked by
- * the same rules the chat used; only a clean practice run opens the exam, and
- * that fact is kept on the device. Nothing is written into the transcript.
- * ==========================================================================*/
-const Grammar = (() => {
-  const KEY = 'fluentify.grammar.v1';
-  const LABELS = {
-    Structure: 'ساختار',
-    'How it works': 'چطور کار می‌کند',
-    'When to use it': 'کجا به کار می‌رود',
-    Examples: 'نمونه‌ها',
-    Remember: 'یادت باشد',
-    Practice: 'تمرین',
-    Exam: 'آزمون',
-    Result: 'نتیجه',
-  };
-  /* Every lesson, keyed by its id, as loadGrammar() builds the shelf. The
-     analyser names a structure; this is how that name becomes the lesson. */
-  const TOPICS = new Map();
-  /* The analyser's phrase is one of grammar.json's own keywords, so it names
-     a lesson by itself. These are the claims whose lesson is called something
-     else, because the tagger's word for the claim is not the lesson's name. */
-  const ALIAS = {
-    'present continuous': 'present_progressive',
-    'past continuous': 'past_progressive',
-    'perfect continuous': 'present_perfect_continuous',
-    'future perfect progressive': 'future_perfect_continuous',
-    'must have': 'modals_past',
-    'be verb past participle': 'passive_voice',
-    'conjunctions': 'linking_words',
-    'how to ask a question': 'wh_questions',
-    'question words': 'wh_questions',
-    'to be': 'to_be',
-  };
-  let current = null;     // {kind:'lesson'} | {kind:'practice'|'exam', topic, i, score}
-
-  const host = () => document.getElementById('gbody');
-  const box = () => document.getElementById('gtopics');
-  const search = () => document.querySelector('#gpanel .psearch');
-
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-  const fa = (text, cls) => {
-    const n = el('span', cls ? 'fa ' + cls : 'fa', text);
-    n.dir = 'rtl';
-    n.lang = 'fa';
-    return n;
-  };
-
-  function done(id) {
-    try {
-      const all = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-      return !!(all.done || {})[id];
-    } catch (e) { return false; }
-  }
-  function markDone(id) {
-    try {
-      const all = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-      all.done = all.done || {};
-      all.done[id] = 1;
-      localStorage.setItem(KEY, JSON.stringify(all));
-    } catch (e) { /* private mode */ }
-  }
-
-  const norm = (text) => String(text || '').toLowerCase()
-    .replace(/[\u2019\u2018]/g, "'")
-    .replace(/['`]/g, '')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  function answerMatches(guess, expected) {
-    if (expected.includes(guess)) return true;
-    const got = new Set(guess.split(' ').filter(Boolean));
-    return expected.some((want) => {
-      const parts = want.split(' ').filter(Boolean);
-      return parts.length > 1 && parts.length === got.size
-        && parts.every((p) => got.has(p));
-    });
-  }
-
-  function clearView() {
-    host().querySelectorAll('#gbody .vbar, #gbody .vnode').forEach((n) => n.remove());
-  }
-
-  function bar(back, titleEn, titleFa, meta, onBack) {
-    const wrap = el('div', 'stbar vbar');
-    const btn = el('button', 'rdback vback', '‹ ' + back);
-    btn.type = 'button';
-    btn.onclick = onBack;
-    const head = el('div', 'vhead');
-    head.append(el('b', '', titleEn));
-    if (titleFa) head.append(fa(titleFa));
-    wrap.append(btn, head);
-    if (meta) wrap.append(el('span', 'vlevel', meta));
-    return wrap;
-  }
-
-  function marked(text) {
-    const frag = document.createDocumentFragment();
-    String(text || '').split(/(\*\*[^*]+\*\*)/).forEach((part) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        frag.append(el('b', '', part.slice(2, -2)));
-      } else if (part) {
-        frag.append(document.createTextNode(part));
-      }
-    });
-    return frag;
-  }
-
-  function row(en, faText, rich) {
-    const wrap = el('div', 'grow');
-    const line = el('div', 'gen');
-    if (rich) line.append(marked(en));
-    else line.textContent = en;
-    wrap.append(line);
-    if (faText) {
-      const second = el('div', 'gfa');
-      second.append(fa(faText));
-      wrap.append(second);
-    }
-    return wrap;
-  }
-
-  function section(title, build) {
-    const sec = el('div', 'rdsec vnode');
-    const label = el('div', 'rdlabel', title);
-    if (LABELS[title]) label.append(fa(LABELS[title]));
-    sec.append(label);
-    build(sec);
-    return sec;
-  }
-
-  function hideShelf() {
-    if (box()) box().hidden = true;
-    const s = search();
-    if (s) s.hidden = true;
-  }
-
-  function goShelf() {
-    current = null;
-    clearView();
-    if (box()) box().hidden = false;
-    const s = search();
-    if (s) s.hidden = false;
-    const dash = document.getElementById('gdash');
-    if (dash) { dash.hidden = false; dashboard(); }
-  }
-
-  function unlocked(topic) {
-    return !!(topic && (topic.unlocked || done(topic.id)));
-  }
-
-  function unlockPill(id) {
-    [...document.querySelectorAll('#gtopics .gbtn')].forEach((pill) => {
-      if (pill.dataset.topic !== id) return;
-      const ex = pill.querySelector('.go.exam');
-      if (!ex) return;
-      ex.classList.remove('locked');
-      ex.title = 'Exam — unlocked';
-    });
-  }
-
-  function remember(topic) {
-    if (topic && topic.id) TOPICS.set(String(topic.id), topic);
-    if (topic && topic.gid) TOPICS.set(String(topic.gid), topic);
-    return topic;
-  }
-
-  /* The lesson that teaches a structure the analyser found: by id first,
-     then by the phrase the analyser already uses for it. */
-  function forStructure(id, phrase) {
-    let hit = TOPICS.get(String(id == null ? '' : id)) || null;
-    const word = String(phrase == null ? '' : phrase).trim().toLowerCase();
-    if (!hit && word) {
-      hit = TOPICS.get(ALIAS[word] || '') || null;
-      if (!hit) {
-        for (const t of TOPICS.values()) {
-          if (String(t.title_en || '').toLowerCase() === word ||
-              String(t.query_en || '').toLowerCase() === word) { hit = t; break; }
-        }
-      }
-    }
-    return hit;
-  }
-
-  /* A lesson opened from somewhere else in the app - the analyser is the one
-     caller today. Returns false when no lesson owns the structure, so the
-     caller can fall back rather than land on an empty panel. */
-  function openFor(id, phrase) {
-    if (document.body.classList.contains('kids')) return false;
-    const topic = forStructure(id, phrase);
-    if (!topic) return false;
-    Panels.set('gpanel', true);
-    open(topic);
-    return true;
-  }
-
-  /* A way in from outside the shelf: a story's grammar note names the lesson
-     it is a form of, and this opens that lesson. The shelf is read first when
-     it has not been, because reading it is what fills TOPICS - a note can be
-     tapped in a story before Grammar has ever been opened. False means no
-     lesson owns the id, so the caller can say so instead of opening nothing. */
-  async function reference(id) {
-    const key = String(id == null ? '' : id);
-    if (!key) return false;
-    if (!TOPICS.has(key)) {
-      try { await loadGrammar(); } catch (e) { return false; }
-    }
-    const topic = TOPICS.get(key);
-    if (!topic) return false;
-    Panels.set('gpanel', true);
-    open(topic);
-    return true;
-  }
-
-  function open(topic) {
-    if (!topic) return;
-    if (document.body.classList.contains('kids')) {
-      send(topic.query_en || topic.title_en);
-      return;
-    }
-    current = {kind: 'lesson', topic};
-    hideShelf();
-    renderLesson(topic);
-  }
-
-  /* ---- the lesson template ------------------------------------------------
-     Six blocks, in the order a learner needs them, sized to be read in under
-     three minutes: what it sounds like before any rule, the pattern on one
-     line, the Persian contrast that says why translating word by word fails,
-     the mistakes Persian speakers actually make with the reason beside each,
-     a mixed drill, and a recall check that books the next one. The reference -
-     the full structure list, the uses, the examples - is still here, folded
-     away, because a learner who wants the whole chapter should not have to
-     leave the lesson to find it. */
-  const DAY = 864e5;
-  const STEPS = [1, 3, 7, 21];   // days between reviews after a clean check
-
-  function store() {
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = null; }
-    s = s && typeof s === 'object' ? s : {};
-    s.done = s.done || {};
-    s.srs = s.srs || {};
-    s.stats = s.stats || {};
-    s.tags = s.tags || {};
-    return s;
-  }
-  function keep(s) {
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
-  }
-
-  /* An example as a sentence: the emphasis markers out, the bracketed aside
-     out. The aside is a note about the grammar, and this block comes before
-     the rule on purpose. */
-  const plain = (t) => String(t || '')
-    .replace(/\*\*/g, '').replace(/\s*\([^)]*\)\s*/g, ' ')
-    .replace(/\s+/g, ' ').trim();
-
-  /* Emphasis markers are markup, not words; a bracketed aside is part of the
-     sentence. The reference keeps the asides - "(for he, she, it)" is the one
-     thing a learner needs beside the -s rule - so it strips only the asterisks. */
-  const noMark = (t) => String(t || '')
-    .replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-
-  function weekStart(d) {
-    const w = new Date(d);
-    w.setHours(0, 0, 0, 0);
-    w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
-    return w.getTime();
-  }
-
-  /* ---- the drill's items ------------------------------------------------
-     A lesson's practice is built from three sources it already has: its own
-     fill-in items, the mistakes written for it, and its examples. That gives
-     the five shapes the template asks for - complete the gap, choose between
-     two forms, correct the sentence, translate from Persian, put the words back
-     in order - without a second bank of questions to keep in step. */
-  function items(topic, stage) {
-    const ms = (topic.mistakes || []).filter((m) => m && m.wrong && m.right);
-    const ex = (topic.examples || []).map((e) => ({ en: plain(e.en), fa: plain(e.fa) }))
-      .filter((e) => e.en && e.fa && /[A-Za-z]/.test(e.en));
-    const pr = (topic.practice || []).filter((q) => q && q.q);
-    const choose = (m) => ({
-      kind: 'choose', tag: m.tag,
-      options: [m.wrong, m.right],
-      a: [m.right],
-      why: m.why,
-    });
-    const fix = (m) => ({
-      kind: 'fix', tag: m.tag, show: m.wrong, a: [m.right], why: m.why,
-    });
-    const translate = (e) => ({ kind: 'translate', q: { fa: e.fa }, a: [e.en] });
-    const order = (e) => ({
-      kind: 'order',
-      chips: e.en.replace(/[.?!]$/, '').split(/\s+/).sort(() => Math.random() - 0.5),
-      a: [e.en.replace(/[.?!]$/, '')],
-    });
-    if (stage === 'quick') {
-      const out = [];
-      if (ms[0]) out.push(choose(ms[0]));
-      if (ex[1]) out.push(translate(ex[1]));
-      else if (ex[0]) out.push(translate(ex[0]));
-      return out.slice(0, 2);
-    }
-    /* Eight items and all five shapes, each shape at most twice. The order
-       is drawn at the start of every attempt, so revisiting a lesson is not
-       sitting the same test again; the one rule the draw keeps is that no
-       shape comes twice in a row, which is what stops the drill feeling like
-       two halves of the same thing.
-
-       Every item is built from data the lesson already carries - its exercise
-       set, its five mistakes and its examples - so a lesson cannot be long in
-       items without being long in material. */
-    const pool = [];
-    const add = (item) => {
-      if (item && pool.length < 8 && item.kind) pool.push(item);
-    };
-    if (pr[0]) add({kind: 'gap', q: pr[0].q, a: pr[0].a});
-    if (ms[0]) add(choose(ms[0]));
-    if (ex[0]) add(translate(ex[0]));
-    if (pr[1]) add({kind: 'gap', q: pr[1].q, a: pr[1].a});
-    if (ms[1]) add(fix(ms[1]));
-    if (ex[1]) add(order(ex[1]));
-    if (ms[2]) add(choose(ms[2]));
-    if (ex[2]) add(translate(ex[2]));
-    /* a short lesson still gets its eight, from whatever it has left */
-    if (pr[2]) add({kind: 'gap', q: pr[2].q, a: pr[2].a});
-    if (ms[3]) add(fix(ms[3]));
-    if (ex[3]) add(order(ex[3]));
-    if (pr[3]) add({kind: 'gap', q: pr[3].q, a: pr[3].a});
-    if (ex[4]) add(translate(ex[4]));
-    return shuffleShapes(pool);
-  }
-
-  /* A random order that never puts the same shape twice in a row. Drawing one
-     card at a time from what is left - never the shape just played unless
-     that is all that remains - is both simpler and safer than shuffling and
-     retrying until it happens to comply; with two of each shape there is
-     always a legal pick. */
-  function shuffleShapes(pool) {
-    const deck = [];
-    const left = pool.slice();
-    while (left.length) {
-      const last = deck.length ? deck[deck.length - 1].kind : '';
-      const legal = [];
-      left.forEach((item, at) => { if (item.kind !== last) legal.push(at); });
-      const pick = legal.length
-        ? legal[Math.floor(Math.random() * legal.length)]
-        : Math.floor(Math.random() * left.length);
-      deck.push(left.splice(pick, 1)[0]);
-    }
-    return deck;
-  }
-
-  function dueIds() {
-    const s = store();
-    const now = Date.now();
-    return Object.keys(s.srs)
-      .filter((id) => s.srs[id] && s.srs[id].due && s.srs[id].due <= now)
-      .sort((a, b) => s.srs[a].due - s.srs[b].due);
-  }
-
-  /* A review is booked on the lesson, not on the item: the template asks for
-     the lesson to come back at 1, 3, 7 and 21 days, and a wrong answer sends it
-     back to the start rather than forward. What the check proved is kept per
-     horizon so the dashboard can say whether the seven-day one held. */
-  function schedule(id, clean) {
-    const s = store();
-    const rec = s.srs[id] = s.srs[id] || {step: 0, due: 0, lapses: 0, seen: {}, held: {}};
-    rec.seen = rec.seen || {};
-    rec.held = rec.held || {};
-    const wasDue = rec.due && rec.due <= Date.now();
-    const horizon = STEPS[Math.min(rec.step || 0, STEPS.length - 1)];
-    if (wasDue) {
-      const k = String(horizon);
-      rec.seen[k] = (rec.seen[k] || 0) + 1;
-      if (clean) rec.held[k] = (rec.held[k] || 0) + 1;
-    }
-    if (clean) rec.step = Math.min(STEPS.length, (rec.step || 0) + 1);
-    else { rec.step = 0; rec.lapses = (rec.lapses || 0) + 1; }
-    rec.due = Date.now() + STEPS[Math.min(rec.step || 0, STEPS.length - 1)] * DAY;
-    keep(s);
-    return {rec, horizon, wasDue};
-  }
-
-  /* One miss, one tag. "You have missed article questions four times this
-     week" is a lesson plan; "you failed the articles lesson" is a verdict. */
-  function noteMiss(tag) {
-    if (!tag) return;
-    const s = store();
-    const w = weekStart(Date.now());
-    if (s.week !== w) { s.week = w; s.tags = {}; }
-    const t = s.tags[tag] = s.tags[tag] || {n: 0};
-    t.n += 1;
-    keep(s);
-  }
-
-  function duration(ms) {
-    const m = Math.round(ms / 60000);
-    return m < 1 ? 'under a minute' : m + (m === 1 ? ' minute' : ' minutes');
-  }
-
-  /* ---- the dashboard ----------------------------------------------------
-     Four numbers the template asks for, and the two lists that make them
-     actionable: what is due today, and what keeps going wrong. Nothing here is
-     invented - every line is read off what the learner actually answered. */
-  function dashboard() {
-    const box = document.getElementById('gdash');
-    if (!box) return;
-    box.innerHTML = '';
-    if (document.body.classList.contains('kids')) { box.hidden = true; return; }
-    const s = store();
-    const st = Object.keys(s.stats).map((k) => s.stats[k]);
-    const items = st.reduce((n, x) => n + (x.items || 0), 0);
-    const first = st.reduce((n, x) => n + (x.first || 0), 0);
-    const ms = st.reduce((n, x) => n + (x.ms || 0), 0);
-    let seen7 = 0, held7 = 0, seen21 = 0, held21 = 0;
-    Object.keys(s.srs).forEach((id) => {
-      const r = s.srs[id] || {};
-      seen7 += (r.seen || {})['7'] || 0;
-      held7 += (r.held || {})['7'] || 0;
-      seen21 += (r.seen || {})['21'] || 0;
-      held21 += (r.held || {})['21'] || 0;
-    });
-    const due = dueIds();
-    const tags = Object.keys(s.tags)
-      .filter((t) => (s.tags[t].n || 0) > 0)
-      .sort((a, b) => s.tags[b].n - s.tags[a].n)
-      .slice(0, 3);
-    if (!items && !due.length && !tags.length) { box.hidden = true; return; }
-    box.hidden = false;
-
-    const card = el('div', 'gdash');
-    const head = el('div', 'gdash-h');
-    head.append(el('b', '', 'Your grammar'), fa('گرامر شما'));
-    card.append(head);
-
-    if (due.length) {
-      const row = el('div', 'gdash-due');
-      row.append(el('span', 'gdash-lab', 'Due for review'));
-      due.slice(0, 4).forEach((id) => {
-        const t = TOPICS.get(id) || TOPICS.get(String((s.srs[id] || {}).topic || ''));
-        if (!t) return;
-        const b = el('button', 'gdash-chip', (t.gid || '') + ' ' + t.title_en);
-        b.type = 'button';
-        b.onclick = () => { Panels.set('gpanel', true); open(t); };
-        row.append(b);
-      });
-      if (due.length > 4) row.append(el('span', 'gdash-more', '+' + (due.length - 4)));
-      card.append(row);
-    }
-
-    if (tags.length) {
-      const list = el('div', 'gdash-weak');
-      tags.forEach((tag) => {
-        const n = s.tags[tag].n;
-        list.append(el('div', 'gdash-line',
-          'You have missed ' + tag + ' ' + n + (n === 1 ? ' time' : ' times') + ' this week.'));
-      });
-      card.append(list);
-    }
-
-    const figs = el('div', 'gdash-figs');
-    const add = (v, l, f) => {
-      const one = el('div', 'gdash-fig');
-      one.append(el('b', '', v), el('span', '', l));
-      if (f) { const e = el('em', ''); e.append(fa(f)); one.append(e); }
-      figs.append(one);
-    };
-    if (items) add(Math.round((first / items) * 100) + '%', 'first attempt', 'تلاش اول');
-    if (seen7) add(held7 + ' / ' + seen7, 'held at 7 days', 'یادآوری هفتگی');
-    if (seen21) add(held21 + ' / ' + seen21, 'held at 21 days', 'یادآوری ۲۱ روزه');
-    if (ms && st.length) add(duration(ms / Math.max(1, st.length)), 'per lesson', 'هر درس');
-    if (figs.childNodes.length) card.append(figs);
-    box.append(card);
-  }
-
-  /* A structure row is written "Affirmative: Subject + V1 (add -s / -es)";
-     the pattern page keeps the name and the formula apart, English and
-     Persian both, because the label is the part a learner scans for. */
-  function splitForm(r) {
-    const en = plain(r.en || '');
-    const faText = noMark(r.fa || '');
-    const at = en.indexOf(':');
-    const fat = faText.indexOf(':');
-    return {
-      label: at > 0 ? en.slice(0, at).trim() : '',
-      body: at > 0 ? en.slice(at + 1).trim() : en,
-      faLabel: fat > 0 ? faText.slice(0, fat).trim() : '',
-      faBody: fat > 0 ? faText.slice(fat + 1).trim() : faText,
-    };
-  }
-
-  function renderLesson(topic) {
-    current = {kind: 'lesson', topic};
-    clearView();
-    /* the lesson keeps the shelf's summary at its head; only a drill hides it
-       (see start), so opening a lesson after a drill does not quietly lose it */
-    const dash = document.getElementById('gdash');
-    if (dash) { dash.hidden = false; dashboard(); }
-    const drill = items(topic, 'practice');
-    const quick = items(topic, 'quick');
-    const exam = topic.exam || [];
-    const s = store();
-    const rec = s.srs[topic.gid || topic.id];
-    const due = !!(rec && rec.due && rec.due <= Date.now());
-    const frag = document.createDocumentFragment();
-    const meta = [topic.gid, topic.level, (topic.minutes || 3) + ' min']
-      .filter(Boolean).join(' · ');
-    frag.appendChild(bar('Grammar', topic.title_en, topic.title_fa, meta, goShelf));
-
-    if ((topic.scene && topic.scene.en) || (topic.context || []).length) {
-      frag.appendChild(section('In context', (sec) => {
-        const box = el('div', 'gctx');
-        /* The scene first: the situation the form lives in, in two or three
-           sentences, naming no rule. The three lines under it are the ones
-           the rest of the lesson - and the drill - go on to use. */
-        if (topic.scene && topic.scene.en) {
-          box.append(el('p', 'gctx-scene', plain(topic.scene.en)));
-          const sf = el('p', 'gctx-scenef');
-          sf.append(fa(plain(topic.scene.fa || '')));
-          box.append(sf);
-        }
-        (topic.context || []).slice(0, 3).forEach((c) => {
-          box.append(el('p', 'gctx-s', plain(c.en)));
-          const line = el('p', 'gctx-f');
-          line.append(fa(plain(c.fa)));
-          box.append(line);
-        });
-        sec.append(box);
-      }));
-    }
-
-    const pattern = (topic.structure || [])[0];
-    if (pattern || (topic.tip && topic.tip.en)) {
-      frag.appendChild(section('The pattern', (sec) => {
-        const box = el('div', 'gpat');
-        if (pattern) {
-          const head = splitForm(pattern);
-          box.append(el('div', 'gpat-f', head.body));
-          const pf = el('div', 'gpat-ff');
-          pf.append(fa(head.faBody));
-          box.append(pf);
-        }
-        /* The other forms of the same tense, side by side. A lesson that
-           shows only the affirmative leaves the negative and the question to
-           be guessed, and those are where the errors live. */
-        const rest = (topic.structure || []).slice(1);
-        if (rest.length) {
-          const forms = el('div', 'gforms');
-          rest.forEach((r) => {
-            const f = splitForm(r);
-            const row = el('div', 'gform');
-            const lab = el('div', 'gform-k', f.label);
-            if (f.faLabel) lab.append(el('em', '', f.faLabel));
-            const val = el('div', 'gform-v');
-            val.append(el('div', 'gform-e', f.body));
-            const ff = el('div', 'gform-f');
-            ff.append(fa(f.faBody));
-            val.append(ff);
-            row.append(lab, val);
-            forms.append(row);
-          });
-          box.append(forms);
-        }
-        if (topic.tip && topic.tip.en) {
-          box.append(el('p', 'gpat-n', plain(topic.tip.en)));
-          const nf = el('p', 'gpat-nf');
-          nf.append(fa(plain(topic.tip.fa)));
-          box.append(nf);
-        }
-        sec.append(box);
-      }));
-    }
-
-    if (topic.contrast && topic.contrast.en) {
-      frag.appendChild(section('Persian contrast', (sec) => {
-        const box = el('div', 'gwarn');
-        box.append(el('span', 'gwarn-i', '\u26a0'));
-        const body = el('div', 'gwarn-b');
-        body.append(el('p', 'gwarn-t', plain(topic.contrast.en)));
-        const f = el('p', 'gwarn-f');
-        f.append(fa(plain(topic.contrast.fa)));
-        body.append(f);
-        box.append(body);
-        sec.append(box);
-        /* The failure itself, written out: the Persian sentence, the English
-           that follows it word for word, and the English a speaker of
-           English would actually use. */
-        const pairs = (topic.contrast.pairs || [])
-          .filter((x) => x && x.fa && x.en);
-        if (pairs.length) {
-          const list = el('div', 'gpairs');
-          pairs.forEach((x) => {
-            const one = el('div', 'gpair');
-            const line = el('div', 'gpair-fa');
-            line.append(fa(plain(x.fa)));
-            one.append(line);
-            if (x.literal) one.append(el('div', 'gpair-x', '\u2717 ' + plain(x.literal)));
-            one.append(el('div', 'gpair-ok', '\u2713 ' + plain(x.en)));
-            if (x.why && x.why.en) {
-              const why = el('p', 'gpair-y', plain(x.why.en));
-              if (x.why.fa) {
-                why.append(document.createTextNode(' '));
-                why.append(fa(plain(x.why.fa)));
-              }
-              one.append(why);
-            }
-            list.append(one);
-          });
-          sec.append(list);
-        }
-      }));
-    }
-
-    if ((topic.mistakes || []).length) {
-      frag.appendChild(section('Common mistakes', (sec) => {
-        const box = el('div', 'gmis');
-        topic.mistakes.forEach((m) => {
-          const r = el('div', 'gmis-r');
-          r.append(el('div', 'gmis-w', '\u274c ' + m.wrong));
-          r.append(el('div', 'gmis-a', '\u2705 ' + m.right));
-          if (m.why && m.why.en) {
-            r.append(el('p', 'gmis-y', plain(m.why.en)));
-            const wf = el('p', 'gmis-yf');
-            wf.append(fa(plain(m.why.fa)));
-            r.append(wf);
-          }
-          /* the error's own name, so the dashboard's weekly line - "you have
-             missed agreement three times" - names something the lesson said */
-          if (m.tag) r.append(el('span', 'gmis-tag', m.tag));
-          box.append(r);
-        });
-        sec.append(box);
-      }));
-    }
-
-    frag.appendChild(section('Practice', (sec) => {
-      const wrap = el('div', 'gex');
-      const acts = el('div', 'gacts');
-      const p = el('button', 'gstart', '\u270f\ufe0f Practice — ' + drill.length + ' items');
-      p.type = 'button';
-      p.onclick = () => start(topic, 'practice');
-      const q = el('button', 'gstart ghost', '\u26a1 Quick check — ' + quick.length);
-      q.type = 'button';
-      q.onclick = () => start(topic, 'quick');
-      acts.append(p, q);
-      const openNow = unlocked(topic);
-      if (exam.length) {
-        const x = el('button', 'gstart ghost', '\ud83c\udf93 Exam — ' + exam.length + ' questions');
-        x.type = 'button';
-        x.disabled = !openNow;
-        if (openNow) x.onclick = () => start(topic, 'exam');
-        acts.append(x);
-      }
-      wrap.append(acts);
-      wrap.append(el('div', 'gnote', due
-        ? 'Due for review today — the quick check books the next one.'
-        : 'The quick check comes back at 1, 3, 7 and 21 days. A miss restarts it.'));
-      sec.append(wrap);
-    }));
-
-    /* The chapter, for the reader who wants it, in the order it is taught:
-       the forms, how each one is built, when to use it, examples, and the one
-       line worth remembering. Folded away so the three-minute lesson above is
-       what a learner meets first, and numbered so the reader can either work
-       through it from 1 to 5 or jump straight to the stop they came back for.
-       Every stop is its own block with its own colour from the lesson's
-       palette, so the shape of the page says which part is which. */
-    const refForms = (topic.structure || []).filter((r) => r && r.en);
-    const refHow = (topic.explain || []).filter((r) => r && r.en);
-    const refWhen = (topic.function || []).filter((r) => r && r.en);
-    const refEx = (topic.examples || []).filter((r) => r && r.en);
-    const remember = topic.tip && topic.tip.en ? topic.tip : null;
-    const ref = el('details', 'gref vnode');
-    const sum = el('summary', 'gref-s');
-    sum.append(el('b', 'gref-st', 'Reference'));
-    sum.append(el('span', 'gref-sd', 'forms · uses · examples'));
-    ref.append(sum);
-    const body = el('div', 'gref-b');
-
-    const count = [refForms.length ? refForms.length + ' forms' : '',
-      refWhen.length ? refWhen.length + ' uses' : '',
-      refEx.length ? refEx.length + ' examples' : ''].filter(Boolean).join(' · ');
-    const lead = el('p', 'gref-lead');
-    lead.append(el('span', '', 'Read it in order, or jump to the part you need.'));
-    if (count) lead.append(el('b', 'gref-count', count));
-    body.append(lead);
-
-    /* One numbered stop. The number is the sequence: with it the five parts
-       read as a chapter instead of as four lists folded into one panel. */
-    let stop = 0;
-    const step = (en, faTitle, kind) => {
-      stop += 1;
-      const sec = el('div', 'gref-step');
-      sec.dataset.kind = kind;
-      const head = el('div', 'gref-h');
-      const badge = el('span', 'gref-n', String(stop));
-      badge.setAttribute('aria-hidden', 'true');
-      const txt = el('div', 'gref-ht');
-      txt.append(el('b', '', en));
-      txt.append(fa(faTitle, 'gref-htf'));
-      head.append(badge, txt);
-      sec.append(head);
-      body.append(sec);
-      return sec;
-    };
-
-    /* A rule or a use: the number, the English line, the Persian under it. */
-    const listStep = (en, faTitle, kind, rows, example) => {
-      const sec = step(en, faTitle, kind);
-      const list = el('div', 'gref-rows');
-      rows.forEach((r, i) => {
-        const one = el('div', 'gref-row');
-        one.append(el('span', 'gref-rn', String(i + 1)));
-        const b = el('div', 'gref-rb');
-        const line = el('p', example ? 'gref-en gref-quote' : 'gref-en');
-        line.append(marked(r.en));
-        b.append(line);
-        if (r.fa) b.append(fa(noMark(r.fa), 'gref-fat'));
-        one.append(b);
-        list.append(one);
-      });
-      sec.append(list);
-    };
-
-    if (refForms.length) {
-      const sec = step('The forms', 'ساختارها', 'forms');
-      const list = el('div', 'gref-forms');
-      refForms.forEach((r, i) => {
-        const f = splitForm(r);
-        const card = el('div', 'gref-form');
-        const k = el('div', 'gref-formk', f.label || 'Form ' + (i + 1));
-        if (f.faLabel) k.append(el('em', '', f.faLabel));
-        card.append(k);
-        card.append(el('div', 'gref-forme', f.body));
-        if (f.faBody) card.append(fa(f.faBody, 'gref-fat'));
-        list.append(card);
-      });
-      sec.append(list);
-    }
-    if (refHow.length) {
-      listStep('How it is built', 'چطور ساخته می‌شود', 'how', refHow);
-    }
-    if (refWhen.length) {
-      listStep('When to use it', 'کجا به کار می‌رود', 'when', refWhen);
-    }
-    if (refEx.length) {
-      listStep('Examples', 'مثال‌ها', 'examples', refEx, true);
-    }
-    if (remember) {
-      const sec = step('Remember', 'نکته', 'tip');
-      const box = el('div', 'gref-tip');
-      const line = el('p', 'gref-en');
-      line.append(marked(remember.en));
-      box.append(line);
-      if (remember.fa) box.append(fa(noMark(remember.fa), 'gref-fat'));
-      sec.append(box);
-    }
-    ref.append(body);
-    frag.appendChild(ref);
-    host().appendChild(frag);
-  }
-
-  function stageList(topic, stage) {
-    if (stage === 'exam') return (topic.exam || []).map((q) => ({kind: 'gap', q: q.q, a: q.a}));
-    return items(topic, stage);
-  }
-
-  function start(topic, stage) {
-    if (!topic) return;
-    if (document.body.classList.contains('kids')) {
-      send(stage === 'exam'
-        ? (topic.exam_en || topic.title_en + ' exam')
-        : (topic.practice_en || topic.title_en + ' exercises'));
-      return;
-    }
-    const list = stageList(topic, stage);
-    if (!list.length) return;
-    current = {
-      kind: stage, stage, topic, list, i: 0, score: 0, answered: false,
-      first: 0, started: Date.now(),
-    };
-    hideShelf();
-    /* the shelf's dashboard is a page of last week's numbers: it has no
-       business sitting above question one */
-    const dash = document.getElementById('gdash');
-    if (dash) dash.hidden = true;
-    renderQuestion();
-  }
-
-  function blankQuestion(text) {
-    const wrap = el('div', 'gq');
-    String(text || '').split(/_{2,}/).forEach((part, i) => {
-      if (i) wrap.append(el('span', 'gblank'));
-      if (part) wrap.append(document.createTextNode(part));
-    });
-    return wrap;
-  }
-
-  const KIND_LABEL = {
-    fix: 'Correct this sentence',
-    translate: 'Translate into English',
-    order: 'Put the words in order',
-    choose: 'Choose the correct sentence',
-    gap: '',
-  };
-
-  function renderQuestion() {
-    const {topic, stage, list} = current;
-    const q = list[current.i];
-    if (!q) { finish(); return; }
-    const total = list.length;
-    const i = current.i;
-    clearView();
-
-    const frag = document.createDocumentFragment();
-    const label = stage === 'exam' ? 'Exam' : (stage === 'quick' ? 'Quick check' : 'Practice');
-    frag.appendChild(bar(topic.title_en, label + ' · ' + (i + 1) + ' / ' + total,
-      topic.title_fa, null, () => renderLesson(topic)));
-
-    const sec = el('div', 'rdsec vnode');
-    const head = el('div', 'rdlabel', label);
-    head.append(fa(stage === 'exam' ? LABELS.Exam : LABELS.Practice));
-    sec.append(head);
-
-    const wrap = el('div', 'gex');
-    const meter = el('div', 'gprogress');
-    const fill = el('i');
-    fill.style.width = Math.round((i / total) * 100) + '%';
-    meter.append(fill);
-    wrap.append(meter, el('div', 'gcount', (i + 1) + ' / ' + total));
-
-    const card = el('div', 'gcard');
-    if (KIND_LABEL[q.kind]) card.append(el('div', 'gkind', KIND_LABEL[q.kind]));
-
-    let input = null;
-    let answeredWith = null;
-    /* A word-order item is built, not typed: the words sit in a bank and each
-       tap moves one into the sentence, a second tap sends it back. Every chip
-       is a real button, so a keyboard and a screen reader reach it too. */
-    let picked = [];
-    let paintOrder = null;
-
-    if (q.kind === 'order' && (q.chips || []).length) {
-      const built = el('div', 'gorder');
-      built.setAttribute('role', 'group');
-      built.setAttribute('aria-label', 'Your sentence');
-      const bank = el('div', 'gchips');
-      bank.setAttribute('role', 'group');
-      bank.setAttribute('aria-label', 'Words to put in order');
-      const paint = () => {
-        built.textContent = '';
-        if (!picked.length) {
-          built.append(el('span', 'gorder-h',
-            'Tap the words in order — \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u0631\u0627 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0628\u0632\u0646'));
-        }
-        picked.forEach((k, at) => {
-          const b = el('button', 'gchip word placed', q.chips[k]);
-          b.type = 'button';
-          b.setAttribute('aria-label', q.chips[k] + ' — tap to take it back');
-          b.onclick = () => {
-            if (current.answered) return;
-            picked.splice(at, 1);
-            paint();
-          };
-          built.append(b);
-        });
-        bank.textContent = '';
-        q.chips.forEach((w, k) => {
-          const used = picked.indexOf(k) >= 0;
-          const b = el('button', 'gchip word' + (used ? ' used' : ''), w);
-          b.type = 'button';
-          b.disabled = used || current.answered;
-          b.onclick = () => {
-            if (current.answered || picked.indexOf(k) >= 0) return;
-            picked.push(k);
-            paint();
-          };
-          bank.append(b);
-        });
-      };
-      paint();
-      paintOrder = paint;
-      card.append(built, bank);
-    } else if (q.kind === 'choose') {
-      const opts = el('div', 'gopts');
-      q.options.slice().sort(() => Math.random() - 0.5).forEach((opt) => {
-        const b = el('button', 'gopt', opt);
-        b.type = 'button';
-        b.onclick = () => {
-          if (current.answered) return;
-          opts.querySelectorAll('.gopt').forEach((n) => { n.disabled = true; });
-          b.classList.add('picked');
-          answeredWith = opt;
-          checkAnswer(opt, false);
-        };
-        opts.append(b);
-      });
-      card.append(opts);
-    } else {
-      if (q.kind === 'translate') {
-        const line = el('div', 'gq');
-        line.append(fa(q.q.fa));
-        card.append(line);
-      } else if (q.kind === 'gap') {
-        card.append(blankQuestion(q.q && q.q.en));
-        if (q.q && q.q.fa) {
-          const line = el('div', 'gqfa');
-          line.append(fa(q.q.fa));
-          card.append(line);
-        }
-      } else {
-        const line = el('div', 'gq');
-        line.textContent = q.show || '';
-        card.append(line);
-      }
-      input = el('input', 'ginput');
-      input.type = 'text';
-      input.autocomplete = 'off';
-      input.spellcheck = false;
-      input.placeholder = 'Type the answer… / پاسخ را بنویس…';
-      input.setAttribute('aria-label', 'Answer');
-      card.append(input);
-    }
-
-    const feedback = el('div', 'gfeedback');
-    feedback.hidden = true;
-    feedback.setAttribute('role', 'status');
-    card.append(feedback);
-
-    const acts = el('div', 'gacts');
-    const check = el('button', 'gstart', 'Check');
-    check.type = 'button';
-    const skip = el('button', 'gskip', 'Show the answer');
-    skip.type = 'button';
-    const next = el('button', 'gstart', i + 1 === total ? 'Finish' : 'Next');
-    next.type = 'button';
-    next.hidden = true;
-    acts.append(check, skip, next);
-    card.append(acts);
-    wrap.append(card);
-    sec.append(wrap);
-    frag.appendChild(sec);
-    host().appendChild(frag);
-    if (input) input.focus();
-
-    function checkAnswer(value, gaveUp) {
-      const ok = !gaveUp && answerMatches(norm(value), (q.a || []).map(norm));
-      settle(ok, gaveUp);
-    }
-
-    function settle(ok, gaveUp) {
-      if (current.answered) return;
-      current.answered = true;
-      if (ok) {
-        current.score += 1;
-        if (!gaveUp) current.first += 1;
-      } else if (q.tag) {
-        noteMiss(q.tag);
-      }
-      if (input) input.disabled = true;
-      if (paintOrder) paintOrder();
-      check.hidden = true;
-      skip.hidden = true;
-      next.hidden = false;
-      feedback.hidden = false;
-      feedback.className = 'gfeedback ' + (ok ? 'ok' : 'no');
-      feedback.textContent = '';
-      if (ok) {
-        feedback.append(document.createTextNode('\u2705 Correct'));
-      } else {
-        feedback.append(document.createTextNode(
-          (gaveUp ? '\ud83d\udca1 Answer: ' : '\u274c Not quite — answer: ')
-          + (q.a || []).join(' / ')));
-        if (q.why && q.why.en) {
-          const why = el('span', 'gwhy', ' — ' + q.why.en);
-          feedback.append(why);
-        }
-      }
-      next.focus();
-    }
-
-    check.onclick = () => {
-      const value = q.kind === 'order'
-        ? picked.map((k) => q.chips[k]).join(' ').trim()
-        : (input ? input.value.trim() : '');
-      if (!value) {
-        feedback.hidden = false;
-        feedback.className = 'gfeedback warn';
-        feedback.textContent = (input
-          ? 'Type an answer first. / اول پاسخ را بنویس.'
-          : 'Put the words in order first. / اول واژه\u200cها را بچین.');
-        if (input) input.focus();
-        return;
-      }
-      checkAnswer(value, false);
-    };
-    skip.onclick = () => settle(false, true);
-    next.onclick = () => {
-      current.i += 1;
-      current.answered = false;
-      if (current.i >= total) finish();
-      else renderQuestion();
-    };
-    if (input) {
-      input.addEventListener('keydown', (ev) => {
-        if (ev.key !== 'Enter') return;
-        ev.preventDefault();
-        if (current.answered) next.click();
-        else check.click();
-      });
-    }
-  }
-
-  function finish() {
-    const {topic, stage, score, list} = current;
-    const total = list.length;
-    const perfect = score === total;
-    const id = topic.gid || topic.id;
-    const s = store();
-    const st = s.stats[id] = s.stats[id] || {runs: 0, items: 0, first: 0, ms: 0};
-    st.runs += 1;
-    st.items += total;
-    st.first += current.first || 0;
-    st.ms += Math.max(0, Date.now() - (current.started || Date.now()));
-    keep(s);
-
-    if (stage === 'practice' && perfect) {
-      markDone(topic.id);
-      unlockPill(topic.id);
-    }
-    let booked = null;
-    if (stage === 'quick') booked = schedule(id, perfect);
-
-    const percent = total ? Math.round((score / total) * 100) : 0;
-    clearView();
-
-    const frag = document.createDocumentFragment();
-    frag.appendChild(bar(topic.title_en,
-      stage === 'exam' ? 'Exam result'
-        : (stage === 'quick' ? 'Quick check result' : 'Practice result'),
-      topic.title_fa, score + ' / ' + total, () => renderLesson(topic)));
-
-    const sec = el('div', 'rdsec vnode');
-    const label = el('div', 'rdlabel', 'Result');
-    label.append(fa(LABELS.Result));
-    sec.append(label);
-
-    const wrap = el('div', 'gex');
-    const card = el('div', 'gcard gres');
-    card.append(el('div', 'gscore', score + ' / ' + total));
-    card.append(el('div', 'gpercent', percent + '%'));
-    const message = el('div', 'gresultmsg');
-    if (stage === 'quick') {
-      const rec = booked && booked.rec;
-      const days = rec ? Math.max(1, Math.round((rec.due - Date.now()) / DAY)) : 1;
-      message.textContent = perfect
-        ? 'All recalled. Next check in ' + days + (days === 1 ? ' day' : ' days') + '.'
-        : 'Not held this time — the lesson comes back tomorrow, and the drill is below.';
-    } else if (stage === 'practice') {
-      message.textContent = perfect
-        ? 'Clean run — the exam is unlocked.'
-        : 'Every answer has to be right in one run. Try again to open the exam.';
-    } else {
-      message.textContent = percent >= 80
-        ? 'Exam complete — a strong result.'
-        : 'Exam complete. Read the lesson again, then run the practice.';
-    }
-    card.append(message);
-
-    const acts = el('div', 'gacts');
-    const again = el('button', 'gstart ghost', 'Try again');
-    again.type = 'button';
-    again.onclick = () => start(topic, stage);
-    const lesson = el('button', 'gstart ghost', 'Back to the lesson');
-    lesson.type = 'button';
-    lesson.onclick = () => renderLesson(topic);
-    acts.append(again, lesson);
-    if (stage === 'practice' && perfect && (topic.exam || []).length) {
-      const exam = el('button', 'gstart', '\ud83c\udf93 Start the exam');
-      exam.type = 'button';
-      exam.onclick = () => start(topic, 'exam');
-      acts.append(exam);
-    }
-    card.append(acts);
-    wrap.append(card);
-    sec.append(wrap);
-    frag.appendChild(sec);
-    host().appendChild(frag);
-    dashboard();
-  }
-
-  /* the drill's own length, so the shelf and the lesson's button agree */
-  function count(topic) { return items(topic, 'practice').length; }
-
-  /* The Home dashboard reads the shelf, never a second copy of it. TOPICS
-     holds each lesson twice, by id and by gid, so de-duplicate by object. */
-  function list() {
-    const seen = new Set();
-    const out = [];
-    TOPICS.forEach((t) => {
-      if (!t || seen.has(t)) return;
-      seen.add(t);
-      out.push({
-        id: t.id, gid: t.gid || t.id, level: t.level || '',
-        title_en: t.title_en || '', title_fa: t.title_fa || '',
-        minutes: t.minutes || 0,
-      });
-    });
-    return out;
-  }
-
-  /* Open one lesson by the id Home was given. */
-  function openById(id) {
-    const topic = TOPICS.get(String(id == null ? '' : id));
-    if (!topic) return false;
-    Panels.set('gpanel', true);
-    open(topic);
-    return true;
-  }
-
-  return {open, openFor, openById, reference, forStructure, remember, start, done,
-          goShelf, dashboard, count, list};
-})();
-
+/* --- the grammar panel moved --------------------------------------
+   The shelf, the lessons, the practice, the exam and the dashboard that
+   used to be built here are TypeScript now: web/app/src/grammar/, mounted
+   by the app bundle as window.Grammar / window.loadGrammar. The stored
+   record (fluentify.grammar.v1) and every rule are unchanged.
+   --- end grammar --------------------------------------------------- */
 /*__STUDYPLAN_JS__*/
 /*__HOME_TERMS_JS__*/
 /*__HOME_JS__*/
@@ -42644,6 +41406,25 @@ window.FluentifyPorts = {
       } catch (e) { /* the tick is worth more than the schedule */ }
     },
   },
+  grammar: {
+    /* The panel, the lessons and the drill are the TypeScript app's; these are
+       the page's doors into it: open the panel, the chat line a child sends,
+       the offline bot's practice flag, and the shelf's lessons and search
+       fold. The search field itself is #gsearch in the markup above, adopted
+       by ensureShell; the port below hands the app that field and the header
+       row it must hide the count in. */
+    openPanel: () => { if (typeof Panels !== 'undefined') Panels.set('gpanel', true); },
+    /* The shelf's lessons, read through the page's one cached JSON door, so
+       the offline build's data/*.json rewrite serves this panel too. */
+    topics: () => loadJSON('grammar'),
+    /* The shelf search's fold: the one normalisation PanelSearch always used,
+       so "ميرود" still finds "می‌رود". */
+    fold: (text) => PanelSearch.fold(String(text == null ? '' : text)),
+    sendToChat: (text) => { if (typeof send === 'function') send(String(text)); },
+    isKids: () => document.body.classList.contains('kids'),
+    botPracticeDone: (id) => (typeof bot !== 'undefined' && bot && bot.practiceDone)
+      ? bot.practiceDone.has(String(id)) : false,
+  },
   vocab: {
     /* The offline app builds the same grouped list from its bundled glossary
        while the loading screen is up, so the panel reads that instead of a
@@ -42662,6 +41443,26 @@ window.FluentifyPorts = {
     /* One bookmark for every word card, built by the deck that owns it. */
     bookmark: (entry) => (typeof Review !== 'undefined' && Review.button)
       ? Review.button(entry) : null,
+  },
+};
+/* The grammar shelf's search field: the app is handed the field itself (the
+   markup above, #gsearch), so its magnifier is the page's own, and the count
+   line it writes goes after the header row, where PanelSearch put it. */
+window.FluentifyGrammarSearch = {
+  ensure() {
+    const panel = document.getElementById('gpanel');
+    if (!panel) return null;
+    const box = panel.querySelector('.psearch');
+    const input = document.getElementById('gsearch');
+    if (!box || !input) return null;
+    /* Adopt when ensureShell has not run yet, and wire the magnifier when it
+       has: addSearch is a no-op once a .psearch exists, so the field is
+       adopted by calling it only if it is still a direct child. */
+    Panels.ensureShell('gpanel');
+    return input;
+  },
+  countHost() {
+    return document.getElementById('gpanelcount');
   },
 };
 /*__ADULTS_UI__*/
@@ -42688,7 +41489,9 @@ async function loadAllSections() {
   const steps = [
     loadDaily,
     () => Stickers.load(),
-      loadGrammar,
+      /* Grammar is the TypeScript app's; the bridge it installs is the loader
+         the boot has always called, so the shelf is still read during boot. */
+      () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
     loadPhrases,
     loadListening,
     loadPhonetics,
@@ -43826,8 +42629,8 @@ document.addEventListener('click', (ev) => {
   if (!chip) return;
   ev.preventDefault();
   const ask = chip.getAttribute('data-ask');
-  if (typeof Grammar !== 'undefined' &&
-      Grammar.openFor(chip.getAttribute('data-struct'), ask)) return;
+  if (typeof window.Grammar !== 'undefined' && window.Grammar.openFor &&
+      window.Grammar.openFor(chip.getAttribute('data-struct'), ask)) return;
   send(ask);
 });
 
