@@ -8262,21 +8262,114 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--surf-1); border: 1px solid var(--line); color: var(--ink-2);
   }
   #gpanel .gwhy { color: var(--ink-2); font-weight: 400; }
+  /* the reference: the chapter behind the lesson, read as numbered stops -
+     forms, how they are built, when to use them, examples, remember - so it
+     can be worked through from the top or jumped into where a learner needs
+     it. Each stop carries its own colour from the lesson palette, and the
+     structure formulas stay monospaced so the shape of a pattern is visible
+     before a word of it is read. */
   #gpanel .gref {
-    margin: 12px 0 2px; border: 1px solid var(--line); border-radius: 13px;
-    background: var(--line); overflow: hidden;
+    margin: 12px 0 2px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surf-1); overflow: hidden;
   }
   #gpanel .gref-s {
-    cursor: pointer; padding: 10px 12px; list-style: none;
-    font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
-    text-transform: uppercase; color: var(--muted);
+    cursor: pointer; padding: 11px 13px; list-style: none;
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    background: var(--line); border-bottom: 1px solid transparent;
   }
+  #gpanel .gref[open] .gref-s { border-bottom-color: var(--line); }
   #gpanel .gref-s::-webkit-details-marker { display: none; }
-  #gpanel .gref-s::before { content: '\25b8'; margin-inline-end: 7px; }
+  #gpanel .gref-s::before {
+    content: '\25b8'; font-size: 10px; line-height: 1; color: var(--muted);
+    align-self: center;
+  }
   #gpanel .gref[open] .gref-s::before { content: '\25be'; }
-  #gpanel .gref-b { padding: 0 12px 6px; }
-  #gpanel .gref .rdsec { border-top: 1px solid var(--line); }
-  #gpanel .gref .rdsec:first-child { border-top: 0; }
+  #gpanel .gref-st {
+    font-size: 11.5px; font-weight: 800; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--ink-1);
+  }
+  #gpanel .gref-sd { font-size: 10.5px; color: var(--muted); }
+  #gpanel .gref-b { padding: 0 13px 8px; }
+  #gpanel .gref-lead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+    margin: 10px 0 12px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11.4px; line-height: 1.6; color: var(--muted);
+  }
+  #gpanel .gref-count { font-weight: 700; color: var(--bk-accent); white-space: nowrap; }
+  #gpanel .gref-step { --tint: var(--bk-accent); padding: 2px 0 13px; }
+  #gpanel .gref-step + .gref-step {
+    border-top: 1px dashed var(--line); padding-top: 13px;
+  }
+  #gpanel .gref-step[data-kind="forms"] { --tint: var(--violet); }
+  #gpanel .gref-step[data-kind="how"] { --tint: var(--indigo); }
+  #gpanel .gref-step[data-kind="when"] { --tint: var(--cyan); }
+  #gpanel .gref-step[data-kind="examples"] { --tint: var(--teal); }
+  #gpanel .gref-step[data-kind="tip"] { --tint: var(--gold2); }
+  #gpanel .gref-h {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr);
+    gap: 9px; align-items: start; margin-bottom: 9px;
+  }
+  #gpanel .gref-n {
+    display: grid; place-items: center; width: 24px; height: 24px;
+    border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    color: var(--surf-1); background: var(--tint);
+    font-variant-numeric: tabular-nums;
+  }
+  #gpanel .gref-ht b {
+    display: block; font-size: 13px; line-height: 1.4;
+    letter-spacing: -.005em; color: var(--ink);
+  }
+  #gpanel .gref-htf { margin-top: 1px; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+  #gpanel .gref-forms { display: grid; gap: 7px; }
+  #gpanel .gref-form {
+    padding: 9px 11px; border-radius: 11px;
+    border: 1px solid var(--line);
+    border-inline-start: 3px solid color-mix(in srgb, var(--tint) 55%, var(--line));
+    background: var(--surf-2);
+  }
+  #gpanel .gref-formk {
+    font-size: 9.6px; font-weight: 800; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--tint);
+  }
+  #gpanel .gref-formk em {
+    display: inline-block; margin-inline-start: 6px; font-style: normal;
+    font-weight: 600; font-size: 10.5px; letter-spacing: 0;
+    text-transform: none; color: var(--ink-3);
+  }
+  #gpanel .gref-forme {
+    margin-top: 4px; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 12.4px; line-height: 1.55; font-weight: 700;
+    color: var(--bk-accent); overflow-wrap: anywhere;
+  }
+  #gpanel .gref-formf { margin-top: 2px; font-size: 11.6px; line-height: 1.72; color: var(--ink-3); }
+  #gpanel .gref-fat {
+    margin-top: 3px; font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+    text-align: start;
+  }
+  #gpanel .gref-rows { display: grid; gap: 10px; }
+  #gpanel .gref-row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr);
+    gap: 8px; align-items: start;
+  }
+  #gpanel .gref-rn {
+    font-size: 9.6px; font-weight: 800; line-height: 1.9; text-align: center;
+    color: var(--tint); font-variant-numeric: tabular-nums;
+    border-radius: 6px; background: color-mix(in srgb, var(--tint) 13%, transparent);
+  }
+  #gpanel .gref-en { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-1); }
+  #gpanel .gref-en b { font-weight: 800; color: var(--ink); }
+  #gpanel .gref-quote {
+    font-family: var(--font-display); font-size: 13.2px; line-height: 1.55;
+    color: var(--ink);
+  }
+  #gpanel .gref-quote b { color: var(--bk-accent); }
+  #gpanel .gref-tip {
+    padding: 10px 12px; border-radius: 11px;
+    border: 1px solid color-mix(in srgb, var(--tint) 42%, var(--line));
+    background: color-mix(in srgb, var(--tint) 10%, var(--surf-1));
+  }
   /* ---- the dashboard: what is due, what keeps going wrong --------------- */
   #gpanel .gdash {
     margin-bottom: 10px; padding: 12px 13px; border-radius: 15px;
@@ -42412,8 +42505,8 @@ const Grammar = (() => {
     if (text != null) n.textContent = text;
     return n;
   };
-  const fa = (text) => {
-    const n = el('span', 'fa', text);
+  const fa = (text, cls) => {
+    const n = el('span', cls ? 'fa ' + cls : 'fa', text);
     n.dir = 'rtl';
     n.lang = 'fa';
     return n;
@@ -42629,6 +42722,12 @@ const Grammar = (() => {
   const plain = (t) => String(t || '')
     .replace(/\*\*/g, '').replace(/\s*\([^)]*\)\s*/g, ' ')
     .replace(/\s+/g, ' ').trim();
+
+  /* Emphasis markers are markup, not words; a bracketed aside is part of the
+     sentence. The reference keeps the asides - "(for he, she, it)" is the one
+     thing a learner needs beside the -s rule - so it strips only the asterisks. */
+  const noMark = (t) => String(t || '')
+    .replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
   function weekStart(d) {
     const w = new Date(d);
@@ -42848,7 +42947,7 @@ const Grammar = (() => {
      Persian both, because the label is the part a learner scans for. */
   function splitForm(r) {
     const en = plain(r.en || '');
-    const faText = plain(r.fa || '');
+    const faText = noMark(r.fa || '');
     const at = en.indexOf(':');
     const fat = faText.indexOf(':');
     return {
@@ -43028,32 +43127,102 @@ const Grammar = (() => {
       sec.append(wrap);
     }));
 
-    /* The chapter, for the reader who wants it: the rest of the structure
-       table, the uses and the examples. Folded away so the three-minute lesson
-       above is what a learner meets first. */
+    /* The chapter, for the reader who wants it, in the order it is taught:
+       the forms, how each one is built, when to use it, examples, and the one
+       line worth remembering. Folded away so the three-minute lesson above is
+       what a learner meets first, and numbered so the reader can either work
+       through it from 1 to 5 or jump straight to the stop they came back for.
+       Every stop is its own block with its own colour from the lesson's
+       palette, so the shape of the page says which part is which. */
+    const refForms = (topic.structure || []).filter((r) => r && r.en);
+    const refHow = (topic.explain || []).filter((r) => r && r.en);
+    const refWhen = (topic.function || []).filter((r) => r && r.en);
+    const refEx = (topic.examples || []).filter((r) => r && r.en);
+    const remember = topic.tip && topic.tip.en ? topic.tip : null;
     const ref = el('details', 'gref vnode');
-    const sum = el('summary', 'gref-s', 'Reference — full structure, uses, examples');
+    const sum = el('summary', 'gref-s');
+    sum.append(el('b', 'gref-st', 'Reference'));
+    sum.append(el('span', 'gref-sd', 'forms · uses · examples'));
     ref.append(sum);
     const body = el('div', 'gref-b');
-    if ((topic.explain || []).length) {
-      body.appendChild(section('How it works', (sec) => {
-        topic.explain.forEach((r) => sec.append(row(r.en, r.fa)));
-      }));
+
+    const count = [refForms.length ? refForms.length + ' forms' : '',
+      refWhen.length ? refWhen.length + ' uses' : '',
+      refEx.length ? refEx.length + ' examples' : ''].filter(Boolean).join(' · ');
+    const lead = el('p', 'gref-lead');
+    lead.append(el('span', '', 'Read it in order, or jump to the part you need.'));
+    if (count) lead.append(el('b', 'gref-count', count));
+    body.append(lead);
+
+    /* One numbered stop. The number is the sequence: with it the five parts
+       read as a chapter instead of as four lists folded into one panel. */
+    let stop = 0;
+    const step = (en, faTitle, kind) => {
+      stop += 1;
+      const sec = el('div', 'gref-step');
+      sec.dataset.kind = kind;
+      const head = el('div', 'gref-h');
+      const badge = el('span', 'gref-n', String(stop));
+      badge.setAttribute('aria-hidden', 'true');
+      const txt = el('div', 'gref-ht');
+      txt.append(el('b', '', en));
+      txt.append(fa(faTitle, 'gref-htf'));
+      head.append(badge, txt);
+      sec.append(head);
+      body.append(sec);
+      return sec;
+    };
+
+    /* A rule or a use: the number, the English line, the Persian under it. */
+    const listStep = (en, faTitle, kind, rows, example) => {
+      const sec = step(en, faTitle, kind);
+      const list = el('div', 'gref-rows');
+      rows.forEach((r, i) => {
+        const one = el('div', 'gref-row');
+        one.append(el('span', 'gref-rn', String(i + 1)));
+        const b = el('div', 'gref-rb');
+        const line = el('p', example ? 'gref-en gref-quote' : 'gref-en');
+        line.append(marked(r.en));
+        b.append(line);
+        if (r.fa) b.append(fa(noMark(r.fa), 'gref-fat'));
+        one.append(b);
+        list.append(one);
+      });
+      sec.append(list);
+    };
+
+    if (refForms.length) {
+      const sec = step('The forms', 'ساختارها', 'forms');
+      const list = el('div', 'gref-forms');
+      refForms.forEach((r, i) => {
+        const f = splitForm(r);
+        const card = el('div', 'gref-form');
+        const k = el('div', 'gref-formk', f.label || 'Form ' + (i + 1));
+        if (f.faLabel) k.append(el('em', '', f.faLabel));
+        card.append(k);
+        card.append(el('div', 'gref-forme', f.body));
+        if (f.faBody) card.append(fa(f.faBody, 'gref-fat'));
+        list.append(card);
+      });
+      sec.append(list);
     }
-    if ((topic.function || []).length) {
-      body.appendChild(section('When to use it', (sec) => {
-        topic.function.forEach((r) => sec.append(row(r.en, r.fa)));
-      }));
+    if (refHow.length) {
+      listStep('How it is built', 'چطور ساخته می‌شود', 'how', refHow);
     }
-    if ((topic.examples || []).length) {
-      body.appendChild(section('Examples', (sec) => {
-        topic.examples.forEach((r) => sec.append(row(r.en, r.fa, true)));
-      }));
+    if (refWhen.length) {
+      listStep('When to use it', 'کجا به کار می‌رود', 'when', refWhen);
     }
-    if (topic.tip && topic.tip.en) {
-      body.appendChild(section('Remember', (sec) => {
-        sec.append(row(topic.tip.en, topic.tip.fa));
-      }));
+    if (refEx.length) {
+      listStep('Examples', 'مثال‌ها', 'examples', refEx, true);
+    }
+    if (remember) {
+      const sec = step('Remember', 'نکته', 'tip');
+      const box = el('div', 'gref-tip');
+      const line = el('p', 'gref-en');
+      line.append(marked(remember.en));
+      box.append(line);
+      if (remember.fa) box.append(fa(noMark(remember.fa), 'gref-fat'));
+      sec.append(box);
     }
     ref.append(body);
     frag.appendChild(ref);
