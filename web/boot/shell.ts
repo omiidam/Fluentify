@@ -292,6 +292,12 @@ export const BOOT_CSS = `
      note), and this shadow is a per-pixel blur of a 132px cut-out. */
   .boot-fox {
     width: 132px; height: 132px; display: block;
+    /* The picture comes from the stylesheet, not from the markup: the image
+       carries no src, so the first frame a child sees is already the child's
+       own mascot. A src in the markup was the adults' fox, and the swap to
+       this one waited for body.kids, which the app adds after the boot has
+       painted - one frame of the wrong animal. */
+    content: url("brand/kids-fox.png");
     filter: drop-shadow(0 10px 16px rgba(74, 58, 30, .22));
   }
 
@@ -712,7 +718,6 @@ export const BOOT_CSS = `
   }
   html[data-band="kids"] .boot-halo { display: none; }
   html[data-band="kids"] .boot-fox { width: 146px; height: 146px; }
-  body.kids .boot-fox { content: url("brand/kids-fox.png"); }
   html[data-band="kids"] .boot-name { font-size: 34px; letter-spacing: -.4px; }
   .boot-burst { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
   .boot-burst i {
@@ -1118,7 +1123,10 @@ export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live=
              and the wordmark are the only colour. -->
         <span class="boot-burst"><i style="--a:0deg;--d:0s"></i><i style="--a:45deg;--d:.35s"></i><i style="--a:90deg;--d:.7s"></i><i style="--a:135deg;--d:1.05s"></i><i style="--a:180deg;--d:1.4s"></i><i style="--a:225deg;--d:1.75s"></i><i style="--a:270deg;--d:2.1s"></i><i style="--a:315deg;--d:2.45s"></i></span>
         <span class="boot-fox-bob">
-          <img class="boot-fox" src="brand/fox-mark.png" alt="" width="132"
+          <!-- No src here: the picture for this band is named in the
+               stylesheet, so a child's device never asks for the adults' fox
+               and cannot paint it for a single frame. -->
+          <img class="boot-fox" alt="" width="132"
                height="132" fetchpriority="high" decoding="sync">
         </span>
       </div>

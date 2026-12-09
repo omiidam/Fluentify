@@ -905,13 +905,16 @@ def main() -> int:
               re.search(r"CEILING_MS\s*=\s*(\d+)", boot_src)),
           "boot reads about a megabyte of JSON; much past twenty seconds and "
           "the user is watching a spinner rather than watching it load")
-    # The boot mark is the mascot. Both are the same PNG, so the loading screen
-    # cannot drift from the header the way a hand-copied drawing did.
-    boot_mark = re.search(r'<img class="boot-fox" src="(brand/[a-z-]+\.png)"', boot_html)
+    # The boot mark is the mascot, and it is named in the stylesheet rather
+    # than in the markup: with no src on the image, a child's device never
+    # asks for the adults' fox and cannot paint it for a frame while the card
+    # is on screen. The file itself is still the shipped one, not a redrawing.
     check("the boot mark is the mascot picture, not a redrawing of it",
-          boot_mark is not None and boot_mark.group(1) == "brand/fox-mark.png",
-          "the loading screen shows tools/build_brand.py's own file, so it "
-          "cannot grow a second animal")
+          re.search(r'<img class="boot-fox"(?![^>]*\ssrc=)[^>]*fetchpriority="high"',
+                    boot_html) is not None
+          and 'content: url("brand/kids-fox.png");' in boot_css,
+          "the loading screen shows tools/build_brand.py's own file, and the "
+          "child's frame must never show the adults' animal")
     # The loader is a chronograph: a seconds hand on a continuous sweep and a
     # sub-dial that ticks. Both run on short cycles, so they are exempt from
     # the 18s band - but they still have to be transform-only, or the one

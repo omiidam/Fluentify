@@ -106,7 +106,10 @@
              and the wordmark are the only colour. -->
         <span class="boot-burst"><i style="--a:0deg;--d:0s"></i><i style="--a:45deg;--d:.35s"></i><i style="--a:90deg;--d:.7s"></i><i style="--a:135deg;--d:1.05s"></i><i style="--a:180deg;--d:1.4s"></i><i style="--a:225deg;--d:1.75s"></i><i style="--a:270deg;--d:2.1s"></i><i style="--a:315deg;--d:2.45s"></i></span>
         <span class="boot-fox-bob">
-          <img class="boot-fox" src="brand/fox-mark.png" alt="" width="132"
+          <!-- No src here: the picture for this band is named in the
+               stylesheet, so a child's device never asks for the adults' fox
+               and cannot paint it for a single frame. -->
+          <img class="boot-fox" alt="" width="132"
                height="132" fetchpriority="high" decoding="sync">
         </span>
       </div>
