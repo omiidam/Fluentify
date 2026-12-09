@@ -61,6 +61,13 @@ const Boot: BootApi = (() => {
 
   const fill = document.getElementById('bootfill') as HTMLElement | null;
   const pct = document.getElementById('bootpct') as HTMLElement | null;
+  /* The adults' screen is a picture with the readout drawn over it, and its
+     bar and number are SVG rather than HTML, so they are found by class: the
+     theme decides which pair of coordinates the picture uses, and both pairs
+     are painted from the one ratio below. A child's screen paints the card's
+     bar instead, and the two never show at once. */
+  const bars = document.querySelectorAll<SVGGraphicsElement>('.boot-shot .bg-fill');
+  const nums = document.querySelectorAll<SVGTextElement>('.boot-shot .bg-num');
   const factBox = document.getElementById('bootfacts') as HTMLElement | null;
   const fact = document.getElementById('bootfact') as HTMLElement | null;
   const factFa = document.getElementById('bootfactfa') as HTMLElement | null;
@@ -119,12 +126,16 @@ const Boot: BootApi = (() => {
   let lastPct = -1;
 
   function paint(): void {
-    if (fill) fill.style.transform = 'scaleX(' + shown + ')';
+    const scale = 'scaleX(' + shown + ')';
+    if (fill) fill.style.transform = scale;
+    bars.forEach((bar) => { bar.style.transform = scale; });
+    if (!pct && !nums.length) return;
+    const n = Math.round(shown * 100);
+    if (n === lastPct) return;
+    lastPct = n;
+    const label = n + '%';
     if (pct) {
-      const n = Math.round(shown * 100);
-      if (n === lastPct) return;
-      lastPct = n;
-      pct.textContent = n + '%';
+      pct.textContent = label;
       /* the counter lands, it does not slide: the class is re-applied only
          when the whole number changes, so the overshoot fires once per percent
          instead of once per frame */
@@ -132,6 +143,7 @@ const Boot: BootApi = (() => {
       void pct.offsetWidth;
       pct.classList.add('tick');
     }
+    nums.forEach((num) => { num.textContent = label; });
   }
 
   /* Timed, not frame-based. A rAF loop stops dead whenever the page is hidden —

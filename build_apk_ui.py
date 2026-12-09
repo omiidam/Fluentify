@@ -568,6 +568,10 @@ BRAND_DIR = ROOT / "brand"
 # in by CSS inside body.kids, so inside the APK they must exist at the same
 # relative path or the kids page would fall back to the adult logo.
 BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png",
+               # The adults' loading page, one picture per theme: the same
+               # two files the web page draws, so the app's first screen is
+               # the design that was signed off and not a second drawing of it.
+               "boot-day.webp", "boot-night.webp",
                "kids-fox-face.png", "kids-fox.svg", "kids-fox-face.svg",
                # One photograph per adult journey card. The card draws it
                # at 58px, so the file is 256px - sharp on a 3x phone and

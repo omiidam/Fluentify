@@ -6,6 +6,66 @@
       <span class="boot-bub boot-bub-3"></span><span class="boot-bub boot-bub-4"></span>
     </div>
     <div class="boot-in">
+      <!-- The adult loading page: the picture for the theme, with the live
+           readout drawn over the row it reserves for one. The child's card
+           below is not drawn on this band - CSS shows one or the other. -->
+      <div class="boot-shot" aria-hidden="true">
+        <img class="boot-art" src="brand/boot-day.webp" alt="" width="800" height="1600"
+             fetchpriority="high" decoding="sync">
+        <svg class="boot-gauge" viewBox="0 0 800 1600" preserveAspectRatio="none"
+             aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="bootTrackDay" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffeaa4"/><stop offset="1" stop-color="#f7df92"/>
+            </linearGradient>
+            <linearGradient id="bootTrackNight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#91574f"/><stop offset="1" stop-color="#b37155"/>
+            </linearGradient>
+            <linearGradient id="bootFillDay" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4f8f33"/><stop offset=".45" stop-color="#8fb32e"/>
+              <stop offset=".72" stop-color="#d9b12c"/><stop offset="1" stop-color="#f0a52a"/>
+            </linearGradient>
+            <linearGradient id="bootFillNight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#943ffb"/><stop offset=".42" stop-color="#e884c6"/>
+              <stop offset=".72" stop-color="#ffba84"/><stop offset="1" stop-color="#ffdd90"/>
+            </linearGradient>
+            <!-- The glass under the number, measured corner to corner off each
+                 picture: it falls to the bottom and warms to the right, so a
+                 diagonal rather than a flat tint is what leaves no edge. -->
+            <linearGradient id="bootNumDay" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f9de88"/><stop offset="1" stop-color="#e4d07a"/>
+            </linearGradient>
+            <linearGradient id="bootNumNight" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#452a40"/><stop offset="1" stop-color="#7d4b4c"/>
+            </linearGradient>
+            <clipPath id="bootBarDay">
+              <rect x="205" y="1189" width="495" height="30" rx="15"/>
+            </clipPath>
+            <clipPath id="bootBarNight">
+              <rect x="205" y="1204" width="495" height="30" rx="15"/>
+            </clipPath>
+          </defs>
+          <!-- the day picture: the bar sits right of the sprout medallion -->
+          <g class="boot-row-day">
+            <rect class="bg-patch" x="608" y="1236" width="122" height="52" rx="14"/>
+            <rect class="bg-track" x="205" y="1189" width="495" height="30" rx="15"/>
+            <g clip-path="url(#bootBarDay)">
+              <rect class="bg-fill" x="205" y="1189" width="495" height="30"/>
+            </g>
+            <text class="bg-num" x="713" y="1274" text-anchor="end">0%</text>
+          </g>
+          <!-- the night picture: same row as the day one, one pixel higher,
+               and its glass falls from the top right instead of the top -->
+          <g class="boot-row-night">
+            <rect class="bg-patch" x="606" y="1244" width="124" height="50" rx="14"/>
+            <rect class="bg-track" x="205" y="1204" width="495" height="30" rx="15"/>
+            <g clip-path="url(#bootBarNight)">
+              <rect class="bg-fill" x="205" y="1204" width="495" height="30"/>
+            </g>
+            <text class="bg-num" x="714" y="1279" text-anchor="end">0%</text>
+          </g>
+        </svg>
+      </div>
       <div class="boot-mark" aria-hidden="true">
         <span class="boot-halo"></span>
         <!-- the burst: eight sparks thrown outward from the mascot, each its

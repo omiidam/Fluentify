@@ -96,6 +96,10 @@ global.document = {
   getElementById: (id) => ({
     bootfill: fill, bootpct: pct, boot: bootEl, input: makeEl('input'),
   })[id] || null,
+  /* The adults' bar and number are SVG in the loading page's picture and are
+     found by class, so the stub answers an empty list: nothing to paint on a
+     two-element DOM, and the card's own readouts are still exercised. */
+  querySelectorAll: () => [],
   createElement: makeEl,
   addEventListener() {},
 };

@@ -376,6 +376,109 @@ export const BOOT_CSS = `
   .boot-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .45; }
   .boot-foot svg { width: 22px; height: 22px; flex: none; opacity: .9; }
 
+  /* ---- the adult loading page -----------------------------------------
+     The adults' screen is one picture, not a card built from rules:
+     brand/boot-day.webp for the light theme and brand/boot-night.webp for
+     the dark one. They are drawn at 800x1600 and shown at their own ratio,
+     so the fox, the shelf, the cities and the crown keep the shapes they
+     were drawn in - nothing here redraws any of them.
+
+     A picture cannot carry the progress, though. Its bar is a still frame
+     of a finished load, and this screen has to say how much is left. So the
+     picture is shown as it is and the readout is drawn over the row it
+     leaves for it: a track, the fill and the number, in that picture's own
+     colours and at that picture's own coordinates. The gauge is one SVG at
+     a 800x1600 viewBox, so every coordinate below is a pixel of the picture
+     and stays one at any screen size.
+
+     Two rows are declared because the two pictures place the row
+     differently - the day picture has the sprout medallion at the left of
+     its bar, the night one does not - and the theme picks which pair of
+     coordinates is used.
+
+     The boot-in card is still the child's screen. It is not drawn over
+     the picture: the band picks one or the other, and neither is hidden by
+     a wrapper that could fail to appear. */
+  html:not([data-band="kids"]) .boot { padding: 0; }
+  .boot-shot { display: none; }
+  html:not([data-band="kids"]) .boot-in {
+    /* the picture's frame: the viewport when the phone is narrower than the
+       picture's ratio, wider than it when the phone is wider, so the screen
+       is always filled and never letterboxed by a hairline */
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 50vh); max-width: none;
+    aspect-ratio: 800 / 1600;
+    margin: 0; padding: 0; border: 0; border-radius: 0;
+    display: block; overflow: hidden;
+    background-color: #f7eccb;
+    background-image: none;
+    box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  /* the bands either side of a wide screen are the picture's own edge
+     colour, so the seam is a continuation of the picture, not a stripe of
+     the app's surface down the middle of the loading screen */
+  [data-theme="dark"] html:not([data-band="kids"]) .boot-in {
+    background-color: #1a1440;
+  }
+  /* the card's sheen and sweep belong to the glass card; the picture is the
+     surface now, and a white band crossing a fox's face is not a highlight */
+  html:not([data-band="kids"]) .boot-in::before,
+  html:not([data-band="kids"]) .boot-in::after { content: none; }
+  html:not([data-band="kids"]) .boot-shot {
+    display: block; position: absolute; inset: 0;
+  }
+  /* Everything the card drew for itself - the well, the wordmark, the three
+     tiles, the facts, the chronograph, the book rule - is in the picture now.
+     The card is the child's screen and keeps all of it; on the adult band
+     only the picture is left in it. The rule is written against every child
+     of the card rather than a list of names, so a part added to the card
+     later cannot quietly reappear on top of the adults' loading page. */
+  html:not([data-band="kids"]) .boot-in > *:not(.boot-shot) { display: none; }
+  .boot-art {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    /* one file is fetched, not two: the theme swaps the source, the way the
+       child's mascot is swapped below */
+    content: url("brand/boot-day.webp");
+  }
+  [data-theme="dark"] .boot-art { content: url("brand/boot-night.webp"); }
+  .boot-gauge {
+    position: absolute; inset: 0; display: block;
+    width: 100%; height: 100%;
+  }
+  .boot-row-night { display: none; }
+  [data-theme="dark"] .boot-row-day { display: none; }
+  [data-theme="dark"] .boot-row-night { display: inline; }
+  /* The patch under the number is the glass it covers: the picture has a
+     still frame at 100% and this is where the live one goes. A soft
+     rectangle in the row's own two colours - measured off both pictures -
+     leaves no edge to see. */
+  .bg-patch { fill: url(#bootNumDay); }
+  .bg-track { fill: url(#bootTrackDay); }
+  .bg-fill { fill: url(#bootFillDay); }
+  [data-theme="dark"] .bg-patch { fill: url(#bootNumNight); }
+  [data-theme="dark"] .bg-track { fill: url(#bootTrackNight); }
+  [data-theme="dark"] .bg-fill { fill: url(#bootFillNight); }
+  /* the fill grows from its own left edge, and it is inside a clip of the
+     track's pill, so the end it reaches keeps the rounded cap and the end
+     it has not reached stays cut straight */
+  .bg-fill {
+    transform-box: fill-box; transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .bg-num {
+    font-family: var(--font-en, Inter), system-ui, sans-serif;
+    font-size: 40px; font-weight: 800; letter-spacing: -.6px;
+    fill: #2f6110; font-variant-numeric: tabular-nums;
+  }
+  [data-theme="dark"] .bg-num { fill: #fffac9; }
+  /* a phone on its side gets the picture whole, with its own colour either
+     side, rather than the middle band of a two-metre-tall drawing */
+  @media (orientation: landscape) {
+    html:not([data-band="kids"]) .boot-in { width: 50vh; }
+  }
+
   /* ---- the child's loading page ---------------------------------------
      The adult boot is a glass card with a tagline, three labelled tiles, a
      rotating fact and a footer: four sentences to read before the app has
@@ -752,6 +855,66 @@ export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live=
       <span class="boot-bub boot-bub-3"></span><span class="boot-bub boot-bub-4"></span>
     </div>
     <div class="boot-in">
+      <!-- The adult loading page: the picture for the theme, with the live
+           readout drawn over the row it reserves for one. The child's card
+           below is not drawn on this band - CSS shows one or the other. -->
+      <div class="boot-shot" aria-hidden="true">
+        <img class="boot-art" src="brand/boot-day.webp" alt="" width="800" height="1600"
+             fetchpriority="high" decoding="sync">
+        <svg class="boot-gauge" viewBox="0 0 800 1600" preserveAspectRatio="none"
+             aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="bootTrackDay" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffeaa4"/><stop offset="1" stop-color="#f7df92"/>
+            </linearGradient>
+            <linearGradient id="bootTrackNight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#91574f"/><stop offset="1" stop-color="#b37155"/>
+            </linearGradient>
+            <linearGradient id="bootFillDay" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4f8f33"/><stop offset=".45" stop-color="#8fb32e"/>
+              <stop offset=".72" stop-color="#d9b12c"/><stop offset="1" stop-color="#f0a52a"/>
+            </linearGradient>
+            <linearGradient id="bootFillNight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#943ffb"/><stop offset=".42" stop-color="#e884c6"/>
+              <stop offset=".72" stop-color="#ffba84"/><stop offset="1" stop-color="#ffdd90"/>
+            </linearGradient>
+            <!-- The glass under the number, measured corner to corner off each
+                 picture: it falls to the bottom and warms to the right, so a
+                 diagonal rather than a flat tint is what leaves no edge. -->
+            <linearGradient id="bootNumDay" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f9de88"/><stop offset="1" stop-color="#e4d07a"/>
+            </linearGradient>
+            <linearGradient id="bootNumNight" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#452a40"/><stop offset="1" stop-color="#7d4b4c"/>
+            </linearGradient>
+            <clipPath id="bootBarDay">
+              <rect x="205" y="1189" width="495" height="30" rx="15"/>
+            </clipPath>
+            <clipPath id="bootBarNight">
+              <rect x="205" y="1204" width="495" height="30" rx="15"/>
+            </clipPath>
+          </defs>
+          <!-- the day picture: the bar sits right of the sprout medallion -->
+          <g class="boot-row-day">
+            <rect class="bg-patch" x="608" y="1236" width="122" height="52" rx="14"/>
+            <rect class="bg-track" x="205" y="1189" width="495" height="30" rx="15"/>
+            <g clip-path="url(#bootBarDay)">
+              <rect class="bg-fill" x="205" y="1189" width="495" height="30"/>
+            </g>
+            <text class="bg-num" x="713" y="1274" text-anchor="end">0%</text>
+          </g>
+          <!-- the night picture: same row as the day one, one pixel higher,
+               and its glass falls from the top right instead of the top -->
+          <g class="boot-row-night">
+            <rect class="bg-patch" x="606" y="1244" width="124" height="50" rx="14"/>
+            <rect class="bg-track" x="205" y="1204" width="495" height="30" rx="15"/>
+            <g clip-path="url(#bootBarNight)">
+              <rect class="bg-fill" x="205" y="1204" width="495" height="30"/>
+            </g>
+            <text class="bg-num" x="714" y="1279" text-anchor="end">0%</text>
+          </g>
+        </svg>
+      </div>
       <div class="boot-mark" aria-hidden="true">
         <span class="boot-halo"></span>
         <!-- the burst: eight sparks thrown outward from the mascot, each its

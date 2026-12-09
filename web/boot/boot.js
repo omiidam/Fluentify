@@ -9,6 +9,8 @@ var Boot = (() => {
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
   const pct = document.getElementById("bootpct");
+  const bars = document.querySelectorAll(".boot-shot .bg-fill");
+  const nums = document.querySelectorAll(".boot-shot .bg-num");
   const factBox = document.getElementById("bootfacts");
   const fact = document.getElementById("bootfact");
   const factFa = document.getElementById("bootfactfa");
@@ -58,18 +60,28 @@ var Boot = (() => {
   let last = 0;
   let lastPct = -1;
   function paint() {
+    const scale = "scaleX(" + shown + ")";
     if (fill)
-      fill.style.transform = "scaleX(" + shown + ")";
+      fill.style.transform = scale;
+    bars.forEach((bar) => {
+      bar.style.transform = scale;
+    });
+    if (!pct && !nums.length)
+      return;
+    const n = Math.round(shown * 100);
+    if (n === lastPct)
+      return;
+    lastPct = n;
+    const label = n + "%";
     if (pct) {
-      const n = Math.round(shown * 100);
-      if (n === lastPct)
-        return;
-      lastPct = n;
-      pct.textContent = n + "%";
+      pct.textContent = label;
       pct.classList.remove("tick");
       pct.offsetWidth;
       pct.classList.add("tick");
     }
+    nums.forEach((num) => {
+      num.textContent = label;
+    });
   }
   function tick() {
     timer = 0;
