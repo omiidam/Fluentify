@@ -1887,7 +1887,10 @@ body.hplan-open #hpanel { overflow: hidden; }
      The files are cut above that card, and the strip is now exactly their
      shape, so what the drawing has painted is never seen again here. */
   .boot-hero { position: relative; flex: 0 1 auto; min-height: 96px; width: 100%; overflow: hidden; }
-  .boot-hero img { display: block; width: 100%; height: auto; }
+  /* the picture is capped in height on a short screen and cropped from the
+     top, so the fox and the books it sits on stay in frame and the part that
+     leaves is empty sky at the top - never the books under the card */
+  .boot-hero img { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: cover; object-position: 50% 100%; }
   /* the drawing for the theme: one file is fetched, not two - the theme swaps
      the source, the way the child's mascot is swapped further down */
   [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-hero-night.webp"); }
@@ -1900,7 +1903,12 @@ body.hplan-open #hpanel { overflow: hidden; }
   /* the sheet: frosted glass with a lit rim, the same object in both themes */
   .bcard {
     position: relative; z-index: 1; flex: none;
-    margin: -34px 14px 14px; padding: 20px 16px 12px;
+    /* The top edge sits below the fox and the book stack, never over them:
+       the hero picture ends at the books, so any negative top margin paints
+       the sheet across the fox's body and the books it sits on. A small
+       positive gap keeps the card clear, and the tighter padding and foot
+       margins below give that gap's height back so the sheet still fits. */
+    margin: 10px 14px 14px; padding: 18px 16px 12px;
     border-radius: 30px;
     background-color: var(--bc-sheet-2);
     background-image: linear-gradient(168deg, var(--bc-sheet-1),
@@ -1935,7 +1943,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   /* the tagline: one line, a hairline either side, exactly as it is set */
   .bcard-tag {
     display: flex; align-items: center; gap: 10px;
-    margin: 15px 2px 14px; color: var(--bc-tag-ink);
+    margin: 12px 2px 12px; color: var(--bc-tag-ink);
   }
   .bcard-tag i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
   .bcard-tag span { font-size: 13px; letter-spacing: .1px; white-space: nowrap; }
@@ -1964,7 +1972,7 @@ body.hplan-open #hpanel { overflow: hidden; }
      the line under the bar with the percentage at its right edge */
   .bcard-load {
     display: grid; grid-template-columns: auto 1fr; gap: 9px 11px;
-    align-items: center; margin-top: 15px;
+    align-items: center; margin-top: 12px;
   }
   .bcard-seed {
     grid-row: 1 / span 2; position: relative;
@@ -2008,7 +2016,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   /* the crown rule: two hairlines and a small crown between them */
   .bcard-foot {
     display: flex; align-items: center; gap: 12px;
-    margin-top: 12px; color: var(--bc-foot-ink);
+    margin-top: 10px; color: var(--bc-foot-ink);
   }
   .bcard-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
   .bcard-foot svg {
@@ -2019,15 +2027,18 @@ body.hplan-open #hpanel { overflow: hidden; }
   /* a phone that is shorter than the design keeps every part and gives the
      hero less room, rather than clipping the sheet's foot */
   @media (max-height: 700px) {
-    .boot-hero { min-height: 110px; }
-    .bcard { margin: -22px 12px 10px; padding: 16px 14px 10px; border-radius: 26px; }
+    .boot-hero { min-height: 96px; }
+    .boot-hero img { max-height: 34vh; }
+    .bcard { margin: 8px 12px 10px; padding: 14px 14px 10px; border-radius: 26px; }
     .bcard-name { font-size: 32px; }
-    .bcard-tag { margin: 11px 2px 11px; }
+    .bcard-logo { width: 36px; height: 36px; }
+    .bcard-tag { margin: 10px 2px 10px; }
     .bcard-tile { padding: 12px 4px 10px; gap: 5px; }
     .bcard-tile svg { width: 24px; height: 24px; }
     .bcard-seed { width: 50px; height: 50px; }
     .bcard-seed svg { width: 47px; height: 47px; }
-    .bcard-load { margin-top: 12px; }
+    .bcard-load { margin-top: 10px; }
+    .bcard-foot { margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .bcard-pct.tick { animation: none; }
