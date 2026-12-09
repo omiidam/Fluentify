@@ -27367,7 +27367,7 @@ const Level = (() => {
   function recordMisses(attempt) {
     if (!doc || typeof ErrorLog === 'undefined') return;
     let log = ErrorLog.read();
-    const today = Mastery.keyOf(new Date());
+    const today = window.Mastery ? window.Mastery.keyOf(new Date()) : '';
     sittingIds(doc, attempt).forEach((id) => {
       if (!hasAnswer(attempt, id)) return;
       const item = doc.items.find((it) => it.id === id);
@@ -38186,255 +38186,13 @@ const WeeklyQuiz = {
 };
 /* --- end weekly quiz ---------------------------------------------------- */
 
-/* --- mastery: pure, executed by tools/check_mastery.py -----------------
-   One record per thing the learner has met, and one date on which it should
-   come back. Before this the Review panel had `ok` and `streak` and no dates
-   at all: a saved word was either due on every visit or, if the reader never
-   reached it, due on none. "Mastered" was a tick, and nothing ever measured
-   whether the word was still there a week later.
+/* --- the mastery ledger moved ----------------------------------
+   The spaced-repetition schedule that used to live here is TypeScript now:
+   web/app/src/review/mastery.ts, installed as window.Mastery by the app
+   bundle before this page's own modules run their first graded answer.
+   The stored record (fluentify.mastery.v1) and every rule are unchanged.
+   --- end mastery --------------------------------------------------- */
 
-   The schedule is the well-known SM-2 shape (interval, ease, lapses), kept
-   deliberately small: four verdicts, an interval in whole days, and a hard cap
-   of 180 days so a single confident answer cannot bury an item for a year.
-
-   Retention is not a promise, it is a measurement: every review that comes
-   after a gap of six to ten days (or twenty-five to thirty-five) is counted
-   in r7 / r30 together with whether it was recalled. Those two counters are
-   the only claim this feature makes about memory, and they are earned by
-   answers, never by opening the app. */
-const Mastery = {
-  KEY: 'fluentify.mastery.v1',
-  KEEP: 600,
-  MAX_DAYS: 180,
-  DUE_NOW: 0,
-  VERDICTS: ['again', 'hard', 'good', 'easy'],
-
-  pad(n) { return String(n).padStart(2, '0'); },
-
-  keyOf(date) {
-    return date.getFullYear() + '-' + this.pad(date.getMonth() + 1) + '-' +
-      this.pad(date.getDate());
-  },
-
-  /* Days as integers on the UTC grid: date keys are calendar labels, so adding
-     a day must not depend on the device's zone or on a daylight-saving night. */
-  dayOf(key) {
-    const p = String(key).split('-').map(Number);
-    return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
-  },
-
-  keyOfDay(n) {
-    const d = new Date(n * 86400000);
-    return d.getUTCFullYear() + '-' + this.pad(d.getUTCMonth() + 1) + '-' +
-      this.pad(d.getUTCDate());
-  },
-
-  addDays(key, n) { return this.keyOfDay(this.dayOf(key) + n); },
-
-  itemKey(kind, id) { return String(kind || 'word') + ':' + String(id); },
-
-  read() {
-    try {
-      const raw = localStorage.getItem(this.KEY);
-      const state = raw ? JSON.parse(raw) : null;
-      const src = state && state.items && typeof state.items === 'object'
-        ? state.items : {};
-      const items = {};
-      Object.keys(src).forEach((k) => {
-        const it = src[k];
-        if (!it || typeof it !== 'object') return;
-        items[k] = {
-          k: k,
-          kind: typeof it.kind === 'string' ? it.kind : 'word',
-          en: typeof it.en === 'string' ? it.en : '',
-          fa: typeof it.fa === 'string' ? it.fa : '',
-          level: typeof it.level === 'string' ? it.level : '',
-          first: typeof it.first === 'string' ? it.first : '',
-          due: typeof it.due === 'string' ? it.due : '',
-          iv: Number(it.iv) >= 0 ? Number(it.iv) : 0,
-          ease: Number(it.ease) >= 1.3 ? Number(it.ease) : 2.5,
-          reps: Number(it.reps) >= 0 ? Number(it.reps) : 0,
-          lapses: Number(it.lapses) >= 0 ? Number(it.lapses) : 0,
-          last: typeof it.last === 'string' ? it.last : '',
-          r7: Array.isArray(it.r7) ? [Number(it.r7[0]) || 0, Number(it.r7[1]) || 0] : [0, 0],
-          r30: Array.isArray(it.r30) ? [Number(it.r30[0]) || 0, Number(it.r30[1]) || 0] : [0, 0],
-        };
-      });
-      return {items: items};
-    } catch (e) {
-      return {items: {}};   // a corrupt record must not take the panel down
-    }
-  },
-
-  write(state) {
-    const items = (state && state.items) || {};
-    /* Bounded: the newest six hundred by the day they were first met. An
-       unbounded ledger is a record that eventually cannot be written. */
-    const keys = Object.keys(items).sort((a, b) => {
-      const x = items[a].first || '', y = items[b].first || '';
-      return x < y ? 1 : x > y ? -1 : (a < b ? -1 : 1);
-    }).slice(0, this.KEEP);
-    const kept = {};
-    keys.forEach((k) => { kept[k] = items[k]; });
-    try {
-      localStorage.setItem(this.KEY, JSON.stringify({items: kept}));
-    } catch (e) { /* private mode or a full disk: the line still plays */ }
-    return {items: kept};
-  },
-
-  /* A new item is due immediately: it was just met in the daily set and has
-     never been recalled once, so the first thing the line should ask is
-     whether any of it stuck. `seed` never overwrites a record that already
-     exists, so a saved word and a daily word cannot reset each other's dates. */
-  seed(state, seeds, today) {
-    const items = (state && state.items) || {};
-    const day = today || '';
-    (Array.isArray(seeds) ? seeds : []).forEach((s) => {
-      if (!s || !s.key || items[s.key]) return;
-      items[s.key] = {
-        k: s.key,
-        kind: s.kind || 'word',
-        en: s.en || '',
-        fa: s.fa || '',
-        level: s.level || '',
-        first: s.day || day,
-        due: day || s.day || '',
-        iv: 0, ease: 2.5, reps: 0, lapses: 0, last: '',
-        r7: [0, 0], r30: [0, 0],
-      };
-    });
-    return state;
-  },
-
-  /* Everything the daily store has ticked, as seeds. A tick is the only proof
-     the app has that the item was met, so it is the only thing that can put an
-     item in the line. */
-  seedDaily(state, cat, days, today) {
-    const seeds = [];
-    const store = days && typeof days === 'object' ? days : {};
-    const rows = (kind) => (cat && Array.isArray(cat[kind]) ? cat[kind] : []);
-    Object.keys(store).sort().forEach((day) => {
-      (Array.isArray(store[day]) ? store[day] : []).forEach((id) => {
-        const kind = /^w\d+$/.test(id) ? 'word' : /^e\d+$/.test(id) ? 'expression' : null;
-        if (!kind) return;
-        const row = rows(kind === 'word' ? 'words' : 'expressions')
-          .find((r) => r && r.id === id);
-        if (!row || !row.en) return;
-        seeds.push({key: this.itemKey(kind, id), kind: kind, en: row.en,
-                    fa: row.fa || '', level: row.level || '', day: day});
-      });
-    });
-    return this.seed(state, seeds, today);
-  },
-
-  /* One answer, one new date. `gap` is how long the item actually survived
-     since it was last asked, which is what the retention counters record - not
-     how the learner feels about the word. */
-  grade(state, key, verdict, today) {
-    const items = (state && state.items) || {};
-    const v = Math.max(0, Math.min(3, Number(verdict) || 0));
-    let it = items[key];
-    if (!it) {
-      it = items[key] = {k: key, kind: 'word', en: '', fa: '', level: '',
-        first: today, due: today, iv: 0, ease: 2.5, reps: 0, lapses: 0,
-        last: '', r7: [0, 0], r30: [0, 0]};
-    }
-    const todayN = this.dayOf(today);
-    if (it.last) {
-      const gap = todayN - this.dayOf(it.last);
-      const recall = v >= 2 ? 1 : 0;
-      if (gap >= 6 && gap <= 10) { it.r7[0] += 1; it.r7[1] += recall; }
-      if (gap >= 25 && gap <= 35) { it.r30[0] += 1; it.r30[1] += recall; }
-    }
-
-    let iv = Number(it.iv) || 0;
-    let ease = Number(it.ease) || 2.5;
-    if (v === 0) {
-      iv = this.DUE_NOW; ease = Math.max(1.3, ease - 0.2);
-      it.lapses = (it.lapses || 0) + 1;
-    } else if (v === 1) {
-      iv = Math.max(1, Math.round((iv || 1) * 1.2));
-      ease = Math.max(1.3, ease - 0.15);
-    } else if (v === 2) {
-      iv = iv ? Math.max(iv + 1, Math.round(iv * ease)) : 1;
-    } else {
-      iv = Math.max(2, Math.round((iv || 1) * ease * 1.3));
-      ease = Math.min(3.2, ease + 0.1);
-    }
-    it.iv = Math.min(this.MAX_DAYS, iv);
-    it.ease = Math.round(ease * 100) / 100;
-    it.reps = (it.reps || 0) + 1;
-    it.last = today;
-    it.due = this.addDays(today, it.iv);
-    items[key] = it;
-    return state;
-  },
-
-  /* Everything whose date has arrived, oldest first. An item with no date is
-     due: it has never been scheduled, so it is not something to skip. */
-  due(state, today) {
-    const items = (state && state.items) || {};
-    const out = [];
-    Object.keys(items).forEach((k) => {
-      const it = items[k];
-      if (!it) return;
-      /* An item with no date has never been scheduled, so it is not something
-         to skip: it is the oldest thing in the line. */
-      if (it.due && it.due > today) return;
-      out.push(it);
-    });
-    out.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 :
-      (a.k < b.k ? -1 : 1)));
-    return out;
-  },
-
-  /* When the line next has something in it, or null when it is empty. */
-  next(state) {
-    const items = (state && state.items) || {};
-    const keys = Object.keys(items).filter((k) => items[k] && items[k].due);
-    if (!keys.length) return null;
-    keys.sort((a, b) => (items[a].due < items[b].due ? -1 : 1));
-    return items[keys[0]].due;
-  },
-
-  /* The measured claim: of the reviews that happened after a real gap, how
-     many were recalled. n is the count, good the ones answered good or easy. */
-  retention(state) {
-    const items = (state && state.items) || {};
-    const at7 = {n: 0, good: 0}, at30 = {n: 0, good: 0};
-    Object.keys(items).forEach((k) => {
-      const it = items[k];
-      if (!it) return;
-      at7.n += it.r7[0]; at7.good += it.r7[1];
-      at30.n += it.r30[0]; at30.good += it.r30[1];
-    });
-    const pct = (x) => (x.n ? Math.round((x.good / x.n) * 100) : null);
-    return {at7: at7, at30: at30, pct7: pct(at7), pct30: pct(at30)};
-  },
-
-  stats(state, today) {
-    const items = (state && state.items) || {};
-    const keys = Object.keys(items);
-    return {
-      total: keys.length,
-      due: this.due(state, today).length,
-      learning: keys.filter((k) => (items[k].iv || 0) < 21).length,
-      mature: keys.filter((k) => (items[k].iv || 0) >= 21).length,
-    };
-  },
-};
-/* --- end mastery -------------------------------------------------------- */
-
-/* --- error log: pure, executed by tools/check_errors.py -----------------
-   The app already diagnoses mistakes and then throws the diagnosis away: a
-   level-check item knows its subskill, the weekly quiz knows which word it
-   asked, a drill knows which partner it wanted - and each one shows a line and
-   forgets it. This is the smallest structure that lets those diagnoses add up:
-   an event per miss (class, item, day) and the card itself so the drill can ask
-   it again without a second copy of the content.
-
-   Nothing here scores the learner. It counts what the app has already been
-   told, ranks it, and hands the same questions back. */
 const ErrorLog = {
   KEY: 'fluentify.errors.v1',
   EVENTS: 400,
@@ -39323,13 +39081,16 @@ const Weekly = (() => {
      reads the card. */
   function recordWeek(quiz, answers) {
     const today = WeeklyQuiz.tehranKey(new Date());
-    let state = Mastery.seedDaily(Mastery.read(), cat, DailyStore.read().days, today);
+    /* The ledger is the TypeScript app's (window.Mastery). */
+    const M = window.Mastery;
+    if (!M) return;
+    let state = M.seedDaily(M.read(), cat, DailyStore.read().days, today);
     let log = ErrorLog.read();
     quiz.questions.forEach((q, i) => {
-      const key = Mastery.itemKey(q.kind, q.item);
+      const key = M.itemKey(q.kind, q.item);
       if (!state.items[key]) return;
       const right = answers[i] != null && Number(answers[i]) === q.answer;
-      state = Mastery.grade(state, key, right ? 2 : 0, today);
+      state = M.grade(state, key, right ? 2 : 0, today);
       if (!right) {
         log = ErrorLog.note(log,
           {key: 'recall', en: 'Vocabulary recall', fa: 'یادآوری واژه'},
@@ -39337,7 +39098,7 @@ const Weekly = (() => {
            answer: q.answer, why: q.detail, detail: q.detail}, today);
       }
     });
-    Mastery.write(state);
+    M.write(state);
     ErrorLog.write(log);
     if (typeof Slip !== 'undefined') Slip.refresh();
   }
@@ -39494,10 +39255,10 @@ const Practice = (() => {
   /* Practice is an adult section. Its control, its list and its panel are not
      on a child's page, and nothing else may route into it from there. */
   const kid = () => !!(document.body && document.body.classList.contains('kids'));
-  const today = () => Mastery.keyOf(new Date());
+  const today = () => window.Mastery.keyOf(new Date());
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g,
     (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const seed = (salt) => Mastery.dayOf(today()) + idx * 13 + salt;
+  const seed = (salt) => window.Mastery.dayOf(today()) + idx * 13 + salt;
 
   async function load() {
     if (loaded) return;
@@ -39549,7 +39310,7 @@ const Practice = (() => {
   function sentenceFor(salt) {
     const list = listeningSet();
     if (!list.length) return null;
-    return list[Mastery.dayOf(today()) * 7 % list.length + (idx * 3 + salt) % list.length];
+    return list[window.Mastery.dayOf(today()) * 7 % list.length + (idx * 3 + salt) % list.length];
   }
 
   /* The section's mark, the same disc the drawer's head carries. */
@@ -42846,14 +42607,17 @@ const Grammar = (() => {
 /*__HOME_JS__*/
 /* The page's own modules, handed to the TypeScript app explicitly.
    A top-level `const` in a classic script is a lexical binding, not a property
-   of window, so a bundle that looked up window.Mastery found nothing - the
-   deck then saved its words but never reached the schedule. Passing them here
-   is also the whole of the coupling: when the ladder moves, so does this line. */
+   of window, so a bundle that looked up window.Speech finds nothing - the
+   panels then had no voice. Passing them here is also the whole of the
+   coupling: when a module moves, so does this line. The mastery ledger has
+   moved the other way: it is the app's, installed as window.Mastery, and the
+   page's modules below reach it there. */
 window.FluentifyPorts = {
-  mastery: Mastery,
+  /* The mastery ledger is the TypeScript app's (window.Mastery, installed by
+     the bundle); the page's own modules below reach it there, not here. */
   speech: Speech,
-  /* Today's English: the catalog, the calendar arithmetic, the completion
-     record and the ledger. The panel is the TypeScript app's; these are the
+  /* Today's English: the catalog, the calendar arithmetic and the completion
+     record. The panel and the ledger are the TypeScript app's; these are the
      page's, and they are shared with the chat, the week's review and Home. */
   today: {
     catalog: () => loadJSON('daily'),
@@ -42871,8 +42635,12 @@ window.FluentifyPorts = {
        today. */
     seedMastery: (cat, days) => {
       try {
-        const today = Mastery.keyOf(new Date());
-        Mastery.write(Mastery.seedDaily(Mastery.read(), cat, days, today));
+        /* The ledger is the TypeScript app's now (window.Mastery); before the
+           bundle runs there is nothing to seed into, and the tick stands. */
+        const M = window.Mastery;
+        if (!M) return;
+        const today = M.keyOf(new Date());
+        M.write(M.seedDaily(M.read(), cat, days, today));
       } catch (e) { /* the tick is worth more than the schedule */ }
     },
   },
@@ -42885,7 +42653,8 @@ window.FluentifyPorts = {
       : loadJSON(String(name)),
     senses: (word) => sensesFor(word),
     progress: VocabProgress,
-    mastery: Mastery,
+    /* mastery: handed over by the TypeScript app (window.Mastery) in main.tsx,
+       so Vocab grades into the one ledger Review owns. */
     speak: (text) => Speech.speak(String(text)),
     fold: (text) => PanelSearch.fold(String(text == null ? '' : text)),
     dayKey: () => VocabProgress.keyOf(new Date()),

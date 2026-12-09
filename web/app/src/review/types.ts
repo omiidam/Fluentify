@@ -39,19 +39,25 @@ export interface WordEntry {
 /** The four answers a review card takes, in the schedule's own order. */
 export type Verdict = 0 | 1 | 2 | 3;
 
-/** One entry of the spaced-repetition ledger (`fluentify.mastery.v1`). */
+/** One entry of the spaced-repetition ledger (`fluentify.mastery.v1`).
+ *  The full stored shape: `first` is the day first met (the bound keeps the
+ *  newest by it) and `r7`/`r30` are the retention counters - reviews after
+ *  a 6-10 day (or 25-35 day) gap, and how many of those were recalled. */
 export interface MasteryItem {
   k: string;
   kind: string;
   en: string;
   fa: string;
   level: string;
+  first: string;
   due: string;
   iv: number;
   ease: number;
   reps: number;
   lapses: number;
   last: string;
+  r7: [number, number];
+  r30: [number, number];
 }
 
 export interface MasteryState {
@@ -64,6 +70,8 @@ export interface MasterySeed {
   en: string;
   fa: string;
   level: string;
+  /** The day the item was met, when that is not today (a daily tick). */
+  day?: string;
 }
 
 /* ---- ports -------------------------------------------------------------

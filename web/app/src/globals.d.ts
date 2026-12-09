@@ -1,10 +1,10 @@
 /* ---- the Adults page's globals, as the TypeScript app sees them --------
- * The page is mid-migration: this module owns the Review panel, while the
- * chat, the ledger and the speech engine are still the page's own modules.
- * They are reached through these declarations and nothing else, so the day
- * each one moves they become imports and the compiler says what changed.
+ * This app owns the Review panel and the mastery ledger. The chat and the
+ * speech engine are still the page's own modules; they are reached through
+ * these declarations and nothing else, so the day each one moves they become
+ * imports and the compiler says what changed. The page's remaining modules
+ * reach the ledger as window.Mastery, installed by review/mount.tsx.
  */
-import type { MasteryState } from './review/types';
 import type { VocabPorts } from './vocab/ports';
 import type { TodayPorts } from './today/ports';
 
@@ -13,15 +13,7 @@ export interface SpeechApi {
   stop(): void;
 }
 
-export interface MasteryApi {
-  keyOf(date: Date): string;
-  itemKey(kind: string, id: string): string;
-  read(): MasteryState;
-  write(state: MasteryState): void;
-  seed(state: MasteryState, seeds: never[] | unknown[], today: string): MasteryState;
-  grade(state: MasteryState, key: string, verdict: number, today: string): MasteryState;
-  due(state: MasteryState, today: string): import('./review/types').MasteryItem[];
-}
+export type MasteryApi = import('./review/mastery').MasteryApi;
 
 declare global {
   interface Window {
@@ -29,7 +21,6 @@ declare global {
     Mastery?: MasteryApi;
     /** Handed over by the page just before the bundle runs. */
     FluentifyPorts?: {
-      mastery?: MasteryApi;
       speech?: SpeechApi;
       vocab?: VocabPorts;
       today?: TodayPorts;

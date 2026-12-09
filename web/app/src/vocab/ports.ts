@@ -2,9 +2,11 @@
  *
  * The data files, the dictionary, the progress ledger and the voice are the
  * page's own modules, and none of them is presentation: they are shared with
- * the chat, the review deck and the level check. They are reached through this
- * one typed door so the panel compiles and tests without the page, and so the
- * day any of them moves into TypeScript the compiler names every caller.
+ * the chat, the level check and the rest of the page. They are reached through
+ * this one typed door so the panel compiles and tests without the page. The
+ * mastery ledger is the TypeScript app's own (review/mastery.ts); main.tsx
+ * hands the panel that same object here, so Vocab and Review grade into one
+ * schedule.
  */
 import type {
   CollocationDoc,

@@ -4,9 +4,10 @@
  * body and after the page's own modules, which is why the bridge to the
  * ledger, the dictionary and the speech engine can be resolved at mount time.
  *
- * Sections move here one at a time, each owning its panel outright. Review and
- * Vocabulary are the two that have moved; the rest are still the page's until
- * they move, and no route is drawn by both.
+ * Sections move here one at a time, each owning its panel outright. Review
+ * (deck, panel and the mastery ledger every section shares) and Vocabulary
+ * and Today have moved; the rest are still the page's until they move, and
+ * no route is drawn by both.
  */
 import { mountReview } from './review/mount';
 import { mountVocab } from './vocab/mount';
@@ -17,6 +18,14 @@ import { setTodayPorts } from './today/ports';
 export const VERSION = '1.1.0';
 
 const review = mountReview(document, window);
+
+/* The ledger is this app's now (review/mount.tsx installs it as
+   window.Mastery). Hand the same object to Vocab, whose port used to carry
+   the page's copy, so there is still exactly one schedule. */
+const masteryApi = window.Mastery;
+if (masteryApi && window.FluentifyPorts?.vocab) {
+  window.FluentifyPorts.vocab.mastery = masteryApi;
+}
 
 /* The panel is the page's until its port is handed over. Without it the
    bundle still runs the review deck, and the vocabulary tile opens the panel

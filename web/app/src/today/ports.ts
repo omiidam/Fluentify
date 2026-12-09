@@ -1,9 +1,10 @@
 /* ---- what Today's English asks the rest of the page for ----------------
- * The catalog, the calendar arithmetic, the completion record and the mastery
- * ledger are the page's own modules and are shared with the chat, the week's
- * review and the Home dashboard; none of them is presentation. They are
- * reached through this one typed door, so the panel draws a day without
- * owning a second copy of the rules that decide which day it is.
+ * The catalog, the calendar arithmetic and the completion record are the
+ * page's own modules and are shared with the chat, the week's review and the
+ * Home dashboard; none of them is presentation. They are reached through this
+ * one typed door, so the panel draws a day without owning a second copy of
+ * the rules that decide which day it is. The mastery ledger is the TypeScript
+ * app's own (web/app/src/review/mastery.ts); its seed door is below.
  */
 import type { Catalog, Store } from './types';
 

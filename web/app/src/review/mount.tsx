@@ -14,11 +14,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { ReviewDeck } from './deck';
 import { createReviewButton, REVIEW_CHANGED, type ReviewButton } from './ReviewButton';
 import { ReviewPanel } from './ReviewPanel';
+import { createMastery } from './mastery';
 import type {
   DeckStorage,
   MasteryPort,
   MasterySeed,
-  MasteryState,
   Verdict,
   WordEntry,
 } from './types';
@@ -42,28 +42,31 @@ function browserStorage(): DeckStorage {
   };
 }
 
-/** The page's ledger, or a no-op one when the panel is the only thing loaded. */
-function masteryPort(): MasteryPort {
-  const mastery = window.FluentifyPorts?.mastery ?? window.Mastery;
-  if (!mastery) {
-    return {
-      keyOf: () => '',
-      itemKey: (kind: string, id: string) => `${kind}:${id}`,
-      read: () => ({ items: {} }),
-      write: (_state: MasteryState) => {},
-      seed: (state: MasteryState) => state,
-      grade: (state: MasteryState) => state,
-      due: () => [],
-    };
-  }
+/** The one ledger, owned by this app now. The page's remaining modules reach
+ *  it as window.Mastery, which main.tsx installs from this same object, so
+ *  there is still exactly one schedule. */
+function masteryPort(mastery: ReturnType<typeof createMastery>): MasteryPort {
   return {
     keyOf: (date) => mastery.keyOf(date),
     itemKey: (kind, id) => mastery.itemKey(kind, id),
     read: () => mastery.read(),
-    write: (state) => mastery.write(state),
+    write: (state) => { mastery.write(state); },
     seed: (state, seeds: MasterySeed[], today) => mastery.seed(state, seeds, today),
     grade: (state, key, verdict, today) => mastery.grade(state, key, verdict, today),
     due: (state, today) => mastery.due(state, today),
+  };
+}
+
+export function browserMasteryStorage(): { read(): string | null; write(v: string): void } {
+  return {
+    read: () => {
+      try { return window.localStorage.getItem('fluentify.mastery.v1'); }
+      catch { return null; }
+    },
+    write: (value) => {
+      try { window.localStorage.setItem('fluentify.mastery.v1', value); }
+      catch { /* full or blocked storage: the line still plays */ }
+    },
   };
 }
 
@@ -80,7 +83,9 @@ export function mountReview(doc: Document, win: Window): ReviewApi {
   if (!body) throw new Error('AdultsUI: #rbody is missing from the page');
   if (top) top.replaceChildren();
 
-  const deck = new ReviewDeck(browserStorage(), masteryPort());
+  const mastery = createMastery(browserMasteryStorage());
+  (win as unknown as { Mastery: ReturnType<typeof createMastery> }).Mastery = mastery;
+  const deck = new ReviewDeck(browserStorage(), masteryPort(mastery));
   deck.load();
 
   let root: Root | null = null;
