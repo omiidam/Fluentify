@@ -59,6 +59,27 @@ val keystoreProps = Properties().apply {
 val hasReleaseKeystore = keystoreProps.getProperty("storeFile") != null
 val pinnedKeystore = rootProject.file("keystore/fluentify.p12")
 
+/* Where the app opens.
+ *
+ * Empty means the page bundled in assets/www, which is what every build until
+ * now has shipped: the WebView loads it through the asset loader and the app
+ * needs no network. Set it to the live Fluentify origin - in
+ * android/gradle.properties, or per build with
+ * `-Pfluentify.appUrl=https://app.example.com` - and the same WebView loads the
+ * hosted application instead, with the bundled copy left in place as the
+ * offline install it has always been.
+ *
+ * https only: a cleartext origin would either be blocked by the network
+ * security config or, worse, work and carry the learner's password in the
+ * clear. Both outcomes are a build failure rather than a runtime surprise.
+ */
+val appUrl = (project.findProperty("fluentify.appUrl") as String?)
+    ?.trim()?.trimEnd('/') ?: ""
+require(appUrl.isEmpty() || appUrl.startsWith("https://")) {
+    "fluentify.appUrl must be an https:// URL (got '$appUrl'). " +
+        "Leave it empty for the bundled offline page."
+}
+
 android {
     namespace = "app.fluentify"
     compileSdk = 34
@@ -69,6 +90,17 @@ android {
         targetSdk = 34
         versionCode = appVersionCode
         versionName = appVersionName
+        // Compiled into BuildConfig and read by MainActivity; a quoted string
+        // literal is what buildConfigField expects, escapes included.
+        buildConfigField(
+            "String", "APP_URL",
+            "\"" + appUrl.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        )
+    }
+
+    buildFeatures {
+        // Off by default on AGP 8; MainActivity reads BuildConfig.APP_URL.
+        buildConfig = true
     }
 
     signingConfigs {

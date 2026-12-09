@@ -567,21 +567,57 @@ def clock_expectations(zone: str | None, instants: list[str]) -> dict[str, dict]
 def wiring(src: str, cat: dict) -> None:
     for needle, what in (
         ('id="dpanel"', "the Daily English panel"),
+        ('id="dapp"', "the panel's root, where the app draws it"),
         ('id="dtoggle"', "its tile in the toolbar"),
-        ('id="dcards"', "the card container"),
         ('id="dbadge"', "the tile badge"),
-        ('id="dfill"', "the progress bar"),
         ("dpanel: 'dtoggle'", "the panel-to-tile map"),
-        ("dpanel: () => Daily.refresh(true)", "the repaint-on-open hook"),
+        ("window.AdultsUI.today.refresh(true)", "the repaint-on-open hook"),
         ("document.getElementById('dtoggle').onclick", "the tile's click handler"),
-        # The boot list is now a plain array of readers - the labels went with
-        # the line that used to name the file being read - so what matters is
-        # that loadDaily is in it, not how it is written.
         ("loadDaily,", "the boot step that fills it"),
-        ("Daily.init();", "the midnight/resume watcher"),
         ('self.path.startswith("/api/daily")', "the /api/daily route"),
+        ("today: {", "the ports the panel reads the day through"),
     ):
         check(needle in src, f"webapp.py: {what} is missing ({needle!r})")
+
+    # The panel is the TypeScript app's now: the page hands it the catalog, the
+    # calendar, the record and the ledger, and keeps no copy of the markup, so
+    # there is nowhere for a second Today panel to drift to.
+    check("const Daily = (() =>" not in src,
+          "the page still carries the old Daily module as well as the port")
+    check("const DailyStore = {" in src,
+          "the completion record left the page - the week's review reads it too")
+
+    app = ROOT / "web" / "app" / "src" / "today"
+    today_tsx = (app / "Today.tsx").read_text(encoding="utf-8")
+    today_store = (app / "store.ts").read_text(encoding="utf-8")
+    today_mount = (app / "mount.tsx").read_text(encoding="utf-8")
+    today_ports = (app / "ports.ts").read_text(encoding="utf-8")
+
+    # every card body must exist, or a category silently paints nothing
+    for fn in ("function WordBody", "function ExpressionBody",
+               "function ConversationBody", "function Card", "function Lead"):
+        check(fn in today_tsx, f"web/app/src/today/Today.tsx has no {fn}()")
+
+    # No voice in this section. Three items a day is reading material; audio is
+    # the Listening panel's job, and a speaker under every line made the daily
+    # card look like a player instead of a card. Asserted on the two strings the
+    # removed controls owned.
+    for gone, what in (("data-say", "a per-line speaker button"),
+                       ("data-play", "a \"listen to it all\" button"),
+                       ("Listen to it all", "the listen-all control")):
+        check(gone not in today_tsx, f"the Today panel has {what} again")
+
+    # The day is picked from the date through the page's arithmetic, never
+    # stored, and one module owns the tick.
+    check("dayIndex(" in today_store and "salts" in today_store,
+          "the panel does not pick the day from the catalog through the port")
+    check("export function toggleDone" in today_store,
+          "there is no single place that marks a daily item done")
+    check("store.write(" in today_store and "store.read(" in today_store,
+          "the panel does not write the completion record through the port")
+    check("getElementById('dapp')" in today_mount,
+          "the panel is not mounted into its own root")
+    check("catalog()" in today_ports, "the port does not name the catalog reader")
 
     # The panel is RTL-aware or the Persian is unreadable next to English.
     persian_rule = re.search(r"\.dfa, \.dline\.fa, \.dbubble \.dfa \{[^}]*\}", src)
@@ -596,118 +632,6 @@ def wiring(src: str, cat: dict) -> None:
     check(re.search(r"\.dcard\.persian-off \.dfa \{ display: none; \}", src)
           is not None, "the Persian toggle does not hide .dfa")
 
-    # every card renderer must exist, or a category silently paints nothing
-    for fn in ("wordBody", "expressionBody", "conversationBody", "paintCard",
-               "tools", "bind"):
-        check(f"function {fn}(" in src, f"the Daily module has no {fn}()")
-
-    # No voice in this section. Three items a day is reading material; audio is
-    # the Listening panel's job, and a speaker under every line made the daily
-    # card look like a player instead of a card. Asserted on the two strings the
-    # removed controls owned, because a future edit that reintroduces one would
-    # otherwise look like a feature.
-    #
-    # Scoped to the Daily module, not the whole page: the analyse and news
-    # panels have their own sayBtn() helper and delegate clicks on [data-say],
-    # and a page-wide search failed on that unrelated markup instead of on a
-    # daily card.
-    daily = module_block(src, "const Daily = (() => {")
-    check("function paintCard(" in daily, "the Daily module block could not be read")
-    for gone, what in (("data-say", "a per-line speaker button"),
-                       ("data-play", "a \"listen to it all\" button"),
-                       ("Listen to it all", "the listen-all control")):
-        check(gone not in daily, f"the Daily feature has {what} again")
-
-    # The card in the conversation. Every one of its rows was styled and the
-    # box around them was not, so it inherited the transcript's handwriting
-    # face with no padding, border or background and read as loose text wedged
-    # into the chat. The container rule is a hard requirement, not boilerplate.
-    box = re.search(r"\n  \.dinline \{[^}]*\}", src)
-    check(bool(box), "the .dinline card in the chat has no rule at all")
-    if box:
-        for prop, what in (("background:", "no background"),
-                           ("border:", "no border"),
-                           ("border-radius:", "no radius"),
-                           ("box-shadow:", "no shadow")):
-            check(prop in box.group(0),
-                  f"the .dinline container has {what} and reads as bare text")
-    # The card pads its own bands rather than its box (the header wash and the
-    # full-bleed meter need the full width), so the padding assertion lives
-    # here: the rows, not the wrapper, are what text would touch the border in.
-    for band, what in (("dihead", "header"), ("dirow", "row"), ("difoot", "footer")):
-        rule = re.search(r"\n  \." + band + r" \{[^}]*\}", src)
-        check(bool(rule) and "padding" in rule.group(0),
-              f"the daily card's {what} band has no padding: its text sits on "
-              f"the border")
-    check("node.id = 'dailyset'" in src and "chatEl.appendChild(node)" in src,
-          "the daily card is not mounted into the transcript any more")
-
-    # One control per action: the card shipped four, two of which skipped the
-    # same day. And "read all three" has to open the rows in place, because
-    # the point of the card is reading the day without leaving the chat.
-    card = re.search(r"function cardHtml\(key\) \{(.*?)\n  \}\n", src, re.S)
-    check(bool(card), "the daily card has no renderer")
-    if card:
-        body = card.group(1)
-        check(body.count('data-skip="1"') == 1,
-              "the daily card offers %d ways to skip one day"
-              % body.count('data-skip="1"'))
-        check('data-learn="1"' in body and "dpanel" not in body,
-              "\"Read all three\" jumps to the panel instead of opening the rows")
-        # Skipping is final: no restore line, no un-skip button, and the mount
-        # must refuse to draw the card for a day that was turned down.
-        check('data-unskip' not in body and 'diskipped' not in body,
-              "the skipped card still renders a way to bring the day back")
-    check('data-unskip' not in src and '.diskipped' not in src,
-          "a skipped day can be restored from the page again")
-    mount = re.search(r"function mountCard\(\) \{(.*?)\n  \}\n", src, re.S)
-    check(bool(mount), "the daily card has no mount")
-    if mount:
-        check('isSkipped' in mount.group(1),
-              "mountCard() does not check whether the day was turned down, so "
-              "a repaint would put a skipped card back")
-    skip = re.search(r"function skipToday\(\) \{(.*?)\n  \}\n", src, re.S)
-    check(bool(skip), "skipping today has no handler")
-    if skip:
-        check('removeCard()' in skip.group(1),
-              "skipping today no longer removes the card")
-
-    # A finished day is a closed day: the third tick has to end the card, and
-    # the day must be recorded so the next repaint does not mount it again.
-    done = re.search(r"function toggleDone\(id\) \{(.*?)\n  \}\n", src, re.S)
-    check(bool(done), "there is no single place that marks a daily item done")
-    if done:
-        check("progress(key) === 3" in done.group(1)
-              and "closeWhenDone()" in done.group(1),
-              "the third tick does not end the day: the card stays in the "
-              "transcript as a spent progress bar")
-    close = re.search(r"function closeWhenDone\(\) \{(.*?)\n  \}\n", src, re.S)
-    check(bool(close), "finishing the day has no handler")
-    if close:
-        body = close.group(1)
-        check('removeCard()' in body and 'setFinished' in body,
-              "the finished card is not removed, or the day is not recorded as "
-              "finished - a repaint would put it back")
-        check('setTimeout' in body,
-              "the card closes on the same tick it was completed, so the third "
-              "tick and its progress never show")
-    if mount:
-        check('isFinished' in mount.group(1),
-              "mountCard() does not check whether the day is finished, so a "
-              "repaint reopens a closed day")
-
-    # #chat is a flex column and the card clips its own content, so without an
-    # explicit flex-basis flexbox gives it a zero minimum height and squashes
-    # it to a sliver on a short screen - the mobile bug this rule exists for.
-    if box:
-        rule = box.group(0)
-        check('flex: 0 0 auto' in rule or 'flex-shrink: 0' in rule,
-              "the daily card can be shrunk by its flex parent: on a phone it "
-              "collapses instead of letting the transcript scroll")
-        check('auto' in rule.split('margin:')[1].split(';')[0]
-              if 'margin:' in rule else False,
-              "the daily card is not centered in the transcript")
-
     # the offline bundle has to carry the catalog and hand it to the engine
     build = (ROOT / "build_apk_ui.py").read_text(encoding="utf-8")
     check('"daily.json"' in build, "build_apk_ui.py does not bundle daily.json")
@@ -721,8 +645,9 @@ def wiring(src: str, cat: dict) -> None:
         built = BUILT.read_text(encoding="utf-8")
         check("loadJSON('daily')" in built,
               "the built page never loads the daily catalog")
-        check("const Daily = (() =>" in built, "the built page has no Daily module")
-        check("id=\"dcards\"" in built, "the built page has no card container")
+        check('id="dapp"' in built, "the built page has no root for the Today panel")
+        check("mountToday" in built or "dapp" in built,
+              "the built page does not carry the panel's app")
         check("data/daily.json" not in built, "the built page hard-codes a data path")
     else:
         check(False, "the built page is missing - run build_apk_ui.py")

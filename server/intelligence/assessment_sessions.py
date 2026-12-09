@@ -84,8 +84,12 @@ def answer(user, session_id: str, payload: dict) -> dict:
     result = engine.submit(state, item_id, payload.get("answer"))
     now = iso()
     with db.db() as conn:
-        conn.execute("UPDATE assessment_sessions SET state=?, updated_at=? WHERE id=?",
-                     (json.dumps(state, ensure_ascii=False), now, session_id))
+        # _row() already refused the write unless this user owns the session;
+        # repeating the owner in the statement means the guarantee lives in the
+        # SQL too, and a future caller cannot reuse this UPDATE without it.
+        conn.execute("UPDATE assessment_sessions SET state=?, updated_at=? "
+                     "WHERE id=? AND user_id=?",
+                     (json.dumps(state, ensure_ascii=False), now, session_id, user["id"]))
     return {
         "session_id": session_id,
         "item_id": item_id,
@@ -108,9 +112,9 @@ def finish(user, session_id: str) -> dict:
         with db.db() as conn:
             conn.execute(
                 "UPDATE assessment_sessions SET status='finished', result=?, state=?,"
-                " finished_at=?, updated_at=? WHERE id=?",
+                " finished_at=?, updated_at=? WHERE id=? AND user_id=?",
                 (json.dumps(result, ensure_ascii=False), json.dumps(state, ensure_ascii=False),
-                 now, now, session_id))
+                 now, now, session_id, user["id"]))
             db.audit(conn, None, user["email"], "assessment.session_finish", session_id,
                      {"overall": result["overall"], "status": result["status"]})
         return result

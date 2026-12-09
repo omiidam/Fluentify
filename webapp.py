@@ -17933,30 +17933,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="dpanel">
-    <h3>Today's English — <bdi class="fa" lang="fa" dir="rtl">انگلیسی امروز</bdi></h3>
-    <div class="dhead">
-      <p class="dkick"><span class="dmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/><path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2"/></svg></span>
-        <span>Today · <bdi class="fa" lang="fa" dir="rtl">امروز</bdi></span></p>
-      <h2 class="dh">Three things, every day</h2>
-      <div class="dfacts">
-        <div><b id="dcount">0 / 3</b><span>met today · امروز</span></div>
-        <div><b id="dstreak">0</b><span>days in a row · پشت سر هم</span></div>
-        <div><b id="dleft">3</b><span>still to meet · باقی‌مانده</span></div>
-      </div>
-    </div>
-    <div class="dbar">
-      <span class="ddate" id="ddate"></span>
-      <div class="dtrack" role="progressbar" aria-label="Today's progress"
-           aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="dtrack"><i id="dfill"></i></div>
-    </div>
-    <div class="dcards" id="dcards"></div>
-    <p class="dfoot">The same three are offered once a day in the chat. Switching that card off
-      only stops the one in the conversation — this page always keeps today&rsquo;s set.</p>
-    <div class="disk">
-      <button type="button" class="dibtn" id="dcardtoggle" aria-pressed="true">Keep
-      today&rsquo;s English out of the chat — <bdi class="fa" lang="fa" dir="rtl">پنهان کردن کارت روزانه</bdi></button>
-    </div>
+    <!-- Today's English is drawn by the TypeScript app (web/app/src/today):
+         the heading, the three numbers, the date and the bar, the three cards,
+         the footnote and the switch are one tree, and this is its root. -->
+    <div id="dapp"></div>
   </div>
 
   <div id="vpanel">
@@ -31933,9 +31913,14 @@ const Journey = (() => {
   /* A photograph where the adult card leads with a picture of the subject.
      Empty alt: the card's own aria-label already names the journey, and a
      screen reader should not hear the description twice. */
+  const PHOTO_VERSION = 2;
   function photo(key, label) {
     const img = el('img', 'jn-photo');
-    img.src = 'brand/journey-' + key + '.jpg';
+    /* The photograph is served under a name that does not change, so a
+       phone that loaded the old picture would keep it for a week. The
+       version makes the address new when the pictures are redrawn; the
+       server drops it before the whitelist looks at the name. */
+    img.src = 'brand/journey-' + key + '.jpg?v=' + PHOTO_VERSION;
     img.alt = '';
     img.width = 58;
     img.height = 58;
@@ -33111,7 +33096,6 @@ const Kids = (() => {
        hiding the tile was never enough: a child's chat still carried "Today's
        English" at the top of it. The card comes out here, the badge goes with
        it, and the panel is hidden for this band as well. */
-    try { Daily.removeCard(); } catch (e) { /* daily not built yet */ }
     try { Weekly.removeCard(); } catch (e) { /* weekly not built yet */ }
     const dbadge = $('dbadge');
     if (dbadge) { dbadge.hidden = true; dbadge.textContent = ''; }
@@ -36914,7 +36898,7 @@ function togglePanel(panelId, btnId) {
 const PANEL_ON_OPEN = {
   // the day's three items: repaint on every open, because the date may have
   // moved on since the panel was last looked at (an overnight session)
-  dpanel: () => Daily.refresh(true),
+  dpanel: () => { if (window.AdultsUI && window.AdultsUI.today) window.AdultsUI.today.refresh(true); },
   // the analyser mounts its input handler and examples on first open, and
   // keeps whatever analysis is already on screen
   npanel: () => { if (Experience.kids()) Kids.analyze(); else Analyser.mount(); },
@@ -41577,750 +41561,9 @@ const Path = (() => {
 })();
 
 
-const Daily = (() => {
-  /* Line icons in the toolbar's own family, drawn in currentColor. The three
-     emoji these replace rendered differently on every platform and read as
-     decoration beside the theme's drawn set. */
-  const svgIcon = (paths) => '<svg viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
-    'stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
-  const CARD_ICON = {
-    today: svgIcon('<rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/>' +
-      '<path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2"/>'),
-    words: svgIcon('<path d="M12 7.6C10.5 6.4 8.5 5.8 6 5.8H4.2v12.4H6c2.5 0 4.5.6 6 1.8"/>' +
-      '<path d="M12 7.6c1.5-1.2 3.5-1.8 6-1.8h1.8v12.4H18c-2.5 0-4.5.6-6 1.8"/>' +
-      '<path d="M12 7.6v12.4"/>'),
-    /* Solid blocks, not strokes: two outline quotes at 13px read as the
-       numerals "55" in the chip. */
-    expressions: svgIcon('<path fill="currentColor" stroke="none" d="M6.4 9.6h4.4v3.9c0 2.4-1.6 4.3-4.4 5.1l-.7-1.6c1.5-.5 2.4-1.4 2.6-2.6H6.4z"/>' +
-      '<path fill="currentColor" stroke="none" d="M14.8 9.6h4.4v3.9c0 2.4-1.6 4.3-4.4 5.1l-.7-1.6c1.5-.5 2.4-1.4 2.6-2.6h-1.9z"/>'),
-    conversations: svgIcon('<path d="M20.4 12.4c0 3.5-3.5 6.3-7.8 6.3-1 0-2-.1-2.9-.4l-4.1 1.5 1.2-3.4a5.8 5.8 0 0 1-1.9-4c0-3.5 3.5-6.3 7.7-6.3s7.8 2.8 7.8 6.3z"/>'),
-  };
-  const KIND_EN = {words: 'Word of the Day', expressions: 'Expression of the Day',
-                   conversations: 'Conversation of the Day'};
-  const KIND_FA = {words: 'لغت امروز', expressions: 'عبارت امروز',
-                   conversations: 'مکالمه امروز'};
-  const ORDER = ['words', 'expressions', 'conversations'];
-
-  let cat = null;          // the catalog, read once
-  let failed = false;
-  let shown = null;        // the date currently painted
-  let picked = null;       // the three items currently painted
-  let timer = 0;
-
-  const els = () => ({
-    cards: document.getElementById('dcards'),
-    date: document.getElementById('ddate'),
-    count: document.getElementById('dcount'),
-    fill: document.getElementById('dfill'),
-    track: document.getElementById('dtrack'),
-    badge: document.getElementById('dbadge'),
-  });
-
-  const esc = (s) => escapeHtml(String(s == null ? '' : s));
-
-  function faLine(text, cls) {
-    return '<div class="' + (cls || 'dfa') + '">' + esc(text) + '</div>';
-  }
-
-  function examples(entry) {
-    const rows = (entry.examples || []).map((ex, i) =>
-      '<div class="exrow"><span class="n">' + (i + 1) + '</span>' +
-      '<div class="grow"><div class="dline">' + esc(ex.en) + '</div>' +
-      faLine(ex.fa, 'dline fa') + '</div></div>').join('');
-    return rows ? '<div class="dlabel">Examples — <bdi class="fa" lang="fa" dir="rtl">مثال‌ها</bdi></div><div class="dex">' +
-      rows + '</div>' : '';
-  }
-
-  function cardShell(kind, level, extraHead, body) {
-    return '<div class="dtop"><span class="dico">' + CARD_ICON[kind] + '</span>' +
-      '<span class="dkind">' + KIND_EN[kind] +
-      '<small dir="rtl" lang="fa">' + KIND_FA[kind] +
-      '</small></span><span class="spacer"></span>' + (extraHead || '') +
-      (level ? '<span class="dlvl">' + esc(level) + '</span>' : '') +
-      '</div>' + body;
-  }
-
-  function wordBody(entry) {
-    let html = '';
-    const def = entry.def || {};
-    if (def.en || def.fa) {
-      html += '<div class="dlabel">Meaning — <bdi class="fa" lang="fa" dir="rtl">معنی</bdi></div>' +
-        '<div class="dline">' + esc(def.en) + '</div>' + faLine(def.fa, 'dline fa');
-    }
-    html += examples(entry);
-    const chips = [];
-    if ((entry.syn || []).length) {
-      chips.push('<span class="dchip"><b>Syn</b> ' + esc(entry.syn.join(' · ')) + '</span>');
-    }
-    if ((entry.ant || []).length) {
-      chips.push('<span class="dchip"><b>Ant</b> ' + esc(entry.ant.join(' · ')) + '</span>');
-    }
-    if (chips.length) html += '<div class="dchips">' + chips.join('') + '</div>';
-    return html;
-  }
-
-  function expressionBody(entry) {
-    let html = '';
-    [['use', 'Means — <bdi class="fa" lang="fa" dir="rtl">یعنی</bdi>'],
-      ['when', 'When — <bdi class="fa" lang="fa" dir="rtl">کجا به کار می‌رود</bdi>']].forEach(([f, label]) => {
-      const body = entry[f] || {};
-      if (!body.en && !body.fa) return;
-      html += '<div class="dlabel">' + label + '</div><div class="dline">' +
-        esc(body.en) + '</div>' + faLine(body.fa, 'dline fa');
-    });
-    html += examples(entry);
-    const alt = entry.alt || {};
-    if (alt.en) {
-      html += '<div class="dlabel">Also say — <bdi class="fa" lang="fa" dir="rtl">این هم می‌شود</bdi></div><div class="drow">' +
-        '<div class="grow"><div class="dline">“' + esc(alt.en) + '”</div>' +
-        faLine(alt.fa, 'dline fa') + '</div></div>';
-    }
-    return html;
-  }
-
-  /* leadOf() already prints the item's headline — the word, the quote, the
-     topic — so the open body starts at what is new. Repeating the headline
-     here showed every card's first two lines twice on opening. */
-  function conversationBody(entry) {
-    const setting = entry.setting || {};
-    let html = '';
-    if (setting.en) {
-      html += '<div class="dline">' + esc(setting.en) + '</div>' + faLine(setting.fa, 'dline fa');
-    }
-    html += '<div class="dturns">' + (entry.turns || []).map((t, i) =>
-      '<div class="dturn' + (i % 2 ? ' alt' : '') + '">' +
-      '<div class="dwho">' + esc(t.who) + '</div>' +
-      '<div class="dbubble"><div class="dline">' + esc(t.en) + '</div>' +
-      faLine(t.fa) + '</div></div>').join('') + '</div>';
-    if ((entry.key || []).length) {
-      html += '<div class="dchips">' + entry.key.map((k) =>
-        '<span class="dchip">' + esc(k.en) + ' — ' +
-          '<bdi class="fa" lang="fa" dir="rtl">' + esc(k.fa) + '</bdi></span>').join('') + '</div>';
-    }
-    (entry.notes || []).forEach((n) => {
-      if (n.en) html += '<div class="dnote">' + esc(n.en) + '</div>';
-      if (n.fa) html += faLine(n.fa, 'dnote dfa');
-    });
-    return html;
-  }
-
-  const CHEVRON = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
-    'aria-hidden="true"><path d="M2.4 4.4 6 8l3.6-3.6"/></svg>';
-
-  function doneTick(id, done) {
-    return '<button type="button" class="dtick' + (done ? ' on' : '') + '" data-done="' +
-      esc(id) + '" aria-pressed="' + (done ? 'true' : 'false') + '" title="Mark as done — ' +
-      'انجام دادم" aria-label="Mark as done">✓</button>';
-  }
-
-  /* The panel keeps the full detail, but one line of it per item is enough to
-     decide whether to open it: a wall of three expanded cards is what made
-     this panel two screens tall before anyone had chosen anything. */
-  function leadOf(kind, entry) {
-    if (kind === 'words') {
-      return '<div class="dlead"><div class="dword">' + esc(entry.en) +
-        (entry.ipa ? '<span class="dipa">' + esc(entry.ipa) + '</span>' : '') +
-        '</div>' + (entry.pos ? '<div class="dpos">' + esc(entry.pos) + '</div>' : '') +
-        faLine(entry.fa) + '</div>';
-    }
-    if (kind === 'expressions') {
-      return '<div class="dlead"><div class="dquote">“' + esc(entry.en) + '”</div>' +
-        faLine(entry.fa) + '</div>';
-    }
-    const topic = entry.topic || {};
-    return '<div class="dlead"><div class="dquote">' + esc(topic.en) + '</div>' +
-      faLine(topic.fa) + '</div>';
-  }
-
-  /* The dialogue keeps its Persian toggle and nothing else. This is reading
-     material; the Listening panel is where the app does audio, and a play row
-     under every daily card was asking the learner to switch modes to use it. */
-  function tools(kind) {
-    return kind === 'conversations'
-      ? '<div class="dtools"><button type="button" class="dbtn" data-persian="1" ' +
-        'aria-pressed="true">Persian: on · <bdi class="fa" lang="fa" dir="rtl">فارسی: روشن</bdi></button></div>'
-      : '';
-  }
-
-  function paintCard(kind, entry, done) {
-    if (!entry) {
-      return '<div class="dcard" data-kind="' + kind + '">' +
-        cardShell(kind, '', '', '<div class="dnone">This item is missing from the ' +
-          'catalog. / این مورد در کاتالوگ نیست.</div>') + '</div>';
-    }
-    const extraHead = kind === 'expressions' && entry.register
-      ? '<span class="dreg">' + esc(entry.register) + '</span>' : '';
-    const body = kind === 'words' ? wordBody(entry)
-      : kind === 'expressions' ? expressionBody(entry)
-      : conversationBody(entry);
-    const head = '<div class="dtop"><span class="dico">' + CARD_ICON[kind] + '</span>' +
-      '<span class="dkind">' + KIND_EN[kind] +
-      '<small dir="rtl" lang="fa">' + KIND_FA[kind] +
-      '</small></span><span class="spacer"></span>' + extraHead +
-      (entry.level ? '<span class="dlvl">' + esc(entry.level) + '</span>' : '') +
-      doneTick(entry.id, done) +
-      '<button type="button" class="dmore" data-more="1" aria-expanded="false" ' +
-      'title="More — بیشتر" aria-label="Show more">' + CHEVRON + '</button></div>';
-    return '<div class="dcard' + (done ? ' done' : '') + '" data-kind="' + kind +
-      '">' + head + leadOf(kind, entry) +
-      '<div class="dbody">' + body + tools(kind) + '</div></div>';
-  }
-
-  /* The three items for a date. Shared by the panel and by the card in the
-     conversation, so the two can never show different content on one day. */
-  function ensurePicked(key) {
-    if (picked && picked.date === key && cat) return picked;
-    picked = {date: key};
-    ORDER.forEach((kind) => {
-      const rows = (cat && cat[kind]) || [];
-      picked[kind] = rows.length
-        ? rows[dayIndex(dayNumber(key), rows.length, DAY_SALTS[kind])] : null;
-    });
-    return picked;
-  }
-
-  function progress(key) {
-    const ids = ORDER.map((k) => picked && picked[k] && picked[k].id).filter(Boolean);
-    return DailyStore.count(DailyStore.read(), key, ids);
-  }
-
-  /* Which of the three are met, as one string. The panel and the card in the
-     chat both ask whether a repaint would change anything, and this is what
-     "anything" means to them. */
-  function doneMask(key, state) {
-    return ORDER.map((k) =>
-      picked && picked[k] && DailyStore.isDone(state, key, picked[k].id) ? '1' : '0').join('');
-  }
-
-  /* Days in a row with at least one item met. Today joins the run as soon as
-     something is ticked; before that the line runs back from yesterday, so
-     opening the panel in the morning does not report the run as broken. */
-  function streakOf(state) {
-    const at = new Date();
-    if (!(state.days[dayKey(at)] || []).length) at.setDate(at.getDate() - 1);
-    let n = 0;
-    while ((state.days[dayKey(at)] || []).length) {
-      n += 1;
-      if (n >= 1000) break;      // a corrupt record must not spin here
-      at.setDate(at.getDate() - 1);
-    }
-    return n;
-  }
-
-  /* What the panel last drew. Opening a section is not a reason to re-parse
-     three cards, rebuild the transcript's card and re-run the week's card: the
-     date, the three items and which of them are ticked are everything that can
-     move while the app is idle, and when none of them did, nothing is redrawn.
-     The old code did all of it on every open, and again on every resume. */
-  let stamped = '';
-
-  /* Paint the three cards for the current local date, and the progress that
-     goes with them. Called on open, on the date changing, and on resume. */
-  function paint() {
-    if (off()) { removeCard(); return; }
-    const el = els();
-    const key = dayKey(new Date());
-    shown = key;
-    /* The run of days is part of the stamp: the strip states it, and a record
-       that changed without a tick moving (a second tab, a restored backup)
-       would otherwise leave the number saying yesterday's answer. */
-    const now = cat ? DailyStore.read() : null;
-    const at = cat ? key + '|' + doneMask(key, now) + '|' + streakOf(now) : 'empty';
-    if (at === stamped) { paintCardToggle(); return; }
-    stamped = at;
-    if (el.date) el.date.textContent = dayLabel(key);
-    if (!cat) {
-      if (el.cards) {
-        el.cards.innerHTML = '<div class="dcard"><div class="dnone">' +
-          'Today&rsquo;s English could not be loaded. Check the connection and open ' +
-          'this panel again.<br><bdi class="fa" lang="fa" dir="rtl">درس امروز بارگذاری نشد — یک بار دیگر این بخش را باز کن.</bdi>' +
-          '</div></div>';
-      }
-      stamped = '';
-      return;
-    }
-    ensurePicked(key);
-    const state = DailyStore.read();
-    const done = progress(key);
-    if (el.cards) {
-      el.cards.innerHTML = ORDER.map((kind) =>
-        paintCard(kind, picked[kind], picked[kind] && DailyStore.isDone(state, key, picked[kind].id))
-      ).join('');
-      bind(el.cards);
-    }
-    paintProgress(done);
-    paintCardToggle();
-    mountCard();
-  }
-
-  function paintProgress(done) {
-    const el = els();
-    const pct = Math.round((done / 3) * 100);
-    if (el.count) el.count.textContent = done + ' / 3';
-    /* The strip's other two numbers: the run of days, and how many of today's
-       three are still unmet. Both are read from the same record the ticks
-       write, so the strip cannot drift from the cards under it. */
-    const streak = document.getElementById('dstreak');
-    const left = document.getElementById('dleft');
-    if (streak) streak.textContent = String(streakOf(DailyStore.read()));
-    if (left) left.textContent = String(Math.max(0, 3 - done));
-    if (el.fill) el.fill.style.width = pct + '%';
-    if (el.track) el.track.setAttribute('aria-valuenow', String(done));
-    if (el.badge) { el.badge.textContent = String(done); el.badge.hidden = done === 0; }
-    const card = document.getElementById('dailyset');
-    if (!card) return;
-    const fill = card.querySelector('.dump i');
-    const label = card.querySelector('.diprog');
-    const bar = card.querySelector('.dump');
-    if (fill) fill.style.width = pct + '%';
-    if (label) label.textContent = done + ' / 3';
-    if (bar) bar.setAttribute('aria-valuenow', String(done));
-    card.classList.toggle('complete', done === 3);
-  }
-
-  function repaintProgress() {
-    if (!picked) return;
-    paintProgress(progress(dayKey(new Date())));
-  }
-
-  /* ---------------------------------------------------------------- the
-     card in the conversation.
-     The daily set is offered *inside* the chat: one small container in the
-     transcript, not a panel that takes the screen. It arrives once a day,
-     every row can be opened or ticked without leaving the conversation, and
-     the footer can turn today's offer down or the whole thing off. */
-
-  function previewOf(kind, entry) {
-    if (kind === 'words') {
-      const def = entry.def || {};
-      let html = def.en ? '<div class="dline">' + esc(def.en) + '</div>' : '';
-      if (def.fa) html += faLine(def.fa, 'dline fa');
-      const ex = (entry.examples || [])[0];
-      if (ex) {
-        html += '<div class="dlabel">Example — <bdi class="fa" lang="fa" dir="rtl">مثال</bdi></div><div class="dline">' +
-          esc(ex.en) + '</div>' + faLine(ex.fa, 'dline fa');
-      }
-      return html;
-    }
-    if (kind === 'expressions') {
-      const use = entry.use || {};
-      let html = use.en ? '<div class="dline">' + esc(use.en) + '</div>' : '';
-      if (use.fa) html += faLine(use.fa, 'dline fa');
-      const ex = (entry.examples || [])[0];
-      if (ex) {
-        html += '<div class="dlabel">Example — <bdi class="fa" lang="fa" dir="rtl">مثال</bdi></div><div class="dline">' +
-          esc(ex.en) + '</div>' + faLine(ex.fa, 'dline fa');
-      }
-      return html;
-    }
-    const setting = entry.setting || {};
-    let html = setting.en ? '<div class="dline">' + esc(setting.en) + '</div>' : '';
-    if (setting.fa) html += faLine(setting.fa, 'dline fa');
-    const turns = entry.turns || [];
-    html += '<div class="dturns">' + turns.slice(0, 2).map((t, i) =>
-      '<div class="dturn' + (i % 2 ? ' alt' : '') + '"><div class="dwho">' +
-      esc(t.who) + '</div><div class="dbubble"><div class="dline">' + esc(t.en) +
-      '</div>' + faLine(t.fa) + '</div></div>').join('') + '</div>';
-    if (turns.length > 2) {
-      html += '<div class="dnote">' + (turns.length - 2) +
-        ' more lines in the panel. / <bdi class="fa" lang="fa" dir="rtl">ادامهٔ مکالمه در بخش امروز.</bdi>' + '</div>';
-    }
-    return html;
-  }
-
-  function mainOf(kind, entry) {
-    if (kind === 'words') return esc(entry.en);
-    if (kind === 'expressions') return '“' + esc(entry.en) + '”';
-    const topic = entry.topic || {};
-    return esc(topic.en || 'Conversation');
-  }
-
-  function subOf(kind, entry) {
-    if (kind === 'conversations') return esc((entry.topic || {}).fa || '');
-    return esc(entry.fa || '');
-  }
-
-  function rowHtml(kind, entry, done) {
-    if (!entry) return '';
-    return '<div class="dirow' + (done ? ' done' : '') + '" data-kind="' + kind + '">' +
-      '<span class="dikind">' + CARD_ICON[kind] + '</span>' +
-      '<div class="grow"><div class="dimain">' + mainOf(kind, entry) +
-      (entry.level ? ' <span class="dlvl">' + esc(entry.level) + '</span>' : '') +
-      '</div><div class="disub">' + subOf(kind, entry) + '</div>' +
-      '<div class="dibody">' + previewOf(kind, entry) + '</div></div>' +
-      '<div class="ditools">' +
-      '<button type="button" class="ditick' + (done ? ' on' : '') + '" data-done="' +
-      esc(entry.id) + '" aria-pressed="' + (done ? 'true' : 'false') +
-      '" title="Done — انجام دادم" aria-label="Mark as done">✓</button>' +
-      '<button type="button" class="dimore" data-more="1" aria-expanded="false" ' +
-      'title="Open — بیشتر" aria-label="Show details">' + CHEVRON + '</button>' +
-      '</div></div>';
-  }
-
-  function cardHtml(key) {
-    const state = DailyStore.read();
-    const done = progress(key);
-    const rows = ORDER.map((kind) =>
-      rowHtml(kind, picked[kind], picked[kind] && DailyStore.isDone(state, key, picked[kind].id))
-    ).join('');
-    /* One control per action: the ✕ turns today's offer down for good (the
-       card is removed, not folded into a restore line), "Read all three"
-       opens every row in place, and the permanent switch sits quiet on the
-       right. It used to carry four buttons, two of which skipped the same
-       day. */
-    return '<div class="dihead"><span class="diico">' + CARD_ICON.today + '</span>' +
-      '<span class="dititle">Today&rsquo;s English<small>' + dayLabel(key) +
-      '</small></span><span class="spacer"></span>' +
-      '<span class="diprog">' + done + ' / 3</span>' +
-      '<button type="button" class="dix" data-skip="1" ' +
-      'title="Skip today — رد کردن (برنمی‌گردد)" ' +
-      'aria-label="Skip today — the card will not come back today">✕</button></div>' +
-      '<div class="dump" role="progressbar" aria-label="Today&rsquo;s progress" ' +
-      'aria-valuemin="0" aria-valuemax="3" aria-valuenow="' + done + '">' +
-      '<i style="width:' + Math.round((done / 3) * 100) + '%"></i></div>' + rows +
-      '<div class="difoot">' +
-      '<button type="button" class="dibtn ghost" data-learn="1">Read all three — ' +
-      '<bdi class="fa" lang="fa" dir="rtl">هر سه</bdi></button>' +
-      '<span class="spacer"></span>' +
-      '<button type="button" class="dibtn ghost" data-hide="1" ' +
-      'title="Don&rsquo;t show again — دیگر نشان نده" ' +
-      'aria-label="Don&rsquo;t show again — دیگر نشان نده">Don&rsquo;t show again</button>' +
-      '</div>';
-  }
-
-  /* Mounted into the transcript, so the daily set is part of the conversation
-     rather than a panel over it. Nothing is drawn when the feature has been
-     switched off, and the panel's own button is the way back. */
-  function mountCard() {
-    /* The day belongs on Home now. The panel keeps the full detail and the
-       card's own controls; the transcript is the tutor, not a dashboard. */
-    removeCard();
-    return;
-    const chatEl = document.getElementById('chat');
-    const existing = document.getElementById('dailyset');
-    if (!chatEl || !cat) return;
-    const prefs = DailyStore.readCard();
-    const key = dayKey(new Date());
-    const mask = doneMask(key, DailyStore.read());
-    /* Already on screen and unchanged: rebuilding it would only throw away
-       whichever rows the reader had opened. The day, the items and the ticks
-       are the whole state of this card. */
-    if (existing && existing.dataset.key === key &&
-        existing.dataset.done === mask) return;
-    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-    /* Turning today's offer down is a decision, not a toggle: the card goes,
-       and nothing on the page brings it back - not a repaint, not the next
-       launch, not a resume. The day is over until tomorrow's card. */
-    if (prefs.hidden || DailyStore.isSkipped(prefs, key) ||
-        DailyStore.isFinished(prefs, key)) {
-      paintCardToggle();
-      return;
-    }
-    ensurePicked(key);
-    const node = document.createElement('div');
-    node.className = 'dinline' + (progress(key) === 3 ? ' complete' : '');
-    node.id = 'dailyset';
-    node.dataset.key = key;
-    node.dataset.done = doneMask(key, DailyStore.read());
-    node.setAttribute('role', 'region');
-    node.setAttribute('aria-label', "Today's English — انگلیسی امروز");
-    node.innerHTML = cardHtml(key);
-    chatEl.appendChild(node);
-    bindCard(node);
-    /* The card is the last thing in the transcript, so on a short screen its
-       footer starts below the fold. Nudge it into view only while the reader
-       is still at the bottom: scrolling a transcript someone has scrolled up
-       in is the one thing a chat must never do. */
-    if (pinned) node.scrollIntoView({block: 'nearest'});
-    /* the week's card sits under the day's, and moves with it */
-    Weekly.refresh();
-  }
-
-  function removeCard() {
-    const el = document.getElementById('dailyset');
-    if (el && el.parentNode) el.parentNode.removeChild(el);
-  }
-
-  function bindCard(root) {
-    root.querySelectorAll('[data-more]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const row = b.closest('.dirow');
-        const open = row.classList.toggle('open');
-        b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
-    /* Tapping a row opens it. The chevron stays the labeled control for
-       keyboards and screen readers; this is the same toggle for a thumb, and
-       it ignores clicks inside the opened body so selecting a line does not
-       fold the row shut under the reader. */
-    root.querySelectorAll('.dirow .grow').forEach((g) => {
-      g.addEventListener('click', (ev) => {
-        if (ev.target.closest('.dibody') || ev.target.closest('button')) return;
-        const more = g.parentNode.querySelector('[data-more]');
-        if (more) more.click();
-      });
-    });
-    root.querySelectorAll('[data-done]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const next = toggleDone(b.getAttribute('data-done'));
-        b.classList.toggle('on', next);
-        b.setAttribute('aria-pressed', next ? 'true' : 'false');
-        const row = b.closest('.dirow');
-        if (row) row.classList.toggle('done', next);
-      });
-    });
-    root.querySelectorAll('[data-skip]').forEach((b) => {
-      b.addEventListener('click', () => skipToday());
-    });
-    root.querySelectorAll('[data-hide]').forEach((b) => {
-      b.addEventListener('click', () => setHidden(true));
-    });
-    /* "Read all three" opens the rows here instead of throwing the learner
-       into the panel: the whole point of the card is that the day is
-       readable without leaving the conversation. */
-    root.querySelectorAll('[data-learn]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const list = [...root.querySelectorAll('.dirow')];
-        const open = !list.every((r) => r.classList.contains('open'));
-        list.forEach((r) => {
-          r.classList.toggle('open', open);
-          const more = r.querySelector('[data-more]');
-          if (more) more.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-        b.innerHTML = open
-          ? 'Close all — <bdi class="fa" lang="fa" dir="rtl">بستن همه</bdi>'
-          : 'Read all three — <bdi class="fa" lang="fa" dir="rtl">هر سه</bdi>';
-        b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
-  }
-
-  /* One place that marks an item done, for the tick in the card and the tick in
-     the panel: the badge, both progress bars and the day's count follow, and
-     the third tick ends the day - the card closes itself once it is finished
-     instead of sitting in the transcript as a spent progress bar. */
-  function toggleDone(id) {
-    if (!id) return false;
-    const key = dayKey(new Date());
-    const state = DailyStore.read();
-    const next = !DailyStore.isDone(state, key, id);
-    DailyStore.setDone(state, key, id, next);
-    DailyStore.write(state);
-    /* A tick is the app's only proof that the item was met, so the mastery
-       ledger is updated here rather than on a schedule: today's word enters the
-       review line the moment it is ticked, due today. */
-    try {
-      const today = Mastery.keyOf(new Date());
-      Mastery.write(Mastery.seedDaily(Mastery.read(), cat, DailyStore.read().days, today));
-    } catch (e) { /* the tick is worth more than the schedule */ }
-    document.querySelectorAll('[data-done="' + id + '"]').forEach((b) => {
-      b.classList.toggle('on', next);
-      b.setAttribute('aria-pressed', next ? 'true' : 'false');
-      const card = b.closest('.dcard');
-      if (card) card.classList.toggle('done', next);
-    });
-    repaintProgress();
-    /* The card that is already on screen has just been updated in place, so
-       its stamp moves with it and the next open does not rebuild it. */
-    const live = document.getElementById('dailyset');
-    if (live) live.dataset.done = doneMask(key, DailyStore.read());
-    stamped = cat ? key + '|' + doneMask(key, DailyStore.read()) : 'empty';
-    if (next && progress(key) === 3) closeWhenDone();
-    return next;
-  }
-
-  /* All three ticked: let the third tick land, then take the card out. The
-     day is recorded as finished before the timer runs, so a repaint in the
-     half second before it closes cannot re-mount the card behind our back.
-     One way only, like a skipped day: unticking in the panel later does not
-     reopen the conversation's card - the day has been read. */
-  let closing = 0;
-  function closeWhenDone() {
-    const key = dayKey(new Date());
-    DailyStore.writeCard(DailyStore.setFinished(DailyStore.readCard(), key));
-    const card = document.getElementById('dailyset');
-    if (card) card.classList.add('complete', 'closing');
-    if (closing) return;
-    closing = setTimeout(() => {
-      closing = 0;
-      removeCard();
-      if (typeof toast === 'function') {
-        toast('Today\u2019s English is done \u2014 \u0627\u0645\u0631\u0648\u0632 \u06a9\u0627\u0645\u0644 \u0634\u062f');
-      }
-    }, 900);
-  }
-
-  /* Skipping removes the card outright. There is deliberately no un-skip
-     control anywhere: a day the learner turned down must stay turned down,
-     so the flag is written and the card is taken out of the transcript. */
-  function skipToday() {
-    const prefs = DailyStore.readCard();
-    DailyStore.writeCard(DailyStore.setSkipped(prefs, dayKey(new Date())));
-    removeCard();
-    if (typeof toast === 'function') {
-      toast("Today's English is skipped. / امروز رد شد");
-    }
-  }
-
-  function setHidden(on) {
-    const prefs = DailyStore.readCard();
-    prefs.hidden = on;
-    DailyStore.writeCard(prefs);
-    if (on) removeCard(); else mountCard();
-    paintCardToggle();
-    /* The card is gone the moment this runs, so say where it went: the switch
-       that brings it back lives in the Today panel. */
-    if (on && typeof toast === 'function') {
-      toast('Daily card hidden — از بخش Today برگردان');
-    }
-  }
-
-  /* The panel's own switch, labeled with what it will do next rather than
-     with the current state - a button that says "hidden" and does nothing is
-     the usual way this goes wrong. */
-  function paintCardToggle() {
-    const b = document.getElementById('dcardtoggle');
-    if (!b) return;
-    const hidden = DailyStore.readCard().hidden;
-    // English instruction, then the Persian on its own island: the two used to
-    // be one string, so the Persian half was laid out left to right.
-    b.innerHTML = hidden
-      ? 'Show today\u2019s English in the chat — <bdi class="fa" lang="fa" dir="rtl">نمایش کارت روزانه</bdi>'
-      : 'Keep today\u2019s English out of the chat — <bdi class="fa" lang="fa" dir="rtl">پنهان کردن کارت روزانه</bdi>';
-    b.setAttribute('aria-pressed', hidden ? 'false' : 'true');
-  }
-
-  /* One delegated listener for the panel card's buttons, so a repaint never
-     leaves a stale handler behind. The ticks live in the card header, so the
-     state is visible without opening the card - which is what the panel is
-     for now: three collapsed lines you can scan. */
-  function bind(root) {
-    root.querySelectorAll('[data-more]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const card = b.closest('.dcard');
-        const open = card.classList.toggle('open');
-        b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
-    root.querySelectorAll('[data-done]').forEach((b) => {
-      b.addEventListener('click', () => toggleDone(b.getAttribute('data-done')));
-    });
-    root.querySelectorAll('[data-persian]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const card = b.closest('.dcard');
-        const off = card.classList.toggle('persian-off');
-        // English first, the Persian toggle word after it as its own island:
-        // "فارسی: روشن / Persian: on" opened with a right-to-left run inside
-        // a left-to-right button, so the Persian hung off the left edge.
-        b.innerHTML = off
-          ? 'Persian: off · <bdi class="fa" lang="fa" dir="rtl">فارسی: خاموش</bdi>'
-          : 'Persian: on · <bdi class="fa" lang="fa" dir="rtl">فارسی: روشن</bdi>';
-        b.setAttribute('aria-pressed', off ? 'false' : 'true');
-      });
-    });
-  }
-
-  /* Today's English is an adult habit: a word, an expression and a
-     conversation, read as a card in the conversation. A child already has the
-     word game on their own home page, so in Fluentify Kids the daily set is
-     not fetched, not mounted in the chat, not badged in the toolbar and never
-     repainted. The card is mounted from four places (boot, panel paint,
-     resume, and clearing the conversation), so every one of them asks here
-     rather than trusting that the toolbar tile stayed hidden. */
-  function off() {
-    try { return typeof Kids !== 'undefined' && Kids.on(); } catch (e) { return false; }
-  }
-
-  /* Everything about the day is already in the catalog, so "loading" is one
-     file read that happens behind the boot screen. */
-  async function load() {
-    if (off()) return null;
-    if (cat || failed) return cat;
-    try {
-      cat = await loadJSON('daily');
-    } catch (e) {
-      failed = true;
-      cat = null;
-    }
-    return cat;
-  }
-
-  /* Repaint when the local date has moved on: on open, on resume, and once at
-     the next midnight while the app is left running. No polling - one timer
-     that is re-armed for the following midnight each time it fires. */
-  function refresh(force) {
-    if (off()) { removeCard(); return; }
-    const key = dayKey(new Date());
-    if (!force && key === shown) return;
-    paint();
-  }
-
-  function schedule() {
-    clearTimeout(timer);
-    if (off()) return;      // no midnight repaint for a version without the card
-    timer = setTimeout(() => {
-      refresh(true);
-      schedule();
-    }, untilLocalMidnight(new Date()));
-  }
-
-  function init() {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) return;
-      refresh(false);   // resumed: only repaints if the date moved
-      mountCard();      // and the day's card is the day's card
-      schedule();       // timers do not run while backgrounded
-    });
-    window.addEventListener('focus', () => refresh(false));
-    const toggle = document.getElementById('dcardtoggle');
-    if (toggle) {
-      toggle.addEventListener('click', () => setHidden(!DailyStore.readCard().hidden));
-    }
-    schedule();
-  }
-
-  /* A read-only view of today for the Home dashboard: the same three items,
-     the same tick records, never a second calculation. */
-  async function snapshot() {
-    await load();
-    if (!cat) return null;
-    const key = dayKey(new Date());
-    ensurePicked(key);
-    const state = DailyStore.read();
-    const items = ORDER.map((kind) => {
-      const entry = picked[kind];
-      if (!entry) return null;
-      const title = kind === 'conversations'
-        ? ((entry.topic || {}).en || '')
-        : (entry.en || '');
-      const fa = kind === 'conversations'
-        ? ((entry.topic || {}).fa || '')
-        : (entry.fa || '');
-      return {
-        id: entry.id, kind, title, fa, level: entry.level || '',
-        done: DailyStore.isDone(state, key, entry.id),
-      };
-    }).filter(Boolean);
-    return {
-      date: key, label: dayLabel(key), items,
-      done: progress(key), total: items.length,
-      streak: streakOf(state),
-      finished: DailyStore.isFinished(DailyStore.readCard(), key),
-    };
-  }
-
-  return {load, paint, refresh, init, mountCard, removeCard,
-          paintCardToggle, skipToday, setHidden, snapshot, toggleDone};
-})();
-
 async function loadDaily() {
-  await Daily.load();
-  Daily.paint();
-  // the daily set is offered in the conversation itself, and skipped or
-  // switched off entirely by the learner
-  Daily.mountCard();
+  // Today's English is the TypeScript app's now: it reads daily.json through
+  // the port below and paints #dapp, so nothing here fetches it a second time.
   // the week's review sits under the day's card, and reads the same catalog
   await Weekly.init();
   // the drills are a card of their own, under both of those
@@ -43602,6 +42845,30 @@ const Grammar = (() => {
 window.FluentifyPorts = {
   mastery: Mastery,
   speech: Speech,
+  /* Today's English: the catalog, the calendar arithmetic, the completion
+     record and the ledger. The panel is the TypeScript app's; these are the
+     page's, and they are shared with the chat, the week's review and Home. */
+  today: {
+    catalog: () => loadJSON('daily'),
+    dayKey: dayKey,
+    dayLabel: dayLabel,
+    dayNumber: dayNumber,
+    dayIndex: dayIndex,
+    salts: DAY_SALTS,
+    untilLocalMidnight: untilLocalMidnight,
+    store: DailyStore,
+    kids: () => typeof Kids !== 'undefined' && Kids.on(),
+    toast: (message) => { if (typeof toast === 'function') toast(String(message)); },
+    /* A tick is the proof an item was met, so the ledger takes it here
+       rather than on a schedule: today's word enters the review line due
+       today. */
+    seedMastery: (cat, days) => {
+      try {
+        const today = Mastery.keyOf(new Date());
+        Mastery.write(Mastery.seedDaily(Mastery.read(), cat, days, today));
+      } catch (e) { /* the tick is worth more than the schedule */ }
+    },
+  },
   vocab: {
     /* The offline app builds the same grouped list from its bundled glossary
        while the loading screen is up, so the panel reads that instead of a
@@ -43691,7 +42958,6 @@ PanelSearch.attachAll();
 
 
 Path.init();
-Daily.init();
 
 /* clear conversation */
 /* ---------- clear: button or typed ---------- */
@@ -43700,7 +42966,6 @@ function clearChat() {
   history.length = 0;
   historyAt = -1;
   add(Kids.on() ? Kids.welcome() : WELCOME, 'bot');
-  Daily.mountCard();     // today's set belongs where the conversation starts
   renderStarters();
   input.focus();
 }
@@ -49874,7 +49139,10 @@ class Handler(BaseHTTPRequestHandler):
             # The mascot. Whitelisted by name for the same reason the fonts are:
             # this is the one place a path could be typed in, and the APK
             # carries the identical files.
-            name = self.path[len("/brand/"):]
+            # A cache-buster is an address, not a file name: the photograph
+            # is drawn once and can be drawn again, and the card asks for the
+            # new one with ?v=2 rather than waiting out the week-long cache.
+            name = self.path[len("/brand/"):].split("?")[0]
             if re.fullmatch(r"journey-[a-z]+\.jpg", name) or \
                     re.fullmatch(r"listen/(?:hero|topic-[a-z0-9_]+|talk-c\d{3})\.jpg", name):
                 # One photograph per adult journey card, whitelisted as
@@ -49890,7 +49158,7 @@ class Handler(BaseHTTPRequestHandler):
             # The Kids mascot is SVG (one drawing, exported by
             # tools/build_kids_fox.py); the adult mark stayed a PNG. Both are
             # named by a flat [a-z0-9-] file name, so no path can be typed in.
-            if not re.fullmatch(r"[a-z0-9-]+\.(?:png|svg)", name):
+            if not re.fullmatch(r"[a-z0-9-]+\.(?:png|svg|webp)", name):
                 return self._send_text("not found", "text/plain; charset=utf-8",
                                        status=404)
             path = ROOT / "brand" / name

@@ -32,10 +32,16 @@ import androidx.webkit.WebViewAssetLoader
 import java.util.Locale
 
 /**
- * Fluentify runs fully offline: the whole UI and the chatbot engine live in
- * assets/www. The asset loader exposes them over
- * https://appassets.androidplatform.net/ so that fetch("data/memory.json") is
- * same-origin and is not blocked by the stricter file:// origin rules.
+ * The whole UI and the chatbot engine are bundled in assets/www, and the
+ * asset loader exposes them over https://appassets.androidplatform.net/ so
+ * that fetch("data/memory.json") is same-origin and is not blocked by the
+ * stricter file:// origin rules. That is the offline install: it needs no
+ * network, and it is what a build with no `fluentify.appUrl` still ships.
+ *
+ * A build that sets `fluentify.appUrl` opens the hosted Fluentify instead
+ * (BuildConfig.APP_URL, read through PAGE_URL below). The two share every
+ * bridge in this file, so speech, printing and the secure refresh token work
+ * the same way whichever page the WebView is showing.
  *
  * Speech out: the 🎧 Listening panel speaks through Android's built-in
  * text-to-speech engine via the AndroidTTS bridge (fully offline, no network,
@@ -343,7 +349,7 @@ class MainActivity : AppCompatActivity() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
                     request: WebResourceRequest
-                ): Boolean = request.url.host != "appassets.androidplatform.net"
+                ): Boolean = !isAppOrigin(request.url.toString())
 
                 /**
                  * The renderer runs in its own process. When it is killed -
@@ -495,8 +501,49 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val PAGE_URL =
+        /** The bundled page: what a build with no live origin configured loads. */
+        private const val ASSET_PAGE =
             "https://appassets.androidplatform.net/assets/www/index.html"
+
+        /**
+         * Where this build opens.
+         *
+         * `BuildConfig.APP_URL` comes from the `fluentify.appUrl` Gradle
+         * property and is empty by default, which keeps the offline bundle.
+         * When it is set the same WebView loads the hosted application: the
+         * asset copy stays on disk, so an install with no connection still has
+         * the page it shipped with rather than an error screen.
+         */
+        private val PAGE_URL: String
+            get() = BuildConfig.APP_URL.ifBlank { ASSET_PAGE }
+    }
+
+    /** scheme://host of a URL, or null when it does not parse. */
+    private fun originOf(url: String?): String? {
+        if (url.isNullOrBlank()) return null
+        return try {
+            val parsed = android.net.Uri.parse(url)
+            val scheme = parsed.scheme ?: return null
+            val host = parsed.host ?: return null
+            "$scheme://$host"
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Is this URL still the application?
+     *
+     * Compared by origin, not by the exact page path: the hosted build serves
+     * its sections as paths under one origin, and the offline bundle serves
+     * everything under the asset loader's fixed origin. Anything else - a
+     * link out, an OAuth page, an ad - belongs to the browser, not to a
+     * WebView that holds the learner's session.
+     */
+    private fun isAppOrigin(url: String?): Boolean {
+        val app = originOf(PAGE_URL) ?: return false
+        if (url == null) return false
+        return url == app || url.startsWith("$app/")
     }
 
     /**
@@ -540,8 +587,10 @@ class MainActivity : AppCompatActivity() {
      * encrypted by SecureStore with a Keystore key.
      */
     inner class SecureBridge {
-        private fun trusted(): Boolean =
-            web?.url?.startsWith(PAGE_URL) == true
+        /* The loaded page must be the application itself. With a hosted origin
+           configured that is any path under it; with the bundled page it is
+           the asset loader's origin and nothing else. */
+        private fun trusted(): Boolean = isAppOrigin(web?.url)
 
         @JavascriptInterface
         fun set(name: String?, value: String?) {

@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = (
     "tests.test_server",
+    "tests.test_auth_isolation",
     "tests.test_intelligence",
     "tests.test_study_plan_ai",
     "tests.test_assessment_sitting",

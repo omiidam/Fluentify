@@ -11,6 +11,8 @@
 import { mountReview } from './review/mount';
 import { mountVocab } from './vocab/mount';
 import { setVocabPorts } from './vocab/ports';
+import { mountToday } from './today/mount';
+import { setTodayPorts } from './today/ports';
 
 export const VERSION = '1.1.0';
 
@@ -23,4 +25,10 @@ const handed = window.FluentifyPorts?.vocab;
 if (handed) setVocabPorts(handed);
 const vocab = handed ? mountVocab(document, window) : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, version: VERSION };
+/* Today's English owns its panel outright: the catalog, the record and the
+   calendar are the page's, and they arrive through one typed port. */
+const todayPorts = window.FluentifyPorts?.today;
+if (todayPorts) setTodayPorts(todayPorts);
+const today = todayPorts ? mountToday(document, window) : null;
+
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, version: VERSION };

@@ -499,14 +499,17 @@ export const BOOT_CSS = `
 
   /* the hero: the top of the drawing, cropped to the fox and the books and
      faded into the sky the sheet sits on, so the two are one scene */
-  .boot-hero { position: relative; flex: 1 1 auto; min-height: 150px; width: 100%; overflow: hidden; }
-  .boot-hero img {
-    display: block; width: 100%; height: 100%;
-    object-fit: cover; object-position: 50% 0;
-  }
+  /* The strip is the top of the drawing and nothing else. It was a box that
+     grew to fill the screen and showed the drawing with object-fit:cover, so
+     the drawing's own card - its branded sheet, its tagline - came into view
+     and the panel's card was drawn over it: two logos, one above the other.
+     The files are cut above that card, and the strip is now exactly their
+     shape, so what the drawing has painted is never seen again here. */
+  .boot-hero { position: relative; flex: 0 1 auto; min-height: 96px; width: 100%; overflow: hidden; }
+  .boot-hero img { display: block; width: 100%; height: auto; }
   /* the drawing for the theme: one file is fetched, not two - the theme swaps
      the source, the way the child's mascot is swapped further down */
-  [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-night.webp"); }
+  [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-hero-night.webp"); }
   .boot-hero::after {
     content: ''; position: absolute; inset: auto 0 0; height: 70px;
     background: linear-gradient(180deg, transparent, var(--boot-sky-end));
@@ -1032,7 +1035,9 @@ export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live=
            rules below it. -->
       <div class="boot-adult">
         <div class="boot-hero">
-          <img class="boot-art" src="brand/boot-day.webp" alt="" width="800" height="1600"
+          <!-- the drawings' top only: cut above the card the drawing has
+               already drawn, so this page's own card is the only one -->
+          <img class="boot-art" src="brand/boot-hero-day.webp" alt="" width="800" height="666"
                fetchpriority="high" decoding="sync">
         </div>
         <div class="bcard">

@@ -44,13 +44,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 }
 .hkick .hfa { margin-inline-start: 5px; font-size: 10.5px; color: var(--ink-4); }
 .hhead p.hfa, .hhead .htitle-fa { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-4); }
-/* The glance label is small caps in English; Persian has no case, and the
-   tracking that makes the caps breathe pulls the script's joined letters
-   apart, so the Persian line turns both off. */
-.hga span .hfa {
-  margin-inline-start: 5px; font-size: 9.5px; color: var(--ink-4);
-  letter-spacing: 0; text-transform: none;
-}
 .hhero h2 {
   margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 34px);
   line-height: 1.12; letter-spacing: -.45px; color: var(--ink-1);
@@ -252,9 +245,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   border: 1px solid var(--line); background: var(--ice);
   font-size: 10.5px; line-height: 1.75; color: var(--ink-3);
 }
-/* A label and its Persian sit on one line until the column is too narrow,
-   then the Persian drops under the English instead of squeezing it. */
-.hga span { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0; }
 .hintro-fa { margin: 6px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
 .hlevel-fa { display: block; margin-top: 3px; font-size: 10px; color: var(--ink-4); }
 .hsfa { margin-inline-start: 4px; font-size: 10px; color: var(--ink-4); }
@@ -269,11 +259,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hplan-kick-fa { margin-inline-start: 6px; font-size: 10px; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
 .hplan-lvfa { font-size: 11px; color: var(--ink-4); }
 .hbtn-fa { margin-inline-start: 6px; font-size: 11px; }
-@media (max-width: 620px) {
-  .hga span { flex-direction: column; align-items: flex-start; }
-  .hga span .hfa { margin-inline-start: 0; }
-}
-
 @media (max-width: 920px) {
   .hhero { grid-template-columns: minmax(0,1fr); }
   .hhero-side { justify-content: flex-start; }
@@ -324,31 +309,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hlevelring::before { background: color-mix(in srgb, var(--surf-1) 90%, transparent); }
 .hlevelring b { font-size: 21px; }
 
-.hglance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.hga {
-  --tint: var(--teal);
-  min-width: 0; display: grid; gap: 1px; padding: 10px 12px; text-align: start;
-  border: 1px solid color-mix(in srgb, var(--tint) 24%, var(--line));
-  border-radius: 14px; color: inherit; font: inherit;
-  background: linear-gradient(155deg,
-    color-mix(in srgb, var(--tint) 15%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 86%, transparent));
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
-  backdrop-filter: blur(12px) saturate(1.1);
-  box-shadow: inset 0 1px 0 var(--edge-light);
-}
-.hga.hgl-level, .hga.hgl-review { cursor: pointer; }
-.hga.hgl-level:hover, .hga.hgl-review:hover { border-color: var(--tint); }
-.hga.hgl-level:focus-visible, .hga.hgl-review:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.hga span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
-.hga b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--ink-1); font-variant-numeric: tabular-nums; }
-.hga b i { font-style: normal; margin-inline-start: 1px; font-size: 11px; color: var(--ink-4); }
-.hga small { font-size: 10px; line-height: 1.3; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hga.hgl-streak { --tint: var(--gold2); }
-.hga.hgl-week { --tint: var(--violet); }
-.hga.hgl-review { --tint: var(--rose); }
-.hga.hgl-review.due b { color: var(--rose-ink); }
-
 .hcard {
   --tint: var(--ice2, var(--teal));
   padding: 14px 15px; border-radius: 16px;
@@ -363,9 +323,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .htoday { --tint: var(--leaf); }
 .hweek { --tint: var(--teal); }
 .hskills-card { --tint: var(--violet); }
-.hreview { --tint: var(--rose); }
 .hcont { --tint: var(--cyan); }
-.hmission { --tint: var(--gold2); }
 .hach { --tint: var(--indigo); }
 .hrec {
   --tint: var(--gold2); border-color: color-mix(in srgb, var(--gold2) 42%, var(--line));
@@ -418,13 +376,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
 }
 
-.hreviewtop { display: flex; align-items: baseline; gap: 8px; }
-.hreviewtop b { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--rose-ink); font-variant-numeric: tabular-nums; }
-.hreviewtop span { font-size: 11px; color: var(--ink-3); }
-.hreview .hnote { margin-top: 6px; }
-.hreview .hlink { color: var(--rose-ink); }
-
-.hduo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hinsights { gap: 10px; }
 .hinsight {
   border-color: color-mix(in srgb, var(--indigo) 20%, var(--line));
@@ -448,10 +399,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hquick button:nth-child(5) { border-color: color-mix(in srgb, var(--cyan) 32%, var(--line)); }
 .hquick button:nth-child(6) { border-color: color-mix(in srgb, var(--rose) 32%, var(--line)); }
 
-@media (max-width: 920px) {
-  .hglance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hduo { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 620px) {
   .hhero { padding: 14px; border-radius: 16px; }
   .hlevelring { flex-basis: 78px; width: 78px; height: 78px; }
@@ -459,12 +406,9 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .htasks { grid-template-columns: minmax(0, 1fr); }
   .htask { min-height: 0; padding: 8px 30px 8px 9px; }
   .hcard { padding: 12px; border-radius: 14px; }
-  .hglance { gap: 7px; }
-  .hga { padding: 8px 10px; }
-  .hga b { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hcard, .hga, .hinsight, .hgoalform { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .hcard, .hinsight, .hgoalform { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---- Chat is a destination of its own ----

@@ -411,7 +411,6 @@ const Home = (() => {
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></svg>',
     path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5 19.7 19l2.3.7-2.3.8L19 23l-.7-2.5-2.3-.8 2.3-.7Z"/></svg>',
-    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v5l3.2 1.9"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.4" width="16.8" height="15.2" rx="3"/><path d="M7.4 9h9.2M7.4 12.4h9.2M7.4 15.8h5.4"/></svg>',
   };
 
@@ -480,40 +479,6 @@ const Home = (() => {
         : '') +
       '<span>' + esc(last) + '</span></div></div></section>';
   }
-
-  /* Four facts, one row. This is the strip the eye lands on after the
-     greeting: level, run, week and what is waiting in Review. */
-  function glance(s) {
-    const lv = s.level;
-    const m = s.mastery;
-    const band = lv.overall ? bandName(lv.overall) : '—';
-    const levelNote = lv.result && lv.result.at
-      ? 'checked ' + shortDate(lv.result.at) : 'not checked yet';
-    return '<div class="hglance">' +
-      '<button type="button" class="hga hgl-level" data-home="check">' +
-      '<span>' + esc(HomeTerms.get('level').en) + glanceFa('level') + '</span><b>' + esc(band) +
-      '</b><small>' + esc(levelNote) + '</small></button>' +
-      '<div class="hga hgl-streak"><span>' + esc(HomeTerms.get('streak').en) + glanceFa('streak') +
-      '</span><b>' + s.streak.current +
-      '<i>d</i></b><small>' + (s.streak.best > s.streak.current
-        ? 'best ' + s.streak.best + ' days' : 'dated activity only') + '</small></div>' +
-      '<div class="hga hgl-week"><span>' + esc(HomeTerms.get('week').en) + glanceFa('week') +
-      '</span><b>' + s.week.active +
-      '<i>/7</i></b><small>' + s.week.actions + ' action' + (s.week.actions === 1 ? '' : 's') + '</small></div>' +
-      '<button type="button" class="hga hgl-review' + (m.due ? ' due' : '') +
-      '" data-home="panel" data-panel="rpanel"><span>' + esc(HomeTerms.get('review').en) +
-      glanceFa('review') + '</span><b>' + m.due +
-      '</b><small>' + (m.due ? 'card' + (m.due === 1 ? '' : 's') + ' due' :
-        (m.total ? 'nothing due today' : 'no saved words yet')) + '</small></button></div>';
-  }
-
-  /* The glance strip keeps its Persian as a small suffix, not a second line:
-     four tiles across a phone leave no room for one, and the tile's number is
-     the thing being read. */
-  const glanceFa = (key) => {
-    const meaning = faFor(key);
-    return meaning ? faLine(meaning, 'hga-fa', 'i') : '';
-  };
 
   function todayCard(s) {
     const items = s.daily.items.length ? s.daily.items.map((it) => {
@@ -670,45 +635,6 @@ const Home = (() => {
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
       ' · ' + p.done + ' of ' + p.total + ' lessons passed</span></div>' +
       '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
-  }
-
-  function reviewCard(s) {
-    const m = s.mastery;
-    const due = m.due || 0;
-    const next = m.next ? shortDate(m.next + 'T12:00:00') : '';
-    const retention = m.pct7 == null
-      ? 'Retention appears after a review that follows a gap of a week.'
-      : m.pct7 + '% of items were recalled after a week.';
-    return '<section class="hcard hreview">' +
-      head('review', ICON.review,
-        '<button type="button" class="hlink" data-home="panel" data-panel="rpanel">Open review →</button>') +
-      '<div class="hreviewtop"><b>' + due + '</b><span>' +
-      (due ? 'card' + (due === 1 ? '' : 's') + ' due now' : 'nothing due today') + '</span></div>' +
-      '<p class="hnote">' + esc(retention) + (due ? '' :
-        (next ? ' Next scheduled: ' + esc(next) + '.' : '')) + '</p>' +
-      fullNote('درصد یادآوری از مرورهایی می‌آید که یک هفته بعد انجام شده‌اند.') +
-      '</section>';
-  }
-
-  function missionCard(s) {
-    const next = s.daily.items.find((i) => !i.done);
-    if (next) {
-      /* The card's one job is the item itself: a subtitle and its translation
-         over it were two more lines saying what the title already said. */
-      return '<section class="hcard hmission">' + head('mission', ICON.spark) +
-        '<p style="margin:0;font-size:13px;color:var(--ink-1);font-weight:700">' +
-        esc(next.title) + '</p><p class="hnote">' + (next.kind === 'words'
-          ? 'Read the word, its meaning and one example, then tick it.'
-          : next.kind === 'expressions'
-            ? 'Read the expression in context, then tick it if you could use it.'
-            : 'Read the short conversation and tick it. It is reading material, not a test.') +
-        '</p><button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="today">Open today’s set</button></section>';
-    }
-    return '<section class="hcard hmission">' + head('mission', ICON.spark) +
-      '<p class="hnote" style="margin:0">Today’s three items are complete. Nothing else is assigned; a course lesson is the next optional step.</p>' +
-      (s.path && s.path.resume
-        ? '<button type="button" class="hbtn ghost" style="margin-top:9px;width:100%" data-home="continue">Continue the course</button>'
-        : '') + '</section>';
   }
 
   function achievements(s) {
@@ -1381,8 +1307,10 @@ const Home = (() => {
 
   /* ---- load + paint ----------------------------------------------------- */
   async function collect() {
-    const daily = (typeof Daily !== 'undefined' && Daily.snapshot)
-      ? await Daily.snapshot() : null;
+    // Today's English is the TypeScript app's: the dashboard asks it for the
+    // same three items and the same ticks, never a second calculation.
+    const todayApi = window.AdultsUI && window.AdultsUI.today;
+    const daily = todayApi ? await todayApi.snapshot() : null;
     const path = (typeof Path !== 'undefined' && Path.homeSummary)
       ? await Path.homeSummary() : null;
     const pron = (typeof Pronunciation !== 'undefined' && Pronunciation.progress)
@@ -1457,12 +1385,11 @@ const Home = (() => {
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
       lastData = data;
-      const html = '<div class="hwrap">' + hero(data) + glance(data) +
+      const html = '<div class="hwrap">' + hero(data) +
         '<div class="hgrid"><div class="hstack">' + todayCard(data) + skillsCard(data) +
         '</div><div class="hstack">' + recCard(data) + weekCard(data) +
-        reviewCard(data) + continueCard(data) +
-        '</div></div><div class="hduo">' + missionCard(data) + achievements(data) +
-        '</div>' + insights(data) + quick(data) + '</div>';
+        continueCard(data) +
+        '</div></div>' + achievements(data) + insights(data) + quick(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();
@@ -1530,8 +1457,9 @@ const Home = (() => {
         return;
       }
       if (what === 'tick') {
-        if (typeof Daily.toggleDone !== 'function') return;
-        Daily.toggleDone(el.dataset.id);
+        const todayApi = window.AdultsUI && window.AdultsUI.today;
+        if (!todayApi) return;
+        todayApi.toggleDone(el.dataset.id);
         refresh(true);
         return;
       }

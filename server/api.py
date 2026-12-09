@@ -216,8 +216,13 @@ class Router:
             self.respond({"ok": True})
             return
         if config.is_production():
-            proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip()
-            if proto and proto != "https":
+            # Behind Apache (cPanel/Passenger) or nginx, TLS is terminated at
+            # the proxy and this header is the only way the process can know
+            # the request was encrypted. An *absent* header therefore means
+            # plain HTTP, not "unknown, allow": treating it as unknown let a
+            # request that never went through the proxy skip the check.
+            proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+            if proto != "https":
                 raise ApiError(400, "https_required", "This service requires HTTPS.")
         if not self.same_origin() and path.startswith(API_PREFIX):
             raise ApiError(403, "origin_denied", "This origin is not allowed.")

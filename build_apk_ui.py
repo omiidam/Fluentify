@@ -572,6 +572,9 @@ BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png"
                # two files the web page draws, so the app's first screen is
                # the design that was signed off and not a second drawing of it.
                "boot-day.webp", "boot-night.webp",
+               # The top of each drawing, cut above the card the drawing has
+               # already painted: the loading page draws its own card there.
+               "boot-hero-day.webp", "boot-hero-night.webp",
                "kids-fox-face.png", "kids-fox.svg", "kids-fox-face.svg",
                # One photograph per adult journey card. The card draws it
                # at 58px, so the file is 256px - sharp on a 3x phone and

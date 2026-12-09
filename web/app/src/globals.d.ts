@@ -6,6 +6,7 @@
  */
 import type { MasteryState } from './review/types';
 import type { VocabPorts } from './vocab/ports';
+import type { TodayPorts } from './today/ports';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -31,6 +32,7 @@ declare global {
       mastery?: MasteryApi;
       speech?: SpeechApi;
       vocab?: VocabPorts;
+      today?: TodayPorts;
     };
     AdultsUI?: {
       review: {
@@ -44,6 +46,11 @@ declare global {
         onSearch(value: string): boolean;
         openNamed(word: string): boolean;
         shelfPlaceholder(text: string): void;
+      };
+      today?: {
+        refresh(force?: boolean): void;
+        toggleDone(id: string): boolean;
+        snapshot(): Promise<import('./today/store').TodayDay | null>;
       };
       version: string;
     };
