@@ -8,6 +8,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { fold, isKids, ports, readUse, speak, todayKey } from './ports';
+import { VocabProgress } from './progress';
 import type {
   Collection,
   Dialogue,
@@ -188,8 +189,7 @@ export class VocabBook {
 
   /** A word is met when its page opens: it enters the line and the ladder. */
   meet(word: string): void {
-    const progress = ports().progress;
-    if (!progress) return;
+    const progress = VocabProgress;
     const master = ports().mastery;
     const entry = this.entry(word);
     const today = todayKey();
@@ -217,8 +217,7 @@ export class VocabBook {
   }
 
   proof(word: string, kind: Proof, ok: boolean): void {
-    const progress = ports().progress;
-    if (!progress) return;
+    const progress = VocabProgress;
     const today = todayKey();
     const state = ok
       ? progress.hit(progress.read(), word, kind, today)
@@ -229,8 +228,7 @@ export class VocabBook {
 
   /** Every word a dialogue or a passage taught, credited at once. */
   markWords(words: string[], kind: Proof): void {
-    const progress = ports().progress;
-    if (!progress) return;
+    const progress = VocabProgress;
     const today = todayKey();
     let state = progress.read();
     for (const word of words) state = progress.hit(state, word, kind, today);
@@ -239,20 +237,18 @@ export class VocabBook {
   }
 
   stateOfWord(word: string): string {
-    const progress = ports().progress;
-    if (!progress) return 'new';
-    return progress.stateOf(progress.get(progress.read(), word));
+    return VocabProgress.stateOf(VocabProgress.get(VocabProgress.read(), word));
   }
 
   /** The words at one band the learner has never opened, at most `limit`. */
   newWordsAt(band: string, limit: number): UseEntry[] {
-    const progress = ports().progress;
+    const progress = VocabProgress;
     const words = this.snap.use?.words ?? {};
     const out: UseEntry[] = [];
     for (const word of Object.keys(words).sort()) {
       const entry = words[word];
       if (!entry || entry.level !== band) continue;
-      if (progress && progress.stateOf(progress.get(progress.read(), word)) !== 'new') continue;
+      if (progress.stateOf(progress.get(progress.read(), word)) !== 'new') continue;
       out.push(entry);
     }
     if (!out.length) return out;
@@ -278,9 +274,7 @@ export class VocabBook {
   }
 
   mistakes(): MistakeRow[] {
-    const progress = ports().progress;
-    if (!progress) return [];
-    return progress.mistakes(progress.read(), 2);
+    return VocabProgress.mistakes(VocabProgress.read(), 2);
   }
 
   /* ---- the review run ------------------------------------------------- */

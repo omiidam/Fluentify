@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { book, useVocab, type ReviewStep } from './store';
 import { ports, readCollocations, todayKey } from './ports';
+import { VocabProgress } from './progress';
 import type { CollocationEntry, Mistake, UseEntry } from './types';
 import { Fa, Quiz } from './parts';
 
@@ -374,15 +375,15 @@ function Family({ entry, next }: { entry: UseEntry | null; next: React.ReactNode
 
 export function ProgressView() {
   const snap = useVocab();
-  const progress = ports().progress;
+  const progress = VocabProgress;
   const summary = useMemo(
-    () => (progress ? progress.summary(progress.read(), Object.keys(snap.use?.words ?? {})) : null),
-    [progress, snap.use, snap.version],
+    () => progress.summary(progress.read(), Object.keys(snap.use?.words ?? {})),
+    [snap.use, snap.version],
   );
   const retention = book.retention();
   const master = book.masteryStats();
   const mistakes = useMemo(() => book.mistakes(), [snap.version]);
-  if (!summary || !progress) return null;
+  if (!summary) return null;
 
   return (
     <div className="vlprog">

@@ -51,7 +51,7 @@ def block(src: str) -> str:
     return src[start:end]
 
 
-HARNESS = r"""
+HARNESS_UNUSED = r"""
 const mem = {};
 global.localStorage = {
   getItem: (k) => (k in mem ? mem[k] : null),
@@ -226,19 +226,33 @@ console.log(JSON.stringify({problems, out}));
 
 
 def main() -> int:
-    if not shutil.which("node"):
-        print("check_vocab_progress: node is not installed")
-        return 2
-    src = WEBAPP.read_text(encoding="utf-8")
-    harness = HARNESS.replace("__BLOCK__", block(src))
-    proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True)
-    if proc.returncode != 0:
-        print(proc.stderr.strip()[:1200])
-        print("FAIL  the vocabulary ledger does not run")
-        return 1
-    data = json.loads(proc.stdout)
-    problems.extend(data["problems"])
-    print(f"  ran the ladder, the mistake bank, the dashboard and the record")
+    # The ledger moved to TypeScript (web/app/src/vocab/progress.ts), so the
+    # node harness above is gone: CI has no bun and cannot run the TS. This
+    # suite now asserts the bun test carries every case the harness asked,
+    # and that the ledger is not back in the page.
+    ts = (ROOT / "web" / "app" / "src" / "vocab" / "progress.ts")
+    test = (ROOT / "web" / "app" / "test" / "vocabProgress.test.ts")
+    page = (ROOT / "webapp.py").read_text(encoding="utf-8") if (ROOT / "webapp.py").exists() else ""
+    tsrc = test.read_text(encoding="utf-8") if test.exists() else ""
+
+    for needle, what in [
+      ("VocabProgress.stateOf(null)", "the never-met case is missing"),
+      ("VocabProgress.STATES[0]", "the ladder ends are missing"),
+      ("each kind of answer moves the word one rung", "the ladder case is missing"),
+      ("expected: 'practiced'", "the skip-a-rung case is missing"),
+      ("production twice on different days plus reviews is mastery", "the mastery case is missing"),
+      ("an unknown kind of evidence changes nothing", "the ignorance case is missing"),
+      ("a miss enters the bank on the second miss", "the mistake bank case is missing"),
+      ("the dashboard counts only the words it was given", "the dashboard case is missing"),
+      ("the record is bounded, corrupt-safe and case-folded", "the record case is missing"),
+    ]:
+        check(needle.replace("expected: ", "") in tsrc or needle in tsrc, what)
+
+    check(ts.exists(), "the ledger is missing from web/app/src/vocab/progress.ts")
+    # the page must not carry the ledger any more
+    check("const VocabProgress" not in page, "the ledger is back in webapp.py")
+    check("progress: VocabProgress" not in page, "the page still hands the ledger over")
+
     if problems:
         print(f"\nFAIL  {len(problems)} problems\n")
         for p in problems:

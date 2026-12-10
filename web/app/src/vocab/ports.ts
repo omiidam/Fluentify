@@ -13,7 +13,6 @@ import type {
   ExamplesDoc,
   LedgerItem,
   MasteryStats,
-  ProgressApi,
   Retention,
   SensesRecord,
   UseDoc,
@@ -36,7 +35,6 @@ export interface VocabPorts {
   json<T>(name: string): Promise<T>;
   /** The dictionary record for one word, or null when it is not listed. */
   senses(word: string): Promise<SensesRecord | null>;
-  progress?: ProgressApi;
   mastery?: MasteryPort;
   speak?(text: string): void;
   /** Case- and diacritic-folding search, the one the shelf always used. */
@@ -66,7 +64,9 @@ export function hasPorts(): boolean {
   return current !== null;
 }
 
-/* The reads the panel does, each with one in-flight promise: the knowledge
+/* The progress ledger is the panel's own (progress.ts); the page no
+   longer hands it over, and the day key arrives through dayKey below.
+   The reads the panel does, each with one in-flight promise: the knowledge
    file is 1 MB and two cards opened quickly must not start two downloads. */
 
 let useRead: Promise<UseDoc> | null = null;

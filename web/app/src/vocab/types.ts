@@ -193,19 +193,10 @@ export interface MistakeRow {
   n: number;
 }
 
-export interface ProgressApi {
-  readonly STATES: ProgressState[];
-  keyOf(date: Date): string;
-  read(): unknown;
-  write(state: unknown): void;
-  seen(state: unknown, word: string, today: string): unknown;
-  hit(state: unknown, word: string, kind: Proof, today: string): unknown;
-  miss(state: unknown, word: string, kind: Proof, today: string): unknown;
-  get(state: unknown, word: string): unknown;
-  stateOf(record: unknown): ProgressState;
-  summary(state: unknown, words: string[]): ProgressSummary;
-  mistakes(state: unknown, min: number): MistakeRow[];
-}
+/* The progress ledger is the panel's own now (vocab/progress.ts). The port
+   still declares the shape for the one caller that needs the day key, and
+   the store uses the real typed ledger directly. */
+export type { VocabProgressApi as ProgressApi } from './progress';
 
 export interface Retention {
   pct7: number | null;
