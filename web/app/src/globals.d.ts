@@ -12,6 +12,7 @@ import type { TodayPorts } from './today/ports';
 import type { GrammarPorts } from './grammar/types';
 import type { ReadingPorts } from './reading/types';
 import type { HomePorts } from './home/types';
+import type { LevelPorts } from './level/types';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -32,6 +33,7 @@ declare global {
       grammar?: GrammarPorts;
       reading?: ReadingPorts;
       home?: HomePorts;
+      level?: LevelPorts;
     };
 
     /** The grammar bridge: the chat chip, stories and Home call these; every
@@ -46,6 +48,9 @@ declare global {
     /** The Home bridges: the panel hooks, the toggles and the auth gate call
      *  these (home/mount.ts). Home lands the adults page; StudyPlan is the
      *  engine whose deviceKey the level-check submit still calls. */
+    /** The level-check bridge: Home's start check, the badge paint and
+     *  the tile hook call these (level/mount.ts). */
+    Level?: import('./level/Level').LevelApi;
     Home?: import('./home/Home').HomeApi;
     StudyPlan?: import('./home/studyPlan').StudyPlanApi;
     Reading?: import('./reading/Reading').ReadingApi;
@@ -74,6 +79,7 @@ declare global {
       grammar?: import('./grammar/mount').GrammarApi;
       reading?: import('./reading/mount').ReadingSectionApi;
       home?: import('./home/mount').HomeSectionApi;
+      level?: import('./level/mount').LevelSectionApi;
       version: string;
     };
     /** The page's bridge to the review deck, kept for the word cards and the

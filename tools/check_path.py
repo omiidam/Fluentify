@@ -361,14 +361,18 @@ def check_wiring() -> None:
           "the panel has no rule that shows it")
     check("Path.init();" in src, "the path is never wired at boot")
     check("Path.sync()" in src, "the tile is never shown after the level check")
-    check("Level.markWriting" in src or "markWriting(bank" in src,
+    level_ts = ROOT / "web" / "app" / "src" / "level" / "Level.ts"
+    level_src = level_ts.read_text(encoding="utf-8") if level_ts.exists() else ""
+    check("window.Level.markWriting" in src and "function markWriting" in level_src,
           "the writing rubric is not the one the level check uses")
     check("/api/path" in src, "there is no route serving path.json")
     check('(ROOT / "path.json").read_bytes()' in src, "the route does not read the file")
     check('"path.json"' in build, "the offline APK does not carry path.json")
 
-    for name in ("Practice", "Level", "Path"):
+    for name in ("Practice", "Path"):
         check(f"const {name} =" in src, f"the {name} module is missing")
+    check("export function createLevel" in level_src,
+          "the Level module is missing")
     check(src.index("const PathModel = {") < src.index("const Path = (() => {"),
           "the page is defined before the model it reads")
 
@@ -454,10 +458,30 @@ def check_engine() -> None:
 
     src = WEBAPP.read_text(encoding="utf-8")
 
-    def block(opener: str) -> str:
-        start = src.index(opener)
-        end = src.index("\n})();", start) + len("\n})();")
-        return src[start:end]
+    # The level check moved to TypeScript (web/app/src/level). PathModel's
+    # writing mark calls the real rubric through window.Level.markWriting, so
+    # the harness lifts SLIPS, writingSlips and markWriting out of
+    # web/app/src/level/Level.ts (type notes removed) and bridges them as
+    # window.Level. The placement mapping itself is checked by
+    # web/app/test/level.test.ts.
+    level_ts = (ROOT / "web" / "app" / "src" / "level" / "Level.ts").read_text(encoding="utf-8")
+    seg_start = level_ts.index("  const SLIPS:")
+    seg_end = level_ts.index("\n  function writingResult(")
+    seg = "\n".join(line[2:] if line.startswith("  ") else line
+                     for line in level_ts[seg_start:seg_end].split("\n"))
+    seg = seg.replace("const SLIPS: [RegExp, string][] = [", "const SLIPS = [")
+    seg = seg.replace("function writingSlips(text: string | null | undefined): string[] {",
+                      "function writingSlips(text) {")
+    seg = seg.replace("const slips: string[] = [];", "const slips = [];")
+    seg = seg.replace("function markWriting(bank: LevelBank, item: LevelItem, text: string): WritingMark {",
+                      "function markWriting(bank, item, text) {")
+    seg = seg.replace("const parts: {id: string; ok: boolean; note: string}[] = [",
+                      "const parts = [")
+    seg = seg.replace('`found "${linked[0] as string}"`', '`found "${linked[0]}"`')
+    seg = seg.replace("(slips[0] as string)", "slips[0]")
+    assert ": string" not in seg and " as string" not in seg
+    level_bridge = ("const Level = {markWriting: markWriting};\n"
+                    "globalThis.window = globalThis; window.Level = Level;\n" + seg)
 
     say_start = src.index("const SAY_CONTRACTIONS = {")
     say_end = src.index("/* --- end say match", say_start)
@@ -471,7 +495,7 @@ def check_engine() -> None:
     script = CACHE / "path_engine.js"
     script.write_text(
         HARNESS.replace("__SAYMATCH__", saymatch)
-               .replace("__LEVEL__", block("const Level = (() => {"))
+               .replace("__LEVEL__", level_bridge)
                .replace("__MODEL__", model),
         encoding="utf-8",
     )

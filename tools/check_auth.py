@@ -63,15 +63,23 @@ def check_wiring() -> None:
         ("session.seen = now", "the session clock does not follow the last use"),
         ("Auth.init();", "the gate is never started"),
         ("Cert.bind();", "the certificate is never wired"),
-        ('data-act="certificate"', "the report offers no certificate"),
+        # data-act="certificate" is checked against the TS source below.
         ('id="actoggle"', "there is no way to reach the account"),
         ("acpanel: 'acpanel'" if False else "acpanel: 'actoggle'",
          "the account panel is not registered"),
         ("@media print", "the certificate has no print rules"),
         ("body > *:not(.certwrap)", "printing would include the whole app"),
-        ("paper: paperSize", "the result does not record the size of the paper"),
+        # paper: paperSize is checked against the TS source below.
     ):
         check(needle in src, what)
+
+    # The report's certificate button and the result's paper size live in the
+    # TypeScript level check now (web/app/src/level/Level.ts).
+    level_ts = ROOT / "web" / "app" / "src" / "level" / "Level.ts"
+    level_src = level_ts.read_text(encoding="utf-8") if level_ts.exists() else ""
+    check('data-act="certificate"' in level_src, "the report offers no certificate")
+    check("paper: paperSize" in level_src,
+          "the result does not record the size of the paper")
 
     # The sheet's foot is the two signatures and nothing else. It used to carry
     # a line of counts, a duration and a disclaimer under them, which repeated

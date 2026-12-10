@@ -265,6 +265,16 @@ if n_refine != 1:
     raise SystemExit("build_apk_ui: cannot rewrite the study-plan refine call - "
                      "the pattern is gone from the bundle")
 
+# The level check submits its sitting the same way: the local result is
+# already stored, so the offline call is rejected and the sitting stays on
+# the device, which the submit treats as "offline" and quietly keeps.
+html, n_sitting = re.subn(
+    r'fetch\("/api/v1/intelligence/assessment/sitting".*?credentials:"same-origin",body:JSON\.stringify\(.*?\}\)\}\)',
+    'Promise.reject(new Error("offline"))', html, count=1)
+if n_sitting != 1:
+    raise SystemExit("build_apk_ui: cannot rewrite the level sitting submit - "
+                     "the pattern is gone from the bundle")
+
 
 # The Object.assign below the rewritten fetch is left alone on purpose: it is
 # what fills the offline cache.

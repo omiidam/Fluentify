@@ -8,11 +8,12 @@
   * the bank's provenance - every item carries a domain, a task type, a CEFR
     descriptor, an accessibility line, rights, a version and a review date,
     and the scenarios and documents it renders are data, never markup;
-  * the engine - the module's own adaptive route and marking are run in node
-    over synthetic learners: a perfect one, a hopeless one, one who is exactly
-    B1, and one who stops after the first part. The paper has to climb only
-    when the evidence supports it, a short route must not claim a band it did
-    not test, and unanswered questions have to count as wrong.
+  * the engine - the TypeScript module's own adaptive route and marking,
+    exercised by web/app/test/level.test.ts over synthetic learners: a perfect
+    one, a hopeless one, one who is exactly B1, and one who stops after the
+    first part. The paper has to climb only when the evidence supports it, a
+    short route must not claim a band it did not test, and unanswered
+    questions have to count as wrong.
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -262,6 +262,22 @@ def check_wiring() -> None:
     stories_src = stories_ts.read_text(encoding="utf-8") if stories_ts.exists() else ""
     check("function openLevel(level: string)" in stories_src,
           "the report cannot filter the story shelf")
+    # The level paper itself moved to TypeScript in the same migration; its
+    # engine, keys and render live under web/app/src/level now.
+    level_ts = ROOT / "web" / "app" / "src" / "level" / "Level.ts"
+    level_src = level_ts.read_text(encoding="utf-8") if level_ts.exists() else ""
+    check("export function createLevel(ports: LevelPorts)" in level_src,
+          "the level engine is not in TypeScript")
+    for needle, what in (
+        ("fluentify.level.v2.result", "nothing is stored under the result key"),
+        ("fluentify.level.v2.attempt", "a half-finished assessment has nowhere to live"),
+        ("fluentify.level.items", "item difficulty is not tracked locally"),
+        ("fluentify.level.ai", "the AI notes record has nowhere to live"),
+        ("levelFromCorrect(", "the reporting never turns a count into a band"),
+        ("storiesOpenLevel(", "the report cannot filter the story shelf"),
+        ("not assessed", "the report never says which skills were not assessed"),
+    ):
+        check(needle in level_src, what)
     for needle, what in (
         ('id="lvltoggle"', "the header has no Level tile"),
         ('id="lvlpanel"', "there is no level panel"),
@@ -270,23 +286,18 @@ def check_wiring() -> None:
 
         ("document.getElementById('lvltoggle').onclick", "the tile is not wired"),
         ('self.path.startswith("/api/level_test")', "the web build has no route"),
-        ("Level.paintBadge();", "the tile badge is never painted from a stored result"),
-        ("Stories.openLevel(", "the report cannot filter the story shelf"),
+        ("window.Level.paintBadge()",
+         "the tile badge is never painted from a stored result"),
+        ("window.Level.mount()", "opening the panel never mounts it"),
+        ("level: {", "the level ports are not handed to the app"),
+        ("loadJSON('level_test')", "the page has no door to the question bank"),
         ('#lvlpanel.open', "the panel never becomes visible"),
-        ("fluentify.level.v2.result", "nothing is stored under the result key"),
-        ("fluentify.level.v2.attempt", "a half-finished assessment has nowhere to live"),
-        ("fluentify.level.items", "item difficulty is not tracked locally"),
-        ("levelFromCorrect(", "the reporting never turns a count into a band"),
-        ("not assessed", "the report never says which skills were not assessed"),
     ):
         check(needle in src, what)
 
     # The level check is the adult course's placement exam: a child's copy of
     # the app hides the tile and the panel, so the hook mounts the panel for
     # everyone else and deliberately does nothing for a kid.
-    check('lvlpanel: () => Level.mount()' in src
-          or 'lvlpanel: () => { if (!Experience.kids()) Level.mount(); }' in src,
-          "opening the panel never mounts it")
 
     check("level_test.json" in BUILDER.read_text(encoding="utf-8"),
           "the offline build does not ship the question bank")
@@ -295,182 +306,28 @@ def check_wiring() -> None:
 
 
 def check_engine() -> None:
-    if not shutil.which("node"):
-        print("SKIP  node is not installed - the staircase was not exercised")
+    # The engine now lives in TypeScript (web/app/src/level/Level.ts), and its
+    # harness is a bun test over the same synthetic learners the node harness
+    # used to sit. CI has no bun step, so check the test carries the cases
+    # instead of running it (the Mastery precedent); `bun test` in web/app
+    # runs them locally.
+    test_path = ROOT / "web" / "app" / "test" / "level.test.ts"
+    if not test_path.exists():
+        problems.append("web/app/test/level.test.ts is missing - the level "
+                        "engine has no harness")
         return
-
-    src = WEBAPP.read_text(encoding="utf-8")
-    start = src.index("const Level = (() => {")
-    end = src.index("\n})();", start) + len("\n})();")
-    module = src[start:end]
-    check("function levelFromCorrect(right, total, cutoffs)" in module,
+    test_src = test_path.read_text(encoding="utf-8")
+    for needle in ("blankAttempt", "paper(bank)", "partIds", "compute",
+                   "markWriting", "writingIds", "route(bank",
+                   "levelFromCorrect", "perfect", "hopeless", "B1"):
+        check(needle in test_src,
+              f"the level harness no longer exercises {needle}")
+    level_ts = ROOT / "web" / "app" / "src" / "level" / "Level.ts"
+    level_src = level_ts.read_text(encoding="utf-8") if level_ts.exists() else ""
+    check("function levelFromCorrect(right: number, total: number, cutoffs: number[])" in level_src,
           "the engine no longer turns a count into a band")
-    check("function paper(bank)" in module,
+    check("function paper(bank: LevelBank)" in level_src,
           "the engine no longer builds one paper for everyone")
-
-    CACHE.mkdir(parents=True, exist_ok=True)
-    script = CACHE / "level_engine.js"
-    script.write_text(HARNESS.replace("__MODULE__", module), encoding="utf-8")
-
-    proc = subprocess.run(["node", str(script), str(DOC)],
-                          capture_output=True, text=True)
-    if proc.returncode != 0:
-        problems.append("the engine harness failed:\n" + (proc.stdout + proc.stderr).strip())
-        return
-    print(proc.stdout.strip())
-
-
-HARNESS = r"""
-const fs = require('fs');
-const bank = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-__MODULE__
-
-const right = (item) => item.options ? item.answer : (item.accept || [])[0];
-const wrong = (item) => item.options ? (item.answer + 1) % 4 : 'zzz';
-
-/* A model answer per band, written to earn all four rubric points. */
-const MODEL = {
-  A1: 'My family is small and we are close. I live with my mother and my sister in a flat near the park. We cook dinner together on Friday and then we watch a movie.',
-  A2: 'Last weekend I went to the park with my friend. We walked by the river and then we ate lunch outside. The weather was sunny and warm. I liked the afternoon because we talked for hours.',
-  B1: 'The old bazaar is the best place to start because the building is beautiful. Then walk down to the river and take a boat for an hour. The food near the bridge is cheap and very good. Visit the museum if it rains, since it is indoors. Two days is enough for all of this.',
-  B2: 'I think phones should be banned in classrooms. They distract students and they stop conversation between lessons. However, a phone is a useful tool for research when the teacher allows it. Most schools already have laptops, so the loss is small. A ban with clear exceptions is better than a total one, although it needs enforcing. Teachers should decide when a screen is allowed. That keeps the rule simple and it keeps the lesson moving.',
-  C1: 'Remote work arguably harms young employees, although the effect is not uniform. Junior staff may miss the informal learning that happens in an office, and they might not build the networks that promotion depends on. However, to some extent this reflects poor management rather than remote work itself. Companies that invest in mentoring tend to keep their young staff, and those that do not lose them whether the desk is at home or in the building. The problem is solvable, but not by attendance alone. Training does more than proximity, and it can be measured.',
-};
-
-/* Sits the paper, answering `good(item)` correctly. The loop asks the engine
-   for the next part each time, because the route grows as the answers come
-   in - a fixed 0..4 loop would sit the old fixed paper. */
-function sit(good, stopAfterPart) {
-  const a = Level.blankAttempt();
-  const seen = [];
-  for (let p = 0; p < Level.partCount(bank, a); p++) {
-    if (stopAfterPart != null && p > stopAfterPart) break;
-    Level.partIds(bank, p, a).forEach((id) => {
-      const item = bank.items.find((i) => i.id === id);
-      seen.push(id);
-      a.answers[id] = good(item) ? right(item) : wrong(item);
-    });
-  }
-  if (stopAfterPart == null) {
-    Level.writingIds(bank).forEach((id) => {
-      const item = bank.items.find((i) => i.id === id);
-      a.practice.writing[id] = {text: MODEL[item.band]};
-    });
-  }
-  a.finishedAt = a.startedAt + 22 * 60 * 1000;
-  return {result: Level.compute(bank, a), seen, attempt: a};
-}
-
-let problems = 0;
-const say = (ok, line) => { if (!ok) problems++; console.log(`${ok ? '  ok  ' : '  FAIL'}  ${line}`); };
-const overall = (r) => r.overall || 'Pre-A1';
-
-/* ---- the bank and the route ------------------------------------------- */
-const ids = Level.paper(bank);
-say(ids.length === 60, `the objective bank is sixty questions (got ${ids.length})`);
-say(new Set(ids).size === ids.length, 'no question appears twice');
-
-const blank = Level.blankAttempt();
-say(Level.route(bank, blank).join(',') === 'A1,A2,B1',
-    `a blank paper starts on the core route (got ${Level.route(bank, blank)})`);
-say(Level.partCount(bank, blank) === 3, `the core route is three parts (got ${Level.partCount(bank, blank)})`);
-say(Level.partIds(bank, 0, blank).length === 12,
-    `a band part is twelve questions (got ${Level.partIds(bank, 0, blank).length})`);
-say(Level.partIds(bank, 0, blank).every((id) => bank.items.find((i) => i.id === id).band === 'A1'),
-    'the first part is the A1 band');
-
-/* A core answered perfectly has earned the climb; a B2 that is answered
-   perfectly has earned the next one. */
-const strong = Level.blankAttempt();
-Level.partIds(bank, 0, strong).forEach((id) => strong.answers[id] = right(bank.items.find((i) => i.id === id)));
-Level.partIds(bank, 1, strong).forEach((id) => strong.answers[id] = right(bank.items.find((i) => i.id === id)));
-Level.partIds(bank, 2, strong).forEach((id) => strong.answers[id] = right(bank.items.find((i) => i.id === id)));
-say(Level.route(bank, strong).join(',') === 'A1,A2,B1,B2',
-    `a perfect core opens B2 only (got ${Level.route(bank, strong)})`);
-
-const weakCore = Level.blankAttempt();
-say(Level.route(bank, weakCore).join(',') === 'A1,A2,B1',
-    'an unanswered core does not open the upper bands');
-
-/* ---- the count still means what the report says ----------------------- */
-const cut = bank.blueprint.cutoffs;
-const at = (n) => Level.levelFromCorrect(n, 65, cut) || 'Pre-A1';
-[[0, 'Pre-A1'], [10, 'Pre-A1'], [11, 'A1'], [22, 'A1'], [23, 'A2'], [33, 'A2'],
- [34, 'B1'], [45, 'B1'], [46, 'B2'], [57, 'B2'], [58, 'C1'], [60, 'C1']]
-  .forEach(([n, band]) => say(at(n) === band, `${n} of 65 is ${band} (got ${at(n)})`));
-
-/* ---- four learners ---------------------------------------------------- */
-const perfect = sit(() => true);
-say(perfect.result.right === 60, `a perfect paper scores 60 (got ${perfect.result.right})`);
-say(perfect.result.paper === 65, `the full route is 65 questions with writing (got ${perfect.result.paper})`);
-say(overall(perfect.result) === 'C1', `an advanced learner is placed at C1 (got ${overall(perfect.result)})`);
-say(perfect.result.route === 'full', `an advanced learner sits the full route (got ${perfect.result.route})`);
-say(perfect.result.completion === 'complete', 'a full paper is reported as complete');
-say(perfect.result.questions === 65, `all sixty answers and five tasks are counted (got ${perfect.result.questions})`);
-
-const hopeless = sit(() => false);
-say(hopeless.result.right === 0, `an empty paper scores 0 (got ${hopeless.result.right})`);
-say(overall(hopeless.result) === 'Pre-A1', `a beginner is placed at Pre-A1 (got ${overall(hopeless.result)})`);
-say(hopeless.result.stoppedEarly === true, 'the paper stops climbing for a beginner');
-say(hopeless.result.paper === 41, `the core route is 41 questions with writing (got ${hopeless.result.paper})`);
-say(hopeless.result.asked === 36, `the core route asks 36 objective questions (got ${hopeless.result.asked})`);
-
-const b1 = sit((item) => ['A1', 'A2', 'B1'].includes(item.band));
-say(b1.result.right === 36, `a B1 learner is right thirty-six times (got ${b1.result.right})`);
-say(overall(b1.result) === 'B1', `a B1 learner is placed at B1 (got ${overall(b1.result)})`);
-say(b1.result.route === 'plus-B2', `B1 evidence opens B2 and stops (got ${b1.result.route})`);
-say(b1.result.skills.listening.band === 'B1', 'each skill is read on its own count');
-say(b1.result.skills.grammar.total === 15 && b1.result.skills.grammar.asked === 12,
-    `grammar is out of fifteen with twelve asked across four bands (got ${b1.result.skills.grammar.asked})`);
-say(b1.result.skills.interaction.total === 5 && b1.result.skills.mediation.total === 5,
-    'interaction and mediation are read on their own five');
-
-const part = sit(() => true, 0);
-say(part.result.questions === 12, `a learner who stops early answered 12 (got ${part.result.questions})`);
-say(part.result.right === 12, `only twelve answers are credited (got ${part.result.right})`);
-say(overall(part.result) === 'A1', `twelve of 65 reads as A1, not as a perfect part (got ${overall(part.result)})`);
-say(part.result.completion === 'partial', 'a half-finished paper is reported as partial');
-say(part.result.stoppedEarly === true, 'a half-finished paper never claims an upper band');
-
-/* A short route must not invent a band: the same core, marked perfect, is
-   worth exactly 36 of 65 and cannot pass the B1 cutoff. */
-const short = sit(() => true, 2);
-say(overall(short.result) === 'B1',
-    `a perfect A1-B1 core reads B1, not B2 (got ${overall(short.result)})`);
-say(short.result.skills.grammar.band === 'B1',
-    `a skill on a short route is capped too (got ${short.result.skills.grammar.band})`);
-
-/* ---- writing ---------------------------------------------------------- */
-say('writing' in perfect.result.skills, 'writing is one of the scored skills');
-say(!('speaking' in perfect.result.skills), 'speaking is still absent from the scored skills');
-say(perfect.result.skills.writing.total === 20,
-    `writing is out of twenty rubric points (got ${perfect.result.skills.writing.total})`);
-say(perfect.result.skills.writing.right === 20,
-    `a model answer earns every point (got ${perfect.result.skills.writing.right})`);
-say(perfect.result.skills.writing.band === 'C1',
-    `a full-marks writer is placed at C1 in writing (got ${perfect.result.skills.writing.band})`);
-say(perfect.result.skills.writing.scored === 'rubric',
-    'the report can tell a rubric mark from a count');
-
-const a1 = bank.items.find((i) => i.id === 'w-a1-1');
-const empty = Level.markWriting(bank, a1, '');
-const stub = Level.markWriting(bank, a1, 'i like cats');
-say(empty.points === 0, `an empty task scores nothing (got ${empty.points})`);
-say(stub.points <= 1, `a three-word answer cannot score (got ${stub.points})`);
-say(Level.markWriting(bank, a1, MODEL.A1).points === 4, 'the A1 model answer earns four points');
-say(JSON.stringify(Level.markWriting(bank, a1, MODEL.A1)) ===
-    JSON.stringify(Level.markWriting(bank, a1, MODEL.A1)), 'the mark is deterministic');
-
-const noWriting = sit(() => true, 4);
-say(noWriting.result.earned === 60 && noWriting.result.outOf === 65,
-    `sixty right and nothing written is 60 of 65 (got ${noWriting.result.earned} of ${noWriting.result.outOf})`);
-say(overall(noWriting.result) === 'C1', 'sixty right still reads as C1 with writing blank');
-
-say(perfect.result.startedAt === undefined, 'the report carries no raw attempt state');
-
-process.exit(problems ? 1 : 0);
-"""
-
 
 def main() -> int:
     doc = load()

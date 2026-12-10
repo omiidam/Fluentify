@@ -17,6 +17,7 @@ import { setTodayPorts } from './today/ports';
 import { mountGrammar } from './grammar/mount';
 import { mountReading } from './reading/mount';
 import { mountHome } from './home/mount';
+import { mountLevel } from './level/mount';
 
 export const VERSION = '1.1.0';
 
@@ -64,6 +65,15 @@ const grammar = grammarPorts && grammarSearch
 const readingPorts = window.FluentifyPorts?.reading;
 const reading = readingPorts ? mountReading(window, readingPorts) : null;
 
+/* The level check owns its panel outright: the one-time placement paper,
+   its adaptive route and its report are the page's markup, and the bank
+   reader, speech, shelf, ledger, device key, path sync, panel switcher,
+   certificate sheet, account name and error log arrive through one typed
+   port. window.Level is the bridge Home's start check, the badge paint and
+   the tile hook already call. Mounted before Home, which reads it. */
+const levelPorts = window.FluentifyPorts?.level;
+const level = levelPorts ? mountLevel(window, levelPorts) : null;
+
 /* Home owns the adults landing panel and the study-plan card outright: the
    dashboard, its goal, its plan overlay and the plan engine are the page's
    markup, and every record it reads arrives through one typed port.
@@ -75,4 +85,4 @@ const home = homePorts
   ? mountHome(window, homePorts, () => window.Mastery)
   : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, home: home ?? undefined, version: VERSION };
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, home: home ?? undefined, level: level ?? undefined, version: VERSION };

@@ -174,8 +174,14 @@ def run_block() -> dict:
 def wiring() -> None:
     src = WEBAPP.read_text(encoding="utf-8")
     check("const ErrorLog = {" in src, "the error log is not in the page")
-    check("ErrorLog.note(log," in src, "the level check does not record its misses")
-    check("recordMisses(a);" in src, "finishing the level check does not call the recorder")
+    # The level check records its misses through the error-log ports now
+    # (web/app/src/level/Level.ts); ErrorLog itself is still the page's.
+    level_ts = ROOT / "web" / "app" / "src" / "level" / "Level.ts"
+    level_src = level_ts.read_text(encoding="utf-8") if level_ts.exists() else ""
+    check("ports.errorLog.note(log," in level_src,
+          "the level check does not record its misses")
+    check("recordMisses(a);" in level_src,
+          "finishing the level check does not call the recorder")
     check("recordWeek(quiz, picks);" in src, "the weekly quiz does not record its misses")
     check("ErrorLog.drill(" in src, "nothing can ask the missed questions again")
     check('id="acslip"' in src, "the account panel has no place for the profile")
