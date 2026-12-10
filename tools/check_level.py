@@ -255,6 +255,13 @@ def check_content(doc: dict) -> dict:
 
 def check_wiring() -> None:
     src = WEBAPP.read_text(encoding="utf-8")
+    # Stories moved to TypeScript in the reading migration. The report still
+    # calls Stories.openLevel(band); the shelf function now lives in
+    # web/app/src/reading/Stories.ts, so check that file too.
+    stories_ts = (ROOT / "web" / "app" / "src" / "reading" / "Stories.ts")
+    stories_src = stories_ts.read_text(encoding="utf-8") if stories_ts.exists() else ""
+    check("function openLevel(level: string)" in stories_src,
+          "the report cannot filter the story shelf")
     for needle, what in (
         ('id="lvltoggle"', "the header has no Level tile"),
         ('id="lvlpanel"', "there is no level panel"),
@@ -264,7 +271,7 @@ def check_wiring() -> None:
         ("document.getElementById('lvltoggle').onclick", "the tile is not wired"),
         ('self.path.startswith("/api/level_test")', "the web build has no route"),
         ("Level.paintBadge();", "the tile badge is never painted from a stored result"),
-        ("openLevel(level)", "the report cannot filter the story shelf"),
+        ("Stories.openLevel(", "the report cannot filter the story shelf"),
         ('#lvlpanel.open', "the panel never becomes visible"),
         ("fluentify.level.v2.result", "nothing is stored under the result key"),
         ("fluentify.level.v2.attempt", "a half-finished assessment has nowhere to live"),

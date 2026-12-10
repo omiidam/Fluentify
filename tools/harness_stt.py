@@ -276,21 +276,36 @@ def run_fetcher() -> None:
     spaced = ("https://downloads.bbc.co.uk/learningenglish/features/6min/"
               "180607_6_minute_english_talking_to machines.pdf")
     # The point is not that this file still exists - it may not - but that a
-    # space in the URL reaches the network instead of raising InvalidURL
-    # before a socket is ever opened.
+    # space in the URL is made safe (%20) before urllib sees it, instead of
+    # raising InvalidURL before a socket is ever opened. This must not need
+    # the BBC site: a machine with no network still proves the rule. So the
+    # opener is faked, and the test checks the URL the opener receives.
+    import fetch_bbc_6min
+    seen = {}
+
+    class _FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"ok"
+
+    def _fake_urlopen(req, timeout=None):
+        seen["url"] = req.full_url
+        return _FakeResponse()
+
+    real_urlopen = fetch_bbc_6min.urllib.request.urlopen
+    fetch_bbc_6min.urllib.request.urlopen = _fake_urlopen
     try:
-        http_get(spaced, timeout=25)
-        reachable = True
-    except urllib.error.HTTPError as exc:
-        reachable = f"HTTP {exc.code}"
-    except Exception as exc:  # noqa: BLE001
-        check("a URL with a space reaches the network", False,
-              f"{type(exc).__name__}: {exc}")
-        reachable = False
-    else:
-        pass
-    if reachable:
-        check("a URL with a space reaches the network", True)
+        body = http_get(spaced, timeout=5, attempts=1)
+    finally:
+        fetch_bbc_6min.urllib.request.urlopen = real_urlopen
+    check("a URL with a space reaches the network",
+          body == b"ok" and seen.get("url", "").endswith("to%20machines.pdf"),
+          str(seen))
 
     # the older page template: no mp3, and a topic-named transcript
     old_page = (

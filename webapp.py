@@ -35567,6 +35567,16 @@ const WeeklyQuiz = {
    The stored record (fluentify.mastery.v1) and every rule are unchanged.
    --- end mastery --------------------------------------------------- */
 
+/* --- error log: pure, executed by tools/check_errors.py -----------------
+   The app already diagnoses mistakes and then throws the diagnosis away: a
+   level-check item knows its subskill, the weekly quiz knows which word it
+   asked, a drill knows which partner it wanted - and each one shows a line and
+   forgets it. This is the smallest structure that lets those diagnoses add up:
+   an event per miss (class, item, day) and the card itself so the drill can ask
+   it again without a second copy of the content.
+
+   Nothing here scores the learner. It counts what the app has already been
+   told, ranks it, and hands the same questions back. */
 const ErrorLog = {
   KEY: 'fluentify.errors.v1',
   EVENTS: 400,
