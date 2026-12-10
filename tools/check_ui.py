@@ -46,7 +46,8 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def fn_body(src: str, name: str) -> str:
     """The body of `name(...)` up to its closing brace at the same indent."""
-    m = re.search(rf"(?:function\s+)?\b{re.escape(name)}\s*\([^)]*\)\s*\{{", src)
+    # A TypeScript return type may sit between ')' and '{' (gateUp(): boolean {).
+    m = re.search(rf"(?:function\s+)?\b{re.escape(name)}\s*\([^)]*\)\s*(?::\s*[^{{]*)?\{{", src)
     if not m:
         return ""
     start = m.end()
@@ -2073,7 +2074,7 @@ def main() -> int:
     # The plan is the only thing on the page that paints above everything else,
     # and the gate is the door. A card shown while the gate was up covered the
     # form a learner has to fill in before the app will let them in at all.
-    home_src = (ROOT / "web" / "home.js").read_text(encoding="utf-8")
+    home_src = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
     gate = fn_body(home_src, "gateUp")
     check("the page can tell when the sign-in gate is up",
           "getElementById('auth')" in gate and "hidden" in gate,

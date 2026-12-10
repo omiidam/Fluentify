@@ -7,7 +7,7 @@ from a model, a profile guess or the CEFR level alone. Two learners at B1 with
 different holes in their English get different plans; that is the whole point.
 
 Everything here is pure: no database, no clock beyond the timestamp the
-assessment carries, no network. `web/study_plan.js` is the same algorithm for
+assessment carries, no network. `web/app/src/home/studyPlan.ts` is the same algorithm for
 the offline page, and `tests/test_study_plan.py` runs both over the same six
 profiles and fails if they disagree, because the plan a learner sees must not
 depend on which copy of the app answered.

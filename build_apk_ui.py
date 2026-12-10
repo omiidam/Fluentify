@@ -150,11 +150,8 @@ for path, marker, what in (
         # The adult dashboard and the Chat view are their own source files, like
         # the cloud client and the boot screen: the page and the APK inline the
         # exact files that were reviewed, not a copy that can drift.
-        (ROOT / "web" / "study_plan.js", "/*__STUDYPLAN_JS__*/",
-         "the study plan engine"),
-        (ROOT / "web" / "home.terms.js", "/*__HOME_TERMS_JS__*/",
-         "the Home terminology dictionary"),
-        (ROOT / "web" / "home.js", "/*__HOME_JS__*/", "the Home dashboard"),
+        # Home's three scripts moved into the Adults bundle
+        # (web/app/src/home/); its stylesheet still ships as a file.
         (ROOT / "web" / "home.css", "/*__HOME_CSS__*/", "the Home stylesheet"),
         # The Adults TypeScript app: one bundle holding React and every panel
         # that has moved into web/app/src. Missing here means an APK whose
@@ -255,6 +252,19 @@ html = sub(
     """  bbcDocCache ||= fetch('/api/bbc').then((r) => r.json());""",
     """  bbcDocCache ||= bbcCatalogue();""",
     "bbcDoc's fetch")
+
+# StudyPlan.refine() asks the server planner once per assessment on the web.
+# In the APK there is no server, so the whole call becomes a rejection and
+# refine() takes its usual quiet fall-back to the local engine's plan. The
+# bundle is minified and the variable names change per build, so this matches
+# the call by its fixed text at both ends, and refuses to pass if it is gone.
+html, n_refine = re.subn(
+    r'fetch\("/api/v1/study-plan".*?credentials:"same-origin"\}\)',
+    'Promise.reject(new Error("offline"))', html, count=1)
+if n_refine != 1:
+    raise SystemExit("build_apk_ui: cannot rewrite the study-plan refine call - "
+                     "the pattern is gone from the bundle")
+
 
 # The Object.assign below the rewritten fetch is left alone on purpose: it is
 # what fills the offline cache.

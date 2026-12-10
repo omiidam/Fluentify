@@ -1,10 +1,133 @@
 /* ==========================================================================
-   HOME — the adult dashboard, and Chat as its own view
+   HOME — the adult dashboard, and Chat as its own view, in TypeScript
    Every figure is read from a store the learner already writes: the daily
    set, the level check, path.json progress, story marks, pronunciation
    accuracy. Nothing here is generated, sampled or inferred from a page view.
+
+   Moved whole from web/home.js (+ web/home.terms.js, web/app/src/home/terms.ts,
+   and web/study_plan.js, web/app/src/home/studyPlan.ts). The panel markup, ids,
+   classes, CSS and storage keys are unchanged; the page doors arrive through
+   HomePorts (web/app/src/home/types.ts), resolved lazily in webapp.py.
    ========================================================================== */
-const Home = (() => {
+import { HomeTerms, tierFor, faFor as termFaFor, hintFor as termHintFor, type HomeTier } from './terms';
+import type { StudyPlan as StudyPlanRecord, StudyPlanApi } from './studyPlan';
+import type { HomePorts, GrammarRow, PathSummary, PronProgress, WeeklySummary } from './types';
+import type { StoryCatalogRow } from '../reading/types';
+import type { MasteryApi } from '../review/mastery';
+
+export interface HomeApi {
+  init(): void;
+  open(): void;
+  openChat(): void;
+  refresh(force?: boolean): Promise<HomeData | null>;
+  start(rec: Recommendation | null | undefined): void;
+  behindGate(up: boolean): void;
+}
+
+interface LevelState {
+  result: LevelResult | null;
+  raw: string | null;
+  unusable: boolean;
+  history: LevelResult[];
+  overall: string | null;
+  rank: number;
+}
+
+interface LevelResult {
+  overall?: string;
+  band?: string;
+  at?: string;
+  right?: number;
+  total?: number;
+  skills?: Record<string, PlanResultSkill | undefined>;
+  practice?: {speaking?: {rated?: number}};
+  [name: string]: unknown;
+}
+
+interface PlanResultSkill {
+  band?: string | null;
+  share?: number | null;
+  asked?: number;
+  marks?: {text?: string}[];
+  total?: number;
+  [name: string]: unknown;
+}
+
+interface SkillRow {
+  id: string;
+  label: string;
+  panel: string;
+  band: string | null;
+  share: number | null;
+  state: string;
+  note: string;
+  improved: boolean;
+}
+
+interface DailyLike {
+  items: {id: string; kind: string; title: string; fa?: string; level?: string; done: boolean}[];
+  done: number;
+  total: number;
+  label?: string;
+  date?: string;
+}
+
+type RecAction =
+  | {type: 'panel'; panel: string; start?: boolean}
+  | {type: 'today'}
+  | {type: 'grammar'; id: string}
+  | {type: 'story'; id: string}
+  | {type: 'path'}
+  | {type: 'pron'; id: string};
+
+interface Recommendation {
+  skill: string;
+  title: string;
+  why: string;
+  action: RecAction;
+  cta: string;
+  meta: string[];
+}
+
+interface HomeData {
+  daily: DailyLike;
+  path: PathSummary | null;
+  level: LevelState;
+  skills: SkillRow[];
+  rec: Recommendation;
+  weekly: WeeklySummary | null;
+  mastery: MasteryLike;
+  streak: {current: number; best: number};
+  week: WeekStats;
+  goal: {daily: number; days: number; done: boolean};
+  todayActions: number;
+  activity: Set<string>;
+  storiesStarted: boolean;
+  storiesFinished: boolean;
+  levelUp: boolean;
+}
+
+interface MasteryLike {
+  total: number;
+  due: number;
+  learning: number;
+  mature: number;
+  pct7: number | null;
+  next: string | null;
+}
+
+interface WeekStats {
+  active: number;
+  items: number;
+  lessons: number;
+  actions: number;
+  keys: string[];
+  week: Date[];
+}
+
+type PlanHost = HTMLDivElement & {_plan?: StudyPlanRecord | null};
+
+export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi: () => MasteryApi | undefined): HomeApi {
   const GOAL_KEY = 'fluentify.home.goal.v1';
   const LEVEL_KEY = 'fluentify.level.v2.result';
   const HISTORY_KEY = 'fluentify.level.v2.history';
@@ -19,22 +142,22 @@ const Home = (() => {
   const CACHE_MS = 15000;
 
   let lastRender = 0;
-  let busy = null;
+  let busy: Promise<HomeData | null> | null = null;
   let editingGoal = false;
-  let lastData = null;
+  let lastData: HomeData | null = null;
   /* The fingerprint of the plan this session has already put on screen. A
      retake that changes the plan is worth opening again; a repaint of the same
      one is not. */
-  let shownPlan = null;
+  let shownPlan: string | null = null;
   /* The order the learner put on the current plan. It is kept here, not in the
      plan: dragging is an act on the screen, and the order it produces is what
      gets written to the plan when they are done. */
-  let manualOrder = null;
+  let manualOrder: {fingerprint: string; ids: string[]} | null = null;
   /* The section in the learner's hand, if any. It is picked up with a tap and
      put down with a tap: there is no drag, because a drag on a phone fights
      the list's own scrolling and a row that must be held and steered is a row
      people drop in the wrong place. */
-  let pickedId = null;
+  let pickedId: string | null = null;
   const handlers = new WeakSet();
 
   /* ---- how much Persian this learner needs ------------------------------
@@ -42,80 +165,80 @@ const Home = (() => {
      measures anybody. `tier` is set once per render, so every card in one
      dashboard shows the same amount of help - a page where the morning card
      says the Persian and the evening one does not is worse than either. */
-  let tier = 'balanced';
-  const setTier = (band) => { tier = HomeTerms.tierFor(band); };
+  let tier: HomeTier = 'balanced';
+  const setTier = (band: string | null | undefined): void => { tier = tierFor(band); };
 
   /* One Persian line, with the two attributes that make it a Persian line.
      Without dir and lang a browser lays Arabic script out by the first strong
      character around it and the full stop lands on the wrong side; the class
      adds unicode-bidi: isolate so an English word inside the line stays put. */
-  function faLine(text, cls, tag) {
+  function faLine(text: string | null | undefined, cls?: string, tag?: string): string {
     if (!text) return '';
     const t = tag || 'span';
     return '<' + t + ' class="hfa' + (cls ? ' ' + cls : '') +
       '" dir="rtl" lang="fa">' + esc(text) + '</' + t + '>';
   }
 
-  const faFor = (key) => HomeTerms.faFor(key, tier);
-  const hintFor = (key) => HomeTerms.hintFor(key, tier);
+  const faFor = (key: string): string => termFaFor(key, tier);
+  const hintFor = (key: string): string => termHintFor(key, tier);
 
   /* A Persian counterpart to a card's English note, only at the tier that
      asked for it. Never a second version of the English: one line, the claim
      that matters, and nothing when the English already carries it. */
-  const fullNote = (text) => (tier === 'full' && text)
+  const fullNote = (text: string): string => (tier === 'full' && text)
     ? '<p class="hnote hnote-fa">' + faLine(text) + '</p>' : '';
 
-  const esc = (s) => String(s == null ? '' : s)
-    .replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const body = () => document.getElementById('hbody');
-  const read = (k, d) => {
+  const esc = (s: unknown): string => String(s == null ? '' : s)
+    .replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'} as Record<string, string>)[c] ?? c);
+  const body = (): HTMLElement | null => document.getElementById('hbody');
+  const read = <T,>(k: string, d: T): T => {
     try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }
-    catch (e) { return d; }
+    catch { return d; }
   };
-  const write = (k, v) => {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ }
+  const write = (k: string, v: unknown): void => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ }
   };
-  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  const bandName = (b) => String(b || '').toUpperCase() === 'PRE' ? 'Pre-A1' : String(b || '');
-  const rankOf = (b) => RANK[String(b || '').toUpperCase()] ?? -1;
-  const pad = (n) => String(n).padStart(2, '0');
-  const keyOf = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const dateOfKey = (k) => {
+  const clamp = (n: number, min: number, max: number): number => Math.max(min, Math.min(max, n));
+  const bandName = (b: string | null | undefined): string => String(b || '').toUpperCase() === 'PRE' ? 'Pre-A1' : String(b || '');
+  const rankOf = (b: string | null | undefined): number => RANK[String(b || '').toUpperCase()] ?? -1;
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const keyOf = (d: Date): string => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dateOfKey = (k: string): Date => {
     const p = String(k || '').split('-').map(Number);
-    return new Date(p[0], p[1] - 1, p[2]);
+    return new Date(p[0] ?? 0, (p[1] ?? 1) - 1, p[2]);
   };
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const todayKey = () => keyOf(new Date());
-  const shortDate = (iso) => {
+  const addDays = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const todayKey = (): string => keyOf(new Date());
+  const shortDate = (iso: string | null | undefined): string => {
     const d = iso ? new Date(iso) : null;
     if (!d || Number.isNaN(d.getTime())) return 'no date';
     return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
   };
-  const minutesText = (n) => n ? n + ' min' : 'short';
+  const minutesText = (n: number): string => n ? n + ' min' : 'short';
 
   /* ---- the goal is the one thing Home owns: a target, not a record ------ */
-  function goal() {
-    const raw = read(GOAL_KEY, null) || {};
+  function goal(): {daily: number; days: number} {
+    const raw = read<{daily?: number; days?: number} | null>(GOAL_KEY, null) || {};
     return {
       daily: clamp(Number(raw.daily) || 3, 1, 12),
       days: clamp(Number(raw.days) || 5, 1, 7),
     };
   }
 
-  function accountName() {
-    const a = read(ACCOUNT_KEY, null) || {};
-    const name = String(a.name || '').trim();
-    return name ? name.split(/\s+/)[0] : 'there';
+  function accountName(): string {
+    const a = read<{name?: string} | null>(ACCOUNT_KEY, null) || {};
+    const name = String((a as {name?: string}).name || '').trim();
+    return name ? (name.split(/\s+/)[0] ?? 'there') : 'there';
   }
 
   /* ---- activity: dated evidence only ----------------------------------- */
-  function dailyDays() {
-    try { return (DailyStore.read().days) || {}; }
-    catch (e) { return {}; }
+  function dailyDays(): Record<string, string[]> {
+    try { return ports.dailyDays() || {}; }
+    catch { return {}; }
   }
 
-  function activity() {
-    const dates = new Set();
+  function activity(): Set<string> {
+    const dates = new Set<string>();
     const days = dailyDays();
     Object.keys(days).forEach((k) => {
       if (Array.isArray(days[k]) && days[k].length) dates.add(k);
@@ -124,7 +247,7 @@ const Home = (() => {
     ((path && path.lessons) || []).forEach((r) => {
       if (r.at) dates.add(keyOf(new Date(r.at)));
     });
-    const history = read(HISTORY_KEY, []);
+    const history = read<LevelResult[]>(HISTORY_KEY, []);
     (Array.isArray(history) ? history : []).forEach((h) => {
       const at = h && h.at ? new Date(h.at) : null;
       if (at && !Number.isNaN(at.getTime())) dates.add(keyOf(at));
@@ -132,7 +255,7 @@ const Home = (() => {
     return dates;
   }
 
-  function streak(dates) {
+  function streak(dates: Set<string>): {current: number; best: number} {
     const today = new Date();
     let at = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     if (!dates.has(keyOf(at))) at = addDays(at, -1);
@@ -144,24 +267,24 @@ const Home = (() => {
     let best = 0;
     const sorted = [...dates].sort();
     let run = 0;
-    let prev = null;
+    let prev: Date | null = null;
     sorted.forEach((k) => {
       const d = dateOfKey(k);
-      run = prev && (d - prev) === 86400000 ? run + 1 : 1;
+      run = prev && (d.getTime() - prev.getTime()) === 86400000 ? run + 1 : 1;
       if (run > best) best = run;
       prev = d;
     });
     return {current, best};
   }
 
-  function weekDates() {
-    const out = [];
+  function weekDates(): Date[] {
+    const out: Date[] = [];
     const now = new Date();
     for (let i = 6; i >= 0; i -= 1) out.push(addDays(now, -i));
     return out;
   }
 
-  function weekStats(dates) {
+  function weekStats(dates: Set<string>): WeekStats {
     const week = weekDates();
     const keys = week.map(keyOf);
     const active = keys.filter((k) => dates.has(k)).length;
@@ -175,11 +298,11 @@ const Home = (() => {
   }
 
   /* ---- level + skills --------------------------------------------------- */
-  function levelState() {
-    let raw = null;
-    try { raw = localStorage.getItem(LEVEL_KEY); } catch (e) { raw = null; }
-    const result = read(LEVEL_KEY, null);
-    const history = read(HISTORY_KEY, []);
+  function levelState(): LevelState {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(LEVEL_KEY); } catch { raw = null; }
+    const result = read<LevelResult | null>(LEVEL_KEY, null);
+    const history = read<LevelResult[]>(HISTORY_KEY, []);
     const overall = result && (result.overall || result.band) || null;
     /* A record that is there and cannot be read is not the same as no record:
        it is reported as unavailable, so the plan says "provisional" instead of
@@ -194,31 +317,31 @@ const Home = (() => {
   /* The review line is the one store Home had never shown. It is a count of
      items whose date has arrived and a retention figure measured only from
      answers after a real gap, so it is safe to print as a number. */
-  function masteryState() {
+  function masteryState(): MasteryLike {
     try {
-      if (typeof Mastery === 'undefined' || !Mastery.stats) {
+      if (!masteryApi() || !masteryApi()!.stats) {
         return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
       }
-      const state = Mastery.read();
-      const day = Mastery.keyOf(new Date());
-      const stats = Mastery.stats(state, day);
-      const ret = Mastery.retention(state);
-      return Object.assign({pct7: ret.pct7, next: Mastery.next(state)}, stats);
-    } catch (e) {
+      const state = masteryApi()!.read();
+      const day = masteryApi()!.keyOf(new Date());
+      const stats = masteryApi()!.stats(state, day);
+      const ret = masteryApi()!.retention(state);
+      return Object.assign({pct7: ret.pct7, next: masteryApi()!.next(state)}, stats);
+    } catch {
       return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
     }
   }
 
-  function skillRows(level, pron) {
+  function skillRows(level: LevelState, pron: PronProgress | {seen?: number; accuracy?: number | null}): SkillRow[] {
     const res = level.result || {};
     const skills = res.skills || {};
-    const previous = level.history.length > 1 ? (level.history[1].skills || {}) : {};
-    const rows = [];
-    const add = (id, label, panel, band, share, state, note, improved) => {
+    const previous: Record<string, PlanResultSkill | undefined> = level.history.length > 1 ? ((level.history[1]?.skills || {}) as Record<string, PlanResultSkill | undefined>) : {};
+    const rows: SkillRow[] = [];
+    const add = (id: string, label: string, panel: string, band: string | null, share: number | null, state: string, note: string, improved?: boolean): void => {
       rows.push({id, label, panel, band: band || null, share: share == null ? null : share,
         state, note, improved: !!improved});
     };
-    const objective = [
+    const objective: [string, string, string][] = [
       ['grammar', 'Grammar', 'gpanel'],
       ['vocabulary', 'Vocabulary', 'vpanel'],
       ['reading', 'Reading', 'rdpanel'],
@@ -231,12 +354,12 @@ const Home = (() => {
         return;
       }
       const gain = previous[id] && level.overall &&
-        rankOf(s.band) > rankOf(previous[id]);
-      add(id, label, panel, s.band, s.share,
+        rankOf(s.band) > rankOf(previous[id] as unknown as string);
+      add(id, label, panel, s.band ?? null, s.share ?? null,
         s.band ? 'assessed' : 'none',
         s.band ? (s.share || 0) + '% of the bank · ' + s.asked + ' asked'
           : 'answered ' + s.asked + ' · band not settled',
-        gain);
+        !!gain);
     });
 
     /* Writing is rubric-marked only when text was actually written. A blank
@@ -246,9 +369,9 @@ const Home = (() => {
       writing.marks.filter((m) => String(m.text || '').trim()).length;
     if (written) {
       add('writing', 'Writing', 'pathpanel', writing.band || null,
-        writing.total ? writing.share : null, 'practice',
+        writing.total ? (writing.share ?? null) : null, 'practice',
         'rubric-marked · ' + written + ' task' + (written === 1 ? '' : 's'),
-        previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing));
+        !!(previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing as unknown as string)));
     } else {
       add('writing', 'Writing', 'pathpanel', null, null, 'none',
         'no written task in the last check');
@@ -275,9 +398,9 @@ const Home = (() => {
   }
 
   /* ---- recommendation --------------------------------------------------- */
-  function findGrammar(level, grammar) {
+  function findGrammar(level: LevelState, grammar: GrammarRow[]): GrammarRow | null {
     const want = Math.max(0, level.rank);
-    const open = grammar.filter((t) => !Grammar.done(t.id));
+    const open = grammar.filter((t) => !ports.grammarDone(t.id));
     const near = open.filter((t) => rankOf(t.level) <= want);
     const pool = near.length ? near : open;
     pool.sort((a, b) => (rankOf(b.level) - rankOf(a.level)) ||
@@ -285,19 +408,19 @@ const Home = (() => {
     return pool[0] || null;
   }
 
-  function storyFor(band, stories) {
-    const map = {PRE: ['VE', 'E'], A1: ['VE', 'E'], A2: ['E', 'M'],
+  function storyFor(band: string | null | undefined, stories: StoryCatalogRow[]): StoryCatalogRow | null {
+    const map: Record<string, string[]> = {PRE: ['VE', 'E'], A1: ['VE', 'E'], A2: ['E', 'M'],
       B1: ['M'], B2: ['H', 'M'], C1: ['VH', 'H'], C2: ['VH']};
     const wants = map[String(band || '').toUpperCase()] || ['VE', 'E', 'M'];
     const scored = stories.map((s) => {
       const i = wants.indexOf(s.level);
-      const p = Stories.progress(s.id);
+      const p = ports.storiesProgress(s.id);
       return {s, score: (i < 0 ? 9 : i) + (p.finished ? 6 : p.started ? 3 : 0)};
     }).sort((a, b) => a.score - b.score || a.s.title_en.localeCompare(b.s.title_en));
-    return scored.length ? scored[0].s : null;
+    return scored.length ? (scored[0]?.s ?? null) : null;
   }
 
-  function recommend(level, daily, path, skills, aux) {
+  function recommend(level: LevelState, daily: DailyLike, path: PathSummary | null, skills: SkillRow[], aux: {grammar: GrammarRow[]; stories: StoryCatalogRow[]; pron: PronProgress}): Recommendation {
     const checked = skills.filter((s) => s.state === 'assessed' && s.band);
     if (!level.result) {
       return {
@@ -305,19 +428,18 @@ const Home = (() => {
         /* No paragraph: the card already says what the check is for, and the
            next line of it is the button that starts one. */
         why: '',
-        action: {type: 'panel', panel: 'lvlpanel', start: true}, cta: 'Take the level check',
+        action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'Take the level check',
         meta: ['about 5 minutes', 'no preparation'],
       };
     }
     const weak = checked.slice().sort((a, b) => (a.share ?? 100) - (b.share ?? 100))[0];
-    const rank = level.rank;
     if (weak && weak.id === 'grammar') {
       const t = findGrammar(level, aux.grammar);
       if (t) return {
         skill: 'grammar', title: t.title_en,
         why: 'Your last level check put grammar at ' + bandName(weak.band) +
           ' (' + (weak.share || 0) + '% of that bank). This lesson sits at or below your assessed level, so it is a next step rather than a stretch.',
-        action: {type: 'grammar', id: t.id}, cta: 'Open the lesson',
+        action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
         meta: [t.level, minutesText(t.minutes), 'not completed'],
       };
     }
@@ -327,13 +449,13 @@ const Home = (() => {
         skill: 'vocabulary', title: word.title,
         why: 'Vocabulary was the lowest assessed area in your last check (' +
           (weak.share || 0) + '% of the bank). Today’s word is already chosen and waiting; ticking it also starts today’s set.',
-        action: {type: 'today'}, cta: 'Open today’s English',
+        action: {type: 'today' as const}, cta: 'Open today’s English',
         meta: ['word of the day', 'one tick'],
       };
       return {
         skill: 'vocabulary', title: 'Build a word set you will meet again',
         why: 'Vocabulary was the lowest assessed area in your last check. The vocabulary shelf groups words by level and keeps the ones you save in Review.',
-        action: {type: 'panel', panel: 'vpanel'}, cta: 'Open vocabulary',
+        action: {type: 'panel' as const, panel: 'vpanel'}, cta: 'Open vocabulary',
         meta: [bandName(weak.band), 'word lists'],
       };
     }
@@ -342,7 +464,7 @@ const Home = (() => {
       if (s) return {
         skill: 'reading', title: s.title_en,
         why: 'Reading came out at ' + bandName(weak.band) + ' in your last check. This story is at the nearest shelf level and has three question sets, so the reading can be checked rather than assumed.',
-        action: {type: 'story', id: s.id}, cta: 'Read the story',
+        action: {type: 'story' as const, id: s.id}, cta: 'Read the story',
         meta: [s.level, minutesText(s.minutes), 'questions included'],
       };
     }
@@ -351,7 +473,7 @@ const Home = (() => {
         skill: 'listening', title: 'Train your ear at ' + bandName(weak.band),
         why: 'Listening was the lowest assessed area (' + (weak.share || 0) +
           '% of the bank). The listening shelf plays real conversations at your band, with the transcript available after the first pass.',
-        action: {type: 'panel', panel: 'lpanel'}, cta: 'Open listening',
+        action: {type: 'panel' as const, panel: 'lpanel'}, cta: 'Open listening',
         meta: [bandName(weak.band), 'audio + transcript'],
       };
     }
@@ -360,7 +482,7 @@ const Home = (() => {
         skill: 'writing', title: path.resume.title,
         why: 'Writing was marked by rubric at ' + bandName(weak.band) +
           '. The course lesson includes a written exercise, which is the only kind of practice that produces writing evidence.',
-        action: {type: 'path'}, cta: 'Continue the course',
+        action: {type: 'path' as const}, cta: 'Continue the course',
         meta: [path.resume.levelLabel, 'includes writing'],
       };
     }
@@ -369,7 +491,7 @@ const Home = (() => {
         skill: 'pronunciation', title: aux.pron.next.title,
         why: 'Your last ' + aux.pron.seen + ' pronunciation checks recognised ' +
           aux.pron.accuracy + '%. This is the next lesson in the studio; it is practice, not a CEFR judgement.',
-        action: {type: 'pron', id: aux.pron.next.id}, cta: 'Open the lesson',
+        action: {type: 'pron' as const, id: aux.pron.next.id}, cta: 'Open the lesson',
         meta: [minutesText(aux.pron.next.minutes), 'practice'],
       };
     }
@@ -384,7 +506,7 @@ const Home = (() => {
             ' — the next lesson not yet passed in your course.'
           : 'The level check is complete. Continue at ' +
             (path.resume.levelLabel || bandName(level.overall)) + '.',
-        action: {type: 'path'}, cta: 'Continue learning',
+        action: {type: 'path' as const}, cta: 'Continue learning',
         meta: [path.resume.levelLabel, path.resume.done + ' of ' + path.resume.total + ' lessons'],
       };
     }
@@ -392,13 +514,13 @@ const Home = (() => {
     if (t) return {
       skill: 'next step', title: t.title_en,
       why: 'A short lesson at your assessed level, chosen because it is not yet complete.',
-      action: {type: 'grammar', id: t.id}, cta: 'Open the lesson',
+      action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
       meta: [t.level, minutesText(t.minutes)],
     };
     return {
       skill: 'today', title: 'Start with today’s English',
       why: 'One word, one expression and one short conversation, all at a level you can read today.',
-      action: {type: 'today'}, cta: 'Open today',
+      action: {type: 'today' as const}, cta: 'Open today',
       meta: ['three short items'],
     };
   }
@@ -426,7 +548,7 @@ const Home = (() => {
      a ? that opens one line saying exactly that. The dictionary decides what
      appears, so `head('skills', ...)` cannot print a different Persian from the
      one the skill rows print. */
-  function head(key, icon, action) {
+  function head(key: string, icon: string, action?: string): string {
     const term = HomeTerms.get(key);
     const meaning = faFor(key);
     const hint = hintFor(key);
@@ -442,12 +564,12 @@ const Home = (() => {
       '</div><span class="hspacer"></span>' + (action || '') + '</div>';
   }
 
-  function greeting() {
+  function greeting(): string {
     const h = new Date().getHours();
     return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   }
 
-  function hero(s) {
+  function hero(s: HomeData): string {
     const lv = s.level;
     const band = bandName(lv.overall) || 'not yet';
     const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
@@ -480,7 +602,7 @@ const Home = (() => {
       '<span>' + esc(last) + '</span></div></div></section>';
   }
 
-  function todayCard(s) {
+  function todayCard(s: HomeData): string {
     const items = s.daily.items.length ? s.daily.items.map((it) => {
       const kind = it.kind === 'words' ? 'Word' : it.kind === 'expressions' ? 'Expression' : 'Conversation';
       return '<div class="htask' + (it.done ? ' done' : '') + '">' +
@@ -509,9 +631,9 @@ const Home = (() => {
       '</section>';
   }
 
-  function weekCard(s) {
+  function weekCard(s: HomeData): string {
     const days = s.week.week.map((d, i) => {
-      const k = s.week.keys[i];
+      const k = s.week.keys[i] ?? '';
       const on = s.week.active && s.activity.has(k);
       return '<div class="hday' + (on ? ' on' : '') +
         (k === todayKey() ? ' today' : '') + '"><i aria-hidden="true"></i><span>' +
@@ -531,7 +653,6 @@ const Home = (() => {
     } else {
       quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>';
     }
-    const dayPct = Math.round(s.week.active * 100 / 7);
     return '<section class="hcard hweek">' +
       head('week', ICON.week,
         '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
@@ -555,7 +676,7 @@ const Home = (() => {
       quiz + '</section>';
   }
 
-  function goalForm(s) {
+  function goalForm(s: HomeData): string {
     return '<form class="hgoalform" data-home="goalsave">' +
       '<label>Activities a day' +
       (tier === 'full' ? faLine('فعالیت در روز', 'hlabel-fa') : '') +
@@ -569,7 +690,7 @@ const Home = (() => {
       '<button type="button" class="hbtn ghost" data-home="goal">Cancel</button></form>';
   }
 
-  function skillsCard(s) {
+  function skillsCard(s: HomeData): string {
     if (!s.level.result) {
       return '<section class="hcard hskills-card">' +
         head('skills', ICON.skills,
@@ -593,7 +714,6 @@ const Home = (() => {
           '"><i style="width:' + bar + '%"></i></span>') +
         '<small>' + esc(r.note) + '</small></button>';
     }).join('');
-    const assessed = s.skills.filter((r) => r.state === 'assessed').length;
     return '<section class="hcard hskills-card">' +
       head('skills', ICON.skills,
         '<button type="button" class="hlink" data-home="check">Report →</button>') +
@@ -603,7 +723,7 @@ const Home = (() => {
       '</section>';
   }
 
-  function recCard(s) {
+  function recCard(s: HomeData): string {
     const r = s.rec;
     return '<section class="hcard hrec">' +
       '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) +
@@ -618,7 +738,7 @@ const Home = (() => {
       '</section>';
   }
 
-  function continueCard(s) {
+  function continueCard(s: HomeData): string {
     const p = s.path && s.path.resume;
     /* Without a level check the path falls back to its first course, and
        calling that "continue" would be inventing a starting point. Only a
@@ -637,7 +757,7 @@ const Home = (() => {
       '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
   }
 
-  function achievements(s) {
+  function achievements(s: HomeData): string {
     const list = [];
     const anyDaily = Object.values(dailyDays()).some((a) => Array.isArray(a) && a.length);
     if (anyDaily || s.daily.done) list.push({id: 'first', label: 'First daily item', note: 'a real tick in Today'});
@@ -660,30 +780,30 @@ const Home = (() => {
       '</section>';
   }
 
-  function insights(s) {
+  function insights(s: HomeData): string {
     const by = (s.path && s.path.bySkill) || {};
-    const counts = Object.keys(by).sort((a, b) => by[b] - by[a]);
-    const most = counts[0];
-    const names = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
+    const counts = Object.keys(by).sort((a, b) => (by[b] ?? 0) - (by[a] ?? 0));
+    const most: string | undefined = counts[0];
+    const names: Record<string, string> = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
       listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
-    let focus, focusText;
+    let focus: string, focusText: string;
     if (s.week.actions) {
-      focus = most ? names[most] || most : 'Daily English';
+      focus = most ? (names[most] ?? most) : 'Daily English';
       focusText = most
-        ? by[most] + ' course lesson' + (by[most] === 1 ? '' : 's') + ' in the last seven days.'
+        ? (by[most] ?? 0) + ' course lesson' + ((by[most] ?? 0) === 1 ? '' : 's') + ' in the last seven days.'
         : s.week.items + ' daily item' + (s.week.items === 1 ? '' : 's') +
           '; no dated course lesson yet.';
     } else {
       focus = 'No recorded work yet';
       focusText = 'This week is empty so far. Home will not call it progress.';
     }
-    let balance, balanceText;
+    let balance: string, balanceText: string;
     if (s.week.lessons >= 3) {
       const wanted = ['grammar', 'vocabulary', 'reading', 'listening', 'speaking'];
       const missing = wanted.filter((k) => !by[k]);
       balance = missing.length ? missing.length + ' skills untouched' : 'All five skills touched';
       balanceText = missing.length
-        ? 'No dated lesson in ' + missing.map((x) => names[x]).join(', ') + ' this week.'
+        ? 'No dated lesson in ' + missing.map((x) => names[x] ?? x).join(', ') + ' this week.'
         : 'Every core skill has at least one dated lesson this week.';
     } else {
       balance = 'Not enough to judge';
@@ -715,7 +835,7 @@ const Home = (() => {
   /* The quick actions read the same dictionary as the cards: a learner who has
      just read "Vocabulary — واژگان" does not meet a different word on the pill
      beside it. */
-  const QUICK = [
+  const QUICK: [string, string][] = [
     ['quick.grammar', 'gpanel'],
     ['quick.vocabulary', 'vpanel'],
     ['quick.listening', 'lpanel'],
@@ -724,8 +844,8 @@ const Home = (() => {
     ['quick.sentences', 'fpanel'],
   ];
 
-  function quick(s) {
-    const item = ([key, panel]) => '<button type="button" data-home="panel" data-panel="' +
+  function quick(s: HomeData): string {
+    const item = ([key, panel]: [string, string]) => '<button type="button" data-home="panel" data-panel="' +
       panel + '">' + esc(HomeTerms.get(key).en) +
       (faFor(key) ? faLine(faFor(key), 'hq-fa', 'i') : '') + '</button>';
     return '<section class="hcard hflat"><div class="hquick">' +
@@ -743,10 +863,10 @@ const Home = (() => {
      It is an overlay, not a page - the dashboard stays behind it, and closing
      it writes nothing: the plan is a record, and dismissing a card is not a
      reason to throw the record away. */
-  function planHost() {
-    let host = document.getElementById('hplan');
+  function planHost(): PlanHost {
+    let host = document.getElementById('hplan') as PlanHost | null;
     if (host) return host;
-    host = document.createElement('div');
+    host = document.createElement('div') as PlanHost;
     host.id = 'hplan';
     host.className = 'hplan';
     host.hidden = true;
@@ -803,16 +923,16 @@ const Home = (() => {
     host.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
       const items = [...host.querySelectorAll('button:not([disabled])')]
-        .filter((b) => b.offsetParent !== null);
+        .filter((b) => (b as HTMLElement).offsetParent !== null);
       if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
+      const first = items[0] as HTMLElement | undefined;
+      const last = items[items.length - 1] as HTMLElement | undefined;
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
-        last.focus();
+        last?.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault();
-        first.focus();
+        first?.focus();
       }
     });
     return host;
@@ -821,8 +941,8 @@ const Home = (() => {
   /* The account id is the plan's owner. A device that has never signed in
      still has an account record - the plan belongs to that, not to a name
      someone may retype. */
-  function accountId() {
-    const a = read(ACCOUNT_KEY, null) || {};
+  function accountId(): string {
+    const a = read<{id?: string; user?: string; email?: string} | null>(ACCOUNT_KEY, null) || {};
     return String(a.id || a.user || a.email || '');
   }
 
@@ -830,9 +950,9 @@ const Home = (() => {
      the page writes JSON through `write`, but a declaration typed in by an
      onboarding step could be a bare "B1" - both mean the same thing, and a
      storage format is not a reason to call a learner a beginner. */
-  function declaredBand() {
-    let raw = null;
-    try { raw = localStorage.getItem('fluentify.level.v2.declared'); } catch (e) { return null; }
+  function declaredBand(): string | null {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem('fluentify.level.v2.declared'); } catch { return null; }
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
@@ -841,7 +961,7 @@ const Home = (() => {
         return parsed.level;
       }
       return null;
-    } catch (e) {
+    } catch {
       return raw.trim();
     }
   }
@@ -849,16 +969,16 @@ const Home = (() => {
   /* Everything the fallback classifier is allowed to know, and nothing more.
      An unfinished paper, a level the learner declared, and the records they
      already made - never a guess about what any of it means. */
-  function planContext(s) {
+  function planContext(s?: HomeData | null): import('./studyPlan').PlanContext {
     const level = (s && s.level) || levelState();
-    const attempt = read('fluentify.level.v2.attempt', null);
+    const attempt = read<{finishedAt?: string; startedAt?: string; answers?: Record<string, unknown>} | null>('fluentify.level.v2.attempt', null);
     let incomplete = false;
     if (attempt && typeof attempt === 'object' && !attempt.finishedAt) {
       const answers = attempt.answers || {};
       incomplete = !!attempt.startedAt || Object.keys(answers).length > 0;
     }
     const path = (s && s.path) || (lastData && lastData.path) || null;
-    const lastCheck = level.history[0] || null;
+    const lastCheck = level.history[0] ?? null;
     return {
       result: level.overall ? level.result : null,
       unavailable: !!level.unusable,
@@ -869,7 +989,7 @@ const Home = (() => {
         /* `resume` is the next unpassed lesson, which every install has - it is
            not evidence of a learner. Only a course record makes it one. */
         resume: !!(path && path.resume && ((path.lessons || []).length > 0)),
-        skills: (lastCheck && lastCheck.skills) || {},
+        skills: ((lastCheck && lastCheck.skills) || {}) as unknown as Record<string, string | null | undefined>,
       },
     };
   }
@@ -886,7 +1006,7 @@ const Home = (() => {
 
   /* The order the card shows for a plan. A learner's own order wins once they
      have put one; otherwise the engine's order is the one that stands. */
-  const shownOrder = (plan) => {
+  const shownOrder = (plan: StudyPlanRecord | null | undefined): string[] => {
     if (!plan || !plan.sections) return [];
     if (manualOrder && manualOrder.fingerprint === plan.fingerprint &&
         manualOrder.ids && manualOrder.ids.length === plan.sections.length) {
@@ -897,19 +1017,19 @@ const Home = (() => {
 
   /* One place that finds a part of the card, so the helpers below do not each
      re-implement it. */
-  const inCard = (sel) => {
-    const host = document.getElementById('hplan');
-    return (host && host.querySelector) ? host.querySelector(sel) : null;
+  const inCard = (sel: string): HTMLElement | null => {
+    const host = document.getElementById('hplan') as PlanHost | null;
+    return (host && host.querySelector) ? host.querySelector<HTMLElement>(sel) : null;
   };
 
-  const titleOf = (plan, id) => {
+  const titleOf = (plan: StudyPlanRecord | null | undefined, id: string): string => {
     const sec = plan && plan.sections ? plan.sections.find((s) => s.id === id) : null;
     return sec ? sec.title : id;
   };
 
   /* The bar while a section is in the learner's hand: which one it is, what to
      do with it, and the two controls that move it a step without a finger. */
-  const setPickBar = (plan) => {
+  const setPickBar = (plan: StudyPlanRecord | null | undefined): void => {
     const bar = inCard('#hplan-pick');
     if (!bar) return;
     const holding = !!(pickedId && plan && plan.sections);
@@ -917,25 +1037,26 @@ const Home = (() => {
     if (!holding) return;
     const txt = bar.querySelector('.hplan-pick-txt');
     if (txt) {
-      txt.textContent = 'Holding ' + titleOf(plan, pickedId) +
+      txt.textContent = 'Holding ' + titleOf(plan, pickedId ?? '') +
         '. Tap the row you want it in.';
     }
   };
 
   /* The line under the list: shown only while an order the learner chose is
      what the card is showing, and carrying the way back to the evidence. */
-  const setOrderHint = (plan) => {
+  const setOrderHint = (plan: StudyPlanRecord | null | undefined): void => {
     const hint = inCard('#hplan-hint');
     if (!hint) return;
-    const manual = !!(manualOrder && plan &&
-      manualOrder.fingerprint === plan.fingerprint);
+    const current = manualOrder;
+    const manual = !!(current && plan &&
+      current.fingerprint === plan.fingerprint);
     hint.hidden = !manual;
-    if (!manual) return;
+    if (!manual || !current) return;
     const txt = hint.querySelector('.hplan-hint-txt');
-    if (txt) txt.textContent = 'Your order · ' + manualOrder.ids.length + ' sections';
+    if (txt) txt.textContent = 'Your order · ' + current.ids.length + ' sections';
   };
 
-  const resetManualOrder = () => {
+  const resetManualOrder = (): void => {
     manualOrder = null;
     pickedId = null;
     setOrderHint(null);
@@ -945,7 +1066,7 @@ const Home = (() => {
   /* One row. The handle is a real button, big enough for a thumb, and it is
      the only thing that starts a move: the row beside it still opens the
      section, so reordering never costs anyone a tap they did not mean. */
-  const listRow = (plan, sec, i) => {
+  const listRow = (plan: StudyPlanRecord, sec: {id: string; title: string}, i: number): string => {
     const picked = pickedId === sec.id;
     const cls = 'hplan-row' +
       (picked ? ' is-picked' : '') +
@@ -966,7 +1087,7 @@ const Home = (() => {
       '</span>' + CHEV + '</button></li>';
   };
 
-  const renderRows = (host, plan) => {
+  const renderRows = (host: HTMLElement, plan: StudyPlanRecord | null | undefined): void => {
     const list = host.querySelector('#hplan-list');
     if (!list || !plan || !plan.sections) return;
     list.innerHTML = shownOrder(plan).map((id, i) => {
@@ -977,33 +1098,33 @@ const Home = (() => {
 
   /* What the card shows right now, in order. The DOM is the truth while rows
      are being moved, so a pick and a place both read it rather than a copy. */
-  const shownIds = (host) => [...host.querySelectorAll('#hplan-list .hplan-row')]
-    .map((row) => row.dataset.row);
+  const shownIds = (host: HTMLElement): string[] => [...host.querySelectorAll('#hplan-list .hplan-row')]
+    .map((row) => (row as HTMLElement).dataset.row || '');
 
   /* Write the order the learner arrived at. An order that is already the
      plan's own is not written: a plan nobody moved keeps the evidence order
      and its record untouched. */
-  const applyOrder = (plan, ids) => {
+  const applyOrder = (plan: StudyPlanRecord | null | undefined, ids: string[]): void => {
     if (!plan || !ids || ids.length !== plan.sections.length) return;
     if (ids.some((id) => !plan.sections.some((s) => s.id === id))) return;
-    const same = ids.every((id, i) => id === plan.sections[i].id);
+    const same = ids.every((id, i) => id === plan.sections[i]?.id);
     if (!same) {
-      StudyPlan.setOrder(plan, ids);
+      studyPlan.setOrder(plan, ids);
       manualOrder = {fingerprint: plan.fingerprint, ids: ids.slice()};
     }
-    const host = document.getElementById('hplan');
+    const host = document.getElementById('hplan') as PlanHost | null;
     if (host) renderRows(host, plan);
     setOrderHint(plan);
     setPickBar(plan);
   };
 
-  const focusGrab = (host, id) => {
-    const grab = host.querySelector('.hplan-grab[data-id="' + id + '"]');
+  const focusGrab = (host: HTMLElement, id: string): void => {
+    const grab = host.querySelector<HTMLElement>('.hplan-grab[data-id="' + id + '"]');
     if (!grab) return;
-    try { grab.focus({preventScroll: true}); } catch (e) { grab.focus(); }
+    try { grab.focus({preventScroll: true}); } catch { grab.focus(); }
   };
 
-  const startPick = (host, plan, id) => {
+  const startPick = (host: HTMLElement, plan: StudyPlanRecord | null | undefined, id: string): void => {
     if (!plan || !plan.sections) return;
     pickedId = id;
     renderRows(host, plan);
@@ -1013,7 +1134,7 @@ const Home = (() => {
     focusGrab(host, id);
   };
 
-  const endPick = (host, plan) => {
+  const endPick = (host: HTMLElement, plan: StudyPlanRecord | null | undefined): void => {
     if (!pickedId) return;
     const back = pickedId;
     pickedId = null;
@@ -1025,7 +1146,7 @@ const Home = (() => {
   /* The row the learner tapped is the slot they chose: the held section takes
      that place and the row it lands on moves down one. Tapping the held row
      itself puts it back where it was. */
-  const placeAt = (host, plan, targetId) => {
+  const placeAt = (host: HTMLElement, plan: StudyPlanRecord | null | undefined, targetId: string): void => {
     if (!pickedId || !targetId || !plan) return;
     if (targetId === pickedId) { endPick(host, plan); return; }
     const ids = shownIds(host);
@@ -1039,28 +1160,31 @@ const Home = (() => {
   };
 
   /* One step, for the two arrow buttons and for the arrow keys. */
-  const step = (host, plan, dir) => {
+  const step = (host: HTMLElement, plan: StudyPlanRecord | null | undefined, dir: number): void => {
     if (!pickedId) return;
     const ids = shownIds(host);
     const at = ids.indexOf(pickedId);
     const to = at + dir;
     if (at < 0 || to < 0 || to >= ids.length) return;
-    ids.splice(to, 0, ids.splice(at, 1)[0]);
+    const moved = ids.splice(at, 1)[0];
+    if (moved === undefined) return;
+    ids.splice(to, 0, moved);
     applyOrder(plan, ids);
     /* The row is redrawn in its new place, so focus has to go back to it: a
        keyboard user pressing the arrow twice must not lose the section. */
     focusGrab(host, pickedId);
   };
 
-  function paintPlan(plan) {
+  function paintPlan(plan: StudyPlanRecord | null): void {
     const host = planHost();
     if (!host) return;
     host._plan = plan;
-    const list = host.querySelector('#hplan-list');
-    const lv = host.querySelector('#hplan-level');
-    const go = host.querySelector('#hplan-go');
-    const title = host.querySelector('#hplan-title');
-    const titleFa = host.querySelector('#hplan-fa');
+    const list = host.querySelector('#hplan-list') as HTMLElement | null;
+    const lv = host.querySelector('#hplan-level') as HTMLElement | null;
+    const go = host.querySelector('#hplan-go') as HTMLElement | null;
+    const title = host.querySelector('#hplan-title') as HTMLElement | null;
+    const titleFa = host.querySelector('#hplan-fa') as HTMLElement | null;
+    if (!list || !lv || !go || !title) return;
     host.dataset.state = plan ? 'ready' : 'none';
     /* A section that is not in this plan any more cannot still be held. */
     if (pickedId && (!plan || !plan.sections.some((s) => s.id === pickedId))) {
@@ -1070,11 +1194,11 @@ const Home = (() => {
     /* The plan overlay is part of Home, so it follows the same tier: the
        English title always, the Persian under it for anyone the check placed
        below C1, and nothing extra for a learner who reads the English fine. */
-    const sayFa = (text) => {
+    const sayFa = (text: string): void => {
       if (!titleFa) return;
       titleFa.textContent = faFor('plan.title') ? text : '';
     };
-    const filled = (label, extra) => esc(label.en) +
+    const filled = (label: {en: string; fa: string}, extra?: string): string => esc(label.en) +
       (faFor('plan.title') ? faLine(label.fa) : '') + (extra || '');
 
     if (!plan) {
@@ -1117,14 +1241,14 @@ const Home = (() => {
 
   /* The keyboard half of the same two taps: Enter picks a row up, the arrows
      move it, Enter or Escape puts it down. Nothing here is a drag either. */
-  function bindPlanList(host, plan) {
-    const list = host.querySelector('#hplan-list');
+  function bindPlanList(host: HTMLElement, plan: StudyPlanRecord | null): void {
+    const list = host.querySelector('#hplan-list') as HTMLElement | null;
     if (!list || list.dataset.live === '1') return;
     list.dataset.live = '1';
-    list.addEventListener('keydown', (ev) => {
-      const grab = ev.target.closest('[data-plan="pick"]');
+    list.addEventListener('keydown', (ev: KeyboardEvent) => {
+      const grab = (ev.target as Element | null)?.closest('[data-plan="pick"]') as HTMLElement | null;
       if (!grab) return;
-      const id = grab.dataset.id;
+      const id = grab.dataset.id ?? '';
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
         if (pickedId === id) endPick(host, plan);
@@ -1144,19 +1268,19 @@ const Home = (() => {
     });
   }
 
-  function markSeen() {
-    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ }
+  function markSeen(): void {
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
   }
-  function clearSeen() {
-    try { sessionStorage.removeItem(SEEN_KEY); } catch (e) { /* private mode */ }
+  function clearSeen(): void {
+    try { sessionStorage.removeItem(SEEN_KEY); } catch { /* private mode */ }
   }
-  function seenThisSession() {
-    try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return true; }
+  function seenThisSession(): boolean {
+    try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch { return true; }
   }
 
-  function showPlan(data) {
-    if (typeof StudyPlan === 'undefined') return;
-    if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
+  function showPlan(data?: HomeData | null): void {
+  
+    if (ports.isKids()) return;
     /* One gate for every caller: the card is never painted over the sign-in
        form, whether it was asked for by the page or by an event. */
     if (gateUp()) return;
@@ -1164,7 +1288,7 @@ const Home = (() => {
     const level = (s && s.level) ? s.level : levelState();
     setTier(level.overall);
     const ctx = planContext(s);
-    const plan = StudyPlan.ensure(ctx.result, accountId(), ctx);
+    const plan = studyPlan.ensure(ctx.result as import('./studyPlan').PlanResult | null, accountId(), ctx);
     const host = planHost();
     if (!host) return;
     /* An order the learner put on this exact plan is where the card starts,
@@ -1182,8 +1306,8 @@ const Home = (() => {
     /* The server can order the same evidence differently from the local
        engine. Ask it once per assessment and repaint only if it answered with
        a plan this build accepts - the card never waits on the network. */
-    if (plan && plan.type === 'assessment' && typeof StudyPlan.refine === 'function') {
-      StudyPlan.refine(ctx.result, accountId()).then((better) => {
+    if (plan && plan.type === 'assessment' && true) {
+      studyPlan.refine(ctx.result, accountId()).then((better) => {
         if (!better || (plan && better.fingerprint === plan.fingerprint)) return;
         paintPlan(better);
         shownPlan = better.fingerprint;
@@ -1191,16 +1315,16 @@ const Home = (() => {
     }
     if (!host.hidden) return;
     host.hidden = false;
-    try { document.body.classList.add('hplan-open'); } catch (e) { /* no body yet */ }
+    try { document.body.classList.add('hplan-open'); } catch { /* no body yet */ }
     /* The class lands in the next frame, so the card animates from its closed
        transform instead of being painted already open. */
     requestAnimationFrame(() => host.classList.add('on'));
-    const go = host.querySelector('#hplan-go');
-    if (go) { try { go.focus({preventScroll: true}); } catch (e) { go.focus(); } }
+    const go = host.querySelector('#hplan-go') as HTMLElement | null;
+    if (go) { try { go.focus({preventScroll: true}); } catch { go.focus(); } }
   }
 
-  function hidePlan() {
-    const host = document.getElementById('hplan');
+  function hidePlan(): void {
+    const host = document.getElementById('hplan') as PlanHost | null;
     if (!host || host.hidden || host.classList.contains('closing')) return;
     host.classList.remove('on');
     host.classList.add('closing');
@@ -1211,9 +1335,9 @@ const Home = (() => {
     }, 220);
   }
 
-  function onPlanClick(ev) {
-    const el = ev.target.closest('[data-plan]');
-    const host = document.getElementById('hplan');
+  function onPlanClick(ev: MouseEvent): void {
+    const el = (ev.target as Element | null)?.closest('[data-plan]') as HTMLElement | null;
+    const host = document.getElementById('hplan') as PlanHost | null;
     if (!host) return;
     if (!el) {
       /* The scrim is the card's backdrop, not a control: a stray click on it
@@ -1221,7 +1345,7 @@ const Home = (() => {
       return;
     }
     const what = el.dataset.plan;
-    const plan = host._plan;
+    const plan: StudyPlanRecord | null | undefined = host._plan ?? null;
     if (what === 'close') {
       markSeen();
       hidePlan();
@@ -1231,7 +1355,7 @@ const Home = (() => {
     }
     /* One tap on the handle picks a section up; the same tap puts it down. */
     if (what === 'pick') {
-      const id = el.dataset.id;
+      const id = el.dataset.id ?? '';
       if (pickedId === id) endPick(host, plan);
       else startPick(host, plan, id);
       return;
@@ -1245,25 +1369,25 @@ const Home = (() => {
          than only forgetting the order on screen. */
       pickedId = null;
       manualOrder = null;
-      if (plan && typeof StudyPlan.clearOrder === 'function') StudyPlan.clearOrder(plan);
-      paintPlan(plan);
+      if (plan) studyPlan.clearOrder(plan);
+      paintPlan(plan ?? null);
       return;
     }
     /* The assessment is a section like the others, but opening it means opening
        the paper: the saved attempt is resumed, never restarted. */
-    const openPanel = (panel) => {
+    const openPanel = (panel: string | undefined): void => {
       hidePlan();
       if (!panel) return;
       openSection(panel);
-      if (panel === 'lvlpanel' && typeof Level !== 'undefined' && Level.startCheck) {
-        Level.startCheck();
+      if (panel === 'lvlpanel') {
+        ports.startCheck();
       }
     };
     if (what === 'open') {
       /* While a section is held, a tap on a row is the place it goes, not a
          request to open that row. Opening is what the tap means when nothing
          is held. */
-      if (pickedId) { placeAt(host, plan, el.dataset.panel); return; }
+      if (pickedId) { placeAt(host, plan, el.dataset.panel ?? ''); return; }
       markSeen();
       openPanel(el.dataset.panel);
       return;
@@ -1280,7 +1404,7 @@ const Home = (() => {
   /* Is the sign-in gate up? It is the page's other overlay, and it is the door:
      a learner who has not signed in, or whose session has run out, is looking
      at that form and nothing else. */
-  function gateUp() {
+  function gateUp(): boolean {
     const gate = document.getElementById('auth');
     return !!gate && !gate.hidden;
   }
@@ -1288,7 +1412,7 @@ const Home = (() => {
   /* Called when the gate opens or closes. A plan already on screen steps
      behind it - the card covered the form the learner had to fill in - and a
      plan that was held back is offered once the gate is gone. */
-  function behindGate(up) {
+  function behindGate(up: boolean): void {
     if (up) { hidePlan(); return; }
     if (!lastData) return;
     maybePlan(lastData);
@@ -1298,49 +1422,43 @@ const Home = (() => {
      page on screen: a card that opened over Chat would be a pop-up, not a
      dashboard. And never over the gate: this card is the only thing on the page
      that sits above everything, so it would cover the way in. */
-  function maybePlan(s) {
+  function maybePlan(s: HomeData): void {
     if (seenThisSession()) return;
     if (gateUp()) return;
-    if (typeof Panels !== 'undefined' && Panels.isOpen() !== 'hpanel') return;
+    if (ports.panelsOpen() !== 'hpanel') return;
     showPlan(s);
   }
 
   /* ---- load + paint ----------------------------------------------------- */
-  async function collect() {
+  async function collect(): Promise<{daily: DailyLike | null; path: PathSummary | null; pron: PronProgress; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
     // Today's English is the TypeScript app's: the dashboard asks it for the
     // same three items and the same ticks, never a second calculation.
     const todayApi = window.AdultsUI && window.AdultsUI.today;
-    const daily = todayApi ? await todayApi.snapshot() : null;
-    const path = (typeof Path !== 'undefined' && Path.homeSummary)
-      ? await Path.homeSummary() : null;
-    const pron = (typeof Pronunciation !== 'undefined' && Pronunciation.progress)
-      ? Pronunciation.progress() : {seen: 0, accuracy: null, next: null};
-    let grammar = [];
+    const daily = (todayApi ? await todayApi.snapshot() : null) as unknown as DailyLike | null;
+    const path = await ports.pathSummary();
+    const pron = ports.pronProgress();
+    let grammar: GrammarRow[] = [];
     try {
-      if (typeof Grammar !== 'undefined' && Grammar.list) grammar = Grammar.list();
-      if (!grammar.length && typeof loadGrammar === 'function') {
-        await loadGrammar();
-        if (Grammar.list) grammar = Grammar.list();
+      grammar = ports.grammarList();
+      if (!grammar.length) {
+        await ports.loadGrammar();
+        grammar = ports.grammarList();
       }
-    } catch (e) { /* the shelf is optional to Home */ }
-    let stories = [];
+    } catch { /* the shelf is optional to Home */ }
+    let stories: StoryCatalogRow[] = [];
     try {
-      if (typeof Stories !== 'undefined') {
-        await Stories.load();
-        stories = Stories.catalog();
-      }
-    } catch (e) { /* same */ }
-    let listening = [];
+      await ports.storiesLoad();
+      stories = ports.storiesCatalog();
+    } catch { /* same */ }
+    let listening: unknown[] = [];
     try {
-      if (typeof loadJSON === 'function') {
-        const d = await loadJSON('listening');
-        listening = (d && d.levels) || [];
-      }
-    } catch (e) { /* same */ }
+      const d = await ports.listeningLevels();
+      listening = (d && d.levels) || [];
+    } catch { /* same */ }
     return {daily, path, pron, grammar, stories, listening};
   }
 
-  async function refresh(force) {
+  async function refresh(force?: boolean): Promise<HomeData | null> {
     const box = body();
     if (!box) return null;
     if (!force && lastRender && Date.now() - lastRender < CACHE_MS && lastData) {
@@ -1356,12 +1474,12 @@ const Home = (() => {
       try { aux = await collect(); }
       catch (e) {
         console.warn('home:', e);
-        aux = {daily: null, path: null, pron: {}, grammar: [], stories: [], listening: []};
+        aux = {daily: null, path: null, pron: {seen: 0, accuracy: null, next: null}, grammar: [], stories: [], listening: []};
       }
       const level = levelState();
       setTier(level.overall);
       const skills = skillRows(level, aux.pron);
-      const daily = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
+      const daily: DailyLike = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
       const goalRow = goal();
       const dates = activity();
       const wk = weekStats(dates);
@@ -1370,15 +1488,14 @@ const Home = (() => {
         r.at && keyOf(new Date(r.at)) === todayKey()).length;
       const todayActions = daily.done + todayLessons;
       const rec = recommend(level, daily, path, skills, aux);
-      const weekly = (typeof Weekly !== 'undefined' && Weekly.summary)
-        ? Weekly.summary() : null;
+      const weekly = ports.weeklySummary();
       const mastery = masteryState();
       const st = streak(dates);
       const history = level.history;
       const levelUp = history.length > 1 &&
-        rankOf(history[0].overall) > rankOf(history[1].overall);
-      const storyProgress = aux.stories.map((x) => Stories.progress(x.id));
-      const data = {
+        rankOf(history[0]?.overall) > rankOf(history[1]?.overall);
+      const storyProgress = aux.stories.map((x) => ports.storiesProgress(x.id));
+      const data: HomeData = {
         daily, path, level, skills, rec, weekly, mastery, streak: st, week: wk,
         goal: Object.assign({}, goalRow, {done: todayActions >= goalRow.daily}),
         todayActions, activity: dates, storiesStarted: storyProgress.some((p) => p.started),
@@ -1397,8 +1514,8 @@ const Home = (() => {
       /* The plan follows the result, whether or not the card is on screen: a
          retake is a new plan before anyone asks to see it, so Home never shows
          a card built from a result the learner has already replaced. */
-      if (level.result && typeof StudyPlan !== 'undefined') {
-        const fresh = StudyPlan.ensure(level.result, accountId(), planContext(data));
+      if (level.result) {
+        const fresh = studyPlan.ensure(level.result as import('./studyPlan').PlanResult, accountId(), planContext(data));
         if (fresh && fresh.fingerprint !== shownPlan && shownPlan !== null) {
           clearSeen();
         }
@@ -1417,18 +1534,18 @@ const Home = (() => {
   /* Panels fill themselves lazily. Opening one from Home has to run the same
      on-open hook the toolbar uses, or a generated panel (the level check, the
      review list) appears empty. */
-  function openSection(id) {
-    const hook = typeof PANEL_ON_OPEN !== 'undefined' ? PANEL_ON_OPEN[id] : null;
-    Panels.set(id, true, hook || null);
+  function openSection(id: string): void {
+    const hook = ports.panelHook(id);
+    ports.openPanel(id, hook);
   }
 
-  function closeHelp(root) {
-    root.querySelectorAll('[data-help-panel]').forEach((p) => { p.hidden = true; });
+  function closeHelp(root: HTMLElement): void {
+    root.querySelectorAll<HTMLElement>('[data-help-panel]').forEach((p) => { p.hidden = true; });
     root.querySelectorAll('[data-help]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   }
 
-  function toggleHelp(root, btn) {
-    const panel = root.querySelector('[data-help-panel="' + btn.dataset.help + '"]');
+  function toggleHelp(root: HTMLElement, btn: HTMLElement): void {
+    const panel = root.querySelector<HTMLElement>('[data-help-panel="' + btn.dataset.help + '"]');
     const opening = !!panel && panel.hidden;
     closeHelp(root);
     if (!panel || !opening) return;
@@ -1436,19 +1553,19 @@ const Home = (() => {
     btn.setAttribute('aria-expanded', 'true');
   }
 
-  function bind(root) {
+  function bind(root: HTMLElement): void {
     if (handlers.has(root)) return;
     handlers.add(root);
     /* The ? on a card head: one line, one card at a time, and the same control
        closes it again. It is a button rather than a title attribute because a
        touch screen never shows a title, and this page runs in a WebView. */
     root.addEventListener('click', (ev) => {
-      const help = ev.target.closest('[data-help]');
+      const help = (ev.target as Element | null)?.closest('[data-help]') as HTMLElement | null;
       if (help && root.contains(help)) {
         toggleHelp(root, help);
         return;
       }
-      const el = ev.target.closest('[data-home]');
+      const el = (ev.target as Element | null)?.closest('[data-home]') as HTMLElement | null;
       if (!el || !root.contains(el)) return;
       const what = el.dataset.home;
       if (what === 'goal') {
@@ -1459,17 +1576,17 @@ const Home = (() => {
       if (what === 'tick') {
         const todayApi = window.AdultsUI && window.AdultsUI.today;
         if (!todayApi) return;
-        todayApi.toggleDone(el.dataset.id);
+        todayApi.toggleDone(el.dataset.id ?? '');
         refresh(true);
         return;
       }
       if (what === 'today') {
-        Panels.set('dpanel', true);
+        ports.openPanel('dpanel');
         return;
       }
       if (what === 'weekly') {
-        if (typeof Weekly === 'undefined' || !Weekly.open) return;
-        Weekly.open(el.dataset.view === 'result' ? 'result' : 'quiz');
+
+        ports.weeklyOpen(el.dataset.view === 'result' ? 'result' : 'quiz');
         return;
       }
       if (what === 'panel') {
@@ -1480,12 +1597,11 @@ const Home = (() => {
       }
       if (what === 'check') {
         openSection('lvlpanel');
-        if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck();
+        ports.startCheck();
         return;
       }
       if (what === 'continue') {
-        if (typeof Path !== 'undefined' && Path.resume) Path.resume();
-        else Panels.set('pathpanel', true);
+        ports.pathResume();
         return;
       }
       if (what === 'plan') {
@@ -1504,7 +1620,7 @@ const Home = (() => {
       if (root.querySelector('[data-help-panel]:not([hidden])')) closeHelp(root);
     });
     root.addEventListener('submit', (ev) => {
-      const form = ev.target.closest('form[data-home="goalsave"]');
+      const form = (ev.target as Element | null)?.closest('form[data-home="goalsave"]') as HTMLFormElement | null;
       if (!form) return;
       ev.preventDefault();
       const fd = new FormData(form);
@@ -1517,79 +1633,79 @@ const Home = (() => {
     });
   }
 
-  async function start(rec) {
+  async function start(rec: Recommendation | null | undefined): Promise<void> {
     if (!rec || !rec.action) return;
     const a = rec.action;
     if (a.type === 'panel') {
       openSection(a.panel);
-      if (a.panel === 'lvlpanel' && a.start && typeof Level !== 'undefined' && Level.startCheck) {
-        Level.startCheck();
+      if (a.panel === 'lvlpanel' && a.start) {
+        ports.startCheck();
       }
       return;
     }
-    if (a.type === 'today') { Panels.set('dpanel', true); return; }
+    if (a.type === 'today') { ports.openPanel('dpanel'); return; }
     if (a.type === 'grammar') {
-      if (typeof Grammar !== 'undefined' && Grammar.openById) {
-        Panels.set('gpanel', true);
-        Grammar.openById(a.id);
-      } else Panels.set('gpanel', true);
+      ports.openPanel('gpanel');
+      ports.grammarOpen(a.id || '');
+
+
       return;
     }
     if (a.type === 'story') {
-      if (typeof Stories !== 'undefined' && Stories.openStory) Stories.openStory(a.id);
-      else Panels.set('stpanel', true);
+      if (!ports.storiesOpen(a.id || '')) ports.openPanel('stpanel');
+
       return;
     }
     if (a.type === 'path') {
-      if (typeof Path !== 'undefined' && Path.resume) Path.resume();
-      else Panels.set('pathpanel', true);
+      ports.pathResume();
+
       return;
     }
     if (a.type === 'pron') {
-      if (typeof Pronunciation !== 'undefined' && Pronunciation.openLesson) {
-        Pronunciation.openLesson(a.id);
-      } else Panels.set('phpanel', true);
+      ports.pronOpen(a.id || '');
+
+
     }
   }
 
   /* ---- views ------------------------------------------------------------ */
-  function open() {
-    if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
-    if (typeof Panels === 'undefined') return;
-    if (Panels.isOpen() === 'hpanel') {
+  function open(): void {
+    if (ports.isKids()) return;
+
+    if (ports.panelsOpen() === 'hpanel') {
       refresh(true);
       return;
     }
-    Panels.set('hpanel', true, () => refresh(true));
+    ports.openPanel('hpanel', () => { void refresh(true); });
   }
 
-  function openChat() {
-    if (typeof Panels !== 'undefined') Panels.closeAll();
+  function openChat(): void {
+    ports.closeAllPanels();
     const tile = document.getElementById('chattoggle');
     if (tile) tile.classList.add('on');
-    const input = document.getElementById('input');
+    const input = document.getElementById('input') as HTMLElement | null;
     if (input && window.matchMedia('(min-width: 700px)').matches) input.focus();
   }
 
-  function paintChatTile() {
+  function paintChatTile(): void {
     const tile = document.getElementById('chattoggle');
-    if (!tile || typeof Panels === 'undefined') return;
-    const on = !Panels.isOpen();
+    if (!tile) return;
+    const on = !ports.panelsOpen();
     tile.classList.toggle('on', on);
     tile.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
 
-  function init() {
+  function init(): void {
     const box = body();
     if (!box) return;
-    if (typeof Panels !== 'undefined') {
+
       /* One close, two jobs: the Chat tile has to come back, and a plan card
          must not outlive the page it belongs to. The plan itself is kept. */
-      Panels.onClose('hpanel', () => { paintChatTile(); markSeen(); hidePlan(); });
-    }
+    ports.onPanelClose('hpanel', () => { paintChatTile(); markSeen(); hidePlan(); });
+
     const app = document.querySelector('.app');
     if (app && window.MutationObserver) {
-      new MutationObserver(paintChatTile).observe(app, {attributes: true, attributeFilter: ['class']});
+      new MutationObserver(() => { paintChatTile(); }).observe(app, {attributes: true, attributeFilter: ['class']});
     }
     const fresh = document.getElementById('chnew');
     if (fresh) {
@@ -1604,23 +1720,21 @@ const Home = (() => {
     /* Home is the adult landing view. It is opened once the shell is ready
        and again after a sign-in or a band change, but never over a section
        the learner has already opened. */
-    const land = (force) => {
+    const land = (force: boolean): void => {
       try {
-        if (typeof Experience !== 'undefined' && Experience.kids && Experience.kids()) return;
-        if (!force && typeof Panels !== 'undefined' && Panels.isOpen()) return;
+        if (ports.isKids()) return;
+        if (!force && ports.panelsOpen()) return;
         open();
-      } catch (e) { /* the auth card may still be up */ }
+      } catch { /* the auth card may still be up */ }
     };
     setTimeout(() => land(false), 450);
     document.addEventListener('fluentify:signed-in', () => land(false));
     document.addEventListener('fluentify:experience', () => {
-      if (typeof Panels !== 'undefined' && Panels.isOpen() === 'hpanel') refresh(true);
+      if (ports.panelsOpen() === 'hpanel') void refresh(true);
       else land(false);
     });
   }
 
-  window.Home = {init, open, openChat, refresh, start, behindGate};
-  return window.Home;
-})();
-
-Home.init();
+  const api: HomeApi = {init, open, openChat, refresh, start, behindGate};
+  return api;
+}

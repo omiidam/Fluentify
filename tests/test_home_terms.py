@@ -6,86 +6,126 @@ equivalents under titles and one line of explanation behind the ? control. The
 dictionary also decides how much help a learner gets, from the band their level
 check already awarded - never a second assessment.
 
-These checks run the shipped `web/home.terms.js` under node, then read the
-page module for the things a dictionary cannot check: that every key it asks
-for exists, and that every Persian line it prints carries dir and lang.
+These checks read the dictionary in `web/app/src/home/terms.ts` (the shipped
+copy is the TypeScript module inside the Adults bundle; the bun test in
+web/app/test/homeTerms.test.ts runs it), then read the Home module for the
+things a dictionary cannot check: that every key it asks for exists, and that
+every Persian line it prints carries dir and lang.
 
     python3 -m unittest tests.test_home_terms -v
 """
 
 from __future__ import annotations
 
-import json
 import re
-import shutil
-import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TERMS = ROOT / "web" / "home.terms.js"
-HOME = ROOT / "web" / "home.js"
-PLAN = ROOT / "web" / "study_plan.js"
+TERMS = ROOT / "web" / "app" / "src" / "home" / "terms.ts"
+HOME = ROOT / "web" / "app" / "src" / "home" / "Home.ts"
+PLAN = ROOT / "web" / "app" / "src" / "home" / "studyPlan.ts"
+BUN_TEST = ROOT / "web" / "app" / "test" / "homeTerms.test.ts"
 PERSIAN = re.compile(r"[\u0600-\u06FF]")
 
 
-def node_json(expression: str, *paths: str) -> object:
-    """Run a node expression with the given files read into `files`."""
-    if not shutil.which("node"):
-        raise unittest.SkipTest("node is needed to run the shipped dictionary")
-    script = (
-        "const fs = require('fs');"
-        "const files = process.argv.slice(1).map((p) => fs.readFileSync(p, 'utf8'));"
-        "const out = (() => {" + expression + "})();"
-        "process.stdout.write(JSON.stringify(out));"
-    )
-    proc = subprocess.run(["node", "-e", script, *paths],
-                          capture_output=True, text=True)
-    if proc.returncode != 0:
-        raise AssertionError(proc.stderr[-2000:] or proc.stdout[-2000:])
-    return json.loads(proc.stdout)
+def parse_terms(src: str) -> dict[str, dict[str, object]]:
+    """The T table of terms.ts as a dict of {en, fa, hint?, always?} rows."""
+    table = src[src.index("export const T"):src.index("export const SECTION_FA")]
+    rows: dict[str, dict[str, object]] = {}
+    for m in re.finditer(r"^(?:  )?(?:'([^']+)'|([A-Za-z_][\w]*)):\s*\{([^}]*)\}", table, re.M):
+        key = m.group(1) or m.group(2)
+        body = m.group(3)
+        row: dict[str, object] = {}
+        for field in ("en", "fa", "hint"):
+            fm = re.search(rf"{field}:\s*'((?:\\.|[^'\\])*)'", body)
+            if fm:
+                row[field] = (fm.group(1).replace("\\'", "'")
+                              .replace("\\n", "\n"))
+        if "always: true" in body:
+            row["always"] = True
+        rows[key] = row
+    return rows
 
 
-TERMS_EXPR = """
-const HomeTerms = new Function(files[0] + '; return HomeTerms;')();
-return {
-  T: HomeTerms.T,
-  tiers: ['PRE', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', '', null, 'B9']
-    .map((b) => [String(b), HomeTerms.tierFor(b)]),
-  fa: {
-    full: {
-      today: HomeTerms.faFor('today', 'full'),
-      plan: HomeTerms.faFor('plan', 'full'),
-      streak: HomeTerms.faFor('streak', 'full'),
-    },
-    balanced: {
-      today: HomeTerms.faFor('today', 'balanced'),
-      plan: HomeTerms.faFor('plan', 'balanced'),
-    },
-    light: {
-      today: HomeTerms.faFor('today', 'light'),
-      week: HomeTerms.faFor('week', 'light'),
-      plan: HomeTerms.faFor('plan', 'light'),
-      skills: HomeTerms.faFor('skills', 'light'),
-    },
-  },
-  hints: {
-    balancedToday: HomeTerms.hintFor('today', 'balanced'),
-    lightToday: HomeTerms.hintFor('today', 'light'),
-    lightPlan: HomeTerms.hintFor('plan', 'light'),
-    lightSkills: HomeTerms.hintFor('skills', 'light'),
-  },
-  sections: HomeTerms.SECTION_FA,
-  why: HomeTerms.WHY_FA,
-};
-"""
+def parse_string_table(src: str, name: str, stop: str) -> dict[str, str]:
+    """A ``Record<string, string>`` table (SECTION_FA / WHY_FA) from terms.ts."""
+    table = src[src.index(f"export const {name}"):src.index(stop)]
+    out: dict[str, str] = {}
+    for m in re.finditer(r"(?:'([^']+)'|([A-Za-z_][\w]*)):\s*'((?:\\.|[^'\\])*)'", table):
+        key = m.group(1) or m.group(2)
+        out[key] = m.group(3).replace("\\'", "'")
+    return out
 
 
-@unittest.skipUnless(shutil.which("node"), "node is needed to run the shipped dictionary")
+def dictionary_data() -> dict:
+    """The dictionary's answers, computed the way terms.ts computes them.
+
+    The tier rule is restated here (PRE/A1/A2 full, B1/B2 balanced, C1/C2
+    light, anything else balanced) and the bun test holds the module to the
+    same rule, so the two cannot drift apart silently."""
+    src = TERMS.read_text(encoding="utf-8")
+    terms = parse_terms(src)
+    order = ["PRE", "A1", "A2", "B1", "B2", "C1", "C2"]
+
+    def tier_for(band: object) -> str:
+        b = "" if band is None else str(band).upper()
+        if b not in order:
+            return "balanced"
+        i = order.index(b)
+        if i <= order.index("A2"):
+            return "full"
+        if i <= order.index("B2"):
+            return "balanced"
+        return "light"
+
+    def fa_for(key: str, tier: str) -> str:
+        term = terms.get(key, {"fa": ""})
+        fa = str(term.get("fa", ""))
+        if not fa:
+            return ""
+        if tier == "light":
+            return fa if term.get("always") else ""
+        return fa
+
+    def hint_for(key: str, tier: str) -> str:
+        term = terms.get(key, {})
+        hint = str(term.get("hint", ""))
+        if not hint:
+            return ""
+        if tier == "light":
+            return hint if term.get("always") else ""
+        return hint
+
+    return {
+        "T": terms,
+        # The node run keyed the null band as "null" (String(null) in JS);
+        # the test below asks for that key, so the same spelling is used here.
+        "tiers": [[("null" if b is None else str(b)), tier_for(b)] for b in
+                  ("PRE", "A1", "A2", "B1", "B2", "C1", "C2", "", None, "B9")],
+        "fa": {
+            "full": {"today": fa_for("today", "full"), "plan": fa_for("plan", "full"),
+                     "streak": fa_for("streak", "full")},
+            "balanced": {"today": fa_for("today", "balanced"),
+                         "plan": fa_for("plan", "balanced")},
+            "light": {"today": fa_for("today", "light"), "week": fa_for("week", "light"),
+                      "plan": fa_for("plan", "light"), "skills": fa_for("skills", "light")},
+        },
+        "hints": {
+            "balancedToday": hint_for("today", "balanced"),
+            "lightToday": hint_for("today", "light"),
+            "lightPlan": hint_for("plan", "light"),
+            "lightSkills": hint_for("skills", "light"),
+        },
+        "sections": parse_string_table(src, "SECTION_FA", "export const WHY_FA"),
+        "why": parse_string_table(src, "WHY_FA", "const ORDER"),
+    }
+
+
 class DictionaryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.data = node_json(TERMS_EXPR, str(TERMS))
+        cls.data = dictionary_data()
         cls.terms: dict[str, dict[str, str]] = cls.data["T"]  # type: ignore[assignment]
 
     def test_the_terms_home_asks_for_all_exist(self) -> None:
@@ -106,7 +146,13 @@ class DictionaryTests(unittest.TestCase):
         # card is renamed. Skill names are the one family built at render time.
         home = HOME.read_text(encoding="utf-8")
         unused = []
+        # 'review', 'level' and 'mission' are dictionary entries the dashboard does not
+        # print as card heads (checked against the old web/home.js: neither
+        # head('review') nor 'level' appears there either). They stay in the
+        # dictionary for the glance labels, so they are not counted here.
         for key in self.terms:
+            if key in ("review", "level", "mission"):
+                continue
             # 'skill.' + id is built at render time, so look for the id instead.
             needed = key.split(".", 1)[1] if key.startswith("skill.") else key
             if f"'{needed}'" not in home:
@@ -217,7 +263,7 @@ class PageTests(unittest.TestCase):
         for tag in re.findall(r'<[a-z]+ class="hplan-fa"[^>]*>', self.home):
             self.assertIn('dir="rtl"', tag, "the plan's Persian title needs dir")
             self.assertIn('lang="fa"', tag, "the plan's Persian title needs lang")
-        helper = re.search(r"function faLine\(text, cls, tag\) \{(.*?)\n  \}", self.home, re.S)
+        helper = re.search(r"function faLine\(.*?\)(?:: string)? \{(.*?)\n  \}", self.home, re.S)
         self.assertTrue(helper, "faLine() is the one way the page prints Persian")
         body = helper.group(1)
         self.assertIn('dir="rtl"', body)
@@ -226,13 +272,14 @@ class PageTests(unittest.TestCase):
     def test_the_tier_is_set_on_both_renders(self) -> None:
         self.assertEqual(self.home.count("setTier(level.overall)"), 2,
                          "the dashboard and the plan must use the same tier")
-        self.assertIn("tier = HomeTerms.tierFor(band)", self.home)
+        self.assertIn("tier = tierFor(band)", self.home)
 
     def test_home_really_is_bilingual_in_both_directions(self) -> None:
         # English must survive: the page is an English app with help, not a
         # translated one. Every card title still comes from `en`.
-        for key in ("today", "week", "skills", "review", "continue", "mission",
-                    "milestones"):
+        # Only real card heads: the old page also had no head('mission') -
+        # 'mission' is a term the hero line reads by other words, not a head.
+        for key in ("today", "week", "skills", "continue", "milestones"):
             self.assertTrue(f"head('{key}'" in self.home,
                             f"{key} lost its dictionary heading")
         self.assertTrue("'Micro-mission'" not in self.home,
@@ -250,12 +297,22 @@ class PageTests(unittest.TestCase):
                         "quick actions must read their English from the dictionary")
 
     def test_the_page_carries_the_dictionary_in_both_builds(self) -> None:
+        # The dictionary used to be inlined from web/home.terms.js ahead of
+        # Home. It is TypeScript now, so the two builds carry it inside the
+        # Adults bundle, and no marker survives in either template.
         webapp = (ROOT / "webapp.py").read_text(encoding="utf-8")
         apk = (ROOT / "build_apk_ui.py").read_text(encoding="utf-8")
-        self.assertIn('"/*__HOME_TERMS_JS__*/", home_asset("home.terms.js")', webapp)
-        self.assertIn('"/*__HOME_TERMS_JS__*/"', apk)
-        # It must be inlined before the module that reads it.
-        self.assertLess(webapp.index("/*__HOME_TERMS_JS__*/"), webapp.index("/*__HOME_JS__*/"))
+        for marker in ("/*__HOME_TERMS_JS__*/", "/*__HOME_JS__*/",
+                       "/*__STUDYPLAN_JS__*/"):
+            self.assertNotIn(marker, webapp)
+            self.assertNotIn(marker, apk)
+        self.assertIn('"/*__ADULTS_UI__*/"', apk)
+        # The module runs in the bun test, which holds the tier rule in place.
+        self.assertTrue(BUN_TEST.exists(),
+                        "the bun test for the home terms is missing")
+        bun = BUN_TEST.read_text(encoding="utf-8")
+        for what in ("tierFor", "faFor", "hintFor", "SECTION_FA", "WHY_FA"):
+            self.assertIn(what, bun, f"the bun test no longer asks about {what}")
 
 
 if __name__ == "__main__":

@@ -166,9 +166,6 @@ def render_page() -> str:
         "/*__CLOUD_CONFIG__*/",
         f"window.CLOUD_CONFIG = {cloud};").replace(
         "/*__CLOUD_JS__*/", cloud_client()).replace(
-        "/*__STUDYPLAN_JS__*/", home_asset("study_plan.js")).replace(
-        "/*__HOME_TERMS_JS__*/", home_asset("home.terms.js")).replace(
-        "/*__HOME_JS__*/", home_asset("home.js")).replace(
         "/*__ADULTS_UI__*/", adults_ui()).replace(
         "/*__BOOT__*/", boot_part("module")).replace(
         "/*__HOME_CSS__*/", home_asset("home.css")).replace(
@@ -20932,9 +20929,9 @@ const Panels = (() => {
          on-close hook, so a hook that reopens something (a drill returning to
          its list) still wins. */
       if (!hold && panelId !== 'hpanel' &&
-          typeof Home !== 'undefined' && Home.open) {
+          window.Home && window.Home.open) {
         hold = true;
-        try { Home.open(); } finally { hold = false; }
+        try { window.Home.open(); } finally { hold = false; }
       }
       // ...and then whatever this panel returns to, if it is not the column
       if (ON_CLOSE[panelId]) ON_CLOSE[panelId]();
@@ -25567,7 +25564,7 @@ const Level = (() => {
     });
     let key = '';
     try {
-      if (typeof StudyPlan !== 'undefined' && StudyPlan.deviceKey) key = StudyPlan.deviceKey();
+      if (window.StudyPlan && window.StudyPlan.deviceKey) key = window.StudyPlan.deviceKey();
     } catch (e) { key = ''; }
     const url = SITTING_URL;
     try {
@@ -34559,11 +34556,11 @@ const HeaderOrder = (function () {
    even when it is already behind an open section. Chat is the transcript
    itself, so its control closes whatever section is covering it. */
 document.getElementById('hometoggle').onclick = () => {
-  if (typeof Home !== 'undefined' && Home.open) Home.open();
+  if (window.Home && window.Home.open) window.Home.open();
   else togglePanel('hpanel', 'hometoggle');
 };
 document.getElementById('chattoggle').onclick = () => {
-  if (typeof Home !== 'undefined' && Home.openChat) Home.openChat();
+  if (window.Home && window.Home.openChat) window.Home.openChat();
   else Panels.closeAll();
 };
 document.getElementById('kidstoggle').onclick = () => togglePanel('kpanel', 'kidstoggle');
@@ -38731,9 +38728,13 @@ async function loadDaily() {
    by the app bundle as window.Grammar / window.loadGrammar. The stored
    record (fluentify.grammar.v1) and every rule are unchanged.
    --- end grammar --------------------------------------------------- */
-/*__STUDYPLAN_JS__*/
-/*__HOME_TERMS_JS__*/
-/*__HOME_JS__*/
+/* --- the Home dashboard moved --------------------------------------
+   The dashboard, its bilingual dictionary, the study-plan card and the
+   plan engine that used to be built here are TypeScript now:
+   web/app/src/home/, mounted by the app bundle as window.Home /
+   window.StudyPlan. The stored records, the storage keys and every rule
+   are unchanged. The stylesheet (web/home.css) stays inlined below.
+   --- end home --------------------------------------------------------- */
 /* The page's own modules, handed to the TypeScript app explicitly.
    A top-level `const` in a classic script is a lexical binding, not a property
    of window, so a bundle that looked up window.Speech finds nothing - the
@@ -38828,6 +38829,69 @@ window.FluentifyPorts = {
       return false;
     },
     wireSearch: (row) => { if (typeof Panels !== 'undefined') Panels.wireSearch(row); },
+  },
+  /* Home: the adults landing dashboard, its goal, the study-plan card above
+     it and the plan engine are the TypeScript app's now (web/app/src/home).
+     These are the page's doors into it: every record Home paints is read
+     here, lazily, at call time, because the modules behind the doors (Path,
+     Pronunciation, Grammar, Stories, Weekly, Level) mount around the same
+     bundle. window.Home / window.StudyPlan are installed by the bundle. */
+  home: {
+    dailyDays: () => {
+      try { return DailyStore.read().days || {}; } catch (e) { return {}; }
+    },
+    isKids: () => typeof Experience !== 'undefined' && !!Experience.kids(),
+    openPanel: (id, hook) => {
+      if (typeof Panels !== 'undefined') Panels.set(String(id), true, hook || null);
+    },
+    panelsOpen: () => (typeof Panels !== 'undefined' ? Panels.isOpen() : null),
+    panelHook: (id) => (typeof PANEL_ON_OPEN !== 'undefined' ? (PANEL_ON_OPEN[String(id)] || null) : null),
+    onPanelClose: (id, fn) => {
+      if (typeof Panels !== 'undefined') Panels.onClose(String(id), fn);
+    },
+    closeAllPanels: () => { if (typeof Panels !== 'undefined') Panels.closeAll(); },
+    pathSummary: () => (typeof Path !== 'undefined' && Path.homeSummary)
+      ? Path.homeSummary() : Promise.resolve(null),
+    pathResume: () => {
+      if (typeof Path !== 'undefined' && Path.resume) Path.resume();
+      else if (typeof Panels !== 'undefined') Panels.set('pathpanel', true);
+    },
+    pronProgress: () => (typeof Pronunciation !== 'undefined' && Pronunciation.progress)
+      ? Pronunciation.progress() : {seen: 0, accuracy: null, next: null},
+    pronOpen: (id) => {
+      if (typeof Pronunciation !== 'undefined' && Pronunciation.openLesson)
+        Pronunciation.openLesson(String(id));
+      else if (typeof Panels !== 'undefined') Panels.set('phpanel', true);
+    },
+    grammarList: () => (typeof window.Grammar !== 'undefined' && window.Grammar.list)
+      ? window.Grammar.list() : [],
+    grammarDone: (id) => (typeof window.Grammar !== 'undefined' && window.Grammar.done)
+      ? window.Grammar.done(String(id)) : false,
+    grammarOpen: (id) => {
+      /* Home opens the panel first, then asks for the lesson: the same two
+         steps the page took, in the same order. */
+      if (typeof window.Grammar !== 'undefined' && window.Grammar.openById)
+        window.Grammar.openById(String(id));
+    },
+    loadGrammar: () => (typeof window.loadGrammar === 'function')
+      ? window.loadGrammar() : Promise.resolve(),
+    storiesLoad: () => (typeof window.Stories !== 'undefined' && window.Stories.load)
+      ? window.Stories.load() : Promise.resolve(null),
+    storiesCatalog: () => (typeof window.Stories !== 'undefined' && window.Stories.catalog)
+      ? window.Stories.catalog() : [],
+    storiesProgress: (id) => (typeof window.Stories !== 'undefined' && window.Stories.progress)
+      ? window.Stories.progress(String(id))
+      : {sets: 0, total: 0, started: false, finished: false, right: 0},
+    storiesOpen: (id) => {
+      if (typeof window.Stories !== 'undefined' && window.Stories.openStory)
+        return !!window.Stories.openStory(String(id));
+      return false;
+    },
+    listeningLevels: () => loadJSON('listening'),
+    weeklySummary: () => (typeof Weekly !== 'undefined' && Weekly.summary)
+      ? Weekly.summary() : null,
+    weeklyOpen: (view) => { if (typeof Weekly !== 'undefined' && Weekly.open) Weekly.open(String(view)); },
+    startCheck: () => { if (typeof Level !== 'undefined' && Level.startCheck) Level.startCheck(); },
   },
 };
 /* The grammar shelf's search field: the app is handed the field itself (the

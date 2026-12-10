@@ -16,6 +16,7 @@ import { mountToday } from './today/mount';
 import { setTodayPorts } from './today/ports';
 import { mountGrammar } from './grammar/mount';
 import { mountReading } from './reading/mount';
+import { mountHome } from './home/mount';
 
 export const VERSION = '1.1.0';
 
@@ -63,4 +64,15 @@ const grammar = grammarPorts && grammarSearch
 const readingPorts = window.FluentifyPorts?.reading;
 const reading = readingPorts ? mountReading(window, readingPorts) : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, version: VERSION };
+/* Home owns the adults landing panel and the study-plan card outright: the
+   dashboard, its goal, its plan overlay and the plan engine are the page's
+   markup, and every record it reads arrives through one typed port.
+   window.Home / window.StudyPlan are the bridges the toggles, the panel
+   close fallback and the auth gate already call. Mounted last, because Home
+   reads Grammar, Stories and Today at paint time. */
+const homePorts = window.FluentifyPorts?.home;
+const home = homePorts
+  ? mountHome(window, homePorts, () => window.Mastery)
+  : null;
+
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, home: home ?? undefined, version: VERSION };

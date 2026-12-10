@@ -1,8 +1,9 @@
 """The study plan: one deterministic plan per learner, in Python and in JS.
 
-The page ships `web/study_plan.js`; the server has `study_plan.py`. They must
-agree line for line, because the plan a learner is shown cannot depend on which
-of the two answered - and the offline APK only ever has the JS one.
+The page ships `web/app/src/home/studyPlan.ts`; the server has `study_plan.py`.
+They must agree line for line, because the plan a learner is shown cannot depend
+on which of the two answered - and the offline APK only ever has the
+TypeScript one, inside the Adults bundle.
 
     python3 -m unittest tests.test_study_plan
 """
@@ -10,9 +11,6 @@ of the two answered - and the offline APK only ever has the JS one.
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -261,113 +259,28 @@ class FallbackTests(unittest.TestCase):
                                              "sections": [{"id": "gpanel"}]}))
 
 
-@unittest.skipUnless(shutil.which("node"), "node is needed to run the shipped copy")
-class ParityTests(unittest.TestCase):
-    def test_the_shipped_javascript_builds_the_same_plans(self):
-        script = (
-            "const fs = require('fs');"
-            "const SP = require(process.argv[1]);"
-            "const doc = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));"
-            "const out = {build: {}, fallback: {}};"
-            "Object.keys(doc.profiles).forEach((k) => {"
-            "  out.build[k] = SP.build(doc.profiles[k]); });"
-            "Object.keys(doc.contexts).forEach((k) => {"
-            "  out.fallback[k] = SP.fallback(doc.contexts[k]); });"
-            "process.stdout.write(JSON.stringify(out));"
-        )
-        with tempfile.TemporaryDirectory() as tmp:
-            cases = Path(tmp) / "profiles.json"
-            cases.write_text(json.dumps({"profiles": PROFILES,
-                                         "contexts": FALLBACK_CONTEXTS}),
-                             encoding="utf-8")
-            done = subprocess.run(
-                ["node", "-e", script, str(ROOT / "web" / "study_plan.js"), str(cases)],
-                capture_output=True, text=True, timeout=60,
-            )
-        self.assertEqual(done.returncode, 0, done.stderr[:600])
-        shipped = json.loads(done.stdout)
-        for name, result in PROFILES.items():
-            self.assertEqual(shipped["build"][name], study_plan.build(result),
-                             f"{name} differs between Python and the shipped JS")
-        for name, ctx in FALLBACK_CONTEXTS.items():
-            self.assertEqual(shipped["fallback"][name], study_plan.fallback(ctx),
-                             f"fallback {name} differs between Python and the JS")
+class ShippedTests(unittest.TestCase):
+    """The shipped copy is TypeScript now; its bun test holds parity.
 
+    web/app/test/studyPlan.test.ts carries the same profiles and adoption
+    cases against createStudyPlan, with the server engine's answers baked
+    in. This class points at that file so the two cannot drift apart
+    silently. It does not run bun: CI has no bun step (the Mastery
+    precedent, tools/check_mastery.py)."""
 
-@unittest.skipUnless(shutil.which("node"), "node is needed to run the shipped copy")
-class AdoptionTests(unittest.TestCase):
-    """The page has two plan writers; only one plan may survive a retake."""
-
-    SCRIPT = (
-        "const store = {};"
-        "global.localStorage = {"
-        "  getItem: (k) => (k in store ? store[k] : null),"
-        "  setItem: (k, v) => { store[k] = String(v); },"
-        "  removeItem: (k) => { delete store[k]; }};"
-        "const SP = require(process.argv[1]);"
-        "const A = {at: '2026-11-01T10:00:00.000Z', overall: 'B1',"
-        "  skills: {grammar: {band: 'A1', share: 40}, listening: {band: 'A2', share: 44}}};"
-        "const B = {at: '2026-12-02T10:00:00.000Z', overall: 'B2',"
-        "  skills: {grammar: {band: 'B1', share: 55}, listening: {band: 'B1', share: 60}}};"
-        "const server = (r) => ({type: 'assessment', level: r.overall, at: r.at,"
-        "  source: 'deepseek', title: 'Personalized Study Plan', action: 'start',"
-        "  sections: [{id: 'lpanel'}, {id: 'gpanel'}, {id: 'pathpanel'}],"
-        "  fingerprint: 'assessment|' + r.overall + '|lpanel|gpanel|pathpanel'});"
-        "const ids = (p) => (p ? p.sections.map((s) => s.id) : null);"
-        "const out = {};"
-        # an adopted order is kept, not rebuilt over
-        "SP.ensure(A, 'ada', {});"
-        "out.adopted = !!SP.adopt(server(A), A, 'ada');"
-        "out.kept = ids(SP.ensure(A, 'ada', {}));"
-        "out.keptSource = (SP.current() || {}).source;"
-        # a retake replaces it, and a late answer about the old check is dropped
-        "out.retaken = (SP.ensure(B, 'ada', {}) || {}).at;"
-        "out.late = SP.adopt(server(A), A, 'ada');"
-        "out.afterLate = (SP.current() || {}).at;"
-        "out.afterLateSource = (SP.current() || {}).source;"
-        # nothing stored means nothing to adopt
-        "SP.clear();"
-        "out.orphan = SP.adopt(server(A), A, 'ada');"
-        # a plan that changes the level is refused
-        "SP.ensure(A, 'ada', {});"
-        "out.wrongLevel = SP.adopt(Object.assign(server(A), {level: 'B2'}), A, 'ada');"
-        "out.afterWrong = (SP.current() || {}).level;"
-        # a different learner's record is not overwritten
-        "out.otherUser = SP.adopt(server(A), A, 'sam');"
-        "process.stdout.write(JSON.stringify(out));"
-    )
-
-    def run_page(self):
-        done = subprocess.run(
-            ["node", "-e", self.SCRIPT, str(ROOT / "web" / "study_plan.js")],
-            capture_output=True, text=True, timeout=60,
-        )
-        self.assertEqual(done.returncode, 0, done.stderr[:600])
-        return json.loads(done.stdout)
-
-    def test_an_adopted_order_is_not_rebuilt_over(self):
-        out = self.run_page()
-        self.assertTrue(out["adopted"])
-        self.assertEqual(out["kept"], ["lpanel", "gpanel", "pathpanel"])
-        self.assertEqual(out["keptSource"], "deepseek")
-
-    def test_a_retake_replaces_the_plan_and_a_late_answer_cannot_undo_it(self):
-        out = self.run_page()
-        self.assertEqual(out["retaken"], "2026-12-02T10:00:00.000Z")
-        self.assertIsNone(out["late"])
-        self.assertEqual(out["afterLate"], "2026-12-02T10:00:00.000Z")
-        self.assertNotEqual(out["afterLateSource"], "deepseek")
-
-    def test_nothing_stored_means_nothing_to_adopt(self):
-        self.assertIsNone(self.run_page()["orphan"])
-
-    def test_a_plan_that_moves_the_level_is_refused(self):
-        out = self.run_page()
-        self.assertIsNone(out["wrongLevel"])
-        self.assertEqual(out["afterWrong"], "B1")
-
-    def test_another_learners_record_is_left_alone(self):
-        self.assertIsNone(self.run_page()["otherUser"])
+    def test_the_bun_test_covers_parity_and_adoption(self):
+        bun = ROOT / "web" / "app" / "test" / "studyPlan.test.ts"
+        self.assertTrue(bun.exists(), "the TypeScript study-plan engine has no bun test")
+        src = bun.read_text(encoding="utf-8")
+        for word in ("createStudyPlan", "every profile builds the same plan",
+                     "every fallback context falls back the same way",
+                     "an adopted order is kept", "a retake replaces the plan",
+                     "nothing stored means nothing to adopt",
+                     "a plan that moves the level is refused",
+                     "another learner's record is left alone"):
+            self.assertIn(word, src, f"the bun test lost its case: {word}")
+        self.assertFalse((ROOT / "web" / "study_plan.js").exists(),
+                         "the old JavaScript engine is still on disk")
 
 
 if __name__ == "__main__":

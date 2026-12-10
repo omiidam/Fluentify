@@ -11,6 +11,7 @@ import type { VocabPorts } from './vocab/ports';
 import type { TodayPorts } from './today/ports';
 import type { GrammarPorts } from './grammar/types';
 import type { ReadingPorts } from './reading/types';
+import type { HomePorts } from './home/types';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -30,6 +31,7 @@ declare global {
       today?: TodayPorts;
       grammar?: GrammarPorts;
       reading?: ReadingPorts;
+      home?: HomePorts;
     };
 
     /** The grammar bridge: the chat chip, stories and Home call these; every
@@ -41,6 +43,11 @@ declare global {
     /** The reading bridges: the panel hooks, Home and the level check call
      *  these (reading/mount.ts). Reading/Stories are factories' public
      *  shapes; Books is the shelf class instance (Books.load). */
+    /** The Home bridges: the panel hooks, the toggles and the auth gate call
+     *  these (home/mount.ts). Home lands the adults page; StudyPlan is the
+     *  engine whose deviceKey the level-check submit still calls. */
+    Home?: import('./home/Home').HomeApi;
+    StudyPlan?: import('./home/studyPlan').StudyPlanApi;
     Reading?: import('./reading/Reading').ReadingApi;
     Stories?: import('./reading/Stories').StoriesApi;
     Books?: import('./reading/Books').BooksApi;
@@ -66,6 +73,7 @@ declare global {
       };
       grammar?: import('./grammar/mount').GrammarApi;
       reading?: import('./reading/mount').ReadingSectionApi;
+      home?: import('./home/mount').HomeSectionApi;
       version: string;
     };
     /** The page's bridge to the review deck, kept for the word cards and the
