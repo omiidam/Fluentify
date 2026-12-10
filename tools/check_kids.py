@@ -763,17 +763,21 @@ def check_safety_scan(data):
 
 
 def check_classification(src):
-    check("const KIDS_UNDER = 15;" in src,
+    # The band decision lives in the TypeScript Experience module now
+    # (web/app/src/account/Experience.ts); the page keeps only markup.
+    exp_ts = (ROOT / "web" / "app" / "src" / "account" / "Experience.ts").read_text(encoding="utf-8")
+    auth_ts = (ROOT / "web" / "app" / "src" / "account" / "Auth.ts").read_text(encoding="utf-8")
+    check("const KIDS_UNDER = 15;" in exp_ts,
           "the age boundary is not 15, or is not stated once")
-    check("age < KIDS_UNDER ? 'kids' : 'adults'" in src,
+    check("age < KIDS_UNDER ? 'kids' : 'adults'" in exp_ts,
           "the band is not decided in one place from the age")
 
     if not shutil.which("node"):
         print("SKIP  node is not installed - the band boundaries were not run")
         return
-    start = src.index("  const KIDS_UNDER = 15;")
-    end = src.index("  /* The band saved on the account.", start)
-    module = src[start:end]
+    start = exp_ts.index("  const KIDS_UNDER = 15;")
+    end = exp_ts.index("  /* The band saved on the account.", start)
+    module = exp_ts[start:end].replace(": any", "").replace("(k, d)", "(k, d)").replace("(k: any, v: any)", "(k, v)")
     script = Path("/tmp") / "kids-band.js"
     script.write_text(
         module
@@ -800,6 +804,8 @@ process.exit(bad ? 1 : 0);
 
 
 def check_signup(src):
+    exp_ts = (ROOT / "web" / "app" / "src" / "account" / "Experience.ts").read_text(encoding="utf-8")
+    auth_ts = (ROOT / "web" / "app" / "src" / "account" / "Auth.ts").read_text(encoding="utf-8")
     field = re.search(r'<input id="authage"[^>]*>', src)
     check(field is not None, "the sign-up form has no age field")
     if field:
@@ -808,27 +814,27 @@ def check_signup(src):
               "the age field does not state the range it accepts")
     check('id="authage"' in src and "choose the right experience" in src,
           "the form does not say why the age is wanted")
-    check("if (age == null)" in src,
+    check("if (age == null)" in auth_ts,
           "sign-up does not refuse a missing age")
-    check("age, band: Experience.bandFor(age)" in src,
+    check("age, band: experience().bandFor(age)" in auth_ts,
           "the band is not stored with the account")
-    check("Experience.onSignedIn()" in src,
+    check("experience().onSignedIn()" in auth_ts,
           "signing in does not apply the saved band")
-    check("Experience.paint()" in src and "classList.toggle('kids'" in src,
+    check("function paint()" in exp_ts and "classList.toggle('kids'" in exp_ts,
           "the page never turns the kids class on")
-    check("if (!Auth.signedIn()) return '';" in src,
+    check("if (!ports.auth().signedIn()) return '';" in exp_ts,
           "the band survives sign-out - the sign-in card would be painted for a child")
 
     gate = re.search(r'<div id="agegate".*?</div>\s*</div>', src, re.S)
     check(gate is not None, "there is no overlay for an account that has no age")
     for bit in ('id="ageinput"', 'id="agesubmit"', 'id="ageerr"'):
         check(bit in src, f"the age gate is missing {bit}")
-    check("askAge()" in src, "the missing age is never asked for")
-    check("Experience.askAge()" in src,
+    check("askAge()" in exp_ts, "the missing age is never asked for")
+    check("experience().askAge()" in auth_ts,
           "nothing calls the gate when an account has no age")
-    check("account.band = bandFor(age);" in src and "write(ACCOUNT, account);" in src,
+    check("account.band = bandFor(age);" in exp_ts and "write(ACCOUNT, account);" in exp_ts,
           "the gate does not save into the existing account")
-    save = re.search(r"function saveAge\(age\) \{(.*?)\n  \}", src, re.S)
+    save = re.search(r"function saveAge\(age: any\) \{(.*?)\n  \}", exp_ts, re.S)
     check(save is not None and "write(ACCOUNT, account)" in save.group(1)
           and "write(SESSION" not in save.group(1),
           "saving the age must update the account, not create or replace a session")
@@ -836,7 +842,8 @@ def check_signup(src):
 
 def check_kids_layer(src):
     check("const Kids = (() => {" in src, "there is no kids layer on the page")
-    check("const Experience = (() => {" in src, "there is no experience classifier")
+    exp_ts2 = (ROOT / "web" / "app" / "src" / "account" / "Experience.ts").read_text(encoding="utf-8")
+    check("export function createExperience(" in exp_ts2, "there is no experience classifier")
     check("kpanel: 'kidstoggle'," in src, "the kids home is not a panel with a tile")
     check("kpanel: () => Kids.home()," in src, "the kids home has no hook")
     for panel, fn in (("vpanel", "vocab"), ("gpanel", "grammar"), ("stpanel", "stories"),
@@ -851,7 +858,7 @@ def check_kids_layer(src):
           "the adult hide rule is not strong enough to beat the tile layout")
     check("#kidsmore" in src and "moreopen" in src,
           "the advanced tiles have no show-more control")
-    check("Kids.land()" in src, "nothing opens the kids home after sign-in")
+    check("ports.kids()?.land()" in exp_ts2, "nothing opens the kids home after sign-in")
     # The Today's English card is out of the kids home: the words-of-the-day
     # card already carries that ground, and it was the heaviest thing a child
     # had to scroll past to reach the sections.

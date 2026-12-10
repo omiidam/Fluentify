@@ -569,8 +569,9 @@ def main() -> int:
     # re-check: the text is still the browser's to insert. A handler that
     # preventDefaults the clipboard is the thing to watch for.
     spell_mod = src[src.index("const Spell = (() => {"):src.index("Spell.init();")]
+    auth_ts = (ROOT / "web" / "app" / "src" / "account" / "Auth.ts").read_text(encoding="utf-8")
     check("no paste is refused anywhere but a password",
-          "e.target.closest('[data-secret]')" in src
+          "e.target.closest('[data-secret]')" in auth_ts
           and "addEventListener('paste', schedule)" in spell_mod
           and "preventDefault" not in spell_mod,
           "the clipboard is the browser's; a handler here would have to "
@@ -1353,7 +1354,7 @@ def main() -> int:
     check("the account panel is taller than it was, not shorter",
           panel_rule is not None and "max-height" in panel_rule.group(1),
           "a fixed 70% clipped the actions; the height has to be a clamp")
-    paint = re.search(r"function paintAccount\([^)]*\) \{(.*?)\n  \}", src, re.S)
+    paint = re.search(r"function paintAccount\([^)]*\) \{(.*?)\n  \}", auth_ts, re.S)
     body_tpl = paint.group(1) if paint else ""
     actions_at = body_tpl.find('class="ac-actions"')
     check("the account panel still draws its actions",
@@ -2084,13 +2085,14 @@ def main() -> int:
               "if (gateUp()) return;" in fn_body(home_src, name),
               "the card would cover the login form again")
     check("the gate moves a plan that is already on screen",
-          "window.Home.behindGate(true)" in src and "window.Home.behindGate(false)" in src,
+          "ports.home()?.behindGate?.(true)" in auth_ts and "ports.home()?.behindGate?.(false)" in auth_ts,
           "a session that runs out mid-page still leaves the card on top")
     # The gate is opened from Auth.init, before Home's declaration is reached,
     # so the bare name is in its dead zone: it threw and the page never booted.
     check("the auth flow reaches Home through window, never the bare name",
-          not re.search(r"typeof Home !== 'undefined' \&\& Home\.behindGate", src)
-          and "window.Home && window.Home.behindGate" in src,
+          not re.search(r"typeof Home !== 'undefined' \&\& Home\.behindGate", auth_ts)
+          and "home: () => window.Home" in src
+          and "ports.home()?.behindGate" in auth_ts,
           "reading a later const before it is initialised throws instead of "
           "saying undefined")
 

@@ -34,6 +34,7 @@ declare global {
       reading?: ReadingPorts;
       home?: HomePorts;
       level?: LevelPorts;
+      account?: import('./account/mount').AccountPorts;
     };
 
     /** The grammar bridge: the chat chip, stories and Home call these; every
@@ -51,6 +52,12 @@ declare global {
     /** The level-check bridge: Home's start check, the badge paint and
      *  the tile hook call these (level/mount.ts). */
     Level?: import('./level/Level').LevelApi;
+    /** The account bridges: the gate, the panel, the band switch and the
+     *  certificate sheet (account/mount.ts). The page's own modules call
+     *  Auth.signedIn / paintAccount / touch and Cert.open. */
+    Auth?: import('./account/types').AuthApi;
+    Experience?: import('./account/types').ExperienceApi;
+    Cert?: import('./account/types').CertApi;
     Home?: import('./home/Home').HomeApi;
     StudyPlan?: import('./home/studyPlan').StudyPlanApi;
     Reading?: import('./reading/Reading').ReadingApi;
@@ -80,6 +87,7 @@ declare global {
       reading?: import('./reading/mount').ReadingSectionApi;
       home?: import('./home/mount').HomeSectionApi;
       level?: import('./level/mount').LevelSectionApi;
+      account?: import('./account/mount').AccountSectionApi;
       version: string;
     };
     /** The page's bridge to the review deck, kept for the word cards and the

@@ -18,6 +18,7 @@ import { mountGrammar } from './grammar/mount';
 import { mountReading } from './reading/mount';
 import { mountHome } from './home/mount';
 import { mountLevel } from './level/mount';
+import { mountAccount } from './account/mount';
 
 export const VERSION = '1.1.0';
 
@@ -80,9 +81,18 @@ const level = levelPorts ? mountLevel(window, levelPorts) : null;
    window.Home / window.StudyPlan are the bridges the toggles, the panel
    close fallback and the auth gate already call. Mounted last, because Home
    reads Grammar, Stories and Today at paint time. */
+/* The account section owns the gate, the account panel, the band switch and
+   the certificate sheet outright: every record, the session clock and the
+   password rules are the page's own, and the page's other modules arrive
+   through one typed port. window.Auth / window.Experience / window.Cert are
+   the bridges the page's own modules already call. Mounted before Home,
+   which steps behind the gate and reads the band. */
+const accountPorts = window.FluentifyPorts?.account;
+const account = accountPorts ? mountAccount(window, accountPorts) : null;
+
 const homePorts = window.FluentifyPorts?.home;
 const home = homePorts
   ? mountHome(window, homePorts, () => window.Mastery)
   : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, home: home ?? undefined, level: level ?? undefined, version: VERSION };
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, home: home ?? undefined, level: level ?? undefined, account: account ?? undefined, version: VERSION };

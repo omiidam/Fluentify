@@ -184,8 +184,9 @@ def wiring() -> None:
           "finishing the level check does not call the recorder")
     check("recordWeek(quiz, picks);" in src, "the weekly quiz does not record its misses")
     check("ErrorLog.drill(" in src, "nothing can ask the missed questions again")
-    check('id="acslip"' in src, "the account panel has no place for the profile")
-    check("Slip.html()" in src, "the profile is never painted into the account panel")
+    auth_ts = (ROOT / "web" / "app" / "src" / "account" / "Auth.ts").read_text(encoding="utf-8")
+    check('id="acslip"' in auth_ts, "the account panel has no place for the profile")
+    check("slip().html()" in auth_ts, "the profile is never painted into the account panel")
     check("Practice.open('slip'" in src, "the profile's Practice button goes nowhere")
     check("fluentify.errors.v1" in src, "the log has no storage key")
     if BUILT.exists():
