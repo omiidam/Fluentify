@@ -202,6 +202,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      and the launcher - so the browser tab does not keep a different animal. -->
 <link rel="icon" type="image/png" href="brand/fox-face.png">
 <link rel="apple-touch-icon" href="brand/fox-mark.png">
+<!-- The adults' loading page is one drawing, and it is the first thing on
+     the screen. Both themes are preloaded here, in the head, so the picture
+     is fetched while the page's own script is still parsing: without this
+     the card painted at once and the drawing landed seconds later, which
+     read as "the loading page has no picture". -->
+<link rel="preload" as="image" href="brand/boot-bg-day.webp" fetchpriority="high">
+<link rel="preload" as="image" href="brand/boot-bg-night.webp" fetchpriority="high">
 <meta name="theme-color" content="#f7f1e0">
 <!-- The theme is decided before the first paint, in the document head, from
      the same key the Account panel writes. Reading it inside the app instead
@@ -844,7 +851,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* ---- the night field ---------------------------------------------------
      The loading page's sky, behind every panel: a violet aurora at the top
      left, rose and amber at the corners, and a wide violet glow along the
-     bottom - the same washes brand/boot-night.webp paints, in the same
+     bottom - the same washes brand/boot-bg-night.webp paints, in the same
      order, so the hand-over from the loading page to the app is a
      continuation rather than a change of scene. Only the dark theme is
      answered here; the light theme keeps the warm field above. */

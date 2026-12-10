@@ -586,13 +586,14 @@ BRAND_DIR = ROOT / "brand"
 # in by CSS inside body.kids, so inside the APK they must exist at the same
 # relative path or the kids page would fall back to the adult logo.
 BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png",
-               # The adults' loading page, one picture per theme: the same
-               # two files the web page draws, so the app's first screen is
-               # the design that was signed off and not a second drawing of it.
-               "boot-day.webp", "boot-night.webp",
-               # The top of each drawing, cut above the card the drawing has
-               # already painted: the loading page draws its own card there.
-               "boot-hero-day.webp", "boot-hero-night.webp",
+               # The adults' loading page is the whole drawing, edge to edge
+               # (web/boot/boot.css paints .boot-bg with these two). They were
+               # left out of this list when the page was redrawn, so the APK
+               # showed the bare background and a card floating on it instead
+               # of the fox, the ring and the book stack. The guard below now
+               # fails the build if the page names a brand file this list
+               # does not carry.
+               "boot-bg-day.webp", "boot-bg-night.webp",
                "kids-fox-face.png", "kids-fox.svg", "kids-fox-face.svg",
                # One photograph per adult journey card. The card draws it
                # at 58px, so the file is 256px - sharp on a 3x phone and
@@ -617,6 +618,11 @@ brand_out = OUT.parent / "brand"
 brand_out.mkdir(parents=True, exist_ok=True)
 for name in BRAND_FILES:
     shutil.copyfile(BRAND_DIR / name, brand_out / name)
+# A file that is no longer listed must leave the APK as well: a copy left
+# behind by an earlier build is 100 KB nobody draws and nobody notices.
+for stale in sorted(brand_out.iterdir()):
+    if stale.is_file() and stale.name not in BRAND_FILES:
+        stale.unlink()
 print(f"synced {len(BRAND_FILES)} brand files -> {brand_out}")
 
 # Adult Listen: the hero, one photograph per topic and one per conversation.
@@ -640,6 +646,26 @@ listen_out.mkdir(parents=True, exist_ok=True)
 for rel in listen_images:
     shutil.copyfile(ROOT / rel, listen_out / Path(rel).name)
 print(f"synced {len(listen_images)} Listen images -> {listen_out}")
+
+# Every file the page names under brand/ has to be inside the APK at that same
+# relative path. This is the guard the missing loading-page drawing needed:
+# boot.css named brand/boot-bg-day.webp and brand/boot-bg-night.webp, this
+# script never copied them, and the only sign was an app whose first screen
+# looked nothing like the design. A missing image is not an error the browser
+# reports, so it is made an error here.
+brand_asked = set()
+if OUT.exists():
+    # Only the forms a browser actually loads: a stylesheet url() or an
+    # <img src>. A path in a comment is prose, not a request.
+    brand_asked.update(re.findall(
+        r"(?:url\(\s*['\"]?|src=[\"'])brand/([A-Za-z0-9_.-]+\.[A-Za-z0-9]+)",
+        OUT.read_text(encoding="utf-8")))
+missing_assets = sorted(n for n in brand_asked if not (brand_out / n).exists())
+if missing_assets:
+    raise SystemExit("build_apk_ui: the page names brand art the APK does not "
+                     "carry: " + ", ".join(missing_assets)
+                     + " - add it to BRAND_FILES")
+print(f"checked {len(brand_asked)} brand paths the page names -> all inside the APK")
 
 # The words panel teaches every kid word with a photograph of the thing it
 # names. Those live in kids/words/<word>.jpg and are served from /kids/ over

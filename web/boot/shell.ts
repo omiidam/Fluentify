@@ -448,7 +448,7 @@ export const BOOT_CSS = `
   .glass-card {
     position: absolute; z-index: 2;
     left: 50%; transform: translateX(-50%);
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: max(20px, env(safe-area-inset-bottom));
     width: calc(100% - 24px);
     max-width: 470px;
     padding: 18px 16px 12px;
@@ -457,12 +457,19 @@ export const BOOT_CSS = `
 
     isolation: isolate; overflow: hidden;
     border-radius: 30px;
-    background: none;
+    /* A sheet of glass, not a hole: the drawing still shows through, but a
+       tint and a blur sit between it and the words. With no fill at all the
+       card let the bright waves under it read straight through the label and
+       the bar, and on a tall phone that is most of the card. The fox and the
+       books are above the card, so nothing of the drawing is hidden. */
+    background: var(--card-fill);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
     border: 1px solid var(--glass-border);
     color: var(--text-primary);
     transition: border-color 350ms ease;
   }
-  /* two reflections and a lit top edge: the glass, without a fill */
+  /* two reflections and a lit top edge: the glass over the tint */
   .glass-card::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
     pointer-events: none; border-radius: inherit;
@@ -480,6 +487,7 @@ export const BOOT_CSS = `
   html[data-theme="dark"] .glass-card {
     --glass-border: rgba(206, 188, 255, .30);
     --glass-highlight: rgba(255, 255, 255, .38);
+    --card-fill: rgba(12, 8, 34, .46);
     --reflection-one: rgba(128, 94, 255, .14);
     --reflection-two: rgba(255, 166, 74, .12);
     --text-primary: #ffffff;
@@ -503,6 +511,7 @@ export const BOOT_CSS = `
   html[data-theme="light"] .glass-card {
     --glass-border: rgba(255, 255, 255, .80);
     --glass-highlight: rgba(255, 255, 255, .95);
+    --card-fill: rgba(255, 253, 244, .52);
     --reflection-one: rgba(255, 255, 255, .30);
     --reflection-two: rgba(214, 232, 150, .18);
     --text-primary: #23421c;
@@ -524,7 +533,25 @@ export const BOOT_CSS = `
     --orbit-glow: rgba(255, 214, 118, .85);
   }
 
-  /* ---- the brand ---- */
+  /* ---- the brand ----
+     The page styles every <header> as its app bar: a sand or glaze fill, a
+     gold hairline under it and 15px of padding. The card's brand row is a
+     <header> too, so it used to wear that bar as a plate behind the wordmark:
+     a box that is not in the design, and on a phone it is the first thing the
+     eye lands on. This resets it to a bare row. It is one rule here rather
+     than an exception in five page rules, because the card is the only
+     header that is not the app bar. Five classes deep, because the page's
+     theme rules reach three and an element, and a reset that loses the
+     cascade is a comment. */
+  html body .boot .boot-adult .glass-card header.glass-brand {
+    background: none; border: 0; box-shadow: none; padding: 0;
+    /* the paper theme's bar is a frosted strip: the blur is clipped to the
+       header box, so on the card it painted a second, lighter sheet with a
+       hard edge round the wordmark - the "clipping" on the light loading
+       page. A bare row has nothing to blur. */
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    flex-wrap: nowrap; position: static;
+  }
   .glass-brand { display: flex; justify-content: center; align-items: center; gap: 10px; }
   .brand-logo { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
   .brand-logo svg { width: 100%; height: 100%; }
