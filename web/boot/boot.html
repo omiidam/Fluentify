@@ -14,90 +14,147 @@
            lockup, the tagline, the tiles, the seed and the bar are markup and
            rules below it. -->
       <div class="boot-adult">
-        <div class="boot-hero">
-          <!-- the drawings' top only: cut above the card the drawing has
-               already drawn, so this page's own card is the only one -->
-          <img class="boot-art" src="brand/boot-hero-day.webp" alt="" width="800" height="666"
-               fetchpriority="high" decoding="sync">
-        </div>
-        <div class="bcard">
-          <div class="bcard-brand">
-            <svg class="bcard-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <!-- the drawing is the page; the card is a sheet of glass over it -->
+        <img class="boot-bg" src="brand/boot-bg-day.webp" alt="" width="800" height="1600"
+             fetchpriority="high" decoding="sync">
+        <!-- the ring, drawn in the picture's own box: masked where the fox
+             stands, so it passes behind him, and a comet that runs the path -->
+        <svg class="boot-orbit" viewBox="0 0 800 1600"
+             preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="orbitMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1600">
+              <rect x="0" y="0" width="800" height="1600" fill="#fff"/>
+              <ellipse cx="442" cy="352" rx="112" ry="150" fill="#000"/>
+            </mask>
+          </defs>
+          <g mask="url(#orbitMask)" transform="rotate(-6 400 385)">
+            <ellipse class="orbit-line" cx="400" cy="385" rx="358" ry="84"
+                     fill="none" stroke="currentColor" stroke-width="2.6" opacity=".5"/>
+            <circle r="14" fill="#fff8dd" opacity=".5">
+              <animateMotion dur="12s" repeatCount="indefinite"
+                path="M 758 385 A 358 84 0 1 1 42 385 A 358 84 0 1 1 758 385"/>
+            </circle>
+            <circle r="4.5" fill="#fffdf2">
+              <animateMotion dur="12s" repeatCount="indefinite"
+                path="M 758 385 A 358 84 0 1 1 42 385 A 358 84 0 1 1 758 385"/>
+            </circle>
+          </g>
+        </svg>
+
+        <div class="glass-card" id="glasscard" role="status" aria-live="polite"
+             aria-label="Loading Fluentify / در حال بارگذاری">
+
+          <header class="glass-brand">
+            <div class="brand-logo">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M5 11L23 16V42L5 36V11Z" fill="url(#bookLeft)"/>
+                <path d="M43 11L25 16V42L43 36V11Z" fill="url(#bookRight)"/>
+                <path d="M24 16V42" stroke="white" stroke-width="2"/>
+                <defs>
+                  <linearGradient id="bookLeft" x1="5" y1="11" x2="23" y2="42">
+                    <stop stop-color="#F4D47B"/>
+                    <stop offset="1" stop-color="#F39C36"/>
+                  </linearGradient>
+                  <linearGradient id="bookRight" x1="25" y1="11" x2="43" y2="42">
+                    <stop stop-color="#9A80FF"/>
+                    <stop offset="1" stop-color="#6448D7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <!-- the wordmark is drawn as text with a gradient fill: a gradient
+                 clipped to HTML letters paints its own box in this page -->
+            <svg class="brand-word" viewBox="0 0 262 58" role="img" aria-label="Fluentify">
               <defs>
-                <linearGradient id="bootLogo" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="var(--bc-logo-a)"/>
-                  <stop offset="1" stop-color="var(--bc-logo-b)"/>
+                <linearGradient id="wordGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="var(--word-a)"/>
+                  <stop offset=".38" stop-color="var(--word-b)"/>
+                  <stop offset=".68" stop-color="var(--word-c)"/>
+                  <stop offset="1" stop-color="var(--word-d)"/>
                 </linearGradient>
               </defs>
-              <path d="M24 8.5C19 6.2 13 6 8.5 8.8v28.4C13 34.4 19 34.6 24 37V8.5Z"
-                    fill="url(#bootLogo)"/>
-              <path d="M24 8.5C29 6.2 35 6 39.5 8.8v28.4C35 34.4 29 34.6 24 37V8.5Z"
-                    fill="url(#bootLogo)" opacity=".78"/>
+              <text x="131" y="45" text-anchor="middle" font-size="52"
+                    fill="url(#wordGrad)">Fluentify</text>
             </svg>
-            <span class="bcard-name">Fluentify</span>
-          </div>
-          <div class="bcard-tag">
-            <i></i><span>A step a day, a win a day</span><i></i>
-          </div>
-          <div class="bcard-trio" aria-hidden="true">
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 1-1.5-1.5Z"/>
-                <path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+          </header>
+
+          <p class="tagline"><i></i><span>A step a day, a win a day</span><i></i></p>
+
+          <section class="feature-grid" aria-hidden="true">
+            <article class="feature-card word">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M5 10C12 7 19 8 24 12V39C19 35 12 34 5 37V10Z"
+                      stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M43 10C36 7 29 8 24 12V39C29 35 36 34 43 37V10Z"
+                      stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
               </svg>
-              <b>A word</b><small>یک واژه</small>
-            </span>
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2.5 17.5 6.6 6.5l4.1 11"/>
-                <path d="M4.2 14h4.8"/>
-                <path d="M14 7.5h7.5"/>
-                <path d="M17.7 7.5c0 4.4-2.1 7.6-5.7 9.8"/>
-                <path d="M15.4 12.4c1.2 2.2 3.2 3.7 5.9 4.4"/>
+              <h2>A word</h2>
+              <p lang="fa" dir="rtl">یک واژه</p>
+            </article>
+            <article class="feature-card expression">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M11 12L21 22M21 12L11 22M7 17H25"
+                      stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+                <path d="M28 9L19 39M30 26L39 39M32 21L42 39"
+                      stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
               </svg>
-              <b>An expression</b><small>یک عبارت</small>
-            </span>
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 6.8A2.8 2.8 0 0 1 6.8 4h10.4A2.8 2.8 0 0 1 20 6.8v6.4A2.8 2.8 0 0 1 17.2 16H9l-4 4v-4.4A2.8 2.8 0 0 1 4 13.2Z"/>
-                <circle cx="8.4" cy="10" r=".9" fill="currentColor" stroke="none"/>
-                <circle cx="12" cy="10" r=".9" fill="currentColor" stroke="none"/>
-                <circle cx="15.6" cy="10" r=".9" fill="currentColor" stroke="none"/>
+              <h2>An expression</h2>
+              <p lang="fa" dir="rtl">یک عبارت</p>
+            </article>
+            <article class="feature-card conversation">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M7 10H41V34H23L13 42V34H7V10Z"
+                      stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>
+                <circle cx="17" cy="22" r="2" fill="currentColor"/>
+                <circle cx="25" cy="22" r="2" fill="currentColor"/>
+                <circle cx="33" cy="22" r="2" fill="currentColor"/>
               </svg>
-              <b>A conversation</b><small>یک گفت‌وگو</small>
-            </span>
-          </div>
-          <div class="bcard-load">
-            <div class="bcard-seed" aria-hidden="true">
-              <svg viewBox="0 0 60 60">
-                <ellipse cx="30" cy="45" rx="16" ry="6.6" fill="#6b4326"/>
-                <ellipse cx="30" cy="43" rx="16" ry="6" fill="#8a5730"/>
-                <path d="M30 43V27" stroke="#4f9b3a" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M30 31c-6.4 0-10.4-4-11.4-9.6 6.4 0 10.4 3.6 11.4 9.6Z" fill="#61b84a"/>
-                <path d="M30 28c6 0 9.8-3.6 10.8-8.8-6 0-9.8 3.2-10.8 8.8Z" fill="#83d660"/>
-              </svg>
+              <h2>A conversation</h2>
+              <p lang="fa" dir="rtl">یک گفت‌وگو</p>
+            </article>
+          </section>
+
+          <section class="progress-section">
+            <div class="seed-orb" aria-hidden="true">
+              <div class="seed-inner">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <ellipse cx="32" cy="53" rx="23" ry="6" fill="#885329"/>
+                  <path d="M32 48V27" stroke="#598C35" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M32 32C17 30 12 19 16 13C29 13 35 22 32 32Z" fill="#82BB40"/>
+                  <path d="M32 30C35 14 47 10 54 15C53 27 43 33 32 30Z" fill="#A6D956"/>
+                  <path d="M16 48C19 39 27 37 32 42C39 36 48 39 51 48"
+                        stroke="#B77B3D" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
             </div>
-            <div class="bcard-track">
-              <i class="boot-fill" id="bootfilladult"></i>
-              <b class="boot-bead" aria-hidden="true"></b>
+            <div class="progress-content">
+              <div class="progress-track" role="progressbar" aria-label="Application loading"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="bootfilladult"></div>
+                <div class="boot-bead" aria-hidden="true"></div>
+              </div>
+              <div class="progress-information">
+                <span>Getting your day ready…</span>
+                <strong id="bootpctadult">0%</strong>
+              </div>
             </div>
-            <div class="bcard-meta">
-              <span>Getting your day ready…</span>
-              <span class="bcard-pct" id="bootpctadult">0%</span>
-            </div>
-          </div>
-          <div class="bcard-foot" aria-hidden="true">
-            <i></i>
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M6.5 23.5h19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M7.5 22 6.5 11.8l6.2 4.4L16 7.5l3.3 8.7 6.2-4.4L24.5 22Z"
-                    fill="currentColor" opacity=".9"/>
+          </section>
+
+          <footer class="glass-footer" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 48 40" fill="none">
+              <path d="M5 13L14 20L24 6L34 20L43 13L38 34H10L5 13Z" fill="url(#crown)"/>
+              <path d="M10 37H38" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="crown" x1="5" y1="6" x2="43" y2="34">
+                  <stop stop-color="#F5D77C"/>
+                  <stop offset="1" stop-color="#E99A42"/>
+                </linearGradient>
+              </defs>
             </svg>
-            <i></i>
-          </div>
+            <span></span>
+          </footer>
+
         </div>
       </div>
       <div class="boot-mark" aria-hidden="true">

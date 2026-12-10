@@ -12,7 +12,9 @@ var Boot = (() => {
   const adultFill = document.getElementById("bootfilladult");
   const adultPct = document.getElementById("bootpctadult");
   const bead = document.querySelector(".boot-bead");
+  const progressbar = document.querySelector(".progress-track");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const holdStill = /[?&]boot=hold\b/.test((window.location || {}).search || "");
   let gone = false;
   let floorUp = false;
   let dataIn = false;
@@ -30,6 +32,8 @@ var Boot = (() => {
       adultFill.style.transform = scale;
     if (bead)
       bead.style.left = shown * 100 + "%";
+    if (progressbar)
+      progressbar.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
     if (!pct)
       return;
     const n = Math.round(shown * 100);
@@ -87,6 +91,8 @@ var Boot = (() => {
     if (gone)
       return;
     gone = true;
+    if (holdStill)
+      return;
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);

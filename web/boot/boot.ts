@@ -68,7 +68,12 @@ const Boot: BootApi = (() => {
   const adultFill = document.getElementById('bootfilladult') as HTMLElement | null;
   const adultPct = document.getElementById('bootpctadult') as HTMLElement | null;
   const bead = document.querySelector('.boot-bead') as HTMLElement | null;
+  const progressbar = document.querySelector('.progress-track') as HTMLElement | null;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* ?boot=hold keeps the card up for a visual check of the loading page; the
+     bar still fills from the real sections, so the screenshot is the page as
+     it is, only held on screen. Nothing else reads the parameter. */
+  const holdStill = /[?&]boot=hold\b/.test((window.location || {}).search || '');
   let gone = false;
   let floorUp = false;
   let dataIn = false;
@@ -97,6 +102,7 @@ const Boot: BootApi = (() => {
     /* the bead sits on the filled end: one percentage of the track, so it is
        the same number as the bar it rides and the label under it */
     if (bead) bead.style.left = (shown * 100) + '%';
+    if (progressbar) progressbar.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
     if (!pct) return;
     const n = Math.round(shown * 100);
     if (n === lastPct) return;
@@ -159,6 +165,7 @@ const Boot: BootApi = (() => {
   function hide(): void {
     if (gone) return;
     gone = true;
+    if (holdStill) return;
     clearTimeout(timer);
     timer = 0;
     clearTimeout(deadline);

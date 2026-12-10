@@ -383,36 +383,23 @@ export const BOOT_CSS = `
   .boot-foot svg { width: 22px; height: 22px; flex: none; opacity: .9; }
 
   /* ---- the adults' loading page -----------------------------------------
-     The two drawings are the design, and this is that design written as
-     markup and rules, element for element: the hero strip is the drawings'
-     own sky and fox (the top of brand/boot-day.webp or boot-night.webp, never
-     the whole picture), and every part under it is built here - the glass
-     sheet, the brand lockup with its brush stroke, the tagline between two
-     hairlines, the three tiles, the seed medallion, the bar with its bead,
-     the line under the bar with the number, and the crown rule.
+     The drawing is the whole page. The fox, the globe, the book stack and the
+     golden ring fill the frame, edge to edge, and the card sits at the foot of
+     it as a sheet of glass with nothing in it: no fill, no blur, only a thin
+     edge, two reflections and the words. What is behind the card is seen as it
+     is drawn.
 
-     Nothing is painted on top of a finished loading page. The card that a
-     child sees is a separate branch of the same overlay and is not in the
-     tree on this band, so the two designs cannot stack.
-
-     The bar is the only part that moves: it is painted from the same ratio as
-     the number beside it, and the bead rides the filled end, so the bar, the
-     bead and the number cannot come apart.
-
-     The variables are declared twice - once for the daylight drawing and
-     once for the night one - because each drawing answers its own palette:
-     green and gold on cream, violet and amber on indigo. */
+     The ring round the fox is drawn here as well: one ellipse in the
+     picture's own 800x1600 box, hidden where the fox stands so it passes
+     behind him, and a comet that runs the whole path in 12 seconds and
+     vanishes behind him too. Both are transform-only.
+  */
   .boot-adult { display: none; }
   html[data-band="kids"] .boot-adult { display: none; }
-  html:not([data-band="kids"]) .boot { padding: 0; }
-  html:not([data-band="kids"]) .boot {
-    --boot-sky-end: transparent;
-    background: none;
-  }
-  html:not([data-band="kids"])[data-theme="dark"] .boot {
-    --boot-sky-end: transparent;
-    background: none;
-  }
+
+  html:not([data-band="kids"]) .boot { padding: 0; background: #100a2a; }
+  html:not([data-band="kids"])[data-theme="light"] .boot { background: #eef0cd; }
+
   html:not([data-band="kids"]) .boot-in {
     width: 100%; max-width: none; height: 100%; margin: 0;
     padding: 0; border: 0; border-radius: 0;
@@ -421,234 +408,278 @@ export const BOOT_CSS = `
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
+
   html:not([data-band="kids"]) .boot-adult {
-    display: flex; flex-direction: column;
-    width: 100%; height: 100dvh;
-    margin: 0;
-    /* the daylight drawing: cream sheet, green into gold */
-    --bc-sheet-1: rgba(255, 253, 244, .64);
-    --bc-sheet-2: rgba(246, 245, 221, .46);
-    --bc-sheet-line: rgba(255, 255, 255, .88);
-    --bc-sheet-shadow: 0 30px 60px -32px rgba(80, 70, 20, .40),
-      inset 0 1px 0 rgba(255, 255, 255, .92);
-    --bc-logo-a: #6a8f1f; --bc-logo-b: #2f7f46;
-    --bc-name-a: #4f8f2c; --bc-name-b: #6ea52c;
-    --bc-name-c: #d2a32a; --bc-name-d: #e8892a;
-    --bc-tag-ink: #4d6b2f;
-    --bc-tile-bg: rgba(255, 255, 255, .52);
-    --bc-tile-line: rgba(255, 255, 255, .80);
-    --bc-tile-edge: rgba(255, 255, 255, .70);
-    --bc-tile-ink: #2f4a24;
-    --bc-tile-muted: #5e6b4b;
-    --bc-ic-1: #2f8f4a; --bc-ic-2: #d9662a; --bc-ic-3: #2f7a46;
-    --bc-ic-glow: rgba(120, 170, 60, .35);
-    --bc-track-bg: linear-gradient(180deg, #e2e6c2, #d4d9ae);
-    --bc-track-line: rgba(255, 255, 255, .62);
-    --bc-fill: linear-gradient(90deg, #3f8b2b 0%, #7cb538 34%,
-      #cfb62c 70%, #ee9c2a 100%);
-    --bc-fill-glow: rgba(150, 190, 60, .45);
-    --bc-bead-a: #fff8dd; --bc-bead-b: #f2b73e;
-    --bc-bead-glow: rgba(245, 185, 70, .55);
-    --bc-meta-ink: #4d6b2f; --bc-pct-ink: #2f6110; --bc-foot-ink: #4d6b2f;
-    --bc-seed-rim: rgba(255, 255, 255, .75);
-    --bc-seed-glass: radial-gradient(circle at 36% 26%, #ffffff,
-      #f4f8e0 58%, #dbe8b8 100%);
+    display: block; position: relative;
+    width: 100%; max-width: 620px; height: 100vh; height: 100dvh;
+    margin: 0 auto;
+    --orbit: rgba(255, 236, 176, .95);
+    --orbit-glow: rgba(255, 214, 118, .85);
   }
-  /* the night drawing: indigo sheet, violet into gold, and the same order of
-     parts - only the palette is answered again. The selector carries html so
-     it outranks the daylight block above, which qualifies itself with
-     :not([data-band="kids"]). */
-  html[data-theme="dark"] .boot-adult {
-    --bc-sheet-1: rgba(48, 31, 100, .76);
-    --bc-sheet-2: rgba(26, 17, 58, .64);
-    --bc-sheet-line: rgba(190, 160, 255, .24);
-    --bc-sheet-shadow: 0 34px 70px -30px rgba(6, 2, 24, .85),
-      inset 0 1px 0 rgba(255, 255, 255, .10);
-    --bc-logo-a: #a06bff; --bc-logo-b: #ffc873;
-    --bc-name-a: #c9baff; --bc-name-b: #b48cff;
-    --bc-name-c: #ffc27a; --bc-name-d: #ffdd93;
-    --bc-tag-ink: #d6cdf7;
-    --bc-tile-bg: rgba(255, 255, 255, .07);
-    --bc-tile-line: rgba(188, 166, 255, .22);
-    --bc-tile-edge: rgba(255, 255, 255, .12);
-    --bc-tile-ink: #efe9ff;
-    --bc-tile-muted: #b8ade2;
-    --bc-ic-1: #6cc2ff; --bc-ic-2: #b58cff; --bc-ic-3: #ffb15c;
-    --bc-ic-glow: rgba(180, 140, 255, .40);
-    --bc-track-bg: rgba(255, 255, 255, .09);
-    --bc-track-line: rgba(255, 255, 255, .12);
-    --bc-fill: linear-gradient(90deg, #a24bf5 0%, #e07fd6 42%,
-      #ffb877 76%, #ffd98a 100%);
-    --bc-fill-glow: rgba(226, 130, 240, .40);
-    --bc-bead-a: #fff4cf; --bc-bead-b: #ffb64a;
-    --bc-bead-glow: rgba(255, 190, 90, .70);
-    --bc-meta-ink: #d8cff8; --bc-pct-ink: #ffd77a; --bc-foot-ink: #d8cff8;
-    --bc-seed-rim: rgba(210, 190, 255, .35);
-    --bc-seed-glass: radial-gradient(circle at 36% 26%,
-      rgba(255, 255, 255, .58), rgba(176, 146, 255, .26) 62%,
-      rgba(86, 56, 150, .38) 100%);
+  html:not([data-band="kids"])[data-theme="dark"] .boot-adult {
+    --orbit: rgba(255, 226, 158, .95);
+    --orbit-glow: rgba(255, 198, 96, .90);
+  }
+  .boot-bg {
+    position: absolute; inset: 0; z-index: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 50%;
+    display: block;
+  }
+  [data-theme="dark"] .boot-adult .boot-bg { content: url("brand/boot-bg-night.webp"); }
+
+  /* ---- the orbit ----
+     The same box as the picture, so the ring always sits on the fox.
+     The mask cuts a window over the fox, and the ring and the comet are both
+     drawn inside it: the ring therefore goes behind him, and the comet
+     disappears while it is behind him. */
+  .boot-orbit {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; height: 100%; overflow: visible; pointer-events: none;
+    color: var(--orbit);
+  }
+  .boot-orbit ellipse.orbit-line {
+    filter: drop-shadow(0 0 8px var(--orbit-glow));
   }
 
-  /* the hero: the top of the drawing, cropped to the fox and the books and
-     faded into the sky the sheet sits on, so the two are one scene */
-  /* The strip is the top of the drawing and nothing else. It was a box that
-     grew to fill the screen and showed the drawing with object-fit:cover, so
-     the drawing's own card - its branded sheet, its tagline - came into view
-     and the panel's card was drawn over it: two logos, one above the other.
-     The files are cut above that card, and the strip is now exactly their
-     shape, so what the drawing has painted is never seen again here. */
-  .boot-hero { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; }
-  /* the picture is capped in height on a short screen and cropped from the
-     top, so the fox and the books it sits on stay in frame and the part that
-     leaves is empty sky at the top - never the books under the card */
-  .boot-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-  /* the drawing for the theme: one file is fetched, not two - the theme swaps
-     the source, the way the child's mascot is swapped further down */
-  [data-theme="dark"] .boot-adult .boot-art { content: url("brand/boot-hero-night.webp"); }
-  .boot-hero::after { content: none; }
+  /* =========================================================
+     the card: glass with no fill and no blur
+     ========================================================= */
+  .glass-card {
+    position: absolute; z-index: 2;
+    left: 50%; transform: translateX(-50%);
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 470px;
+    padding: 18px 16px 12px;
 
-  /* the sheet: frosted glass with a lit rim, the same object in both themes */
-  .bcard {
-    position: relative; z-index: 1; flex: 1 0 auto;
-    /* Flush with the edges and stretched to the bottom of the screen: no
-       side or bottom margin, and the top corners square, so the sheet meets
-       the picture's lower edge with no strip of the parent's field between
-       them. The picture ends at the books, so the sheet's top edge sits
-       below the fox and the book stack, never over them. */
-    margin: 0; padding: 18px 16px 12px;
-    border-radius: 30px 30px 0 0;
-    background-color: var(--bc-sheet-2);
-    background-image: linear-gradient(168deg, var(--bc-sheet-1),
-      var(--bc-sheet-2) 62%, var(--bc-sheet-2));
-    border: 1px solid var(--bc-sheet-line);
-    box-shadow: var(--bc-sheet-shadow);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-  }
+    display: flex; flex-direction: column; gap: 12px;
 
-  /* the lockup: the open book, the wordmark, and the brush stroke under it */
-  .bcard-brand {
-    display: flex; flex-wrap: wrap; justify-content: center;
-    align-items: center; gap: 10px; text-align: center;
+    isolation: isolate; overflow: hidden;
+    border-radius: 30px;
+    background: none;
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    transition: border-color 350ms ease;
   }
-  .bcard-logo { width: 42px; height: 42px; display: block; }
-  .bcard-name {
-    font-size: 37px; font-weight: 800; letter-spacing: -1.5px; line-height: 1;
-    background: linear-gradient(96deg, var(--bc-name-a) 0%, var(--bc-name-b) 38%,
-      var(--bc-name-c) 66%, var(--bc-name-d) 96%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: transparent;
+  /* two reflections and a lit top edge: the glass, without a fill */
+  .glass-card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    pointer-events: none; border-radius: inherit;
+    background: linear-gradient(135deg, var(--reflection-one),
+      transparent 42%, transparent 72%, var(--reflection-two));
+    opacity: .45;
   }
-  .bcard-brand::after {
-    content: ''; flex: 0 0 100%; height: 3px; width: 64%;
-    margin: 2px auto 0; border-radius: 3px;
+  .glass-card::after {
+    content: ""; position: absolute; top: 0; left: 12%;
+    width: 76%; height: 1px;
     background: linear-gradient(90deg, transparent,
-      var(--bc-name-b) 24%, var(--bc-name-c) 76%, transparent);
-    opacity: .85;
+      var(--glass-highlight), transparent);
   }
 
-  /* the tagline: one line, a hairline either side, exactly as it is set */
-  .bcard-tag {
-    display: flex; align-items: center; gap: 10px;
-    margin: 12px 2px 12px; color: var(--bc-tag-ink);
+  html[data-theme="dark"] .glass-card {
+    --glass-border: rgba(206, 188, 255, .30);
+    --glass-highlight: rgba(255, 255, 255, .38);
+    --reflection-one: rgba(128, 94, 255, .14);
+    --reflection-two: rgba(255, 166, 74, .12);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(238, 232, 255, .86);
+    --word-a: #ffffff; --word-b: #d8c8ff;
+    --word-c: #ffc884; --word-d: #ffdf9a;
+    --word-color: #5dafff;
+    --expression-color: #c58bff;
+    --conversation-color: #ffb16c;
+    --feature-surface: rgba(255, 255, 255, .075);
+    --feature-border: rgba(218, 204, 255, .26);
+    --progress-track: rgba(255, 255, 255, .14);
+    --progress-fill: linear-gradient(90deg, #8b5cf6, #d778ec 44%, #ffb877 78%, #ffd98a);
+    --orb-surface: rgba(255, 255, 255, .10);
+    --orb-border: rgba(255, 209, 127, .60);
+    --ink-shadow: rgba(4, 2, 18, .80);
+    --orbit: rgba(255, 226, 158, .95);
+    --orbit-bright: #fff6d8;
+    --orbit-glow: rgba(255, 198, 96, .80);
   }
-  .bcard-tag i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
-  .bcard-tag span { font-size: 13px; letter-spacing: .1px; white-space: nowrap; }
+  html[data-theme="light"] .glass-card {
+    --glass-border: rgba(255, 255, 255, .80);
+    --glass-highlight: rgba(255, 255, 255, .95);
+    --reflection-one: rgba(255, 255, 255, .30);
+    --reflection-two: rgba(214, 232, 150, .18);
+    --text-primary: #23421c;
+    --text-secondary: rgba(52, 74, 40, .88);
+    --word-a: #35701f; --word-b: #5d9127;
+    --word-c: #d79b25; --word-d: #ec9327;
+    --word-color: #3f8437;
+    --expression-color: #dd8b24;
+    --conversation-color: #2b8a70;
+    --feature-surface: rgba(255, 255, 255, .22);
+    --feature-border: rgba(255, 255, 255, .85);
+    --progress-track: rgba(119, 145, 64, .16);
+    --progress-fill: linear-gradient(90deg, #4c8f2c, #7fb63a 38%, #d2be2c 70%, #efa42c);
+    --orb-surface: rgba(255, 255, 255, .36);
+    --orb-border: rgba(255, 206, 104, .80);
+    --ink-shadow: rgba(255, 255, 255, .85);
+    --orbit: rgba(255, 236, 176, .95);
+    --orbit-bright: #fffdf0;
+    --orbit-glow: rgba(255, 214, 118, .85);
+  }
 
-  /* the three things the day holds, as three glass tiles */
-  .bcard-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .bcard-tile {
-    display: grid; justify-items: center; gap: 6px; text-align: center;
-    padding: 15px 4px 12px; border-radius: 19px;
-    background: var(--bc-tile-bg);
-    border: 1px solid var(--bc-tile-line);
-    box-shadow: inset 0 1px 0 var(--bc-tile-edge),
-      0 12px 22px -18px rgba(20, 10, 50, .55);
-  }
-  .bcard-tile svg { width: 28px; height: 28px; }
-  .bcard-tile:nth-child(1) svg { color: var(--bc-ic-1); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
-  .bcard-tile:nth-child(2) svg { color: var(--bc-ic-2); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
-  .bcard-tile:nth-child(3) svg { color: var(--bc-ic-3); filter: drop-shadow(0 0 6px var(--bc-ic-glow)); }
-  .bcard-tile b { font-size: 11.5px; font-weight: 700; color: var(--bc-tile-ink); }
-  .bcard-tile small {
-    font-family: var(--font-fa); font-size: 10.5px; color: var(--bc-tile-muted);
-    direction: rtl; line-height: 1.7;
+  /* ---- the brand ---- */
+  .glass-brand { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .brand-logo { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+  .brand-logo svg { width: 100%; height: 100%; }
+  .brand-word { width: clamp(148px, 45vw, 205px); height: auto; display: block; }
+  .brand-word text {
+    font-family: Inter, "Vazirmatn", sans-serif;
+    font-weight: 800; letter-spacing: -2px;
   }
 
-  /* the seed and its bar: a glass globe at the left, the bar beside it, and
-     the line under the bar with the percentage at its right edge */
-  .bcard-load {
-    display: grid; grid-template-columns: auto 1fr; gap: 9px 11px;
-    align-items: center; margin-top: 12px;
-  }
-  .bcard-seed {
-    grid-row: 1 / span 2; position: relative;
-    width: 58px; height: 58px; border-radius: 50%;
-    background: var(--bc-seed-glass);
-    border: 1px solid var(--bc-seed-rim);
-    box-shadow: 0 0 20px var(--bc-bead-glow),
-      inset 0 0 14px rgba(255, 255, 255, .18),
-      inset 0 -8px 14px rgba(20, 10, 40, .22);
-    display: grid; place-items: center;
-  }
-  .bcard-seed svg { width: 54px; height: 54px; display: block; }
-  .bcard-track {
-    position: relative; height: 13px; border-radius: 999px;
-    background: var(--bc-track-bg);
-    box-shadow: inset 0 0 0 1px var(--bc-track-line);
-  }
-  .bcard-track i {
-    position: relative; display: block; width: 100%; height: 100%;
-    border-radius: inherit; background: var(--bc-fill);
-    box-shadow: 0 0 12px var(--bc-fill-glow);
-    transform: scaleX(0); transform-origin: 0 50%;
-  }
-  /* the bead: centred on the filled end, so it reads as the head of the bar */
-  .boot-bead {
-    position: absolute; left: 0; top: 50%; width: 22px; height: 22px;
-    margin: -11px 0 0 -11px; border-radius: 50%;
-    background: radial-gradient(circle at 34% 28%, var(--bc-bead-a), var(--bc-bead-b));
-    box-shadow: 0 0 12px var(--bc-bead-glow), 0 0 0 1px rgba(255, 255, 255, .35) inset;
-  }
-  .bcard-meta {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; color: var(--bc-meta-ink);
-  }
-  .bcard-pct {
-    flex: none; font-size: 19px; font-weight: 800;
-    color: var(--bc-pct-ink); font-variant-numeric: tabular-nums;
-  }
-  .bcard-pct.tick { animation: bootTick .22s cubic-bezier(.2, 1.7, .5, 1); }
-
-  /* the crown rule: two hairlines and a small crown between them */
-  .bcard-foot {
+  /* ---- the tagline between two hairlines ---- */
+  .tagline {
     display: flex; align-items: center; gap: 12px;
-    margin-top: 10px; color: var(--bc-foot-ink);
+    margin: 0; text-align: center;
+    color: var(--text-secondary);
+    text-shadow: 0 1px 6px var(--ink-shadow);
+    font-family: Inter, sans-serif;
+    font-size: clamp(11px, 3vw, 14px);
+    font-weight: 400; letter-spacing: 1.1px;
   }
-  .bcard-foot i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
-  .bcard-foot svg {
-    width: 22px; height: 22px; flex: none; opacity: .95;
-    color: var(--bc-name-c);
-  }
+  .tagline i { flex: 1 1 auto; height: 1px; background: currentColor; opacity: .45; }
+  .tagline span { white-space: nowrap; }
 
-  /* a phone that is shorter than the design keeps every part and gives the
-     hero less room, rather than clipping the sheet's foot */
-  @media (max-height: 700px) {
-    .boot-hero { min-height: 96px; }
-    .boot-hero img { max-height: 34vh; }
-    .bcard { margin: 8px 12px 10px; padding: 14px 14px 10px; border-radius: 26px; }
-    .bcard-name { font-size: 32px; }
-    .bcard-logo { width: 36px; height: 36px; }
-    .bcard-tag { margin: 10px 2px 10px; }
-    .bcard-tile { padding: 12px 4px 10px; gap: 5px; }
-    .bcard-tile svg { width: 24px; height: 24px; }
-    .bcard-seed { width: 50px; height: 50px; }
-    .bcard-seed svg { width: 47px; height: 47px; }
-    .bcard-load { margin-top: 10px; }
-    .bcard-foot { margin-top: 8px; }
+  /* ---- the three things the day holds ---- */
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .feature-card {
+    min-width: 0; min-height: 104px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 10px 5px; border-radius: 20px;
+    background: var(--feature-surface);
+    border: 1px solid var(--feature-border);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .23);
+    color: var(--text-primary);
+  }
+  .feature-card svg { width: 32px; height: 32px; margin-bottom: 8px; }
+  .feature-card h2 {
+    margin: 0; text-align: center;
+    text-shadow: 0 1px 6px var(--ink-shadow);
+    font-family: Inter, sans-serif;
+    font-size: clamp(10px, 2.7vw, 12.5px); font-weight: 700;
+  }
+  .feature-card p {
+    margin: 5px 0 0;
+    font-family: "Vazirmatn", sans-serif;
+    font-size: clamp(11px, 3vw, 13px);
+    color: var(--text-secondary);
+    text-shadow: 0 1px 5px var(--ink-shadow);
+  }
+  .feature-card.word svg { color: var(--word-color); }
+  .feature-card.expression svg { color: var(--expression-color); }
+  .feature-card.conversation svg { color: var(--conversation-color); }
+
+  /* ---- the seed in its glass orb, then the bar ---- */
+  .progress-section { display: flex; align-items: center; gap: 13px; }
+  .seed-orb {
+    width: 62px; aspect-ratio: 1; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--orb-border);
+    background: var(--orb-surface);
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, .32),
+      0 0 20px rgba(255, 192, 74, .28);
+  }
+  .seed-inner {
+    width: 76%; aspect-ratio: 1;
+    display: grid; place-items: center; border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    box-shadow: inset 0 0 14px rgba(255, 255, 255, .25);
+  }
+  .seed-inner svg { width: 76%; height: 76%; }
+  .progress-content { flex: 1; min-width: 0; }
+  .progress-track {
+    position: relative; width: 100%; height: 13px;
+    overflow: hidden; border-radius: 50px;
+    background: var(--progress-track);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .10);
+  }
+  .progress-fill {
+    position: relative; width: 100%; height: 100%;
+    border-radius: inherit;
+    background: var(--progress-fill);
+    box-shadow: 0 0 17px rgba(255, 190, 90, .45);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .progress-fill::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: repeating-linear-gradient(115deg,
+      rgba(255, 255, 255, .22) 0 6px, transparent 6px 16px);
+    animation: bootStripe 1.3s linear infinite;
+  }
+  .boot-bead {
+    position: absolute; left: 0; top: 50%;
+    width: 20px; height: 20px; margin: -10px 0 0 -10px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 34% 28%, #fffbe8, #f2b73e);
+    box-shadow: 0 0 12px rgba(255, 200, 90, .75),
+      0 0 0 1px rgba(255, 255, 255, .35) inset;
+  }
+  .progress-information {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; margin-top: 8px;
+    color: var(--text-secondary);
+    text-shadow: 0 1px 4px var(--ink-shadow), 0 0 8px var(--ink-shadow);
+    font-family: Inter, sans-serif;
+    font-size: clamp(10.5px, 2.9vw, 12px);
+  }
+  .progress-information strong {
+    color: var(--text-primary);
+    font-size: clamp(16px, 4.6vw, 20px);
+    font-weight: 800; font-variant-numeric: tabular-nums;
+    text-shadow: none;
+  }
+  .progress-information strong.tick { animation: bootTick .22s cubic-bezier(.2, 1.7, .5, 1); }
+
+  /* ---- the crown rule ---- */
+  .glass-footer {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; color: var(--orbit);
+  }
+  .glass-footer svg {
+    width: 26px; height: 22px; flex-shrink: 0;
+    filter: drop-shadow(0 1px 4px var(--ink-shadow));
+  }
+  .glass-footer span {
+    height: 1px; width: 30%;
+    background: linear-gradient(90deg, transparent, currentColor);
+    opacity: .7;
+  }
+  .glass-footer span:last-child { transform: rotate(180deg); }
+
+  /* a short phone keeps every part and gives the picture less room */
+  @media (max-height: 720px) {
+    .glass-card { padding: 13px 13px 9px; gap: 9px; }
+    .brand-logo { width: 40px; height: 40px; }
+    .feature-card { min-height: 88px; padding: 8px 4px; }
+    .feature-card svg { width: 26px; height: 26px; margin-bottom: 6px; }
+    .seed-orb { width: 52px; }
+  }
+  @media (max-height: 620px) {
+    .glass-card { padding: 10px 11px 7px; gap: 7px; }
+    .feature-card { min-height: 74px; }
+    .feature-card svg { width: 22px; height: 22px; margin-bottom: 4px; }
+    .brand-word { width: 150px; }
+    .brand-logo { width: 34px; height: 34px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bcard-pct.tick { animation: none; }
+    .progress-fill::after { animation: none; }
+    .progress-information strong.tick { animation: none; }
+    /* the ring stays; the light that runs it does not */
+    .boot-orbit circle { display: none; }
   }
   /* ---- the child's loading page ---------------------------------------
      The adult boot is a glass card with a tagline, three labelled tiles, a
@@ -1033,90 +1064,147 @@ export const BOOT_MARKUP = `<div class="boot" id="boot" role="status" aria-live=
            lockup, the tagline, the tiles, the seed and the bar are markup and
            rules below it. -->
       <div class="boot-adult">
-        <div class="boot-hero">
-          <!-- the drawings' top only: cut above the card the drawing has
-               already drawn, so this page's own card is the only one -->
-          <img class="boot-art" src="brand/boot-hero-day.webp" alt="" width="800" height="666"
-               fetchpriority="high" decoding="sync">
-        </div>
-        <div class="bcard">
-          <div class="bcard-brand">
-            <svg class="bcard-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <!-- the drawing is the page; the card is a sheet of glass over it -->
+        <img class="boot-bg" src="brand/boot-bg-day.webp" alt="" width="800" height="1600"
+             fetchpriority="high" decoding="sync">
+        <!-- the ring, drawn in the picture's own box: masked where the fox
+             stands, so it passes behind him, and a comet that runs the path -->
+        <svg class="boot-orbit" viewBox="0 0 800 1600"
+             preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <mask id="orbitMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1600">
+              <rect x="0" y="0" width="800" height="1600" fill="#fff"/>
+              <ellipse cx="442" cy="352" rx="112" ry="150" fill="#000"/>
+            </mask>
+          </defs>
+          <g mask="url(#orbitMask)" transform="rotate(-6 400 385)">
+            <ellipse class="orbit-line" cx="400" cy="385" rx="358" ry="84"
+                     fill="none" stroke="currentColor" stroke-width="2.6" opacity=".5"/>
+            <circle r="14" fill="#fff8dd" opacity=".5">
+              <animateMotion dur="12s" repeatCount="indefinite"
+                path="M 758 385 A 358 84 0 1 1 42 385 A 358 84 0 1 1 758 385"/>
+            </circle>
+            <circle r="4.5" fill="#fffdf2">
+              <animateMotion dur="12s" repeatCount="indefinite"
+                path="M 758 385 A 358 84 0 1 1 42 385 A 358 84 0 1 1 758 385"/>
+            </circle>
+          </g>
+        </svg>
+
+        <div class="glass-card" id="glasscard" role="status" aria-live="polite"
+             aria-label="Loading Fluentify / در حال بارگذاری">
+
+          <header class="glass-brand">
+            <div class="brand-logo">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M5 11L23 16V42L5 36V11Z" fill="url(#bookLeft)"/>
+                <path d="M43 11L25 16V42L43 36V11Z" fill="url(#bookRight)"/>
+                <path d="M24 16V42" stroke="white" stroke-width="2"/>
+                <defs>
+                  <linearGradient id="bookLeft" x1="5" y1="11" x2="23" y2="42">
+                    <stop stop-color="#F4D47B"/>
+                    <stop offset="1" stop-color="#F39C36"/>
+                  </linearGradient>
+                  <linearGradient id="bookRight" x1="25" y1="11" x2="43" y2="42">
+                    <stop stop-color="#9A80FF"/>
+                    <stop offset="1" stop-color="#6448D7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <!-- the wordmark is drawn as text with a gradient fill: a gradient
+                 clipped to HTML letters paints its own box in this page -->
+            <svg class="brand-word" viewBox="0 0 262 58" role="img" aria-label="Fluentify">
               <defs>
-                <linearGradient id="bootLogo" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="var(--bc-logo-a)"/>
-                  <stop offset="1" stop-color="var(--bc-logo-b)"/>
+                <linearGradient id="wordGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="var(--word-a)"/>
+                  <stop offset=".38" stop-color="var(--word-b)"/>
+                  <stop offset=".68" stop-color="var(--word-c)"/>
+                  <stop offset="1" stop-color="var(--word-d)"/>
                 </linearGradient>
               </defs>
-              <path d="M24 8.5C19 6.2 13 6 8.5 8.8v28.4C13 34.4 19 34.6 24 37V8.5Z"
-                    fill="url(#bootLogo)"/>
-              <path d="M24 8.5C29 6.2 35 6 39.5 8.8v28.4C35 34.4 29 34.6 24 37V8.5Z"
-                    fill="url(#bootLogo)" opacity=".78"/>
+              <text x="131" y="45" text-anchor="middle" font-size="52"
+                    fill="url(#wordGrad)">Fluentify</text>
             </svg>
-            <span class="bcard-name">Fluentify</span>
-          </div>
-          <div class="bcard-tag">
-            <i></i><span>A step a day, a win a day</span><i></i>
-          </div>
-          <div class="bcard-trio" aria-hidden="true">
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 1-1.5-1.5Z"/>
-                <path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+          </header>
+
+          <p class="tagline"><i></i><span>A step a day, a win a day</span><i></i></p>
+
+          <section class="feature-grid" aria-hidden="true">
+            <article class="feature-card word">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M5 10C12 7 19 8 24 12V39C19 35 12 34 5 37V10Z"
+                      stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M43 10C36 7 29 8 24 12V39C29 35 36 34 43 37V10Z"
+                      stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
               </svg>
-              <b>A word</b><small>یک واژه</small>
-            </span>
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2.5 17.5 6.6 6.5l4.1 11"/>
-                <path d="M4.2 14h4.8"/>
-                <path d="M14 7.5h7.5"/>
-                <path d="M17.7 7.5c0 4.4-2.1 7.6-5.7 9.8"/>
-                <path d="M15.4 12.4c1.2 2.2 3.2 3.7 5.9 4.4"/>
+              <h2>A word</h2>
+              <p lang="fa" dir="rtl">یک واژه</p>
+            </article>
+            <article class="feature-card expression">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M11 12L21 22M21 12L11 22M7 17H25"
+                      stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+                <path d="M28 9L19 39M30 26L39 39M32 21L42 39"
+                      stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
               </svg>
-              <b>An expression</b><small>یک عبارت</small>
-            </span>
-            <span class="bcard-tile">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 6.8A2.8 2.8 0 0 1 6.8 4h10.4A2.8 2.8 0 0 1 20 6.8v6.4A2.8 2.8 0 0 1 17.2 16H9l-4 4v-4.4A2.8 2.8 0 0 1 4 13.2Z"/>
-                <circle cx="8.4" cy="10" r=".9" fill="currentColor" stroke="none"/>
-                <circle cx="12" cy="10" r=".9" fill="currentColor" stroke="none"/>
-                <circle cx="15.6" cy="10" r=".9" fill="currentColor" stroke="none"/>
+              <h2>An expression</h2>
+              <p lang="fa" dir="rtl">یک عبارت</p>
+            </article>
+            <article class="feature-card conversation">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M7 10H41V34H23L13 42V34H7V10Z"
+                      stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>
+                <circle cx="17" cy="22" r="2" fill="currentColor"/>
+                <circle cx="25" cy="22" r="2" fill="currentColor"/>
+                <circle cx="33" cy="22" r="2" fill="currentColor"/>
               </svg>
-              <b>A conversation</b><small>یک گفت‌وگو</small>
-            </span>
-          </div>
-          <div class="bcard-load">
-            <div class="bcard-seed" aria-hidden="true">
-              <svg viewBox="0 0 60 60">
-                <ellipse cx="30" cy="45" rx="16" ry="6.6" fill="#6b4326"/>
-                <ellipse cx="30" cy="43" rx="16" ry="6" fill="#8a5730"/>
-                <path d="M30 43V27" stroke="#4f9b3a" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M30 31c-6.4 0-10.4-4-11.4-9.6 6.4 0 10.4 3.6 11.4 9.6Z" fill="#61b84a"/>
-                <path d="M30 28c6 0 9.8-3.6 10.8-8.8-6 0-9.8 3.2-10.8 8.8Z" fill="#83d660"/>
-              </svg>
+              <h2>A conversation</h2>
+              <p lang="fa" dir="rtl">یک گفت‌وگو</p>
+            </article>
+          </section>
+
+          <section class="progress-section">
+            <div class="seed-orb" aria-hidden="true">
+              <div class="seed-inner">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <ellipse cx="32" cy="53" rx="23" ry="6" fill="#885329"/>
+                  <path d="M32 48V27" stroke="#598C35" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M32 32C17 30 12 19 16 13C29 13 35 22 32 32Z" fill="#82BB40"/>
+                  <path d="M32 30C35 14 47 10 54 15C53 27 43 33 32 30Z" fill="#A6D956"/>
+                  <path d="M16 48C19 39 27 37 32 42C39 36 48 39 51 48"
+                        stroke="#B77B3D" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
             </div>
-            <div class="bcard-track">
-              <i class="boot-fill" id="bootfilladult"></i>
-              <b class="boot-bead" aria-hidden="true"></b>
+            <div class="progress-content">
+              <div class="progress-track" role="progressbar" aria-label="Application loading"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="bootfilladult"></div>
+                <div class="boot-bead" aria-hidden="true"></div>
+              </div>
+              <div class="progress-information">
+                <span>Getting your day ready…</span>
+                <strong id="bootpctadult">0%</strong>
+              </div>
             </div>
-            <div class="bcard-meta">
-              <span>Getting your day ready…</span>
-              <span class="bcard-pct" id="bootpctadult">0%</span>
-            </div>
-          </div>
-          <div class="bcard-foot" aria-hidden="true">
-            <i></i>
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M6.5 23.5h19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M7.5 22 6.5 11.8l6.2 4.4L16 7.5l3.3 8.7 6.2-4.4L24.5 22Z"
-                    fill="currentColor" opacity=".9"/>
+          </section>
+
+          <footer class="glass-footer" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 48 40" fill="none">
+              <path d="M5 13L14 20L24 6L34 20L43 13L38 34H10L5 13Z" fill="url(#crown)"/>
+              <path d="M10 37H38" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="crown" x1="5" y1="6" x2="43" y2="34">
+                  <stop stop-color="#F5D77C"/>
+                  <stop offset="1" stop-color="#E99A42"/>
+                </linearGradient>
+              </defs>
             </svg>
-            <i></i>
-          </div>
+            <span></span>
+          </footer>
+
         </div>
       </div>
       <div class="boot-mark" aria-hidden="true">

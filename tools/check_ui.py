@@ -980,7 +980,7 @@ def main() -> int:
     # drawings show, built in markup. Neither is a spinner, and the adult
     # block comes before the child's card in the markup.
     check("the loader is the bar the drawings show, not a spinner",
-          'class="bcard-track"' in boot_html and 'id="bootfilladult"' in boot_html
+          'class="progress-track"' in boot_html and 'id="bootfilladult"' in boot_html
           and 'class="boot-bead"' in boot_html and 'id="bootpctadult"' in boot_html
           and boot_html.index('class="boot-adult"') < boot_html.index('class="chrono"'),
           "the loading page's bar, bead and number have to be the loader")
