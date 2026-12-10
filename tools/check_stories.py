@@ -268,9 +268,12 @@ def check_panel() -> None:
           "a gloss separator would be left dangling when the Persian hides")
     # The three marked sets are what progress and the result box are built on.
     # Each grammar note that claims a lesson must offer the way into it.
-    check(".stgref" in src and "Grammar.reference(g.topic)" in src,
+    # The stories module is the TypeScript app's now, and the lesson door is
+    # the grammarReference port (the page resolves window.Grammar there).
+    ts = (ROOT / "web/app/src/reading/Stories.ts").read_text(encoding="utf-8")
+    check("stgref" in ts and "ports.grammarReference" in ts,
           "a story's grammar note does not link into its lesson")
-    check("const GROUPS = ['mcq', 'truefalse', 'blanks'];" in src,
+    check("const GROUPS = ['mcq', 'truefalse', 'blanks'] as const;" in ts,
           "the stories module does not mark the three question sets")
 
 

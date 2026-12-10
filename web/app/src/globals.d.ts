@@ -10,6 +10,7 @@
 import type { VocabPorts } from './vocab/ports';
 import type { TodayPorts } from './today/ports';
 import type { GrammarPorts } from './grammar/types';
+import type { ReadingPorts } from './reading/types';
 
 export interface SpeechApi {
   speak(text: string): void;
@@ -28,6 +29,7 @@ declare global {
       vocab?: VocabPorts;
       today?: TodayPorts;
       grammar?: GrammarPorts;
+      reading?: ReadingPorts;
     };
 
     /** The grammar bridge: the chat chip, stories and Home call these; every
@@ -36,6 +38,13 @@ declare global {
     /** The shelf search's field and count host, handed over by the page just
      *  before the bundle runs (the static #gsearch in #gpanel). */
     FluentifyGrammarSearch?: import('./grammar/types').GrammarSearchPort;
+    /** The reading bridges: the panel hooks, Home and the level check call
+     *  these (reading/mount.ts). Reading/Stories are factories' public
+     *  shapes; Books is the shelf class instance (Books.load). */
+    Reading?: import('./reading/Reading').ReadingApi;
+    Stories?: import('./reading/Stories').StoriesApi;
+    Books?: import('./reading/Books').BooksApi;
+    Book?: import('./reading/Book').BookApi;
     loadGrammar?: () => Promise<void>;
     AdultsUI?: {
       review: {
@@ -56,6 +65,7 @@ declare global {
         snapshot(): Promise<import('./today/store').TodayDay | null>;
       };
       grammar?: import('./grammar/mount').GrammarApi;
+      reading?: import('./reading/mount').ReadingSectionApi;
       version: string;
     };
     /** The page's bridge to the review deck, kept for the word cards and the

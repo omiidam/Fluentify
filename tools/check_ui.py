@@ -108,6 +108,12 @@ def main() -> int:
     grammar_store = (GRAMMAR / "store.ts").read_text(encoding="utf-8")
     grammar_search = (GRAMMAR / "search.tsx").read_text(encoding="utf-8")
     grammar_mount = (GRAMMAR / "mount.tsx").read_text(encoding="utf-8")
+    # Reading is TypeScript too: its strategies, stories, books and paging
+    # frame are modules under web/app/src/reading, and the pager checks
+    # below read Book.ts rather than the page - the same split the
+    # vocabulary and grammar moves made.
+    READING = ROOT / "web" / "app" / "src" / "reading"
+    reading_book = (READING / "Book.ts").read_text(encoding="utf-8")
     # The boot screen is authored in TypeScript (web/boot/boot.ts) and built to
     # this file, which both the page and the APK inline as it is shipped. The
     # boot-specific checks read it here for the same reason they used to read
@@ -2054,8 +2060,8 @@ def main() -> int:
     # 'bk-away' the last paint put on it survived the shelf's return and hid
     # every band painted inside it. rebuild() clears the old paint before it
     # reads the new chapters, and this is that line.
-    pager = src[src.index("  function rebuild() {"):]
-    pager = pager[:pager.index("    /* The reader's place belongs to the reader")]
+    pager = reading_book[reading_book.index("  function rebuild() {"):]
+    pager = pager[:pager.index("  /* The reader's place belongs to the reader")]
     cleared = pager.find("classList.remove('bk-away')")
     read = pager.find("chapters = chaptersOf(flow);")
     check("the pager clears its last paint before reading the next chapters",

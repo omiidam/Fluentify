@@ -197,13 +197,16 @@ def main() -> int:
 
     # ---- the page ------------------------------------------------------
     page = WEBAPP.read_text(encoding="utf-8")
+    ts = (ROOT / "web/app/src/reading/Reading.ts").read_text(encoding="utf-8")
 
     def has(snippet: str, what: str, detail: str) -> None:
-        check(snippet in page, what, detail)
+        # The loop lives in the TypeScript app now; its snippets are read
+        # there verbatim, and the kids hook keeps its shape in the page.
+        check(snippet in ts or snippet in page, what, detail)
 
     has("const LOOP_KEY = 'fluentify.readloop.v1'", "the loop keeps its own state",
         "no loop storage")
-    has("const place = calibCard();\n    if (place) wrap.append(place);",
+    has("const place = calibCard();\n  if (place) wrap.append(place);",
         "the strategy list opens with placement",
         "calibCard is not rendered")
     has("psg.append(phaseBar(s, r, entry, phase));", "the passage carries its phases",
@@ -212,8 +215,8 @@ def main() -> int:
         "phase one is supported, phase two is bare", "readBody wiring changed")
     has("const questions = phase < 3", "the quiz waits for the second read",
         "questions are no longer gated")
-    has("if (w.def) out +=", "the writing stage exists", "output card gone")
-    has("bankAdd(key, entry.gloss[key], skey(s.id, pi));",
+    has("function outputCard(_s: Strategy, _r: Passage, entry: LoopEntry | null)", "the writing stage exists", "output card gone")
+    has("bankAdd(key, entry.gloss[key] as string, skey(s.id, pi));",
         "a tapped word reaches the bank", "taps no longer saved")
     has("if (pct >= 80 && here && !here.querySelector('.rdrec'))",
         "the next text arrives with a pass", "recommendation is not score-gated")

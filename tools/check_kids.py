@@ -1312,9 +1312,13 @@ def check_adults_untouched(src):
     # mount id (#gbody) plus the lesson list it draws, not a reader.
     grammar_panel = (ROOT / "web" / "app" / "src" / "grammar"
                      / "GrammarPanel.tsx").read_text(encoding="utf-8")
-    for pop in ('id="domains"', 'id="gbody"',
-                "loadJSON('books')", "/api/vocabulary"):
+    for pop in ('id="domains"', 'id="gbody"', "/api/vocabulary"):
         check(pop in src, f"{pop} is gone from the adult page")
+    books_ts = (ROOT / "web" / "app" / "src" / "reading"
+                / "Books.ts").read_text(encoding="utf-8")
+    check("this.ports.json<BooksDoc>('books')" in books_ts,
+          "the TypeScript book shelf no longer reads books.json")
+    check("Books.load()" in src, "the Books on-open hook left the adult page")
     check('id="gtopics"' in grammar_panel,
           "the TypeScript Grammar shelf no longer draws its topic list")
     check("const STARTERS = [" in src, "the adult starter chips are gone")

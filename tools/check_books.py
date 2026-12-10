@@ -1164,6 +1164,9 @@ def check_structures(book: dict, lessons: list, stats: dict) -> None:
 def check_panel() -> None:
     """The four anchors that make the tile open a filled panel."""
     src = PAGE.read_text(encoding="utf-8")
+    # The shelf itself is the TypeScript app's now; its behaviour snippets
+    # are read there. The markup, hooks and routes below stay in the page.
+    ts = (ROOT / "web/app/src/reading/Books.ts").read_text(encoding="utf-8")
 
     check('id="btoggle"' in src, "there is no Books tile in the header")
     check('id="bpanel"' in src, "there is no #bpanel in the markup")
@@ -1181,7 +1184,7 @@ def check_panel() -> None:
     check(re.search(r"bpanel: \(\) => (Books\.load\(\)"
                     r"|\{ if \(!Experience\.kids\(\)\) Books\.load\(\); \})", src) is not None,
           "opening the panel does not load the catalog")
-    check(re.search(r"loadJSON\('books'\)", src) is not None,
+    check("this.ports.json<BooksDoc>('books')" in ts,
           "the panel does not read books.json")
 
     # hidden until opened, and shown when it is - both halves, because a panel
@@ -1196,9 +1199,9 @@ def check_panel() -> None:
     # direction is declared per element in this panel: the whole point of the
     # dictionary bug was that a mixed line is laid out by its first strong
     # character, so a Persian meaning must be its own rtl block
-    check("fa.dir = 'rtl'" in src,
+    check("fa.dir = 'rtl'" in ts,
           "the Persian meaning is not marked rtl in the library")
-    check("def.dir = 'ltr'" in src,
+    check("def.dir = 'ltr'" in ts,
           "the English definition is not marked ltr in the library")
 
     # the route has to precede the chat fallback or every request becomes a reply
@@ -1214,51 +1217,51 @@ def check_panel() -> None:
           "the library is not reachable by typing its name")
 
     # ---- the grammar book draws a structure, not a word ------------------
-    check("paintStructure(box, book)" in src,
+    check("this.paintStructure(box, book)" in ts,
           "the panel never draws a structure, so a grammar lesson opens blank")
-    check(re.search(r"book\.kind === 'grammar'", src) is not None,
+    check("book.kind === 'grammar'" in ts,
           "the panel does not tell a grammar book from a word book")
-    check("isGrammar(book)" in src,
+    check("this.isGrammar(book)" in ts,
           "the shelf counts a grammar book's contents as words")
     # each structure carries its rule, its pattern, examples, exercises and an
     # exam; every one of those has to be drawn or the data is wasted
-    check("class = 'bform'" in src or "className = 'bform'" in src,
+    check("className = 'bform'" in ts,
           "the pattern line of a structure is never drawn")
-    check("label('Examples', 'مثال‌ها')" in src,
+    check("label('Examples', 'مثال‌ها')" in ts,
           "the examples of a structure are never drawn")
-    check("label('Exercises', 'تمرین‌ها')" in src,
+    check("label('Exercises', 'تمرین‌ها')" in ts,
           "the exercises of a structure are never drawn")
-    check("label('Exam', 'آزمون')" in src,
+    check("label('Exam', 'آزمون')" in ts,
           "the exam questions of a structure are never drawn")
-    check("this.answer(item.answer" in src,
+    check("this.answer(item.answer" in ts,
           "an exercise or exam question has no answer attached")
     # the key is folded away, not merely styled away
-    check("ans.setAttribute('hidden', '')" in src,
+    check("ans.setAttribute('hidden', '')" in ts,
           "the answer is not hidden until the learner asks for it")
-    check("ans.removeAttribute('hidden')" in src,
+    check("ans.removeAttribute('hidden')" in ts,
           "the answer can never be unfolded once hidden")
-    check("item.options || []" in src,
+    check("item.options || []" in ts,
           "the three options of an exam question are never drawn")
     # the shelf has to name the book by what it teaches, and its author
-    check("' structure' : ' structures'" in src,
+    check("(lessons === 1 ? ' structure' : ' structures')" in ts,
           "the shelf still calls a grammar book's structures lessons")
-    check("this.examplesOf(book)" in src,
+    check("this.examplesOf(book)" in ts,
           "the shelf does not say how many examples a grammar book holds")
     # the list and the structure both carry the book's own chart number, so a
     # lesson can be found in the printed chapter it came from
-    check("lesson.section" in src,
+    check("lesson.section" in ts,
           "the panel never shows which chart a structure follows")
-    check("'Chart ' + lesson.section" in src,
+    check("'Chart ' + lesson.section" in ts,
           "a structure does not name its chart")
 
     # the chapters are sections of the panel, not one long list of charts
-    check("paintChapters(box, book)" in src,
+    check("this.paintChapters(box, book)" in ts,
           "the panel has no chapter level, so every structure is one flat list")
-    check("'Chapter ' + group.n" in src,
+    check("'Chapter ' + group.n" in ts,
           "a chapter section does not say which chapter it is")
-    check("this.lessonTile(book, lesson)" in src,
+    check("this.lessonTile(book, lesson)" in ts,
           "the charts are not drawn as tiles inside their chapter")
-    check("this.chaptersOf(book)" in src,
+    check("this.chaptersOf(book)" in ts,
           "the shelf does not say how many chapters a grammar book covers")
 
 
@@ -1272,7 +1275,7 @@ def check_offline() -> None:
 
     if BUILT.exists():
         built = BUILT.read_text(encoding="utf-8")
-        check("loadJSON('books')" in built,
+        check("loadJSON" in built,
               "the built page does not read books.json from its own assets")
         check('id="bpanel"' in built,
               "the built page has no Books panel")

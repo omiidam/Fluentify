@@ -1,0 +1,292 @@
+/* ---- the reading section's data ----------------------------------------
+ * The three panels of the adults page that live under one heading: the
+ * reading strategies (#rdpanel), the mini stories (#stpanel) and the book
+ * shelf (#bpanel), plus the book paging frame (Book) that pages all three
+ * and is part of this section, not of the page around it.
+ *
+ * Every shape below is the saved or served shape the Python-owned page used:
+ * reading.json, reading_loop.json, stories.json and books.json on disk, and
+ * the four localStorage records (fluentify.reading.v1, fluentify.readloop.v1,
+ * fluentify.stories.v1, fluentify.story.prefs). A record written by the old
+ * page has to keep loading, so nothing here is renamed.
+ */
+
+export interface Pair {
+  en: string;
+  fa: string;
+}
+
+/* ---- ports ---------------------------------------------------------------
+ * The panels are pure apart from these doors into the page: the one cached
+ * JSON reader, the speech engine, the panel switcher, the kids flag and the
+ * Grammar bridge a story's grammar note opens. main.tsx hands them over.
+ */
+
+export interface ReadingPorts {
+  /** The page's one cached JSON door (cloud copy, bundled copy, then /api). */
+  json<T>(name: string): Promise<T>;
+  /** Open a panel by id (the page's Panels.set). */
+  openPanel(id: string): void;
+  /** True while a child is signed in: the adult panels are not theirs. */
+  isKids(): boolean;
+  /** Say a word or a sentence aloud (the page's Speech.speak). */
+  speak(text: string): void;
+  /** Open one grammar lesson by topic id; false when the shelf has none. */
+  grammarReference?(id: string): Promise<boolean>;
+  /** Wire a search row built by the stories shelf (Panels.wireSearch). */
+  wireSearch?(row: HTMLElement): void;
+}
+
+/* ---- reading strategies (reading.json + reading_loop.json) -------------- */
+
+export type BlankQ = { sentence: string; answer: string; also?: string[]; hint: Pair; para?: number };
+export type McqQ = { q: string; options: string[]; answer: number; why: Pair; para?: number };
+export type TfQ = { statement: string; answer: boolean; why: Pair; para?: number };
+export type EssayQ = { prompt: Pair; tips: Pair[]; model: Pair; min_words?: number };
+
+export interface ReadingQuestions {
+  blanks: BlankQ[];
+  mcq: McqQ[];
+  truefalse: TfQ[];
+  essay: EssayQ[];
+}
+
+export interface Counts {
+  blanks: number;
+  mcq: number;
+  truefalse: number;
+  essay: number;
+}
+
+export interface Passage {
+  index?: number;
+  title: Pair;
+  level: string;
+  genre?: Pair;
+  words: number;
+  minutes: number;
+  paragraphs: string[];
+  summary: Pair;
+  note?: Pair;
+  questions: ReadingQuestions;
+  counts: Counts;
+}
+
+export interface Strategy {
+  id: string;
+  icon: string;
+  level: string;
+  title: Pair;
+  blurb: Pair;
+  what: Pair;
+  why: Pair;
+  when: Pair;
+  steps: Pair[];
+  example: { text: string; steps: Pair[] };
+  mistakes: Pair[];
+  tips: Pair[];
+  checklist: Pair[];
+  minutes: number;
+  readings: Passage[];
+  counts: Counts;
+}
+
+export interface ReadingDoc {
+  version?: number;
+  intro: Pair;
+  totals: { strategies: number; practices: number; readings_per_strategy?: number; words: number; questions: number };
+  strategies: Strategy[];
+}
+
+export interface LoopEntry {
+  purpose: Pair;
+  background: Pair;
+  entities: string[];
+  gloss: Record<string, string>;
+  key: string[];
+  output: Pair & { min_words?: number };
+}
+
+export interface CalibrationQ {
+  level: string;
+  title?: string;
+  q: string;
+  options: string[];
+  answer: number;
+  why?: Pair;
+}
+
+export interface LoopDoc {
+  version?: number;
+  calibration: CalibrationQ[];
+  passages: Record<string, LoopEntry>;
+}
+
+/* the saved answers of one passage, under fluentify.reading.v1 */
+export interface PassageState {
+  picks: Record<string, number | string | boolean>;
+  checked: Record<string, boolean>;
+  essays: Record<string, string>;
+  models: Record<string, boolean>;
+  score?: Record<string, number>;
+}
+
+export type ReadingStore = Record<string, PassageState>;
+
+/* the loop's saved record, under fluentify.readloop.v1 */
+export interface LoopProfile {
+  goal?: string;
+  pressure?: string;
+  level?: string;
+  at?: number;
+}
+
+export interface LoopPassageState {
+  phase?: number;
+  taps?: Record<string, number>;
+  done?: { read2?: boolean; quiz?: boolean; write?: boolean };
+  before?: string;
+  unknown?: string[];
+  write?: { text: string };
+}
+
+export interface BankRow {
+  fa: string;
+  n: number;
+  from: string[];
+}
+
+export interface LoopStore {
+  profile?: LoopProfile;
+  passages?: Record<string, LoopPassageState>;
+  bank?: Record<string, BankRow>;
+}
+
+/* ---- mini stories (stories.json) ---------------------------------------- */
+
+export interface StoryPair { en: string; fa: string }
+
+export interface StoryVocab {
+  word?: string;
+  phrase?: string;
+  pos?: string;
+  meaning: Pair;
+  example: string;
+  exampleFa: string;
+}
+
+export interface StoryGrammar {
+  name: Pair;
+  example: string;
+  note: Pair;
+  topic?: string;
+}
+
+export interface StoryMcq { q: Pair; options: string[]; answer: number; why: Pair }
+export interface StoryTf { q: Pair; answer: boolean; why: Pair }
+export interface StoryBlank { sentence: string; answer: string; hint: Pair }
+export interface StoryOpen { q: Pair; model: Pair; tip: Pair }
+
+export interface StoryQuestions {
+  mcq: StoryMcq[];
+  truefalse: StoryTf[];
+  blanks: StoryBlank[];
+  open: StoryOpen[];
+}
+
+export interface Story {
+  id: string;
+  title: Pair;
+  level: string;
+  blurb: Pair;
+  words: number;
+  minutes: number;
+  sentences: number;
+  chapters: { title: Pair; pairs: StoryPair[] }[];
+  vocab: StoryVocab[];
+  expressions: StoryVocab[];
+  grammar: StoryGrammar[];
+  questions: StoryQuestions;
+  counts: { mcq: number; truefalse: number; blanks: number; open: number; all: number };
+}
+
+export interface StoryLevel { id: string; name: Pair; words?: string }
+
+export interface StoriesDoc {
+  version?: number;
+  credit: Pair & { url: string };
+  levels: StoryLevel[];
+  stories: Story[];
+}
+
+export interface StoryState {
+  picks?: Record<string, number | string | boolean>;
+  checked?: Record<string, boolean>;
+  score?: Record<string, number>;
+  open?: Record<string, string>;
+}
+
+export interface StoryCatalogRow {
+  id: string;
+  level: string;
+  minutes: number;
+  title_en: string;
+  title_fa: string;
+  blurb_en: string;
+}
+
+export interface StoryProgress {
+  sets: number;
+  total: number;
+  started: boolean;
+  finished: boolean;
+  right: number;
+}
+
+/* ---- the book shelf (books.json) ---------------------------------------- */
+
+export interface BookWord {
+  word: string;
+  ipa?: string;
+  pos?: string;
+  day?: number;
+  fa?: string;
+  def_en?: string;
+  examples?: string[];
+}
+
+export interface BookExample { en: string; fa?: string }
+export interface BookExercise { prompt: string; answer: string; why_en?: string; why_fa?: string }
+export interface BookExam { q: string; options?: string[]; answer: string; why_en?: string; why_fa?: string }
+
+export interface BookLesson {
+  n: number;
+  title?: string;
+  title_fa?: string;
+  section?: string;
+  chapter?: string;
+  words?: BookWord[];
+  use_en?: string;
+  use_fa?: string;
+  form_en?: string;
+  examples?: BookExample[];
+  exercises?: BookExercise[];
+  exam?: BookExam[];
+}
+
+export interface BookChapter { n: number; title?: string; title_fa?: string }
+
+export interface BookItem {
+  id: string;
+  kind?: string;
+  title: string;
+  title_fa?: string;
+  author?: string;
+  edition?: string;
+  chapters?: BookChapter[];
+  lessons: BookLesson[];
+}
+
+export interface BooksDoc {
+  books: BookItem[];
+}

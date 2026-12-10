@@ -15,6 +15,7 @@ import { setVocabPorts } from './vocab/ports';
 import { mountToday } from './today/mount';
 import { setTodayPorts } from './today/ports';
 import { mountGrammar } from './grammar/mount';
+import { mountReading } from './reading/mount';
 
 export const VERSION = '1.1.0';
 
@@ -53,4 +54,13 @@ const grammar = grammarPorts && grammarSearch
   ? mountGrammar(document, window, grammarPorts, grammarSearch)
   : null;
 
-window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, version: VERSION };
+/* Reading owns its three panels and their paging frame outright: the
+   strategies shelf, the mini stories and the book shelf are the page's
+   markup, and the JSON door, panel switcher, search wiring, speech and
+   kids flag arrive through one typed port. window.Reading / Stories /
+   Books / Book are the bridges the panel hooks, Home and the level check
+   already call. */
+const readingPorts = window.FluentifyPorts?.reading;
+const reading = readingPorts ? mountReading(window, readingPorts) : null;
+
+window.AdultsUI = { review, vocab: vocab ?? undefined, today: today ?? undefined, grammar: grammar ?? undefined, reading: reading ?? undefined, version: VERSION };
