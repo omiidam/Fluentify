@@ -1386,7 +1386,7 @@ def main() -> int:
     # Every block the panel already had still exists, once, inside a page.
     for needle, what in (
         ('ac-stat', "the study numbers are gone"),
-        ('ac-goalopts', "the daily goal choices are gone"),
+        ('growth-footer', "the plant at the foot of the daily page is gone"),
         ('id="acslip"', "the repeated-mistakes block is gone"),
         ('ac-avatars', "the face picker is gone"),
         ('ac-versions', "the room switch is gone"),
@@ -1396,14 +1396,30 @@ def main() -> int:
     ):
         check(what, auth_ts.count(needle) >= 1 and needle in auth_ts,
               f"{needle} has to stay in the panel it was moved inside")
-    check("the goal row writes the one goal store Home reads",
-          "const raw = read('fluentify.home.goal.v1', null) || {};" in auth_ts
-          and "write('fluentify.home.goal.v1'" in auth_ts,
+    home_goal_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
+    check("the daily page reads the one goal store Home writes",
+          "read('fluentify.home.goal.v1', null)" in auth_ts
+          and "write('fluentify.home.goal.v1'" not in auth_ts
+          and "write(GOAL_KEY, {minutes: m})" in home_goal_ts,
           "a second goal store would let Home and Account disagree")
     check("the daily goal is a length of time, not a number of days",
-          "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in auth_ts
-          and "minutes: n" in auth_ts and "days: n" not in auth_ts,
-          "the account still writes a weekly count of days")
+          "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in home_goal_ts
+          and "{minutes: m}" in home_goal_ts and "days: n" not in home_goal_ts
+          and "days: n" not in auth_ts,
+          "a page still writes a weekly count of days")
+    check("the plant grows with today's goal progress",
+          "growthBlock(goalProgress)" in auth_ts
+          and "stats.today" in auth_ts and "goal * 60" in auth_ts
+          and "growth-footer" in src and "margin-top: 18px" in src,
+          "the plant is not tied to the day's progress, or the gap above it is gone")
+    check("the daily page title carries a small potted sprout at its left end",
+          "sproutBlock()" in auth_ts and "ac-sprout" in auth_ts
+          and "ac-sprout" in src and "ac-subhead-end" in src,
+          "the potted sprout at the left of the daily title is gone")
+    check("the redundant weekly-review count note stays gone",
+          "learned items. It needs five" not in (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
+          and "'note.weekly':" not in (ROOT / "web" / "app" / "src" / "home" / "terms.ts").read_text(encoding="utf-8"),
+          "the not-enough weekly review note came back")
     home_badges = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
     check("the badges live on Home, not in the account",
           "ac-badges" not in auth_ts and "badgeHTML" not in auth_ts

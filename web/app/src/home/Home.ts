@@ -562,13 +562,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     }).join('');
     let quiz;
     if (!s.weekly || !s.weekly.enough) {
-      const wn = s.weekly ? s.weekly.items : 0;
-      const wm = s.weekly ? s.weekly.minimum : 5;
-      quiz = '<p class="hnote">Weekly review: ' + wn +
-        ' of ' + wm + ' learned items. It needs five.</p>' +
-        (faFor('note.weekly')
-          ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weekly').fa
-              .replace('{n}', String(wn)).replace('{m}', String(wm))) + '</p>' : '');
+      /* No note here: a count of learned items that repeats what the week
+         card already shows is redundant, so the not-enough state is silent. */
+      quiz = '';
     } else if (s.weekly.status === 'completed') {
       quiz = '<p class="hnote">This week’s review is complete' +
         (s.weekly.result ? ': ' + s.weekly.result.right + ' of ' + s.weekly.result.total : '') +

@@ -85,9 +85,6 @@ export const T: HomeTermsTable = {
 
 
   /* ---- long Home notes (Persian counterparts, shown at every tier) ---- */
-  'note.weekly': {
-    en: 'Weekly review', fa: 'مرور هفتگی: {n} مورد از {m} مورد آموخته‌شده انتخاب شده است. برای شروع مرور، پنج مورد لازم است.', always: true,
-  },
   'note.weeklyDone': {
     en: 'Review complete', fa: 'مرور این هفته کامل است: {r} پاسخ درست از {t}.', always: true,
   },

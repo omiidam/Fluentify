@@ -9687,6 +9687,48 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids .jn-sporthead .jn-art { width: 44px; height: 44px; }
 
 
+  /* ---------- 10b. the goal plant ----------------------------------
+     A finished day earns the whole growth: the shoot draws itself, the
+     roots follow, each leaf opens in turn and the two side leaves sway.
+     Below the goal none of this runs - the drawing is set part-way from
+     today's progress inline, and only the day that is done animates. */
+  @keyframes acGrowShoot { to { stroke-dashoffset: 0; } }
+  @keyframes acGrowRoot { to { stroke-dashoffset: 0; } }
+  @keyframes acLeafGrow {
+    0% { opacity: 0; transform: scale(0) rotate(-25deg); }
+    70% { opacity: 1; transform: scale(1.12) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes acLeafSway {
+    0%, 100% { rotate: 0deg; }
+    50% { rotate: 5deg; }
+  }
+  #acpanel .growth-footer.done .shoot {
+    stroke-dasharray: 120; stroke-dashoffset: 120;
+    animation: acGrowShoot 2s ease-out .4s forwards;
+  }
+  #acpanel .growth-footer.done .root {
+    stroke-dasharray: 70; stroke-dashoffset: 70;
+    animation: acGrowRoot 1.8s ease-out forwards;
+  }
+  #acpanel .growth-footer.done .root:nth-child(2) { animation-delay: .5s; }
+  #acpanel .growth-footer.done .root:nth-child(3) { animation-delay: .8s; }
+  #acpanel .growth-footer.done .root:nth-child(4) { animation-delay: 1s; }
+  #acpanel .growth-footer.done .root:nth-child(5) { animation-delay: 1.2s; }
+  #acpanel .growth-footer.done .leaf { opacity: 0; }
+  #acpanel .growth-footer.done .leaf-left {
+    animation: acLeafGrow .8s ease-out 1.8s forwards,
+               acLeafSway 4s ease-in-out 2.8s infinite;
+  }
+  #acpanel .growth-footer.done .leaf-right {
+    animation: acLeafGrow .8s ease-out 2.2s forwards,
+               acLeafSway 4.5s ease-in-out 3.2s infinite;
+  }
+  #acpanel .growth-footer.done .leaf-top {
+    animation: acLeafGrow .8s ease-out 2.6s forwards;
+  }
+
+
 /* ==========================================================================
      FLUENTIFY KIDS
      Every rule in this block sits behind body.kids, a class that is only put
@@ -13959,6 +14001,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
+
   /* ---------- 11. the lot, off -------------------------------------
      One block turns the whole system off. Anything added above that is
      not an entrance or a tap response should be listed here too. */
@@ -13971,6 +14014,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .ltab.on, .bbc-tab.on, .bbc-lvl, .hbtn, .tile,
     .count.pop, .toast, .ripple,
     .mic.rec, .stt-dot, .bbc-play.on::before { animation: none !important; }
+    /* the goal plant's sway is a forever motif too: at rest the finished
+       plant stands drawn whole, stem and roots grown, leaves open. */
+    #acpanel .growth-footer.done .leaf-left,
+    #acpanel .growth-footer.done .leaf-right,
+    #acpanel .growth-footer.done .shoot,
+    #acpanel .growth-footer.done .root,
+    #acpanel .growth-footer.done .leaf-top { animation: none !important; }
+    #acpanel .growth-footer.done .leaf { opacity: 1; }
     body.speaking .mav.bot { animation: none !important; }
     #rpanel .rprog i { transition: none; }
     /* the Kids layer: its stars pop, its tiles lift and its cards breathe, and
@@ -14364,11 +14415,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      the panel has always drawn. */
   #acpanel .ac-sub { display: grid; gap: 10px; }
   #acpanel .ac-subhead { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+  #acpanel .ac-subhead-end { margin-inline-start: auto; flex: none; line-height: 0; }
+  /* The little potted sprout at the left end of the daily page title: a stem
+     that twines upward from a small vase, in the plant's own palette colours
+     (green stem and leaves, gold vase) so it belongs with the big plant at
+     the foot of the page. */
+  #acpanel .ac-sprout { width: 44px; height: 44px; display: block; }
+  #acpanel .ac-sprout-stem { stroke: var(--green-ink); }
+  #acpanel .ac-sprout-leaf { fill: color-mix(in srgb, var(--leaf) 62%, var(--surf-1)); stroke: var(--green-ink); stroke-width: 1.6; stroke-linejoin: round; }
+  #acpanel .ac-sprout-vase { fill: var(--gold-soft); stroke: var(--gold-ink); }
+  #acpanel .ac-sprout-rim { stroke: var(--gold-ink); }
+  #acpanel .ac-sprout-soil { fill: var(--ink-4); opacity: .55; }
   #acpanel .ac-subhead b {
     display: block; font-family: var(--font-display); font-size: 15.5px;
     letter-spacing: -.2px; color: var(--ink);
   }
-  #acpanel .ac-subhead small { display: block; margin-top: 1px; font-size: 10px; color: var(--ink-4); }
   /* The way back points right, the way forward points left: in a right-to-left
      page the previous page is to the right, and an arrow that points the other
      way sends the eye off the page. */
@@ -14392,16 +14453,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
     text-align: right;
   }
-  /* The daily goal is five lengths, not a number to type: one tap saves it. */
-  #acpanel .ac-goalopts { display: flex; flex-wrap: wrap; gap: 7px; }
-  #acpanel .ac-goalopt {
-    min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
-    background: var(--surf-1); border: 1px solid var(--line2); color: var(--ink-2);
-    font: inherit; font-size: 12.5px; font-weight: 700;
+  /* The plant at the foot of the daily page, with a clear gap above it:
+     the cards end, then empty space, then the soil. Below the goal the
+     stem and roots stop part-way (their dash offset is set inline from
+     today's progress) and every leaf opens only as its share of the day
+     is done; on a finished day the whole growth plays. The colours come
+     from the palette, so the plant follows the theme like everything else. */
+  #acpanel .growth-footer {
+    margin-top: 18px; width: 100%; height: 190px;
+    overflow: hidden; position: relative;
+    display: flex; justify-content: center; align-items: center;
+    user-select: none;
   }
-  #acpanel .ac-goalopt:hover { background: var(--surf-2); }
-  #acpanel .ac-goalopt.on { background: var(--raise); border-color: var(--focus); color: var(--ink); }
-  #acpanel .ac-goalopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .growth-scene { width: 100%; max-width: 420px; height: 100%; overflow: visible; }
+  #acpanel .growth-stop-a { stop-color: var(--green-ink); }
+  #acpanel .growth-stop-b { stop-color: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); }
+  #acpanel .growth-stop-c { stop-color: var(--green-ink); }
+  #acpanel .growth-stop-d { stop-color: color-mix(in srgb, var(--leaf) 45%, var(--surf-1)); }
+  #acpanel .growth-soil-line { stroke: var(--ink-4); }
+  #acpanel .growth-soil { fill: var(--gold-ink); opacity: .08; }
+  #acpanel .growth-roots { stroke: var(--gold-ink); }
+  #acpanel .growth-vein { stroke: var(--green-ink); }
+  #acpanel .growth-top-leaf { fill: color-mix(in srgb, var(--leaf) 60%, var(--surf-1)); }
+  #acpanel .growth-dots { fill: var(--gold-ink); opacity: .45; }
+  #acpanel .growth-plant { cursor: grab; touch-action: none; }
+  #acpanel .growth-plant.dragging { cursor: grabbing; }
+  #acpanel .growth-footer .leaf { transform-box: fill-box; transform-origin: bottom center; }
+  /* The growth and the sway themselves live in the motion system, at the
+     foot of the stylesheet, so its one reduced-motion block is still the
+     last word: everything that moves forever is named there. */
   #acpanel .ac-sub .ac-stats { border-radius: 14px; }
   /* A study time is a sentence, not a digit: at the hero's size "29 ساعت و 37
      دقیقه" in a quarter-width cell was cut in two. */

@@ -802,10 +802,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* Says so once, right after the change lands; cleared by the next paint. */
   let passNotice = '';
 
-  /* The goal form repaints the page, so its confirmation has to survive that
-     paint; it is cleared by the one after it. */
-  let goalNotice = '';
-
   function fmtDur(sec: any) {
     const m = Math.round((sec || 0) / 60);
     if (m < 60) return m + ' دقیقه';
@@ -1002,16 +998,33 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   /* A destination opens with its own name and the one control every page
-     under the settings root needs: the way back. */
-  function acSub(title: string, note: string, inner: string): string {
+     under the settings root needs: the way back. `trailing` is an optional
+     ornament for the far (left) end of the row, used only by the daily page. */
+  function acSub(title: string, inner: string, trailing?: string): string {
     return '<div class="ac-sub">' +
       '<div class="ac-subhead">' +
       '<button type="button" class="ac-back" data-ac="back" aria-label="بازگشت به تنظیمات">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" ' +
       'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></svg></button>' +
-      '<div><b>' + title + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</div>' +
+      '<div><b>' + title + '</b></div>' +
+      (trailing ? '<span class="ac-subhead-end">' + trailing + '</span>' : '') +
       '</div>' + inner + '</div>';
+  }
+
+  /* The small potted sprout at the left end of the daily page's title row:
+     a winding stem that twines upward out of a little vase, in the plant's
+     own colours. Decorative only, drawn with the same palette tokens as the
+     big plant at the foot of the page. */
+  function sproutBlock(): string {
+    return '<svg class="ac-sprout" viewBox="0 0 56 56" fill="none" aria-hidden="true" focusable="false">' +
+      '<path class="ac-sprout-stem" d="M28 38 C20 32 36 28 28 22 C21 17 33 13 27 6" stroke-width="2.4" ' +
+      'stroke-linecap="round"/>' +
+      '<path class="ac-sprout-leaf" d="M30.5 27 C36 26.5 39 23.5 39.5 18.5 C34.8 19 31.5 22 30.5 27 Z"/>' +
+      '<path class="ac-sprout-leaf" d="M25.5 21.5 C20 21 17 18 16.5 13 C21.2 13.6 24.5 16.5 25.5 21.5 Z"/>' +
+      '<path class="ac-sprout-vase" d="M21 40h14l-1.8 10.5a2.5 2.5 0 0 1-2.5 2H25.3a2.5 2.5 0 0 1-2.5-2Z" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path class="ac-sprout-rim" d="M20 40h16" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse class="ac-sprout-soil" cx="28" cy="40" rx="7" ry="1.9"/></svg>';
   }
 
   function acEmpty(text: string): string {
@@ -1019,22 +1032,116 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   /* The daily goal is a length of time, not a number of days: five, ten,
-     fifteen, thirty minutes or an hour. The key is the one Home already
-     reads, so the two pages cannot disagree about it. */
-  const GOAL_MINUTES = [5, 10, 15, 30, 60];
-
+     fifteen, thirty minutes or an hour. Home owns the choice and writes the
+     key; this page only reads it, to measure today's plant against it. */
   function goalMinutes(): number {
     const raw = read('fluentify.home.goal.v1', null) || {};
     const n = Number(raw.minutes);
-    return GOAL_MINUTES.indexOf(n) >= 0 ? n : 10;
+    return [5, 10, 15, 30, 60].indexOf(n) >= 0 ? n : 10;
   }
 
   function faNum(n: number): string {
     return Number(n).toLocaleString('fa-IR');
   }
 
-  function goalLabel(m: number): string {
-    return m === 60 ? '۱ ساعت' : faNum(m) + ' دقیقه';
+  /* The plant at the foot of the daily page: it grows with today's study
+     time against today's goal. Below the goal the drawing stops part-way -
+     the shoot is drawn only as far as the time earned, the roots come first,
+     and a leaf opens only once its share of the day is done. When the goal
+     is met the whole growth animation plays, because that is the day the
+     plant finished growing. The plant itself can be dragged along the soil,
+     as drawn. */
+  function growthBlock(progress: number): string {
+    const p = Math.max(0, Math.min(1, progress || 0));
+    const done = p >= 1;
+    const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+    const shootOff = Math.round(120 * (1 - p));
+    const rootOff = (i: number) => Math.round(70 * (1 - clamp01(p * 1.5 - i * 0.18)));
+    const leaf = (t: number) => {
+      const s = 0.35 + 0.65 * t;
+      return 'opacity:' + (t <= 0 ? '0' : (0.3 + 0.7 * t).toFixed(2)) +
+        ';transform:scale(' + s.toFixed(2) + ')';
+    };
+    const tLeft = clamp01((p - 0.25) / 0.35);
+    const tRight = clamp01((p - 0.5) / 0.3);
+    const tTop = clamp01((p - 0.75) / 0.25);
+    return '<div class="growth-footer' + (done ? ' done' : '') + '" data-p="' + p.toFixed(2) + '">' +
+      '<svg class="growth-scene" viewBox="0 0 420 190" role="img" ' +
+      'aria-label="گیاهی در حال رشد با ریشه و برگ‌ها">' +
+      '<defs>' +
+      '<linearGradient id="acStemGradient" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop class="growth-stop-a" offset="0%"/><stop class="growth-stop-b" offset="100%"/></linearGradient>' +
+      '<linearGradient id="acLeafGradient" x1="0" y1="1" x2="1" y2="0">' +
+      '<stop class="growth-stop-c" offset="0%"/><stop class="growth-stop-d" offset="100%"/></linearGradient></defs>' +
+      '<path class="growth-soil-line" d="M0 112 Q100 105 210 112 Q320 105 420 112" fill="none" ' +
+      'stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path class="growth-soil" d="M0 114 Q100 108 210 114 Q320 108 420 114 L420 190 L0 190Z"/>' +
+      '<g id="plant" class="growth-plant" transform="translate(210 0)">' +
+      '<g class="growth-roots" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path class="root main-root" d="M0 112 C-2 128 3 145 0 171" stroke-width="3" ' +
+      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(0)) + '"/>' +
+      '<path class="root" d="M0 132 C-12 140 -19 151 -26 163" stroke-width="2.3" ' +
+      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(1)) + '"/>' +
+      '<path class="root" d="M0 143 C12 150 18 160 25 171" stroke-width="2.3" ' +
+      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(2)) + '"/>' +
+      '<path class="root" d="M-13 145 Q-25 143 -33 149" stroke-width="1.5" ' +
+      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(3)) + '"/>' +
+      '<path class="root" d="M15 155 Q27 151 34 158" stroke-width="1.5" ' +
+      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(4)) + '"/>' +
+      '</g>' +
+      '<path class="shoot" d="M0 113 C-4 94 7 78 3 60 C0 48 5 36 11 25" fill="none" ' +
+      'stroke="url(#acStemGradient)" stroke-width="4" stroke-linecap="round" ' +
+      'stroke-dasharray="120" stroke-dashoffset="' + (done ? '0' : shootOff) + '"/>' +
+      '<g class="leaf leaf-left"' + (done ? '' : ' style="' + leaf(tLeft) + '"') + '>' +
+      '<path d="M3 77 C-22 69 -36 48 -24 39 C-10 35 3 52 3 77Z" fill="url(#acLeafGradient)"/>' +
+      '<path class="growth-vein" d="M-23 42 Q-12 55 1 73" fill="none" stroke-width="1.2"/></g>' +
+      '<g class="leaf leaf-right"' + (done ? '' : ' style="' + leaf(tRight) + '"') + '>' +
+      '<path d="M7 53 C23 29 45 28 48 40 C47 56 27 64 7 53Z" fill="url(#acLeafGradient)"/>' +
+      '<path class="growth-vein" d="M11 52 Q29 43 46 40" fill="none" stroke-width="1.2"/></g>' +
+      '<g class="leaf leaf-top"' + (done ? '' : ' style="' + leaf(tTop) + '"') + '>' +
+      '<path class="growth-top-leaf" d="M10 27 C-3 11 0 -2 11 1 C22 7 22 18 10 27Z"/>' +
+      '<path class="growth-vein" d="M10 25 Q13 12 11 3" fill="none" stroke-width="1"/></g>' +
+      '</g>' +
+      '<g class="growth-dots">' +
+      '<circle cx="170" cy="116" r="1.5"/><circle cx="246" cy="117" r="2"/>' +
+      '<circle cx="260" cy="111" r="1"/><circle cx="151" cy="110" r="1"/></g>' +
+      '</svg></div>';
+  }
+
+  /* Dragging the plant along the soil: the drawing hands over its own
+     pointer, clamped to the bed, and the hand closes while it holds. */
+  function wireGrowth(): void {
+    const svg = document.querySelector('.growth-scene') as any;
+    const plant = document.getElementById('plant') as any;
+    if (!svg || !plant) return;
+    let dragging = false;
+    let startX = 0;
+    let currentX = 210;
+    const pointerX = (event: any): number => {
+      const ctm = svg.getScreenCTM && svg.getScreenCTM();
+      if (!ctm) return currentX;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      return point.matrixTransform(ctm.inverse()).x;
+    };
+    plant.addEventListener('pointerdown', (event: any) => {
+      dragging = true;
+      startX = pointerX(event) - currentX;
+      plant.classList.add('dragging');
+      try { plant.setPointerCapture(event.pointerId); } catch (e: any) { /* no capture */ }
+    });
+    plant.addEventListener('pointermove', (event: any) => {
+      if (!dragging) return;
+      currentX = Math.max(45, Math.min(375, pointerX(event) - startX));
+      plant.setAttribute('transform', 'translate(' + currentX + ' 0)');
+    });
+    const stop = () => {
+      dragging = false;
+      plant.classList.remove('dragging');
+    };
+    plant.addEventListener('pointerup', stop);
+    plant.addEventListener('pointercancel', stop);
   }
 
   function paintAccount(opts?: any) {
@@ -1082,6 +1189,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const perDay = stats.activeDays ? Math.round(stats.total / stats.activeDays) : 0;
     const age = experience().cleanAge(account.age);
     const goal = goalMinutes();
+    const goalProgress = Math.min(1, (stats.today || 0) / Math.max(1, goal * 60));
 
     /* The profile summary stays at the root: it says who is signed in before
        any of the eight destinations is opened, and it is a reading, not a
@@ -1113,15 +1221,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>
       <div class="ac-week" aria-label="هفت روز گذشته">${week}</div>
 
-      <div class="ac-block">
-        <div class="ac-blockh"><b>هدف روزانه</b><small>${goalLabel(goal)} در روز</small></div>
-        <div class="ac-goalopts" role="group" aria-label="هدف روزانه">
-          ${GOAL_MINUTES.map((m) =>
-            `<button type="button" class="ac-goalopt${m === goal ? ' on' : ''}" ` +
-            `data-ac="goal-min" data-min="${m}" aria-pressed="${m === goal}">${goalLabel(m)}</button>`).join('')}
-        </div>
-        ${goalNotice ? `<p class="ac-goalfb">${goalNotice}</p>` : ''}
-      </div>
 
       <div class="ac-block">
         <div class="ac-blockh"><b>کارنامهٔ مطالعه</b><small>روی همین دستگاه</small></div>
@@ -1132,7 +1231,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
           <div class="ac-fact"><span>بهترین روز</span><b>${fmtDur(stats.best)}</b></div>
           <div class="ac-fact"><span>واژه‌های در فهرست مرور</span><b>${savedWords()}</b></div>
         </div>
-      </div>`;
+      </div>
+      ${growthBlock(goalProgress)}`;
 
     /* ---- destination 3: general ----------------------------------------- */
     const generalPage =
@@ -1258,14 +1358,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>`;
 
     const pages: Record<AcDest, string> = {
-      goal: acSub(AC_TITLE.goal, 'روزهای فعال در هفته و کارنامهٔ مطالعه', goalPage),
-      store: acSub(AC_TITLE.store, '', acEmpty('در این نسخه فروشگاهی نیست: هیچ کالا، اشتراک یا پرداختی داخل برنامه نیست.')),
-      general: acSub(AC_TITLE.general, 'هویت، گذرواژه، نسخهٔ برنامه و نشست', generalPage),
-      appearance: acSub(AC_TITLE.appearance, 'رنگ صفحه، حرکت و نمایه', appearancePage),
-      notify: acSub(AC_TITLE.notify, '', acEmpty('این نسخه هیچ اعلان یا یادآوری نمی‌فرستد و تنظیمی برای آن ندارد.')),
-      invite: acSub(AC_TITLE.invite, '', invitePage),
-      support: acSub(AC_TITLE.support, '', supportPage),
-      about: acSub(AC_TITLE.about, '', aboutPage),
+      goal: acSub(AC_TITLE.goal, goalPage, sproutBlock()),
+      store: acSub(AC_TITLE.store, acEmpty('در این نسخه فروشگاهی نیست: هیچ کالا، اشتراک یا پرداختی داخل برنامه نیست.')),
+      general: acSub(AC_TITLE.general, generalPage),
+      appearance: acSub(AC_TITLE.appearance, appearancePage),
+      notify: acSub(AC_TITLE.notify, acEmpty('این نسخه هیچ اعلان یا یادآوری نمی‌فرستد و تنظیمی برای آن ندارد.')),
+      invite: acSub(AC_TITLE.invite, invitePage),
+      support: acSub(AC_TITLE.support, supportPage),
+      about: acSub(AC_TITLE.about, aboutPage),
     };
 
     /* The panel's own title is hidden for adults by the shell, so the
@@ -1289,6 +1389,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
         h.textContent = 'برای بزرگ‌ترها';
       }
     }
+    wireGrowth();
     theme().paint();
     if (panel) panel.scrollTop = acView === 'root' ? keep : 0;
   }
@@ -1296,14 +1397,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function openSettings() {
     acView = 'root';
     paintAccount();
-  }
-
-  function selectGoal(minutes: any): boolean {
-    const n = Math.round(Number(minutes));
-    if (GOAL_MINUTES.indexOf(n) < 0) return false;
-    /* One field, written whole: the old weekly count is not carried along. */
-    write('fluentify.home.goal.v1', {minutes: n});
-    return true;
   }
 
   /* The two acts a settings page can honestly offer with no server behind
@@ -1527,12 +1620,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
         else if (act === 'back') { acView = 'root'; paintAccount(); }
         else if (act === 'share') { void shareApp(); }
         else if (act === 'copy-diag') { void copyDiagnostics(); }
-        else if (act === 'goal-min') {
-          const ok = selectGoal(b.dataset.min);
-          goalNotice = ok ? 'هدف روزانه ذخیره شد.' : 'این گزینه در دسترس نیست.';
-          paintAccount();
-          if (ok) window.setTimeout(() => { goalNotice = ''; }, 4000);
-        }
         else if (act === 'signout') signOut();
         else if (act === 'open') show('signup', false);
         else if (act === 'age') experience().askAge();
