@@ -1380,6 +1380,15 @@ def main() -> int:
     check("the Today panel itself is untouched",
           'id="dpanel"' in src,
           "the daily section must still exist")
+    today_tsx = (ROOT / "web" / "app" / "src" / "today" / "Today.tsx").read_text(encoding="utf-8")
+    check("the Today facts are rows, and the every-day heading is gone",
+          "Three things, every day" not in today_tsx
+          and 'className="dh"' not in today_tsx
+          and "#dpanel .dh {" not in src
+          and "met today" in today_tsx and "days in a row" in today_tsx
+          and "still to meet" in today_tsx
+          and "flex; align-items: center; gap: 12px" in src,
+          "three numbers side by side leave the third one cut off on a phone")
 
     # ------------------------------------------------------- the switch ----
     # The switch lives in the account panel now. The header tile is gone, so
@@ -1930,6 +1939,11 @@ def main() -> int:
     check("the pattern is one line of formula",
           "gpat-f" in lesson and "topic.structure || [])[0]" in lesson,
           "the formula is the first structure row, not the whole table again")
+    check("the pattern page keeps English left to right and Persian right to left",
+          "gpat-f\" dir=\"ltr\"" in lesson and "gform-f" in lesson
+          and ".gpat-ff" in src and "direction: rtl" in src
+          and ".gform-e" in src and ".gform-f" in src,
+          "one mixed-direction paragraph puts the translation inside the formula")
 
     # the pages themselves, not only the order of them: a lesson whose
     # "In context" is three bare sentences and whose pattern page shows only

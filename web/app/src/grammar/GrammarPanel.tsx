@@ -374,10 +374,10 @@ function LessonView({ book, topic, onStart, onBack }: {
             {pattern ? (() => {
               const head = splitForm(pattern);
               return (
-                <>
-                  <div className="gpat-f">{head.body}</div>
-                  <div className="gpat-ff"><Fa text={head.faBody} /></div>
-                </>
+                <div className="gpat-head">
+                  <div className="gpat-f" dir="ltr" lang="en">{head.body}</div>
+                  {head.faBody ? <div className="gpat-ff"><Fa text={head.faBody} /></div> : null}
+                </div>
               );
             })() : null}
             {rest.length ? (
@@ -385,14 +385,14 @@ function LessonView({ book, topic, onStart, onBack }: {
                 {rest.map((r, i) => {
                   const f = splitForm(r);
                   return (
-                    <div className="gform" key={i}>
-                      <div className="gform-k">
+                    <div className="gform" key={i} dir="ltr">
+                      <div className="gform-k" dir="ltr" lang="en">
                         {f.label}
-                        {f.faLabel ? <em>{f.faLabel}</em> : null}
+                        {f.faLabel ? <em><Fa text={f.faLabel} /></em> : null}
                       </div>
                       <div className="gform-v">
-                        <div className="gform-e">{f.body}</div>
-                        <div className="gform-f"><Fa text={f.faBody} /></div>
+                        <div className="gform-e" dir="ltr" lang="en">{f.body}</div>
+                        {f.faBody ? <div className="gform-f"><Fa text={f.faBody} /></div> : null}
                       </div>
                     </div>
                   );
@@ -401,8 +401,8 @@ function LessonView({ book, topic, onStart, onBack }: {
             ) : null}
             {topic.tip?.en ? (
               <>
-                <p className="gpat-n">{plain(topic.tip.en)}</p>
-                <p className="gpat-nf"><Fa text={plain(topic.tip.fa)} /></p>
+                <p className="gpat-n" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
+                {topic.tip.fa ? <p className="gpat-nf"><Fa text={plain(topic.tip.fa)} /></p> : null}
               </>
             ) : null}
           </div>

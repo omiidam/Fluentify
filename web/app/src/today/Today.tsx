@@ -246,11 +246,19 @@ function Card({ kind, entry, done }: { kind: Kind; entry: Entry | null; done: bo
 }
 
 function Facts({ snap }: { snap: Snapshot }) {
+  const rows: [string, string, string][] = [
+    [snap.done + ' / 3', 'met today', 'امروز'],
+    [String(snap.streak), 'days in a row', 'پشت سر هم'],
+    [String(snap.left), 'still to meet', 'باقی‌مانده'],
+  ];
   return (
     <div className="dfacts">
-      <div><b id="dcount">{snap.done} / 3</b><span>met today · امروز</span></div>
-      <div><b id="dstreak">{snap.streak}</b><span>days in a row · پشت سر هم</span></div>
-      <div><b id="dleft">{snap.left}</b><span>still to meet · باقی‌مانده</span></div>
+      {rows.map(([n, en, fa]) => (
+        <div key={en}>
+          <b>{n}</b>
+          <span>{en} · <span className="fa" dir="rtl" lang="fa">{fa}</span></span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -266,7 +274,6 @@ export function Today() {
           <span className="dmark" aria-hidden="true">{ICON.today}</span>
           <span>Today · <bdi className="fa" lang="fa" dir="rtl">امروز</bdi></span>
         </p>
-        <h2 className="dh">Three things, every day</h2>
         <Facts snap={snap} />
       </div>
       <div className="dbar">

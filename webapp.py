@@ -7924,19 +7924,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     line-height: 1.6; color: var(--ink);
   }
   #gpanel .gctx-f { margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+  /* The pattern page: English runs left to right, Persian runs right to
+     left, each on its own line, so a formula and its translation never
+     collide in one mixed-direction paragraph. */
   #gpanel .gpat {
-    padding: 11px 13px; border-radius: 13px;
-    background: var(--line); border: 1px solid var(--line);
+    direction: ltr; text-align: left;
+    padding: 13px 14px; border-radius: 13px;
+    background: var(--surf-1); border: 1px solid var(--line);
     box-shadow: inset 0 1px 0 var(--edge-light, rgba(255,255,255,.4));
   }
+  #gpanel .gpat-head { border-inline-start: 3px solid var(--bk-accent); padding-inline-start: 11px; }
   #gpanel .gpat-f {
+    direction: ltr; text-align: left;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: 12.8px; line-height: 1.6; font-weight: 700;
+    font-size: 13px; line-height: 1.6; font-weight: 700;
     color: var(--bk-accent); letter-spacing: -.01em; overflow-wrap: anywhere;
   }
-  #gpanel .gpat-ff { margin-top: 4px; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
-  #gpanel .gpat-n { margin: 9px 0 0; font-size: 12.6px; line-height: 1.7; color: var(--ink-1); }
-  #gpanel .gpat-nf { margin: 2px 0 0; font-size: 11.8px; line-height: 1.7; color: var(--ink-3); }
+  #gpanel .gpat-ff {
+    direction: rtl; text-align: right;
+    margin-top: 5px; font-family: var(--font-fa);
+    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+  }
+  #gpanel .gpat-n {
+    direction: ltr; text-align: left;
+    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: 12.6px; line-height: 1.7; color: var(--ink-1);
+  }
+  #gpanel .gpat-nf {
+    direction: rtl; text-align: right;
+    margin: 3px 0 0; font-family: var(--font-fa);
+    font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+  }
   #gpanel .gwarn {
     display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start;
     padding: 11px 13px; border-radius: 13px;
@@ -7975,24 +7993,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      learner sees the negative and the question beside the affirmative */
   #gpanel .gforms { margin-top: 11px; display: grid; gap: 8px; }
   #gpanel .gform {
-    display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 10px;
-    align-items: start; padding: 8px 11px; border-radius: 11px;
-    border: 1px solid var(--line); background: var(--surf-1);
+    direction: ltr;
+    display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px;
+    align-items: start; padding: 9px 12px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--surf-2, var(--surf-1));
   }
   #gpanel .gform-k {
+    direction: ltr; text-align: left;
     font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 1.5;
     text-transform: uppercase; color: var(--muted);
   }
-  #gpanel .gform-k em {
-    display: block; font-style: normal; font-weight: 600; font-size: 10.5px;
-    letter-spacing: 0; text-transform: none;
+  #gpanel .gform-k .fa {
+    display: block; direction: rtl; text-align: left;
+    font-family: var(--font-fa); font-style: normal; font-weight: 600;
+    font-size: 10.5px; line-height: 1.7; letter-spacing: 0; text-transform: none;
   }
   #gpanel .gform-e {
+    direction: ltr; text-align: left;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     font-size: 12.2px; line-height: 1.55; font-weight: 700;
     color: var(--bk-accent); overflow-wrap: anywhere;
   }
-  #gpanel .gform-f { margin-top: 3px; font-size: 11.8px; line-height: 1.72; color: var(--ink-3); }
+  #gpanel .gform-f {
+    direction: rtl; text-align: right; margin-top: 4px;
+    font-family: var(--font-fa); font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
+  }
   /* the contrast page: what Persian says, the English that follows it
      word for word, and the English that actually works */
   #gpanel .gpairs { margin-top: 11px; display: grid; gap: 9px; }
@@ -8193,7 +8218,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #gpanel .gdash-fig em { font-size: 10px; font-style: normal; color: var(--dim, var(--muted)); }
   @media (min-width: 600px) {
     #gpanel .gctx-s { font-size: 15px; }
-    #gpanel .gpat-f { font-size: 13.4px; }
+    #gpanel .gpat-f { font-size: 13.8px; }
   }
 
   /* ---------- everyday-sentence cards ----------
@@ -16139,25 +16164,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border: 1px solid color-mix(in srgb, var(--desk) 20%, transparent);
   }
   body:not(.kids) #dpanel .dmark svg { width: 15px; height: 15px; }
-  body:not(.kids) #dpanel .dh {
-    font-family: var(--font-display); font-size: 23px; line-height: 1.2;
-    letter-spacing: -.4px; margin: 0 0 6px; color: var(--ink);
-  }
-
-  /* three numbers, one hairline strip - the level check's and the path's */
+  /* three numbers, one per row: the number first, its label beside it */
   body:not(.kids) #dpanel .dfacts {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    display: grid; grid-template-columns: 1fr;
     gap: 1px; margin-top: 11px; overflow: hidden;
     background: var(--line); border: 1px solid var(--line); border-radius: 14px;
   }
-  body:not(.kids) #dpanel .dfacts > div { background: var(--surf-1); padding: 9px 11px; }
+  body:not(.kids) #dpanel .dfacts > div {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surf-1); padding: 8px 12px;
+  }
   body:not(.kids) #dpanel .dfacts b {
-    display: block; font-family: var(--font-display); font-size: 16px;
+    flex: none; min-width: 46px;
+    font-family: var(--font-display); font-size: 16px;
     line-height: 1.2; color: var(--desk); font-variant-numeric: tabular-nums;
   }
   body:not(.kids) #dpanel .dfacts span {
-    display: block; margin-top: 1px; font-size: 8.5px; letter-spacing: .1em;
+    font-size: 10px; letter-spacing: .08em;
     text-transform: uppercase; color: var(--ink-4); line-height: 1.5;
+  }
+  body:not(.kids) #dpanel .dfacts span .fa {
+    font-family: var(--font-fa); letter-spacing: 0; text-transform: none;
   }
 
   /* the date and the bar, drawing the same number the strip states */
