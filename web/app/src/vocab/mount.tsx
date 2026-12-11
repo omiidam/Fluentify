@@ -32,13 +32,6 @@ function backFor(snap: Snap): { label: string; run: () => void } | null {
   if (route.kind === 'all' || route.kind === 'collection') {
     return { label: 'Contents', run: () => book.setRoute({ kind: 'home' }) };
   }
-  if (route.kind === 'lesson') {
-    const from = route.from;
-    const label = from.kind === 'collection'
-      ? (book.collection(from.id)?.en ?? 'Contents')
-      : (from.kind === 'all' ? 'All domains' : 'Contents');
-    return { label, run: () => book.setRoute(from) };
-  }
   if (route.kind === 'words') {
     return { label: route.dom.title_en, run: () => book.setRoute(route.from) };
   }

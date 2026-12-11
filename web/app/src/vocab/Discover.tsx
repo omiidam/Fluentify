@@ -6,17 +6,15 @@
  * shelf, and nothing fetches /api/vocabulary again.
  */
 import { useMemo } from 'react';
-import { book, useVocab, type From } from './store';
+import { book, useVocab } from './store';
 import { fold } from './ports';
 import type { Domain } from './types';
 import { Chips, DomainCard, Fa, PageHead, Quiz, SectionHead, WordChip } from './parts';
 import { WordsPage, WordPage, ExamplesPage } from './Reader';
-import { PracticeView, ProgressView, ReviewView } from './Tabs';
+import { ProgressView } from './Tabs';
 
 const TABS = [
   { id: 'discover', label: '\ud83e\udded Discover' },
-  { id: 'review', label: '\ud83d\udd01 Review' },
-  { id: 'practice', label: '\ud83c\udfaf Practice' },
   { id: 'progress', label: '\ud83d\udcca Progress' },
 ];
 
@@ -217,35 +215,6 @@ function CollectionPage({ id }: { id: string }) {
   );
 }
 
-function LessonPage({ dom, from }: { dom: Domain; from: From }) {
-  const words = dom.count ?? (dom.words ?? []).length;
-  const back = from.kind === 'collection'
-    ? (book.collection(from.id)?.en ?? 'Contents')
-    : (from.kind === 'all' ? 'All domains' : 'Contents');
-  return (
-    <>
-      <PageHead
-        en={dom.title_en}
-        fa={dom.title_fa}
-        meta={`${dom.level ?? ''} \u00b7 ${words} words`}
-      />
-      <div className="vlsec">
-        <SectionHead n="1" title="Words" note={`${words} in this domain`} />
-        <button
-          type="button"
-          className="vlgo"
-          onClick={() => book.openWords(dom, from)}
-        >
-          {`Open the ${words} words \u2192`}
-        </button>
-      </div>
-      <button type="button" className="vlback" onClick={() => book.setRoute(from)}>
-        {`\u2039 ${back}`}
-      </button>
-    </>
-  );
-}
-
 /** The four shortcuts and the page under them. */
 export function Discover() {
   const snap = useVocab();
@@ -260,16 +229,13 @@ export function Discover() {
       </div>
       <Chips active={snap.view} items={TABS} onPick={(id) => book.choose(id as typeof snap.view)} />
       <div className="vlview">
-        {snap.view === 'review' ? <ReviewView />
-          : snap.view === 'practice' ? <PracticeView />
-            : snap.view === 'progress' ? <ProgressView />
-              : route.kind === 'all' ? <AllPage />
-                : route.kind === 'collection' ? <CollectionPage id={route.id} />
-                  : route.kind === 'lesson' ? <LessonPage dom={route.dom} from={route.from} />
-                    : route.kind === 'words' ? <WordsPage dom={route.dom} from={route.from} />
-                      : route.kind === 'word' ? <WordPage dom={route.dom} pair={route.pair} from={route.from} />
-                        : route.kind === 'examples' ? <ExamplesPage dom={route.dom} pair={route.pair} from={route.from} />
-                          : <HomePage />}
+        {snap.view === 'progress' ? <ProgressView />
+          : route.kind === 'all' ? <AllPage />
+            : route.kind === 'collection' ? <CollectionPage id={route.id} />
+              : route.kind === 'words' ? <WordsPage dom={route.dom} from={route.from} />
+                : route.kind === 'word' ? <WordPage dom={route.dom} pair={route.pair} from={route.from} />
+                  : route.kind === 'examples' ? <ExamplesPage dom={route.dom} pair={route.pair} from={route.from} />
+                    : <HomePage />}
       </div>
     </>
   );

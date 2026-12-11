@@ -8084,6 +8084,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   #gpanel .gstart:disabled { opacity: .42; cursor: not-allowed; transform: none; }
   #gpanel .gnote { margin-top: 8px; font-size: 11.8px; line-height: 1.65; color: var(--muted); }
+  /* The lesson's own footer: one arrow each way and the page it is on. */
+  #gpanel .gpager {
+    margin-top: 16px; padding-top: 12px;
+    border-top: 1px solid var(--line);
+    justify-content: space-between; flex-wrap: nowrap;
+  }
+  #gpanel .gpager .gstart { min-width: 0; flex: 0 1 auto; }
+  #gpanel .gpager .gpager-n { margin: 0; text-align: center; flex: 1 1 auto; }
   #gpanel .gprogress { height: 4px; border-radius: 999px; overflow: hidden; background: var(--line); }
   #gpanel .gprogress i { display: block; height: 100%; border-radius: 999px; background: var(--bk-accent); transition: width .25s ease; }
   #gpanel .gcount { margin-top: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }

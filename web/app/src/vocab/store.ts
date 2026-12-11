@@ -32,7 +32,6 @@ export type Route =
   | { kind: 'home' }
   | { kind: 'all' }
   | { kind: 'collection'; id: string }
-  | { kind: 'lesson'; dom: Domain; from: From }
   | { kind: 'words'; dom: Domain; from: From }
   | { kind: 'word'; dom: Domain; pair: Pair; from: From }
   | { kind: 'examples'; dom: Domain; pair: Pair; from: From };
@@ -58,7 +57,7 @@ export interface Snap {
   band: string;
 }
 
-const VIEWS: View[] = ['discover', 'review', 'practice', 'progress'];
+const VIEWS: View[] = ['discover', 'progress'];
 const VIEW_KEY = 'fluentify.vocab.view';
 const BANDS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -311,7 +310,7 @@ export class VocabBook {
   from(route: Route): From {
     if (route.kind === 'collection') return { kind: 'collection', id: route.id };
     if (route.kind === 'all') return { kind: 'all' };
-    if (route.kind === 'lesson' || route.kind === 'words'
+    if (route.kind === 'words'
       || route.kind === 'word' || route.kind === 'examples') return route.from;
     return { kind: 'home' };
   }
@@ -320,8 +319,9 @@ export class VocabBook {
     this.set({ view: 'discover', route: { kind: 'all' }, search: '' });
   }
 
+  /** A domain card opens its words at once - the page in between is gone. */
   openDomain(dom: Domain, from: From): void {
-    this.set({ view: 'discover', route: { kind: 'lesson', dom, from }, search: '' });
+    this.set({ view: 'discover', route: { kind: 'words', dom, from }, search: '' });
   }
 
   openWords(dom: Domain, from: From): void {

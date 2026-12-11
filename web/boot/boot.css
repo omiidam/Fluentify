@@ -388,9 +388,14 @@
   }
   html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
 
+  /* The drawing takes the height of the overlay that covers the screen, not a
+     viewport unit. In a phone's WebView a vh unit is measured against the
+     layout viewport, which can be taller than the glass: the picture and the
+     card were then drawn past the bottom edge and the screen read as cut off.
+     The overlay is pinned with inset: 0, so 100% of it is always the screen. */
   html:not([data-band="kids"]) .boot-adult {
     display: block; position: relative;
-    width: 100%; max-width: 620px; height: 100vh; height: 100dvh;
+    width: 100%; max-width: 620px; height: 100%;
     margin: 0 auto;
     --orbit: rgba(255, 236, 176, .95);
     --orbit-glow: rgba(255, 214, 118, .85);

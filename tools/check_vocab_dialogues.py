@@ -6,11 +6,11 @@ opened the whole shelf, and dialogues that were one generic conversation with
 the nouns swapped. This suite checks the relationships themselves, in the file
 the page reads:
 
-  shortcuts   the four shortcuts are Discover, Review, Practice, Progress, in
-              that order, each with its own icon
+  shortcuts   the two shortcuts are Discover and Progress, in that order,
+              each with its own icon - Review and Practice are gone
   sequence    Discover opens on collections plus the whole directory, then a
-              collection's domains, then the domain page - which now holds
-              only the words - then meaning and examples
+              collection's domains, then the words of the domain itself, then
+              meaning and examples - no page in between
   coverage    every domain has one dialogue and no domain has two; every
               collection names only real domains, and together the collections
               cover the whole shelf
@@ -74,14 +74,16 @@ def main() -> int:
     mount = (panel_src / "mount.tsx").read_text(encoding="utf-8")
 
     print("shortcuts and sequence")
-    order = ["Discover", "Review", "Practice", "Progress"]
+    order = ["Discover", "Progress"]
     tabs_at = discover.index("const TABS = [")
     tabs = discover[tabs_at:discover.index("];", tabs_at)]
     labels = re.findall(r"id: '(\w+)', label: '[^']* (Discover|Review|Practice|Progress)'", tabs)
     check(tabs_at >= 0, "the tab row is built from one list")
-    check([b for _a, b in labels] == order, "the four shortcuts are in the required order",
+    check([b for _a, b in labels] == order, "the shortcuts are Discover and Progress, in that order",
           str(labels))
-    check(len({a for a, _b in labels}) == 4 and all(a for a, _b in labels),
+    check('Review' not in tabs and 'Practice' not in tabs,
+          "Review and Practice are not shortcuts any more", str(labels))
+    check(len({a for a, _b in labels}) == len(order) and all(a for a, _b in labels),
           "each shortcut has its own icon", str([a for a, _b in labels]))
     # the page order the section asks for: collections, then domains, then the
     # domain's dialogue + question + new words, then the words, then the word
@@ -90,19 +92,17 @@ def main() -> int:
     allb = discover.index('className="vldomall"', coll)
     check(coll < allb, "Discover opens on the collections, then the whole directory")
     check("book.openAll()" in discover[allb:allb + 400], "there is an all-domains way in")
-    dpage = discover.index("function LessonPage(")
-    dnext = discover.index("export function Discover()")
-    page = discover[dpage:dnext]
-    d1 = page.index('n="1"')
-    check('title="Words"' in page[d1:d1 + 80],
-          "a domain page opens with the words")
-    gone = [name for name in ('DialogueWords', 'n="2"', 'n="3"',
-                              'New words')
-            if name in page]
-    check(not gone,
-          "the domain page keeps no dialogue, question or new-words section",
-          str(gone))
-    check("book.openWords(dom, from)" in discover,
+    check("function LessonPage(" not in discover and 'Open the ' not in discover,
+          "there is no page between a domain card and its words")
+    check("book.openDomain(dom, { kind:" in discover and
+          "route: { kind: 'words', dom, from }" in store,
+          "a domain card opens the words page itself")
+    check("className=\"vlback\"" not in discover,
+          "the vocab footer carries no pager any more")
+    check('DialogueWords' not in discover and 'n="2"' not in discover,
+          "the vocab page carries no dialogue or question shelf")
+    check("openWords(dom: Domain, from: From)" in store and
+          "run: () => book.setRoute(route.from)" in mount,
           "the words of a domain open as the next page, with a way back")
 
     print("\ncoverage")

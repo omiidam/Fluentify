@@ -190,12 +190,42 @@ function RefStepHead({ n, en, fa }: { n: number; en: string; fa: string }) {
   );
 }
 
+/** One page of a lesson at a time, with the arrows in the footer. */
+function Pager({ at, total, labels, onGo }: {
+  at: number; total: number; labels: string[]; onGo: (i: number) => void;
+}) {
+  return (
+    <div className="gacts gpager">
+      <button
+        type="button"
+        className="gstart ghost"
+        disabled={at === 0}
+        aria-label="The page before"
+        onClick={() => onGo(Math.max(0, at - 1))}
+      >
+        {'\u2039 ' + (at > 0 ? labels[at - 1] : 'Previous')}
+      </button>
+      <span className="gnote gpager-n">{`${at + 1} / ${total}`}</span>
+      <button
+        type="button"
+        className="gstart ghost"
+        disabled={at === total - 1}
+        aria-label="The next page"
+        onClick={() => onGo(Math.min(total - 1, at + 1))}
+      >
+        {(at < total - 1 ? labels[at + 1] : 'End') + ' \u203a'}
+      </button>
+    </div>
+  );
+}
+
 function LessonView({ book, topic, onStart, onBack }: {
   book: GrammarBook;
   topic: GrammarTopic;
   onStart: (stage: Stage) => void;
   onBack: () => void;
 }) {
+  const [page, setPage] = useState(0);
   const drill = useMemo(() => book.items(topic, 'practice'), [book, topic]);
   const quick = useMemo(() => book.items(topic, 'quick'), [book, topic]);
   const exam = topic.exam || [];
@@ -217,11 +247,31 @@ function LessonView({ book, topic, onStart, onBack }: {
   let stop = 0;
   const nextStop = () => { stop += 1; return stop; };
 
+  /* The lesson is read one part at a time, and the arrows in the footer walk
+     it: only the parts a lesson has are pages, so a lesson with no mistakes
+     never shows an empty page. */
+  const keys = [
+    (topic.scene?.en || (topic.context || []).length) ? 'context' : '',
+    (pattern || topic.tip?.en) ? 'pattern' : '',
+    topic.contrast?.en ? 'contrast' : '',
+    (topic.mistakes || []).length ? 'mistakes' : '',
+    'practice',
+  ].filter(Boolean);
+  const titles: Record<string, string> = {
+    context: 'In context',
+    pattern: 'The pattern',
+    contrast: 'Persian contrast',
+    mistakes: 'Common mistakes',
+    practice: 'Practice',
+  };
+  const at = Math.max(0, Math.min(page, keys.length - 1));
+  const on = (key: string) => keys[at] === key;
+
   return (
     <>
       <TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
 
-      {(topic.scene?.en || (topic.context || []).length) ? (
+      {on('context') && (topic.scene?.en || (topic.context || []).length) ? (
         <Section title="In context">
           <div className="gctx">
             {topic.scene?.en ? (
@@ -240,7 +290,7 @@ function LessonView({ book, topic, onStart, onBack }: {
         </Section>
       ) : null}
 
-      {(pattern || topic.tip?.en) ? (
+      {on('pattern') && (pattern || topic.tip?.en) ? (
         <Section title="The pattern">
           <div className="gpat">
             {pattern ? (() => {
@@ -281,7 +331,7 @@ function LessonView({ book, topic, onStart, onBack }: {
         </Section>
       ) : null}
 
-      {topic.contrast?.en ? (
+      {on('contrast') && topic.contrast?.en ? (
         <Section title="Persian contrast">
           <div className="gwarn">
             <span className="gwarn-i">{'\u26a0'}</span>
@@ -310,7 +360,7 @@ function LessonView({ book, topic, onStart, onBack }: {
         </Section>
       ) : null}
 
-      {(topic.mistakes || []).length ? (
+      {on('mistakes') && (topic.mistakes || []).length ? (
         <Section title="Common mistakes">
           <div className="gmis">
             {(topic.mistakes || []).map((m, i) => (
@@ -330,7 +380,8 @@ function LessonView({ book, topic, onStart, onBack }: {
         </Section>
       ) : null}
 
-      <Section title="Practice">
+      {on('practice') ? (
+        <Section title="Practice">
         <div className="gex">
           <div className="gacts">
             <button type="button" className="gstart" onClick={() => onStart('practice')}>
@@ -356,7 +407,12 @@ function LessonView({ book, topic, onStart, onBack }: {
               : 'The quick check comes back at 1, 3, 7 and 21 days. A miss restarts it.'}
           </div>
         </div>
-      </Section>
+        </Section>
+      ) : null}
+
+      {keys.length > 1 ? (
+        <Pager at={at} total={keys.length} labels={keys.map((k) => titles[k] ?? k)} onGo={setPage} />
+      ) : null}
 
       <details className="gref vnode">
         <summary className="gref-s">
@@ -751,6 +807,7 @@ export function GrammarPanel({ book, route, setRoute }: {
           <DashboardCard book={book} onOpen={(t) => setRoute({ kind: 'lesson', topic: t })} />
         </div>
         <LessonView
+          key={route.topic.id}
           book={book}
           topic={route.topic}
           onStart={(stage) => start(route.topic, stage)}
