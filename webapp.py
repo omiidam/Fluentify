@@ -4497,32 +4497,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .rdsteps .sen { font-size: 12.5px; line-height: 1.55; color: var(--ink-1); }
   .rdsteps .sfa { font-size: 11.5px; line-height: 1.8; color: var(--muted); }
 
-  /* --- the three practices, as a row of chips --- */
-  .rdprac {
-    display: flex; gap: 6px; margin-bottom: 9px;
-    overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;
-  }
-  .rdpracbtn {
-    display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
-    max-width: 46%; font-family: inherit; font-size: 11px; cursor: pointer;
-    background: var(--surf-1); border: 1px solid var(--line);
-    border-radius: 999px; padding: 4px 10px 4px 4px; color: var(--ink);
-  }
-  .rdpracbtn:hover { border-color: rgba(47,107,79,.5); }
-  .rdpracbtn:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
-  .rdpracbtn.on { border-color: var(--leaf); background: var(--leaf-soft); }
-  .rdpracbtn .pn {
-    flex: none; width: 17px; height: 17px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 10px; font-weight: 700;
-    background: rgba(47,107,79,.12); color: var(--leaf);
-  }
-  .rdpracbtn .pt {
-    max-width: 150px; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; color: var(--ink-2);
-  }
-  .rdpracbtn .ps { flex: none; font-size: 10px; color: var(--muted); }
-  .rdpracbtn.done .ps { color: var(--leaf); font-weight: 700; }
-
   /* --- the passage --- */
   .rdpassage {
     background: var(--surf-1); border: 1px solid rgba(47,107,79,.25);

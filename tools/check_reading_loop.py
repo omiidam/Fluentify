@@ -216,12 +216,14 @@ def main() -> int:
     has("const questions = phase < 3", "the quiz waits for the second read",
         "questions are no longer gated")
     has("function outputCard(_s: Strategy, _r: Passage, entry: LoopEntry | null)", "the writing stage exists", "output card gone")
-    has("bankAdd(key, entry.gloss[key] as string, skey(s.id, pi));",
+    has("bankAdd(key, entry.gloss[key] as string, s.id);",
         "a tapped word reaches the bank", "taps no longer saved")
     has("if (pct >= 80 && here && !here.querySelector('.rdrec'))",
         "the next text arrives with a pass", "recommendation is not score-gated")
-    has("pct < 80 && sNext && levelOf(sNext.level) > levelOf(r.level)",
-        "the level gate is at 80%", "the level gate is gone")
+    check("s.id" in ts and "skey" not in ts and "rdprac" not in ts
+          and "refreshTabs" not in ts and "\bpi\b" not in ts,
+          "the passage switcher is gone and the plain id is the key",
+          "passage index or switcher code is still in Reading.ts")
     has("rdpanel: () => (Experience.kids() ? Kids.reading() : Reading.mount()),",
         "the kids band never mounts the adult loop", "kids routing changed")
     has(".then((d) => { loopDoc = d; return d; })",

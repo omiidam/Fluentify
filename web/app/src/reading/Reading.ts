@@ -13,7 +13,7 @@ import type { BlankQ, EssayQ, LoopDoc, LoopProfile, LoopEntry, LoopPassageState,
 export interface ReadingApi {
   mount(): Promise<void>;
   load(): Promise<ReadingDoc>;
-  open(id: string, p?: number): void;
+  open(id: string): void;
   renderList(): void;
 }
 
@@ -26,34 +26,29 @@ const loopDocOr = (): LoopDoc => loopDoc as LoopDoc;
 let doc: ReadingDoc | null = null;          // reading.json, once
 let pending: Promise<ReadingDoc> | null = null;      // the in-flight fetch
 let view: 'list' | string = 'list';       // 'list' | a strategy id
-let pi = 1;              // the strategy's one practice passage is open
 
-/* --- state, one entry per (strategy, practice). Practice 1 keeps the plain
-   strategy id, so every answer a learner gave before the section grew a
-   second and third passage is still where it was.
+/* --- state, one entry per strategy, under the plain strategy id. That is
+   the key passage 1 always used, so every saved answer stays where it was.
    {id: {picks:{qid:value}, checked:{group:true}, essays:{qid:text}, models:{qid:true}}} */
-const skey = (id: string, p: number) => p === 1 ? id : id + '#' + p;
 function read(): ReadingStore {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
 }
 function write(all: ReadingStore) {
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* private mode */ }
 }
-function state(id: string, p: number): PassageState {
+function state(id: string): PassageState {
   const all = read();
-  const k = skey(id, p || 1);
-  all[k] = all[k] || {picks: {}, checked: {}, essays: {}, models: {}};
-  return all[k];
+  all[id] = all[id] || {picks: {}, checked: {}, essays: {}, models: {}};
+  return all[id];
 }
-function patch(id: string, p: number, fn: (one: PassageState) => void) {
+function patch(id: string, fn: (one: PassageState) => void) {
   const all = read();
-  const k = skey(id, p || 1);
-  all[k] = all[k] || {picks: {}, checked: {}, essays: {}, models: {}};
-  fn(all[k]);
+  all[id] = all[id] || {picks: {}, checked: {}, essays: {}, models: {}};
+  fn(all[id]);
   write(all);
 }
-const patchCur = (fn: (one: PassageState) => void) => patch(_current, pi, fn);
-const stateCur = () => state(_current, pi);
+const patchCur = (fn: (one: PassageState) => void) => patch(_current, fn);
+const stateCur = () => state(_current);
 
 
 /* One press, one ring from where the finger landed; skipped when the system
@@ -67,37 +62,14 @@ const label = (n: number) => n === 1 ? 'question' : 'questions';
    so it never counts as checked - pretending otherwise would be a lie. */
 const GROUPS = ['blanks', 'mcq', 'truefalse'] as const;
 
-/* How far through one passage a learner is: 0-3 groups marked. */
-function marked(id: string, p: number) {
-  const st: PassageState = read()[skey(id, p)] || {picks: {}, checked: {}, essays: {}, models: {}};
+/* How far through the one passage a learner is: 0-3 groups marked. */
+function marked(id: string) {
+  const st: PassageState = read()[id] || {picks: {}, checked: {}, essays: {}, models: {}};
   return GROUPS.filter((g) => st.checked && st.checked[g]).length;
 }
 function passageCounts(s: Strategy) {
-  let full = 0, markedGroups = 0;
-  s.readings.forEach((_r: Passage, k: number) => {
-    const got = marked(s.id, k + 1);
-    if (got === GROUPS.length) full += 1;
-    markedGroups += got;
-  });
-  return {full, markedGroups};
-}
-
-/* Repaint the passage chips in place. Checking a group must not redraw the
-   page, or the feedback that was just appended would go with it. */
-function refreshTabs() {
-  const s = docOr().strategies.find((x: Strategy) => x.id === _current);
-  if (!s) return;
-  body().querySelectorAll('.rdpracbtn').forEach((btn, k) => {
-    if (!s.readings[k]) return;
-    const c = marked(_current, k + 1);
-    const fin = c === GROUPS.length;
-    const ps = btn.querySelector('.ps');
-    if (ps) ps.textContent = fin ? '\u2713' : c + '/3';
-    btn.classList.toggle('done', fin);
-    btn.setAttribute('aria-label', 'Passage ' + (k + 1) + ': ' +
-      s.readings[k].title.en + ' - ' +
-      (fin ? 'finished' : c + ' of 3 parts checked'));
-  });
+  const got = marked(s.id);
+  return {full: got === GROUPS.length ? 1 : 0, markedGroups: got};
 }
 
 function progress() {
@@ -106,7 +78,7 @@ function progress() {
     const c = passageCounts(s);
     passages += c.full;
     sets += c.markedGroups;
-    if (c.full === s.readings.length) strategies += 1;
+    if (c.full === 1) strategies += 1;
   });
   const allPassages = docOr().totals.practices;
   const totalSets = allPassages * GROUPS.length;
@@ -145,11 +117,10 @@ function evidence(n: number | undefined) {
    lesson is, a divider, how far in it is, and a ghost Start. */
 function rdCard(s: Strategy, i: number) {
   const pc = passageCounts(s);
-  const done = pc.full === s.readings.length;
+  const done = pc.full === 1;
   const status = done ? 'finished'
-    : pc.full ? pc.full + ' of ' + s.readings.length + ' passages finished'
     : pc.markedGroups ? 'in progress' : 'not started';
-  const go = () => open(s.id, 1);
+  const go = () => open(s.id);
   const card = h('div', {
     class: 'rdcard' + (done ? ' done' : ''),
     role: 'button', tabindex: '0',
@@ -166,7 +137,7 @@ function rdCard(s: Strategy, i: number) {
       fa(s.blurb.fa, 'rdblurb'),
       h('span', {class: 'rdmeta'},
         h('span', {class: 'rdfacts'},
-          s.minutes + ' min · ' + s.readings.length + ' passages · '
+          s.minutes + ' min · '
           + total(s) + ' ' + label(total(s))),
         h('span', {class: 'rdstate'}, status))),
     h('span', {class: 'rdstart'}, 'Start', h('i', {'aria-hidden': 'true'}, '→')));
@@ -419,7 +390,7 @@ const levelOf = (name: string) => {
   const i = LEVELS.indexOf(String(name || '').toUpperCase());
   return i < 0 ? 2 : i;
 };
-const loopKey = () => skey(_current, pi);
+const loopKey = () => _current;
 function loopState(): LoopPassageState {
   const all = loopAll();
   all.passages = all.passages || {};
@@ -435,7 +406,7 @@ function loopSet(fn: (one: LoopPassageState, all: LoopStore) => void) {
     fn(all.passages[k], all);
   });
 }
-const loopEntry = (id: string, p: number): LoopEntry | null => (loopDoc && loopDoc.passages[skey(id, p)]) || null;
+const loopEntry = (id: string): LoopEntry | null => (loopDoc && loopDoc.passages[id]) || null;
 const bank = () => loopAll().bank || {};
 function bankAdd(word: string, faText: string, from: string) {
   loopPatch((all) => {
@@ -548,28 +519,27 @@ function calibForm() {
    so the words a learner tapped come back inside a new text instead of on
    a flashcard. Behaviour is the third signal: a passage whose questions are
    already answered is a poor recommendation. */
-function recommend(exceptKey: string | null): { id: string; p: number; r: Passage; s: Strategy; score: number; overlap: number; dist: number; finished: boolean } | null {
+function recommend(exceptKey: string | null): { id: string; r: Passage; s: Strategy; score: number; overlap: number; dist: number; finished: boolean } | null {
   const prof = myProfile();
   const level = levelOf(prof.level || 'B1');
   const wish = String(prof.goal || '').toLowerCase();
   const words = Object.keys(bank());
   const all = loopAll();
-  let best: { id: string; p: number; r: Passage; s: Strategy; score: number; overlap: number; dist: number; finished: boolean } | null = null;
+  let best: { id: string; r: Passage; s: Strategy; score: number; overlap: number; dist: number; finished: boolean } | null = null;
   docOr().strategies.forEach((s: Strategy) => {
-    s.readings.forEach((r: Passage, k: number) => {
-      const key = skey(s.id, k + 1);
-      if (exceptKey && key === exceptKey) return;
-      const e = loopEntry(s.id, k + 1);
-      const overlap = words.filter((w) => e && e.gloss && e.gloss[w]).length;
-      const seen = (all.passages || {})[key] || {};
-      const finished = !!(seen.done && (seen.done.read2 || seen.done.quiz));
-      const dist = Math.abs(levelOf(r.level) - level);
-      let score = overlap * 5 - dist * 4 - (finished ? 6 : 0);
-      if (wish && e && e.purpose && e.purpose.en.toLowerCase().indexOf((wish.split(' ')[0] || '')) >= 0) score += 1;
-      if (!best || score > best.score) {
-        best = {id: s.id, p: k + 1, r, s, score, overlap, dist, finished};
-      }
-    });
+    const r = s.readings[0] as Passage;
+    if (!r) return;
+    if (exceptKey && s.id === exceptKey) return;
+    const e = loopEntry(s.id);
+    const overlap = words.filter((w) => e && e.gloss && e.gloss[w]).length;
+    const seen = (all.passages || {})[s.id] || {};
+    const finished = !!(seen.done && (seen.done.read2 || seen.done.quiz));
+    const dist = Math.abs(levelOf(r.level) - level);
+    let score = overlap * 5 - dist * 4 - (finished ? 6 : 0);
+    if (wish && e && e.purpose && e.purpose.en.toLowerCase().indexOf((wish.split(' ')[0] || '')) >= 0) score += 1;
+    if (!best || score > best.score) {
+      best = {id: s.id, r, s, score, overlap, dist, finished};
+    }
   });
   return best;
 }
@@ -587,7 +557,7 @@ function recCard(key: string | null, why?: string) {
     h('p', {class: 'rdrectitle'}, rec.r.title.en),
     fa(rec.s.title.fa, 'rdrecfa'),
     h('p', {class: 'rdrecwhy'}, reasons.join(' · ')),
-    h('button', {type: 'button', class: 'rdgo', onclick: () => open(rec.id, rec.p)},
+    h('button', {type: 'button', class: 'rdgo', onclick: () => open(rec.id)},
       'Open it ›'));
 }
 
@@ -653,7 +623,7 @@ function readBody(s: Strategy, r: Passage, entry: LoopEntry | null, phase: numbe
             x.taps = x.taps || {}; x.taps[key] = (x.taps[key] ?? 0) + 1;
             x.phase = Math.max(x.phase || 0, 1);
           });
-          bankAdd(key, entry.gloss[key] as string, skey(s.id, pi));
+          bankAdd(key, entry.gloss[key] as string, s.id);
           word.classList.add('tapped');
         });
         para.append(word);
@@ -675,7 +645,7 @@ function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: num
     action || null);
   const go = (n: number) => () => {
     loopSet((x: LoopPassageState) => { x.phase = n; if (n >= 3) { x.done = x.done || {}; x.done.read2 = true; } });
-    renderStrategy(s.id, pi);
+    renderStrategy(s.id);
   };
   if (phase === 0) {
     bar.append(step(1, 'Read with help',
@@ -704,9 +674,8 @@ function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: num
 }
 
 /* --- stage 2: before the text ------------------------------------------ */
-function preCard(s: Strategy, _r: Passage, entry: LoopEntry | null) {
+function preCard(_s: Strategy, _r: Passage, entry: LoopEntry | null) {
   if (!entry) return null;
-  void skey(s.id, pi);
   const state = loopState();
   const card = h('div', {class: 'rdpre'},
     h('div', {class: 'rdlabel'}, 'Before you read', fa('پیش از خواندن')),
@@ -823,7 +792,7 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
   const s = docOr().strategies.find((x: Strategy) => x.id === _current);
   if (!s) return;
   type BagQ = { answer: number | boolean | string; why: {en: string; fa: string}; hint: {en: string; fa: string}; para?: number };
-  const q = ((s.readings[pi - 1] as Passage) as Passage).questions[group] as unknown as BagQ[];
+  const q = ((s.readings[0] as Passage) as Passage).questions[group] as unknown as BagQ[];
   const st = stateCur();
   let right = 0;
 
@@ -892,7 +861,6 @@ function check(group: 'blanks' | 'mcq' | 'truefalse') {
     btn.textContent = right + ' of ' + q.length + ' correct';
     btn.classList.remove('ghost');
   }
-  refreshTabs();
   refreshScore();
 }
 
@@ -900,11 +868,11 @@ function refreshScore() {
   const badge = body().querySelector('.rdscore');
   const s = docOr().strategies.find((x: Strategy) => x.id === _current);
   if (!badge || !s) return;
-  const st: PassageState = (read()[skey(_current, pi)] || {}) as PassageState;
+  const st: PassageState = (read()[_current] || {}) as PassageState;
   const sc = st.score || {};
   const done = Object.keys(sc).length;
   const right = Object.values(sc).reduce((a: number, b: number) => a + b, 0);
-  const r = (s.readings[pi - 1] as Passage);
+  const r = (s.readings[0] as Passage);
   const all = opening(r as Passage);
   badge.textContent = done
     ? right + ' of ' + all + ' right · ' + done + ' of 3 checked'
@@ -945,19 +913,9 @@ function refreshScore() {
      from the words this reading actually cost the learner. */
   const here = body();
   if (pct >= 80 && here && !here.querySelector('.rdrec')) {
-    const rec = recCard(skey(_current, pi), 'Stage 6 · the text to read next');
+    const rec = recCard(_current, 'Stage 6 · the text to read next');
     const foot = here.querySelector('.rdfoot');
     if (rec) foot ? foot.before(rec) : here.append(rec);
-  }
-  /* The level gate is decided here too: the pass was marked after the page
-     was built, so the footer has to be told the score it now has. */
-  const sNext = s.readings[pi];
-  const footNow = here && here.querySelector('.rdfoot');
-  const nextBtn = footNow && footNow.querySelector('.rdgo:not(.ghost)');
-  if (pct < 80 && sNext && levelOf(sNext.level) > levelOf(r.level) && nextBtn) {
-    nextBtn.textContent = 'Re-read and retake before the level rises';
-    nextBtn.classList.add('ghost');
-    (nextBtn as HTMLElement).onclick = () => open(_current, pi);
   }
 
   /* The rail is drawn with the page; the marks arrive after it. Without
@@ -983,14 +941,13 @@ function refreshScore() {
 }
 
 /* ------------------------------------------------------------- detail -- */
-function renderStrategy(id: string, p?: number) {
+function renderStrategy(id: string) {
   const s = docOr().strategies.find((x: Strategy) => x.id === id);
   const wrap = body();
   wrap.replaceChildren();
   if (!s) { renderList(); return; }
   _current = id;
-  pi = Math.min(Math.max(1, p || pi || 1), s.readings.length);
-  const r = (s.readings[pi - 1] as Passage);
+  const r = (s.readings[0] as Passage);
   const st = stateCur();
   const n = docOr().strategies.indexOf(s);
 
@@ -1004,7 +961,7 @@ function renderStrategy(id: string, p?: number) {
       h('span', {class: 'lvl'}, s.level)),
     faP(s.title.fa, 'rdhero-fa'),
     h('div', {class: 'rdherometa'},
-      s.minutes + ' min lesson \u00b7 ' + s.readings.length + ' passages \u00b7 ' +
+      s.minutes + ' min lesson \u00b7 ' + ' passage \u00b7 ' +
       total(s) + ' questions')));
 
   /* what / why / steps */
@@ -1069,35 +1026,14 @@ function renderStrategy(id: string, p?: number) {
      has to scroll a lesson they already know to reach the text. */
   const lesson = [sec1, sec2, secWhen, sec3, secEx, secMis, secTips, secCheck];
 
-  /* The practice passage. It keeps its own answers, so reopening the
-     strategy is not the same as losing the work. */
-  const tabs = h('div', {class: 'rdprac', role: 'tablist',
-    'aria-label': 'Practice passages'});
-  s.readings.forEach((rd, k) => {
-    const c = marked(id, k + 1);
-    const on = k + 1 === pi;
-    tabs.append(h('button', {
-      type: 'button', role: 'tab',
-      class: 'rdpracbtn' + (on ? ' on' : '') + (c === GROUPS.length ? ' done' : ''),
-      'aria-selected': on ? 'true' : 'false',
-      title: rd.title.en,
-      'aria-label': 'Passage ' + (k + 1) + ': ' + rd.title.en + ' - ' +
-        (c === GROUPS.length ? 'finished' : c + ' of 3 parts checked'),
-      onclick: () => open(id, k + 1),
-    },
-      h('span', {class: 'pn'}, String(k + 1)),
-      h('span', {class: 'pt'}, rd.title.en),
-      h('span', {class: 'ps'}, c === GROUPS.length ? '\u2713' : c + '/3')));
-  });
-
   /* the loop: where this passage sits in the six stages, before its text */
-  const entry = loopEntry(id, pi);
+  const entry = loopEntry(id);
   const phase = (loopState().phase || 0);
   const rail = h('div', {class: 'rdrail', role: 'list',
     'aria-label': 'The reading loop for this passage'});
   ([['Place', !!myProfile().level], ['Prepare', phase >= 1],
    ['Read with help', phase >= 1], ['Read without help', phase >= 3],
-   ['Check', marked(id, pi) > 0], ['Write', !!(loopState().done || {}).write],
+   ['Check', marked(id) > 0], ['Write', !!(loopState().done || {}).write],
   ] as [string, boolean][]).forEach(([name, done]: [string, boolean], i: number) => {
     rail.append(h('span', {class: 'rdrailstep' + (done ? ' done' : ''), role: 'listitem'},
       h('i', {'aria-hidden': 'true'}, String(i + 1)), name));
@@ -1139,7 +1075,7 @@ function renderStrategy(id: string, p?: number) {
   if (pre) wrap.append(pre);
   wrap.append(h('div', {class: 'rdsec'},
     h('div', {class: 'rdlabel'}, 'Practice reading', fa('متن تمرین')),
-    tabs, psg));
+    psg));
   wrap.append(...lesson);
 
   /* questions: blank, choice, true/false, writing */
@@ -1207,48 +1143,34 @@ function renderStrategy(id: string, p?: number) {
     if (out) wrap.append(out);
   }
 
-  const lastPractice = pi === s.readings.length;
-  /* The 80% gate is on the *level jump*, not on moving forward: a learner
-     may always read on at the same level, and is held only before the bar
-     rises, because a harder text on a shaky reading is where people quit. */
   const stNow = stateCur();
   const scNow = stNow.score || {};
   const doneGroups = GROUPS.filter((g) => stNow.checked && stNow.checked[g]).length;
   const rightNow = Object.values(scNow).reduce((a, b) => a + b, 0);
   const pctNow = doneGroups === GROUPS.length
     ? Math.round(rightNow * 100 / opening(r)) : null;
-  const nextPassage = !lastPractice ? s.readings[pi] : null;
-  const rising = nextPassage ? levelOf(nextPassage.level) > levelOf(r.level) : false;
-  const held = pctNow !== null && pctNow < 80 && rising;
   wrap.append(h('div', {class: 'rdresult', hidden: true}));
   if (pctNow !== null && pctNow >= 80) {
-    const rec = recCard(skey(id, pi), 'Stage 6 \u00b7 the text to read next');
+    const rec = recCard(id, 'Stage 6 \u00b7 the text to read next');
     if (rec) wrap.append(rec);
   }
   wrap.append(h('div', {class: 'rdfoot'},
     h('button', {type: 'button', class: 'rdgo ghost', onclick: () => {
-      patch(id, pi, (x) => { x.picks = {}; x.checked = {}; x.essays = {}; x.models = {}; x.score = {}; });
-      renderStrategy(id, pi);
+      patch(id, (x) => { x.picks = {}; x.checked = {}; x.essays = {}; x.models = {}; x.score = {}; });
+      renderStrategy(id);
     }}, 'Reset this passage'),
-    held
-      ? h('button', {type: 'button', class: 'rdgo ghost', onclick: () => open(id, pi)},
-          'Re-read and retake before the level rises')
-    : !lastPractice
-      ? h('button', {type: 'button', class: 'rdgo', onclick: () => open(id, pi + 1)},
-          'Next passage \u203a')
-      : n < docOr().strategies.length - 1
-        ? h('button', {type: 'button', class: 'rdgo', onclick: () => open((docOr().strategies[n + 1] as Strategy).id, 1)},
-            'Next strategy: ' + (docOr().strategies[n + 1] as Strategy).title.en + ' \u203a')
-        : h('button', {type: 'button', class: 'rdgo', onclick: () => { view = 'list'; renderList(); }},
-            'Back to the list')));
+    n < docOr().strategies.length - 1
+      ? h('button', {type: 'button', class: 'rdgo', onclick: () => open((docOr().strategies[n + 1] as Strategy).id)},
+          'Next strategy: ' + (docOr().strategies[n + 1] as Strategy).title.en + ' \u203a')
+      : h('button', {type: 'button', class: 'rdgo', onclick: () => { view = 'list'; renderList(); }},
+          'Back to the list')));
 
   refreshScore();
 }
 
-function open(id: string, p?: number) {
+function open(id: string) {
   view = id;
-  pi = p || 1;
-  renderStrategy(id, pi);
+  renderStrategy(id);
   const panel = document.getElementById('rdpanel');
   if (panel) panel.scrollTop = 0;
 }
