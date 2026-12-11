@@ -93,7 +93,6 @@ export interface Strategy {
 
 export interface ReadingDoc {
   version?: number;
-  intro: Pair;
   totals: { strategies: number; practices: number; readings_per_strategy?: number; words: number; questions: number };
   strategies: Strategy[];
 }

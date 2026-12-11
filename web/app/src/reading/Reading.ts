@@ -26,7 +26,7 @@ const loopDocOr = (): LoopDoc => loopDoc as LoopDoc;
 let doc: ReadingDoc | null = null;          // reading.json, once
 let pending: Promise<ReadingDoc> | null = null;      // the in-flight fetch
 let view: 'list' | string = 'list';       // 'list' | a strategy id
-let pi = 1;              // which of the strategy's three passages is open
+let pi = 1;              // the strategy's one practice passage is open
 
 /* --- state, one entry per (strategy, practice). Practice 1 keeps the plain
    strategy id, so every answer a learner gave before the section grew a
@@ -185,8 +185,6 @@ function rdCard(s: Strategy, i: number) {
 function renderList() {
   const wrap = body();
   wrap.replaceChildren();
-  wrap.append(h('div', {class: 'rdintro'},
-    docOr().intro.en, faP(docOr().intro.fa)));
   /* the six-stage loop sits above the ten strategies it wraps: it is the
      order to read in, the cards below are the material */
   const place = calibCard();
@@ -1071,8 +1069,8 @@ function renderStrategy(id: string, p?: number) {
      has to scroll a lesson they already know to reach the text. */
   const lesson = [sec1, sec2, secWhen, sec3, secEx, secMis, secTips, secCheck];
 
-  /* the three passages. Each keeps its own answers, so switching practice
-     is not the same as losing work. */
+  /* The practice passage. It keeps its own answers, so reopening the
+     strategy is not the same as losing the work. */
   const tabs = h('div', {class: 'rdprac', role: 'tablist',
     'aria-label': 'Practice passages'});
   s.readings.forEach((rd, k) => {

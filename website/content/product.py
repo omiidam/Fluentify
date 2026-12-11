@@ -172,7 +172,7 @@ FEATURE_GROUPS = [
             {
                 "name": T("Reading and listening", "خواندن و شنیدن"),
                 "text": T(
-                    "10 reading strategies with 30 passages, and 48 spoken sentences graded A1 to C2.",
+                    "10 reading strategies, each with one passage, and 48 spoken sentences graded A1 to C2.",
                     "۱۰ راهبرد خواندن با ۳۰ متن، و ۴۸ جملهٔ گفتاری از A1 تا C2.",
                 ),
             },

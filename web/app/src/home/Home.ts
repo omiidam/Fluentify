@@ -690,21 +690,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   function insights(s: HomeData): string {
     const by = (s.path && s.path.bySkill) || {};
-    const counts = Object.keys(by).sort((a, b) => (by[b] ?? 0) - (by[a] ?? 0));
-    const most: string | undefined = counts[0];
     const names: Record<string, string> = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
       listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
-    let focus: string, focusText: string;
-    if (s.week.actions) {
-      focus = most ? (names[most] ?? most) : 'Course lessons';
-      focusText = most
-        ? (by[most] ?? 0) + ' course lesson' + ((by[most] ?? 0) === 1 ? '' : 's') + ' in the last seven days.'
-        : s.week.lessons + ' course lesson' + (s.week.lessons === 1 ? '' : 's') +
-          ' in the last seven days; no dated skill split yet.';
-    } else {
-      focus = 'No recorded work yet';
-      focusText = 'This week is empty so far. Home will not call it progress.';
-    }
     let balance: string, balanceText: string;
     if (s.week.lessons >= 3) {
       const wanted = ['grammar', 'vocabulary', 'reading', 'listening', 'speaking'];
@@ -722,10 +709,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       ? bandName(s.level.overall) + ' overall'
       : 'Not assessed';
     return '<div class="hinsights">' +
-      '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.week').en) +
-      (faFor('insight.week') ? faLine(faFor('insight.week'), 'hik-fa', 'i') : '') +
-      '</span><b>' + esc(focus) + '</b><p>' +
-      esc(focusText) + '</p></div>' +
       '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.balance').en) +
       (faFor('insight.balance') ? faLine(faFor('insight.balance'), 'hik-fa', 'i') : '') +
       '</span><b>' + esc(balance) + '</b><p>' +

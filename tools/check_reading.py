@@ -198,8 +198,8 @@ def check_content(doc: dict) -> dict:
                       f"{sid}: a {field} entry is missing a language")
 
         readings = s.get("readings") or []
-        check(len(readings) >= 3, f"{sid}: {len(readings)} practice passages, "
-                                  f"not three")
+        check(len(readings) == 1, f"{sid}: {len(readings)} practice passages, "
+                                  f"not one")
         mine = {"questions": 0, "words": 0}
         for i, r in enumerate(readings, 1):
             label = sid if i == 1 else f"{sid} practice {i}"

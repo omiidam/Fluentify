@@ -5,7 +5,7 @@ The Reading panel is only as good as its questions, and a question with the
 wrong answer key teaches the wrong thing silently. This script refuses to write
 the file if a question is unanswerable: every blank must appear in its passage,
 every multiple-choice key must be one of its options, every strategy must carry
-all four question types and three readings that practice it.
+all four question types and one reading that practices it.
 
     python3 tools/build_reading.py           # write reading.json
     python3 tools/build_reading.py --check   # fail if reading.json is stale
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reading_src import (  # noqa: E402
-    EVIDENCE, EXTRAS, MORE, ORDER, STRATEGIES,
+    EVIDENCE, EXTRAS, ORDER, STRATEGIES,
 )
 
 OUT = ROOT / "reading.json"
@@ -30,7 +30,7 @@ MIN_WORDS, MAX_WORDS = 110, 290
 # A B1 reader moves at roughly 150-180 words a minute; the panel shows the
 # figure the learner can plan with, not a stopwatch.
 WPM = 170
-PRACTICES = 3
+PRACTICES = 1
 
 
 def words(text: str) -> int:
@@ -197,13 +197,8 @@ def build() -> dict:
         if not isinstance(s.get("minutes"), int) or s["minutes"] < 3:
             fail(f"{sid}: the lesson has no estimated learning time")
 
-        # One lesson, three practices. The first is the passage the strategy
-        # was written with; MORE holds the two that follow it.
+        # One lesson, one practice: the passage the strategy was written with.
         blocks = [{"reading": s["reading"], "questions": s["questions"]}]
-        for extra in MORE.get(sid) or []:
-            blocks.append({"reading": {k: extra[k] for k in READING_KEYS
-                                       if k in extra},
-                           "questions": extra["questions"]})
         if len(blocks) != PRACTICES:
             fail(f"{sid}: {len(blocks)} readings; the section teaches with "
                  f"{PRACTICES}")
@@ -267,13 +262,6 @@ def build() -> dict:
 
     return {
         "version": 3,
-        "intro": {
-            "en": f"{len(out)} reading strategies, and {PRACTICES} passages with "
-                  "questions for each one. Learn the strategy, then practice it "
-                  "on all three.",
-            "fa": f"{len(out)} راهبرد خواندن، و برای هر کدام {PRACTICES} متن با "
-                  "سؤال. اول راهبرد را یاد بگیر، بعد هر سه متن را تمرین کن.",
-        },
         "totals": {
             "strategies": len(out),
             "practices": len(out) * PRACTICES,

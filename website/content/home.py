@@ -175,7 +175,7 @@ INSIDE = {
             "id": "reading",
             "title": T("Reading", "خواندن"),
             "text": T(
-                "Ten reading strategies over 30 passages, with 340 questions in all.",
+                "Ten reading strategies, each with one passage and questions.",
                 "ده راهبرد خواندن روی ۳۰ متن، در کل ۳۴۰ پرسش.",
             ),
             "src": "reading.png",

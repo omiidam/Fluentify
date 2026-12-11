@@ -1380,6 +1380,11 @@ def main() -> int:
     check("the Today panel itself is untouched",
           'id="dpanel"' in src,
           "the daily section must still exist")
+    check("home shows one This week block, not two",
+          "insight.week" not in home_ts
+          and "insight.week" not in (ROOT / "web" / "app" / "src" / "home" / "terms.ts").read_text(encoding="utf-8")
+          and "head('week'" in home_ts,
+          "the insight above Balance repeated the week card")
     today_tsx = (ROOT / "web" / "app" / "src" / "today" / "Today.tsx").read_text(encoding="utf-8")
     check("the Today facts are rows, and the every-day heading is gone",
           "Three things, every day" not in today_tsx

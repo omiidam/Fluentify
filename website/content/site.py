@@ -147,11 +147,11 @@ SCREENS = [
         "h": 1507,
         "title": T("Reading strategies", "راهبردهای خواندن"),
         "caption": T(
-            "10 strategies, each with three passages and questions — 340 questions in all.",
+            "10 strategies, each with one passage and questions.",
             "۱۰ راهبرد، هر یک با سه متن و پرسش — در کل ۳۴۰ پرسش.",
         ),
         "alt": T(
-            "The Reading section, listing reading strategies and the learner's progress through 30 passages.",
+            "The Reading section, listing reading strategies and the learner's progress through 10 passages.",
             "بخش خواندن با فهرست راهبردها و پیشرفت زبان‌آموز در ۳۰ متن.",
         ),
     },
