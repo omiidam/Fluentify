@@ -10963,8 +10963,6 @@ body.hplan-open #hpanel { overflow: hidden; }
   .tr-card .tr-emoji { font-size: 30px; line-height: 1; }
   .tr-card .tr-ct { min-width: 0; }
   .tr-card .tr-ct b { display: block; font-size: 15.5px; letter-spacing: -.1px; }
-  .tr-card .tr-ct span { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.55; }
-  .tr-card .tr-ct .tr-fa { direction: rtl; text-align: right; }
   .tr-card .tr-go { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: var(--navy-ink); white-space: nowrap; }
   /* A journey card carries a long meta line - "14 stages - 165 words - 46
      sports - 83 expressions". Held on one line next to the text it starved
@@ -16027,20 +16025,6 @@ body.hplan-open #hpanel { overflow: hidden; }
   body:not(.kids) #fpanel .tr-card.jn-entry .tr-ct b {
     font-family: var(--font-display); font-size: 14.5px; line-height: 1.3;
     letter-spacing: -.2px; color: var(--ink);
-  }
-  body:not(.kids) #fpanel .tr-card.jn-entry .tr-ct span {
-    font-size: 11.5px; line-height: 1.55; color: var(--ink-3);
-  }
-  /* Three lines and two: a long blurb is a tooltip's job, and an unclamped one
-     made one card in the grid a third taller than the rest. */
-  body:not(.kids) #fpanel .tr-card.jn-entry .tr-ct span:not(.tr-fa) {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-  body:not(.kids) #fpanel .tr-card.jn-entry .tr-ct .tr-fa {
-    font-size: 11px; color: var(--ink-4); text-align: left;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-    overflow: hidden;
   }
   body:not(.kids) #fpanel .tr-card.jn-entry .tr-go {
     flex: 0 0 auto; flex-basis: auto; align-self: stretch;
@@ -26349,19 +26333,19 @@ const Journey = (() => {
      same panel. It does not need the data to be loaded to be drawn: the counts
      arrive when they arrive. */
   const CARD_WORDS = {
-    travel: { en: 'Travel', fa: 'سفر', sub: 'Airports, hotels, tickets and the sentences that get you there.', subFa: 'فرودگاه، هتل، بلیت و جمله‌هایی که تو را به مقصد می‌رسانند.', art: 'case', photo: 'travel' },
-    sports: { en: 'Sports', fa: 'ورزش', sub: 'The words players, coaches and fans actually use.', subFa: 'واژه‌هایی که بازیکن‌ها، مربی‌ها و هوادارها واقعاً به کار می‌برند.', art: 'soccer', photo: 'sports' },
-    tech: { en: 'Technology', fa: 'فناوری', sub: 'Devices, the internet, AI and the words that keep you safe.', subFa: 'دستگاه‌ها، اینترنت، هوش مصنوعی و واژه‌هایی که امن نگهت می‌دارند.', art: 'chip', photo: 'tech' },
-    makeup: { en: 'Makeup', fa: 'آرایش', sub: 'Products, verbs, looks and idioms, from skin prep to the last touch-up.', subFa: 'محصول‌ها، فعل‌ها، مدل‌ها و اصطلاح‌ها، از آماده‌سازی پوست تا آخرین تجدید.', art: 'lipstick', photo: 'makeup' },
-    food: { en: 'Food, Cooking & Restaurants', fa: 'غذا، آشپزی و رستوران', sub: 'Ingredients, recipes, flavours and everything you say at a table.', subFa: 'مواد اولیه، دستور پخت، مزه‌ها و هر چیزی که سر میز می‌گویی.', art: 'pot', photo: 'food' },
-    entertainment: { en: 'Entertainment, Movies & Music', fa: 'سرگرمی، فیلم و موسیقی', sub: 'Films, series, music, books, games and what to watch next.', subFa: 'فیلم، سریال، موسیقی، کتاب، بازی و اینکه بعد چه ببینی.', art: 'video', photo: 'entertainment' },
-    social: { en: 'Social Life & Relationships', fa: 'زندگی اجتماعی و روابط', sub: 'Friends, family, invitations, feelings and the polite way to say it.', subFa: 'دوست، خانواده، دعوت، احساس و راه مؤدبانهٔ گفتنش.', art: 'handshake', photo: 'social' },
-    fashion: { en: 'Fashion & Lifestyle', fa: 'مد و سبک زندگی', sub: 'Clothes, shoes and accessories, the shops, the fabrics and the styles that say who you are.', subFa: 'لباس، کفش و اکسسوری، مغازه‌ها، پارچه‌ها و سبک‌هایی که می‌گویند تو کیستی.', art: 'hanger', photo: 'fashion' },
-    nature: { en: 'Nature, Animals & Environment', fa: 'طبیعت، جانوران و محیط زیست', sub: 'Animals and habitats, weather and climate, plants and farms, pollution and recycling, geography and natural disasters.', subFa: 'جانوران و زیستگاه‌ها، هوا و اقلیم، گیاهان و کشاورزی، آلودگی و بازیافت، جغرافیا و بلایای طبیعی.', art: 'leaf', photo: 'nature' },
-    health: { en: 'Health & Well-being', fa: 'سلامت و تندرستی', sub: 'Symptoms, appointments and pharmacies, exercise and sleep, mental well-being, and describing pain.', subFa: 'نشانه‌ها، نوبت پزشک و داروخانه، ورزش و خواب، سلامت روان، و توصیف درد.', art: 'heart', photo: 'health' },
-    home: { en: 'Home & Everyday Life', fa: 'خانه و زندگی روزمره', sub: 'Rooms and furniture, cleaning and repairs, renting and moving, daily routines, and the neighbours.', subFa: 'اتاق‌ها و مبلمان، تمیزکاری و تعمیرات، اجاره و اسباب‌کشی، برنامهٔ روز، و همسایه‌ها.', art: 'house', photo: 'home' },
-    work: { en: 'Work, Careers & Business', fa: 'کار، حرفه و کسب‌وکار', sub: 'Professions, interviews and CVs, meetings and presentations, negotiation, business and finance, and email etiquette.', subFa: 'حرفه‌ها، مصاحبه و رزومه، جلسه و ارائه، مذاکره، کسب‌وکار و امور مالی، و آداب ایمیل.', art: 'suit', photo: 'work' },
-    money: { en: 'Banking, Money Management & Financial Services', fa: 'بانک، مدیریت پول و خدمات مالی', sub: 'Opening accounts, moving money, cards and payments, loans and credit, saving and budgeting, online security, and reading statements and invoices.', subFa: 'باز کردن حساب، جابه‌جایی پول، کارت و پرداخت، وام و اعتبار، پس‌انداز و بودجه، امنیت آنلاین، و خواندن صورت‌حساب و فاکتور.', art: 'receipt', photo: 'money' },
+    travel: { en: 'Travel', fa: 'سفر', art: 'case', photo: 'travel' },
+    sports: { en: 'Sports', fa: 'ورزش', art: 'soccer', photo: 'sports' },
+    tech: { en: 'Technology', fa: 'فناوری', art: 'chip', photo: 'tech' },
+    makeup: { en: 'Makeup', fa: 'آرایش', art: 'lipstick', photo: 'makeup' },
+    food: { en: 'Food, Cooking & Restaurants', fa: 'غذا، آشپزی و رستوران', art: 'pot', photo: 'food' },
+    entertainment: { en: 'Entertainment, Movies & Music', fa: 'سرگرمی، فیلم و موسیقی', art: 'video', photo: 'entertainment' },
+    social: { en: 'Social Life & Relationships', fa: 'زندگی اجتماعی و روابط', art: 'handshake', photo: 'social' },
+    fashion: { en: 'Fashion & Lifestyle', fa: 'مد و سبک زندگی', art: 'hanger', photo: 'fashion' },
+    nature: { en: 'Nature, Animals & Environment', fa: 'طبیعت، جانوران و محیط زیست', art: 'leaf', photo: 'nature' },
+    health: { en: 'Health & Well-being', fa: 'سلامت و تندرستی', art: 'heart', photo: 'health' },
+    home: { en: 'Home & Everyday Life', fa: 'خانه و زندگی روزمره', art: 'house', photo: 'home' },
+    work: { en: 'Work, Careers & Business', fa: 'کار، حرفه و کسب‌وکار', art: 'suit', photo: 'work' },
+    money: { en: 'Banking, Money Management & Financial Services', fa: 'بانک، مدیریت پول و خدمات مالی', art: 'receipt', photo: 'money' },
   };
   /* A photograph where the adult card leads with a picture of the subject.
      Empty alt: the card's own aria-label already names the journey, and a
@@ -26385,18 +26369,16 @@ const Journey = (() => {
   }
   function card(id, kidsFlag) {
     const isKid = !!kidsFlag;
-    const info = CARD_WORDS[id] || { en: id, fa: '', sub: '', subFa: '', art: 'ball' };
+    const info = CARD_WORDS[id] || { en: id, fa: '', art: 'ball' };
     const b = el('button', (isKid ? 'kbtn kc-blue ' : '') + 'tr-card jn-entry');
     b.type = 'button';
     b.append(isKid || !info.photo ? art(info.art, info.en) : photo(info.photo, info.en));
     const ct = el('span', 'tr-ct');
     ct.append(el('b', null, info.en));
-    ct.append(el('span', null, info.sub));
-    ct.append(faLine(info.subFa, 'tr-fa'));
     const go = el('span', isKid ? 'kgo' : 'tr-go', 'Open');
     b.append(ct);
     if (isKid) b.append(el('span', 'kfa', info.fa), go); else b.append(go);
-    b.setAttribute('aria-label', info.en + ' journey - ' + info.sub + ', ' + info.fa);
+    b.setAttribute('aria-label', info.en + ' journey - ' + info.fa);
     b.onclick = () => open(isKid, id);
     load().then(() => {
       const j = allJourneys().find((x) => x.id === id);
