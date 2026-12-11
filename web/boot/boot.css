@@ -442,8 +442,8 @@
        the bar, and on a tall phone that is most of the card. The fox and the
        books are above the card, so nothing of the drawing is hidden. */
     background: var(--card-fill);
-    -webkit-backdrop-filter: blur(16px) saturate(135%);
-    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--card-blur, 16px)) saturate(135%);
+    backdrop-filter: blur(var(--card-blur, 16px)) saturate(135%);
     border: 1px solid var(--glass-border);
     color: var(--text-primary);
     transition: border-color 350ms ease;
@@ -490,7 +490,13 @@
   html[data-theme="light"] .glass-card {
     --glass-border: rgba(255, 255, 255, .80);
     --glass-highlight: rgba(255, 255, 255, .95);
-    --card-fill: rgba(255, 253, 244, .52);
+    --card-fill: rgba(255, 253, 244, .22);
+    /* A light page is one bright picture, and a heavy frosted panel over it
+       read as a milky smear: the hairlines, the crown and the edge of the card
+       all washed into the drawing. The light card is a thin sheet - a little
+       tint and a light blur - so its edge and its words stay separate from
+       what is behind them. */
+    --card-blur: 8px;
     --reflection-one: rgba(255, 255, 255, .30);
     --reflection-two: rgba(214, 232, 150, .18);
     --text-primary: #23421c;

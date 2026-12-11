@@ -6,6 +6,9 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.media.AudioAttributes
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +31,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import java.util.Locale
 
@@ -272,9 +276,47 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /* The app has a theme of its own, and it is not the phone's: a learner on
+       a night-mode phone can read the light page. So the colour the window is
+       painted in before the WebView has a frame cannot come from the system's
+       night resources alone - that is a dark field in front of a light loading
+       page. The page writes its choice here, and the next cold start opens on
+       the same colour the loading page is.
+       No choice stored yet: fall back to the resource, which follows the phone. */
+    private fun savedTheme(): String? =
+        getSharedPreferences("fluentify.ui", Context.MODE_PRIVATE).getString("theme", null)
+
+    private fun launchPaper(theme: String? = savedTheme()): Int = when (theme) {
+        "light" -> 0xFFEEF0CD.toInt()
+        "dark" -> 0xFF100A2A.toInt()
+        else -> ContextCompat.getColor(this, R.color.launch_paper)
+    }
+
+    /** The window, its two bars and their icons, in the app's own theme. */
+    private fun paintLaunchChrome(theme: String?) {
+        val paper = launchPaper(theme)
+        window.setBackgroundDrawable(ColorDrawable(paper))
+        @Suppress("DEPRECATION")
+        window.statusBarColor = paper
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = paper
+        val systemDark = (resources.configuration.uiMode
+            and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val light = when (theme) {
+            "light" -> true
+            "dark" -> false
+            else -> !systemDark
+        }
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        paintLaunchChrome(savedTheme())
 
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             // Lets chrome://inspect read the console and the page source of a
@@ -320,7 +362,7 @@ class MainActivity : AppCompatActivity() {
                the fox window and the loading card. It is the same resource the
                window background uses, so there is one colour from the tap to
                the card, in either theme. */
-            setBackgroundColor(ContextCompat.getColor(context, R.color.launch_paper))
+            setBackgroundColor(launchPaper())
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
@@ -340,6 +382,7 @@ class MainActivity : AppCompatActivity() {
             addJavascriptInterface(SttBridge(), "AndroidSTT")
             addJavascriptInterface(PrintBridge(), "AndroidPrint")
             addJavascriptInterface(SecureBridge(), "AndroidSecure")
+            addJavascriptInterface(ThemeBridge(), "AndroidTheme")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
@@ -553,6 +596,24 @@ class MainActivity : AppCompatActivity() {
      * screenshot of the app. WebView has no window.print(), which is why the
      * page calls this bridge first and only falls back to window.print().
      */
+    /**
+     * The page's theme, handed to the window so the next cold start opens in
+     * it. The page keeps the choice in its own storage for its own paint; this
+     * is the copy the window can read before any JavaScript has run.
+     */
+    inner class ThemeBridge {
+        @JavascriptInterface
+        fun set(name: String?) {
+            val next = if (name == "dark") "dark" else "light"
+            getSharedPreferences("fluentify.ui", Context.MODE_PRIVATE)
+                .edit().putString("theme", next).apply()
+            runOnUiThread {
+                paintLaunchChrome(next)
+                web?.setBackgroundColor(launchPaper(next))
+            }
+        }
+    }
+
     inner class PrintBridge {
         @JavascriptInterface
         fun print() {

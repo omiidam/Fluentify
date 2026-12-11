@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vocabulary Discover: four shortcuts, three sections, one dialogue per domain.
+"""Vocabulary Discover: four shortcuts, one dialogue per domain.
 
 The section had a dialogue list that belonged to nobody, collections that
 opened the whole shelf, and dialogues that were one generic conversation with
@@ -9,8 +9,8 @@ the page reads:
   shortcuts   the four shortcuts are Discover, Review, Practice, Progress, in
               that order, each with its own icon
   sequence    Discover opens on collections plus the whole directory, then a
-              collection's domains, then the domain's dialogue, its question
-              and its new words, then the words, then meaning and examples
+              collection's domains, then the domain page - which now holds
+              only the words - then meaning and examples
   coverage    every domain has one dialogue and no domain has two; every
               collection names only real domains, and together the collections
               cover the whole shelf
@@ -91,14 +91,17 @@ def main() -> int:
     check(coll < allb, "Discover opens on the collections, then the whole directory")
     check("book.openAll()" in discover[allb:allb + 400], "there is an all-domains way in")
     dpage = discover.index("function LessonPage(")
-    d1 = discover.index('n="1"', dpage)
-    d2 = discover.index('n="2"', d1)
-    # the new words are their own component, drawn inside the question section
-    nested = discover.index("<DialogueWords dlg={dlg} />", d2)
-    d4 = discover.index('n="4"', d2)
-    said = [discover.find(f'n="3"'), discover.find('title="New words"')]
-    check(d1 < d2 < nested < d4 and all(at > 0 for at in said),
-          "a domain page is dialogue, question, new words, then the words")
+    dnext = discover.index("export function Discover()")
+    page = discover[dpage:dnext]
+    d1 = page.index('n="1"')
+    check('title="Words"' in page[d1:d1 + 80],
+          "a domain page opens with the words")
+    gone = [name for name in ('DialogueWords', 'n="2"', 'n="3"',
+                              'New words')
+            if name in page]
+    check(not gone,
+          "the domain page keeps no dialogue, question or new-words section",
+          str(gone))
     check("book.openWords(dom, from)" in discover,
           "the words of a domain open as the next page, with a way back")
 
@@ -219,13 +222,6 @@ def main() -> int:
     check("const shows = onDiscover && !wordPage;" in mount and
           "AdultsUI.vocab.onSearch(ev.target.value)" in src,
           "the search field is live on every Discover page it is shown on")
-    check("book.stateOfWord(w) === 'new'" in discover and
-          "const fresh = pool.slice(0, 12);" in discover,
-          "the domain page's new words are the ones the learner has not met")
-    check("const metMost = unmet.length < 3;" in discover and
-          "const pool = metMost ? dlg.targets : unmet;" in discover and
-          "' words still to meet'" in discover,
-          "with most of them met the shelf falls back to the dialogue's words, and the count says which")
     check("if (this.snap.domainsReady || this.loading) return;" in store,
           "a search keystroke re-reads the shelf without repainting the page")
     check("filteredDomains(): Domain[]" in store and
@@ -243,8 +239,8 @@ def main() -> int:
         for p in problems:
             print(f"  {p}")
         return 1
-    print("PASS  collections, then domains, then a dialogue with its question, "
-          "then the words - one distinct dialogue per domain")
+    print("PASS  collections, then domains, then the words - one distinct "
+          "dialogue per domain in the knowledge base")
     return 0
 
 

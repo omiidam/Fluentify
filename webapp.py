@@ -24103,6 +24103,12 @@ const Theme = (() => {
     if (remember) {
       try { localStorage.setItem(KEY, next); } catch (e) {}
     }
+    /* The APK's window paints itself before this page runs, and it reads this
+       copy: without it a light page opened on a night-mode phone through a
+       dark window - a dark screen for the seconds the page takes to draw. */
+    try {
+      if (window.AndroidTheme && window.AndroidTheme.set) window.AndroidTheme.set(next);
+    } catch (e) {}
     paint();
     document.dispatchEvent(new CustomEvent('fluentify:theme', {detail: {theme: next}}));
     return next;

@@ -140,9 +140,8 @@ export function WordChip({ en, fa, onPick }: {
 }
 
 /** A domain as a card, the same fields the shelf showed. */
-export function DomainCard({ dom, hasDialogue, onOpen }: {
+export function DomainCard({ dom, onOpen }: {
   dom: Domain;
-  hasDialogue: boolean;
   onOpen(): void;
 }) {
   const words = dom.count ?? (dom.words ?? []).length;
@@ -152,7 +151,7 @@ export function DomainCard({ dom, hasDialogue, onOpen }: {
       <b className="vldomt">{dom.title_en}</b>
       {dom.title_fa ? <Fa>{dom.title_fa}</Fa> : null}
       <span className="vlmeta">
-        {words + ' words' + (hasDialogue ? ' \u00b7 dialogue' : '')}
+        {words + ' words'}
       </span>
     </button>
   );

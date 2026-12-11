@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import { book, useVocab, type From } from './store';
 import { fold } from './ports';
-import type { Dialogue, Domain } from './types';
+import type { Domain } from './types';
 import { Chips, DomainCard, Fa, PageHead, Quiz, SectionHead, WordChip } from './parts';
 import { WordsPage, WordPage, ExamplesPage } from './Reader';
 import { PracticeView, ProgressView, ReviewView } from './Tabs';
@@ -164,7 +164,6 @@ function AllPage() {
                 <DomainCard
                   key={dom.id}
                   dom={dom}
-                  hasDialogue={book.dialogueFor(dom.id) !== null}
                   onOpen={() => book.openDomain(dom, { kind: 'all' })}
                 />
               ))}
@@ -204,7 +203,6 @@ function CollectionPage({ id }: { id: string }) {
           <DomainCard
             key={dom.id}
             dom={dom}
-            hasDialogue={book.dialogueFor(dom.id) !== null}
             onOpen={() => book.openDomain(dom, { kind: 'collection', id: col.id })}
           />
         ))}
@@ -219,44 +217,7 @@ function CollectionPage({ id }: { id: string }) {
   );
 }
 
-/** The new words of a dialogue: the ones not met yet, or - once most have
- *  been met - the dialogue's own list, with the line above saying which. */
-function DialogueWords({ dlg }: { dlg: Dialogue }) {
-  const unmet = dlg.targets.filter((w) => book.stateOfWord(w) === 'new');
-  const metMost = unmet.length < 3;
-  const pool = metMost ? dlg.targets : unmet;
-  const fresh = pool.slice(0, 12);
-  const note = metMost
-    ? (unmet.length
-      ? `${dlg.targets.length - unmet.length} of these have already been met.`
-      : 'Every word here has been met; reading them again keeps them.')
-    : (pool.length > fresh.length
-      ? `+${pool.length - fresh.length} more words still to meet.`
-      : `+${pool.length - fresh.length} more words still to meet.`);
-  return (
-    <>
-      <SectionHead
-        n="3"
-        title="New words"
-        note={metMost
-          ? `${dlg.targets.length} from this dialogue`
-          : `${unmet.length}${unmet.length === 1 ? ' word still to meet' : ' words still to meet'}`}
-      />
-      <div className="vlwords">
-        {fresh.map((w) => {
-          const entry = book.entry(w);
-          return (
-            <WordChip key={w} en={w} fa={entry?.fa} onPick={() => book.openNamed(w)} />
-          );
-        })}
-      </div>
-      {metMost || pool.length > fresh.length ? <p className="vlnote">{note}</p> : null}
-    </>
-  );
-}
-
 function LessonPage({ dom, from }: { dom: Domain; from: From }) {
-  const dlg = book.dialogueFor(dom.id);
   const words = dom.count ?? (dom.words ?? []).length;
   const back = from.kind === 'collection'
     ? (book.collection(from.id)?.en ?? 'Contents')
@@ -269,48 +230,7 @@ function LessonPage({ dom, from }: { dom: Domain; from: From }) {
         meta={`${dom.level ?? ''} \u00b7 ${words} words`}
       />
       <div className="vlsec">
-        <SectionHead
-          n="1"
-          title="Dialogue"
-          note={dlg ? `${dlg.level} \u00b7 ${dlg.roles.join(' \u00b7 ')}` : 'not available offline'}
-        />
-        {dlg ? (
-          <>
-            <p className="vlmeta">{dlg.scenario.en}</p>
-            <Fa>{dlg.scenario.fa}</Fa>
-            <div className="vldsheet">
-              {dlg.lines.map((line, at) => (
-                <div
-                  className={'vldline' + (line.who === dlg.roles[0] ? ' a' : ' b')}
-                  key={`${at}-${line.who}`}
-                >
-                  <b className="vlwho">{line.who}</b>
-                  <p className="vldsay">{line.en}</p>
-                </div>
-              ))}
-            </div>
-            <div className="vlsec">
-              <SectionHead n="2" title="Question about the dialogue" />
-              <Quiz
-                prompt={dlg.question.prompt}
-                options={dlg.question.options}
-                answer={dlg.question.answer}
-                why={dlg.question.why}
-                onPick={(ok) => {
-                  if (ok) book.markWords(dlg.targets, 'recognize');
-                }}
-              />
-              <div className="vlsec">
-                <DialogueWords dlg={dlg} />
-              </div>
-            </div>
-          </>
-        ) : (
-          <p className="vlnote">No dialogue is stored for this domain.</p>
-        )}
-      </div>
-      <div className="vlsec">
-        <SectionHead n="4" title="Words" note={`${words} in this domain`} />
+        <SectionHead n="1" title="Words" note={`${words} in this domain`} />
         <button
           type="button"
           className="vlgo"
