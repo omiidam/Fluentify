@@ -31,10 +31,6 @@ Every suite answers a different question:
                 phrases.json order filtered to real conversations, playback is
                 the device voice with no invented timestamps, and the BBC
                 catalog is byte-identical to its preservation manifest.
-  check_pronunciation  is the Sounds panel a course rather than a chart? Every
-                lesson has the nine template parts, one contrast, and sounds
-                that exist; the placement keys are in range; the page has the
-                stage, module, hooks and route; the APK bundle carries the data.
   check_spell   is the composer's spelling layer complete, offline, and wired
                 to the field? The dictionary is the file build_spell.py
                 compiles, the checker is one local script, the rules include
@@ -68,9 +64,8 @@ Every suite answers a different question:
                 ledger over the daily ticks, the weekly quiz and Review
   check_errors  does a mistake the app diagnosed ever add up? One log fed by the
                 level check, the quiz and the drills, and a profile that says so
-  check_practice are the four new drills sound? Word partners, register, the ear
-                test over the phonetics pairs, and the word-level comparison
-                behind dictation and speaking
+  check_practice are the drills sound? Word partners, register, and the
+                word-level comparison behind dictation and speaking
   check_daily   is the Daily English catalog sound, and do the CLI, the APK
                 engine and the page pick the same three items for the same
                 local date? The rotation exists in three places, one per
@@ -136,7 +131,6 @@ SUITES = [
     ("android manifest", [sys.executable, "tools/check_manifest.py"]),
     ("page wiring (static)", [sys.executable, "tools/check_ui.py"]),
     ("adult listen catalog", [sys.executable, "tools/check_listen.py"]),
-    ("pronunciation studio", [sys.executable, "tools/check_pronunciation.py"]),
     ("composer spell check", [sys.executable, "tools/check_spell.py"]),
     ("boot loading meter", [sys.executable, "tools/check_boot.py"]),
     ("level check", [sys.executable, "tools/check_level.py"]),

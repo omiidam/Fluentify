@@ -16,7 +16,6 @@ const data = {
   distinctions: JSON.parse(fs.readFileSync(path.join(root, 'distinctions.json'), 'utf8')),
   idioms: JSON.parse(fs.readFileSync(path.join(root, 'idioms.json'), 'utf8')),
   corrections: JSON.parse(fs.readFileSync(path.join(root, 'corrections.json'), 'utf8')),
-  phonetics: JSON.parse(fs.readFileSync(path.join(root, 'phonetics.json'), 'utf8')),
   register: JSON.parse(fs.readFileSync(path.join(root, 'register.json'), 'utf8')),
   daily: JSON.parse(fs.readFileSync(path.join(root, 'daily.json'), 'utf8')),
   slang: JSON.parse(fs.readFileSync(path.join(root, 'slang.json'), 'utf8')),

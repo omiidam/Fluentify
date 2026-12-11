@@ -74,7 +74,6 @@ SLANG_CAT_FA = {"internet": "اینترنت", "social": "روابط اجتماع
                 "pets": "حیوانات"}
 REGISTER_FILE = Path(__file__).parent / "register.json"
 CORRECTIONS_FILE = Path(__file__).parent / "corrections.json"
-PHONETICS_FILE = Path(__file__).parent / "phonetics.json"
 DAILY_FILE = Path(__file__).parent / "daily.json"
 # The app's own curated word knowledge: one definition, one Persian gloss and
 # one example per taught word (tools/build_vocab_senses.py). The 70,000-word
@@ -145,7 +144,6 @@ HELP_TEXT = {
         "- Pronunciation      → ask: 'how do you pronounce hospital'\n"
         "- Register           → ask: 'how do I say sorry formally'\n"
         "- Listening practice → ask: 'listen A1' or 'گوش دادن A1'\n"
-        "- Sounds guide       → ask: 'phonetics' or 'تلفظ'\n"
         "- Current time/date  → ask: 'what time is it' or 'ساعت چنده'\n"
         "- Remember your name → say: 'my name is ...' or 'اسم من ... است'\n"
         "Type 'bye' to exit."
@@ -165,7 +163,6 @@ HELP_TEXT = {
         "- تلفظ             → بپرس: 'تلفظ hospital' یا 'how do you pronounce hospital'\n"
         "- سطح رسمیت        → بپرس: 'چطور بگم ببخشید دیر کردم رسمی'\n"
         "- تمرین شنیدن      → بپرس: 'گوش دادن A1' یا 'listen A1'\n"
-        "- راهنمای صداها    → بپرس: 'تلفظ' یا 'phonetics'\n"
         "- ساعت و تاریخ     → بپرس: 'ساعت چنده' یا 'what time is it'\n"
         "- یادآوری اسمت    → بگو: 'اسم من ... است' یا 'my name is ...'\n"
         "برای خروج 'bye' یا 'خروج' رو بنویس."
@@ -898,7 +895,6 @@ class ChatBot:
         idioms_path: Path = IDIOMS_FILE,
         slang_path: Path = SLANG_FILE,
         corrections_path: Path = CORRECTIONS_FILE,
-        phonetics_path: Path = PHONETICS_FILE,
         register_path: Path = REGISTER_FILE,
         daily_path: Path = DAILY_FILE,
         lexicon_path: Path = LEXICON_DIR,
@@ -973,10 +969,6 @@ class ChatBot:
         if register_path.exists():
             with open(register_path, encoding="utf-8") as f:
                 self.register = json.load(f)
-        self.phonetics = []        # phonetics.json sections (titled listing)
-        if phonetics_path.exists():
-            with open(phonetics_path, encoding="utf-8") as f:
-                self.phonetics = json.load(f).get("sections", [])
         self.daily = {"version": 1, "words": [], "expressions": [],
                       "conversations": []}
         if daily_path.exists():
@@ -1715,9 +1707,6 @@ class ChatBot:
         "phrases": ("💬 Sentence banks", "جملات", "💬"),
         "جملات": ("💬 Sentence banks", "جملات", "💬"),
         "جمله": ("💬 Sentence banks", "جملات", "💬"),
-        "phonetics": ("🗣 Sounds & phonetics", "تلفظ", "🗣"),
-        "تلفظ": ("🗣 Sounds & phonetics", "تلفظ", "🗣"),
-        "آوا": ("🗣 Sounds & phonetics", "تلفظ", "🗣"),
         "grammar": ("📘 Grammar lessons", "گرامر", "📘"),
         "گرامر": ("📘 Grammar lessons", "گرامر", "📘"),
         "listening": ("🎧 Listening", "شنیدن", "🎧"),
@@ -1758,16 +1747,6 @@ class ChatBot:
                 lines.append(f"   • {topic['title']['en']} ({topic['title']['fa']})")
             lines.append("")
             lines.append("Ask for one by name — 'travel sentences', 'daily routine'.")
-            return "\n".join(lines)
-
-        if title.startswith("🗣"):
-            lines = [f"{title} — {title_fa} · {len(self.phonetics)} sections"]
-            for sec in self.phonetics:
-                ts = sec.get("title", {})
-                lines.append(f"   {sec.get('icon', '•')} {ts.get('en', '?')} "
-                             f"({ts.get('fa', '')}) — {sec.get('level', '')}")
-            lines.append("")
-            lines.append("Open 🗣 Sounds in the app for the rows and the audio.")
             return "\n".join(lines)
 
         # grammar and listening already have their own menus; reuse them
@@ -2517,7 +2496,6 @@ class ChatBot:
             note = first_sound_note(en)
             if note:
                 lines.append(f"   Tip: {note}.")
-            lines.append("   ↲ For the full guide ask: 'phonetics'")
             return "\n".join(lines)
 
         phrase = self.lookup_phrase(key)
@@ -2525,8 +2503,7 @@ class ChatBot:
             lines = [f"🗣  “{phrase['en']}”",
                      f"   ↲ {phrase['fa']}",
                      *([f"   Say it slowly: {' · '.join(phrase['en'])}"]
-                       if len(phrase["en"]) <= 24 else []),
-                     "   ↲ For the full guide ask: 'phonetics'"]
+                       if len(phrase["en"]) <= 24 else [])]
             return "\n".join(lines)
 
         # Not in the dictionary — say something useful instead of dropping the

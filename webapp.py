@@ -417,7 +417,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
        and cream; these are the hues that keep a shelf from reading like a
        form - plum for sounds, berry for stories, jade for reading and burnt
        coral for the library. */
-    --book-plum: #7a4a92; --book-plum-wash: #f3ebf7;
     --book-berry: #a8385f; --book-berry-wash: #fbeaf0;
     --book-jade: #1c6f68; --book-jade-wash: #e7f4f1;
     --book-coral: #a94f2c; --book-coral-wash: #fbeee6;
@@ -573,8 +572,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --ag-indigo-ink: #8a6402;
     --ag-rose-ink: #a8500f;
     --ag-violet-ink: #846f04;
-    --ag-book-plum: #6b7a12;
-    --ag-book-plum-wash: #f0f5d2;
     --ag-book-berry: #a8530f;
     --ag-book-berry-wash: #fbeed6;
     --ag-book-jade: #4a7018;
@@ -637,7 +634,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --ag-sect-st: #ab6410;
     --ag-sect-b: #96650c;
     --ag-sect-rd: #4a7a1e;
-    --ag-sect-ph: #a37b08;
     --ag-sect-path: #3f7526;
     --ag-sect-lvl: #8f7408;
     --ag-sect-ac: #a8820a;
@@ -731,7 +727,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --pink-ink: #f7b0cf; --purple-ink: #cbbcf2; --blue-ink: #9fb6ff;
     --navy-ink: #bcc7ff; --indigo-ink: #b6b2ff; --rose-ink: #f4a6c6;
     --violet-ink: #c4a6ff;
-    --book-plum: #c9a8f2; --book-plum-wash: #241d3d;
     --book-berry: #f4a6c6; --book-berry-wash: #2c1e33;
     --book-jade: #8fe0c0; --book-jade-wash: #172a2c;
     --book-coral: #ffb08a; --book-coral-wash: #2e2130;
@@ -782,7 +777,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --dk-sect-st: #ffab86;
     --dk-sect-b: #eab866;
     --dk-sect-rd: #8fe0c0;
-    --dk-sect-ph: #f0c06a;
     --dk-sect-path: #9fd8b0;
     --dk-sect-lvl: #e8bd68;
     --dk-sect-ac: #f6cf82;
@@ -1337,7 +1331,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* A cue that the panels scroll, or they just stop mid-button and read as a
      rendering fault. Painted on the clipping box rather than on :last-child,
      which PanelSearch appends to and so is not stable. */
-  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
+  #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
   #pathpanel, #hpanel {
     box-shadow: inset 0 -16px 16px -16px rgba(74,58,30,.62);
@@ -1669,7 +1663,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      They are pages like every other panel, so they get the same rule - the
      list below is where "a page is a page" is written, and these belonged in
      it from the start. */
-  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel,
+  #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel,
   #bpanel, #rdpanel, #stpanel, #lvlpanel, #wqpanel, #prpanel, #acpanel,
   #pathpanel, #hpanel, #kpanel, #hqpanel, #wrqpanel, #cwpanel {
     display: none; padding: 14px var(--secpad) 30px;
@@ -1700,12 +1694,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .app.section .chatwrap,
   .app.section .stt-panel,
   .app.section #composer { display: none; }
-  /* #phpanel gets its own flex layout below, so it is not listed here */
+  /* gets its own flex layout below, so it is not listed here */
   @keyframes fade { from { opacity: 0; transform: translateY(-4px); } }
   /* A section's title is the page's title now, not a label on a band: at
      13px it named a strip of the screen, and on a full page that reads as a
      caption someone forgot to finish. */
-  #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
+  #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3 h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
   #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #pathpanel h3, #hpanel h3 {
     font-size: 19px; color: var(--ink); margin-bottom: 4px; font-weight: 700;
@@ -1720,7 +1714,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #gpanel h3  { border-inline-start: 3px solid var(--violet);  padding-inline-start: 9px; }
   #fpanel h3  { border-inline-start: 3px solid var(--rose);    padding-inline-start: 9px; }
   #lpanel h3  { border-inline-start: 3px solid var(--cyan);    padding-inline-start: 9px; }
-  #phpanel h3 { border-inline-start: 3px solid var(--indigo); padding-inline-start: 9px; }
+  h3 { border-inline-start: 3px solid var(--indigo); padding-inline-start: 9px; }
   #bpanel h3 { border-inline-start: 3px solid var(--navy);   padding-inline-start: 9px; }
   #rpanel h3  { border-inline-start: 3px solid var(--amber);   padding-inline-start: 9px; }
   #rdpanel h3 { border-inline-start: 3px solid var(--leaf);    padding-inline-start: 9px; }
@@ -7048,42 +7042,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .rvb:active, .rvact:active { transform: none; }
   }
 
-  /* ---------- phonetics: topic rail + dense symbol cards ----------
-     Designed so a whole lesson fits on one phone screen: the rail is one
-     scroll line, rows are a single column, and every ▶ speaks the example. */
-  .phrail {
-    display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 9px;
-    margin-bottom: 4px; border-bottom: 1px solid var(--line);
-    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .phrail::-webkit-scrollbar { display: none; }
-  .phtab {
-    flex: none; display: inline-flex; align-items: center; gap: 6px;
-    background: var(--line); color: var(--muted);
-    border: 1px solid var(--line); border-radius: 999px;
-    padding: 6px 12px; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: .14s; font-family: inherit; white-space: nowrap;
-  }
-  .phtab i {
-    font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .04em;
-    padding: 2px 5px; border-radius: 5px;
-    background: var(--line); color: var(--ink-3);
-  }
-  .phtab:hover { background: var(--line); color: var(--text); }
-  .phtab.on {
-    background: var(--fill-navy);
-    color: var(--on-fill); border-color: transparent;
-    box-shadow: 0 4px 12px var(--line2);
-  }
-  .phtab.on i { background: rgba(255,255,255,.18); color: var(--on-fill); }
-
-  /* the view scrolls inside the panel; the rail stays pinned so you never
-     lose your place when drilling through a list */
-  .phview { padding-top: 12px; overflow-y: auto; flex: 1; min-height: 0;
-            overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-  #phpanel, #rpanel { display: none; flex-direction: column; }
-  #phpanel.open, #rpanel.open { display: flex; }
+  #rpanel { display: none; flex-direction: column; }
+  #rpanel.open { display: flex; }
   .phead { margin-bottom: 14px; }
   .phead .ptitle {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -7161,192 +7121,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   @media (min-width: 600px) {
     .prows { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
     .phead .ptitle { font-size: 17.5px; }
-    .pblurb, .ptip .pt { font-size: 13px; }
-    .phtab { padding: 7px 14px; font-size: 12.5px; }
     .pplay { width: 36px; height: 36px; }
   }
 
-  /* ---------- the sound book: one page, turned in 3D ---------------------
-     The rules above are a dense list; these make each topic a page slab and a
-     change of topic a turn around the binding edge, with the rail as its
-     table of contents. */
-  .phrail { gap: 7px; padding: 3px 2px 11px; border-bottom: 1px solid var(--line); }
-  .phtab {
-    border-radius: 12px; padding: 7px 12px; color: var(--ink-3);
-    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(255,255,255,.55) inset,
-      0 6px 14px -12px rgba(20,28,40,.55);
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease,
-      background .2s ease, color .2s ease;
-  }
-  .phtab:hover {
-    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
-    color: var(--text); border-color: rgba(60,64,91,.32);
-    transform: translateY(-1px);
-    box-shadow: 0 10px 16px -14px rgba(20,28,40,.6);
-  }
-  .phtab:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
-  .phtab.on {
-    background: var(--fill-navy); color: var(--on-fill);
-    border-color: transparent;
-    box-shadow: 0 10px 18px -12px rgba(20,28,40,.8);
-  }
-  .phtab.on i { background: rgba(255,255,255,.18); color: var(--on-fill); }
-
-  .phview {
-    padding-top: 14px; overflow-y: auto; overflow-x: hidden;
-    perspective: 1500px; perspective-origin: 50% 32%;
-  }
-  .phpage {
-    transform-origin: left center; transform-style: preserve-3d;
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    will-change: transform, opacity;
-  }
-  .phpage.turn-next { animation: ph-turn-next .44s cubic-bezier(.22,.72,.24,1) both; }
-  .phpage.turn-prev {
-    transform-origin: right center;
-    animation: ph-turn-prev .44s cubic-bezier(.22,.72,.24,1) both;
-  }
-  @keyframes ph-turn-next {
-    from { transform: rotateY(-74deg); opacity: .25; }
-    60% { opacity: 1; }
-    to { transform: rotateY(0deg); opacity: 1; }
-  }
-  @keyframes ph-turn-prev {
-    from { transform: rotateY(74deg); opacity: .25; }
-    60% { opacity: 1; }
-    to { transform: rotateY(0deg); opacity: 1; }
-  }
-
-  .phead.phhero {
-    display: block; position: static; margin: 2px 0 12px;
-    padding: 14px 16px 15px; border-radius: 18px;
-    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset,
-      0 12px 26px -22px rgba(20,28,40,.5);
-  }
-  .phead .pcrumble {
-    font-size: 9.5px; font-weight: 800; letter-spacing: .1em;
-    text-transform: uppercase; color: var(--gold-ink); margin-bottom: 6px;
-  }
-  .phead .ptitle { font-size: 17px; line-height: 1.3; gap: 9px; }
-  .phead .ptitle .pico { font-size: 18px; line-height: 1; }
-  .phead .ptitle .lvl {
-    font-size: 9px; letter-spacing: .08em; text-transform: uppercase;
-    padding: 3px 8px; border-radius: 7px; background: var(--surf-3);
-    border: 1px solid var(--line); color: var(--ink-2);
-  }
-  .phead .ptitle .pfa {
-    font-size: 12.5px; color: var(--muted);
-    font-weight: 500; margin-top: 0;
-  }
-  .phead .pblurb {
-    font-size: 12.5px; line-height: 1.7; color: var(--muted);
-    margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line);
-  }
-
-  .ptip {
-    display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px;
-    border-radius: 14px; margin-bottom: 16px;
-    background: linear-gradient(135deg, rgba(201,138,22,.12), rgba(160,58,99,.07));
-    border: 1px solid rgba(201,138,22,.28);
-    box-shadow: 0 10px 20px -20px rgba(20,28,40,.55);
-  }
-  .ptip .pk { font-size: 15px; }
-  .ptip .ptbody { min-width: 0; }
-  .ptip .pt { font-size: 12.5px; line-height: 1.65; color: var(--muted); }
-  .ptip .ptfa {
-    direction: rtl; text-align: right; font-size: 12px; line-height: 2;
-    color: var(--ink-5); margin-top: 5px; padding-top: 5px;
-    border-top: 1px dashed rgba(201,138,22,.28);
-  }
-
-  .pgroup { margin-bottom: 16px; }
-  .pgroup:last-of-type { margin-bottom: 10px; }
-  .pgroup > .ghead {
-    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-    padding-bottom: 6px; margin-bottom: 9px;
-    border-bottom: 1px solid var(--line);
-    font-size: 10px; letter-spacing: .1em; font-weight: 800;
-  }
-  .prow {
-    position: relative; overflow: hidden; isolation: isolate;
-    padding: 11px 13px; border-radius: 16px;
-    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(255,255,255,.55) inset,
-      0 12px 22px -22px rgba(20,28,40,.5);
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-  }
-  .prow::after {
-    content: ''; position: absolute; inset: 0 0 auto; height: 3px;
-    border-radius: 16px 16px 0 0;
-    background: linear-gradient(90deg, var(--fill-navy), transparent 68%);
-    opacity: .5; pointer-events: none;
-  }
-  .prow:hover {
-    transform: translateY(-2px); border-color: rgba(60,64,91,.3);
-    box-shadow: 0 18px 26px -20px rgba(20,28,40,.55);
-  }
-  .prow:focus-within {
-    border-color: var(--leaf);
-    box-shadow: 0 0 0 2px rgba(47,107,79,.16);
-  }
-  .pmain { display: flex; flex-direction: column; gap: 2px; }
-  .prows > .prow {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px; align-items: center;
-  }
-  .pmain .psay {
-    font-family: inherit; font-size: 13.5px; font-weight: 500;
-    color: var(--text); margin: 0;
-  }
-  .pip { font-size: 14.5px; letter-spacing: .01em; }
-  .pwords { font-size: 11px; color: var(--dim); line-height: 1.6; }
-  .pnote { font-size: 11px; line-height: 1.6; }
-  .pplay {
-    width: 40px; height: 40px; font-size: 13px;
-    background: var(--surf-1); color: var(--fill-navy);
-    border: 1.5px solid rgba(60,64,91,.28);
-    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset,
-      0 6px 12px -10px rgba(20,28,40,.6);
-    transition: background .2s ease, color .2s ease, transform .18s ease,
-      box-shadow .2s ease;
-  }
-  .pplay:hover {
-    background: var(--fill-navy); color: var(--on-fill);
-    border-color: transparent; transform: translateY(-1px) scale(1.04);
-    filter: none;
-  }
-  .pplay:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
-  .pplay.playing {
-    background: var(--fill-navy); color: var(--on-fill); border-color: transparent;
-    animation: ph-pulse 1.8s ease-out infinite;
-  }
-  @keyframes ph-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(47,107,79,.34); }
-    70% { box-shadow: 0 0 0 11px rgba(47,107,79,0); }
-    100% { box-shadow: 0 0 0 0 rgba(47,107,79,0); }
-  }
-
-  @media (min-width: 600px) {
-    .prows { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-    .phead .ptitle { font-size: 18px; }
-    .phead .pblurb, .ptip .pt { font-size: 13px; }
-    .ptip .ptfa { font-size: 12.5px; }
-    .phtab { padding: 8px 14px; font-size: 12.5px; }
-    .pplay { width: 42px; height: 42px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .phpage.turn-next, .phpage.turn-prev { animation: none; }
-    .prow:hover { transform: none; }
-    .pplay.playing { animation: none; }
-  }
-
   /* ---------- the four book sections: measured pages, turned in 3D -------
-     Stories, sounds, reading and books are books, not scrolls. The content is
+     Stories, reading and books are books, not scrolls. The content is
      one long flow behind a clipping page; it is measured once the panel has a
      meaning, not measurement: a story keeps its words and its exercises on
      separate leaves, a shelf keeps one level per leaf, and a leaf that runs
@@ -7357,30 +7136,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #stpanel { --bk-accent: var(--book-berry); --bk-wash: var(--book-berry-wash); }
   #rdpanel { --bk-accent: var(--book-jade);  --bk-wash: var(--book-jade-wash); }
   #bpanel  { --bk-accent: var(--book-coral); --bk-wash: var(--book-coral-wash); }
-  #phpanel { --bk-accent: var(--book-plum);  --bk-wash: var(--book-plum-wash); }
   #vpanel  { --bk-accent: var(--book-sky);   --bk-wash: var(--book-sky-wash); }
   #gpanel  { --bk-accent: var(--book-violet); --bk-wash: var(--book-violet-wash); }
-  #stpanel.bk-on, #rdpanel.bk-on, #bpanel.bk-on, #phpanel.bk-on,
+  #stpanel.bk-on, #rdpanel.bk-on, #bpanel.bk-on,
   #vpanel.bk-on, #gpanel.bk-on {
     background: linear-gradient(180deg, var(--surf-1) 0%,
       var(--surf-2) 58%, var(--bk-wash) 100%);
   }
   #stpanel.bk-on h3, #rdpanel.bk-on h3,
-  #bpanel.bk-on h3, #phpanel.bk-on h3,
+  #bpanel.bk-on h3,
   #vpanel.bk-on h3, #gpanel.bk-on h3 {
     border-inline-start-color: var(--bk-accent);
   }
   #stpanel.bk-on.open, #rdpanel.bk-on.open, #bpanel.bk-on.open,
-  #phpanel.bk-on.open, #vpanel.bk-on.open, #gpanel.bk-on.open {
+    #vpanel.bk-on.open, #gpanel.bk-on.open {
     display: flex; flex-direction: column; overflow: hidden;
   }
   .bk-host {
     display: flex; flex-direction: column; gap: 0;
     flex: 1 1 auto; min-height: 0; height: auto; max-height: none;
     width: 100%; overflow: hidden;
-  }
-  .phview.bk-host {
-    flex: 1 1 auto; padding: 0; overflow: hidden; perspective: none;
   }
   .bkshell {
     display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
@@ -8458,7 +8233,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .app { background: var(--surf-1); }
     header { background: var(--surf-1); }
-    #vpanel, #gpanel, #fpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { background: var(--surf-1); }
+    #vpanel, #gpanel, #fpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { background: var(--surf-1); }
     .msg.bot { background: var(--surf-1); }
     #input { background: var(--surf-1); }
     .hb { display: none; }
@@ -8559,14 +8334,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   /* ---- panels: edge-to-edge, own scroll area, the height of the column ---- */
-  #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel {
+  #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel {
     padding: 10px calc(var(--pad) + var(--sar)) 24px calc(var(--pad) + var(--sal));
     --secpad: calc(var(--pad) + var(--sar));
     max-height: none;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
-  #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
+  #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3 h3, #rpanel h3,
   #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
   #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3, #hpanel h3 {
     margin-bottom: 4px; line-height: 1.28;
@@ -8628,7 +8403,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* A page title at 19px on a 360px phone is three lines of Persian before
        the first row of content. It steps down rather than the whole panel
        stepping back to the old 13px caption size. */
-    #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3, #phpanel h3, #rpanel h3,
+    #vpanel h3, #gpanel h3, #fpanel h3, #lpanel h3 h3, #rpanel h3,
     #bpanel h3, #rdpanel h3, #stpanel h3, #lvlpanel h3, #wqpanel h3,
     #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3 { font-size: 16.5px; }
   }
@@ -9219,7 +8994,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .mav { width: 32px; height: 32px; border-radius: 11px; }
     .mav svg, .mav img { width: 26px; height: 26px; }
     .msg { padding: 12px 16px; font-size: 16px; }
-    #vpanel, #gpanel, #fpanel, #lpanel, #phpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
+    #vpanel, #gpanel, #fpanel, #lpanel, #rpanel, #dpanel, #npanel, #bpanel, #hpanel { padding: 12px 18px 24px; --secpad: 18px; max-height: none; }
     .domains { max-height: none; }
     form { padding: 14px 20px 18px; --fgap: 8px; gap: var(--fgap); }
     #input { padding: 10px 14px; font-size: 15.5px; }
@@ -10174,311 +9949,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids .jn-sporthead .jn-art { width: 44px; height: 44px; }
 
 
-/* ==================================================== PRONUNCIATION STUDIO
-   The panel is a course, not a table: a level, a roadmap, listening tasks,
-   production ladders and a review queue. Everything here is scoped to .pn or
-   #phpanel, so the shared panel shell and the Kids experience are untouched.
-   One accent (--cyan) marks the thing to do next; success is --leaf and a
-   wrong answer is --red, both at low strength so feedback reads calmly. */
-/* The stage is the Book shell's host (it gets .bk-host at attach time), so it
-   must be the same column every other book section is: a row here made the
-   page grow to its content (2076px inside a 393px stage on a phone) while the
-   panel clipped it, so the section looked stuck and would not scroll. The
-   .bkview inside is the scroller - the course body must not add a second one. */
-#phpanel #phstage {
-  flex: 1 1 auto; min-height: 0; overflow: hidden;
-  display: flex; flex-direction: column;
-}
-.pn {
-  width: 100%; max-width: 760px; margin-inline: auto;
-  padding-bottom: 22px; color: var(--ink-2);
-}
-.pn * { box-sizing: border-box; }
-.pn button { font: inherit; }
-.pn :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-
-.pn-head { padding: 2px 1px 10px; }
-.pn-kicker {
-  margin: 0 0 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .13em;
-  text-transform: uppercase; color: var(--cyan-ink);
-}
-.pn-title {
-  margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.25;
-  color: var(--ink); letter-spacing: -.2px;
-}
-.pn-sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
-.pn-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
-.pn-fa {
-  display: block; margin: 5px 0 0; font-family: var(--font-fa);
-  font-size: 11.5px; line-height: 1.85; color: var(--ink-3); text-align: start;
-}
-.pn-h { margin: 0; font-family: var(--font-display); font-size: 13px; color: var(--ink); }
-
-.pn-back {
-  background: none; border: 0; padding: 0 0 8px; cursor: pointer;
-  font-size: 10.5px; font-weight: 600; color: var(--ink-3);
-}
-.pn-back:hover { color: var(--cyan-ink); }
-
-.pn-hero {
-  border: 1px solid var(--line2); border-radius: 14px;
-  background: linear-gradient(158deg, var(--surf-1) 0%,
-    color-mix(in srgb, var(--cyan) 7%, var(--surf-1)) 100%);
-  box-shadow: inset 0 1px 0 var(--glint-soft);
-  padding: 12px 13px 11px;
-}
-.pn-hero-top { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-.pn-who { display: flex; flex-direction: column; gap: 5px; }
-.pn-label {
-  font-size: 9px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--ink-3);
-}
-.pn-goal { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); }
-.pn-stats { display: flex; gap: 6px; margin-inline-start: auto; }
-.pn-stat {
-  min-width: 62px; padding: 5px 8px; border-radius: 9px;
-  background: var(--surf-2); border: 1px solid var(--line);
-  display: flex; flex-direction: column; gap: 1px; text-align: center;
-}
-.pn-stat b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pn-stat span { font-size: 8.5px; letter-spacing: .04em; color: var(--ink-3); }
-.pn-stat.due { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
-.pn-stat.due b { color: var(--gold-ink); }
-
-.pn-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
-.pn-btn {
-  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-2);
-  font-size: 11px; font-weight: 600; line-height: 1.3;
-  border-radius: 8px; padding: 6px 10px; cursor: pointer; transition: .12s;
-}
-.pn-btn:hover { border-color: var(--cyan); color: var(--ink); }
-.pn-btn:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); }
-.pn-btn.primary {
-  background: var(--fill-navy); border-color: transparent; color: var(--on-fill);
-  box-shadow: 0 2px 8px var(--line2);
-}
-.pn-btn.primary:hover { filter: brightness(1.08); color: var(--on-fill); }
-.pn-btn.on {
-  background: color-mix(in srgb, var(--leaf) 14%, var(--surf-1));
-  border-color: var(--leaf); color: var(--leaf-ink);
-}
-.pn-btn.danger { border-color: var(--red); color: var(--red-ink); }
-.pn-btn.big { padding: 9px 14px; font-size: 12px; }
-
-.pn-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 9.5px; font-weight: 600; line-height: 1.6;
-  padding: 1px 6px; border-radius: 5px;
-  background: var(--surf-2); border: 1px solid var(--line); color: var(--ink-3);
-}
-.pn-chip.lvl {
-  color: var(--cyan-ink); border-color: color-mix(in srgb, var(--cyan) 30%, transparent);
-  background: color-mix(in srgb, var(--cyan) 11%, var(--surf-1));
-}
-.pn-chip.warn { color: var(--gold-ink); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
-.pn-chip.good { color: var(--leaf-ink); border-color: color-mix(in srgb, var(--leaf) 35%, transparent); }
-.pn-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.pn-chipbtn {
-  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-2);
-  border-radius: 7px; padding: 4px 8px; font-size: 10.5px; cursor: pointer;
-}
-.pn-chipbtn:hover { border-color: var(--cyan); color: var(--ink); }
-
-.pn-section { margin-top: 14px; }
-.pn-sec-head { margin-bottom: 7px; }
-.pn-phase {
-  border: 1px solid var(--line); border-radius: 12px;
-  background: var(--surf-1); padding: 10px 11px; margin-bottom: 8px;
-}
-.pn-phase-head { display: flex; align-items: flex-start; gap: 8px; }
-.pn-phase-title { font-size: 12.5px; color: var(--ink); }
-.pn-phase-fa { margin-inline-start: auto; font-size: 10.5px; color: var(--ink-3); }
-.pn-lessons { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.pn-lesson {
-  display: flex; align-items: center; gap: 2px; width: 100%; text-align: start;
-  background: var(--surf-2); border: 1px solid var(--line); border-radius: 8px;
-  padding: 6px 8px; cursor: pointer; color: var(--ink-2); transition: .12s;
-}
-.pn-lesson:hover { border-color: var(--cyan); background: var(--surf-3); }
-.pn-lesson.done { border-color: color-mix(in srgb, var(--leaf) 30%, transparent); }
-.pn-mark {
-  flex: 0 0 auto; width: 26px; font-size: 8.5px; font-weight: 700;
-  letter-spacing: .04em; color: var(--cyan-ink); text-align: center;
-}
-.pn-lesson.done .pn-mark { color: var(--leaf-ink); font-size: 11px; }
-.pn-lesson-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-.pn-lesson-title { font-size: 11.5px; color: var(--ink); white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; }
-.pn-lesson-meta { font-size: 9.5px; color: var(--ink-3); }
-.pn-go { flex: 0 0 auto; color: var(--ink-3); font-size: 12px; }
-.pn-check { margin: 8px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-3); }
-
-.pn-about { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 9px; }
-.pn-about summary { font-size: 10.5px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
-.pn-links { margin: 7px 0 0; padding-inline-start: 16px; }
-.pn-links li { font-size: 10px; line-height: 1.7; color: var(--ink-3); }
-.pn-links a { color: var(--cyan-ink); text-decoration: none; }
-.pn-links a:hover { text-decoration: underline; }
-.pn-link-why { color: var(--ink-3); }
-
-.pn-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 9px; }
-.pn-tabs { display: flex; gap: 4px; }
-.pn-tab {
-  background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-3);
-  border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 600; cursor: pointer;
-}
-.pn-tab.on { background: var(--fill-navy); border-color: transparent; color: var(--on-fill); }
-.pn-search {
-  flex: 1 1 130px; min-width: 0; background: var(--surf-2);
-  border: 1px solid var(--line2); border-radius: 7px;
-  color: var(--ink); font: inherit; font-size: 11px; padding: 5px 8px;
-}
-.pn-chart {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px;
-}
-.pn-sound {
-  position: relative; display: flex; flex-direction: column; align-items: center;
-  gap: 1px; padding: 8px 4px 6px; border-radius: 9px;
-  background: var(--surf-1); border: 1px solid var(--line);
-  color: var(--ink-2); cursor: pointer; transition: .12s;
-}
-.pn-sound:hover { border-color: var(--cyan); background: var(--surf-2); }
-.pn-ipa { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
-.pn-keyword { font-size: 9.5px; color: var(--ink-3); }
-.pn-sound-level { font-size: 8px; letter-spacing: .06em; color: var(--ink-4); }
-.pn-tick {
-  position: absolute; top: 3px; inset-inline-end: 5px; font-size: 9px;
-  color: var(--leaf-ink); font-weight: 700;
-}
-
-.pn-sound-page { margin-top: 4px; }
-.pn-sound-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.pn-sound-ipa {
-  font-family: var(--font-display); font-size: 38px; line-height: 1;
-  color: var(--ink); letter-spacing: -.5px;
-}
-.pn-sound-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.pn-l1 {
-  margin-top: 10px; padding: 8px 10px; border-radius: 10px;
-  background: var(--surf-2); border-inline-start: 2px solid var(--cyan);
-}
-.pn-l1 b { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-.pn-l1 p { margin: 4px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-2); }
-.pn-examples { display: flex; flex-direction: column; gap: 4px; margin: 7px 0 4px; }
-.pn-example {
-  display: flex; align-items: baseline; gap: 8px; text-align: start;
-  background: var(--surf-1); border: 1px solid var(--line); border-radius: 8px;
-  padding: 6px 9px; cursor: pointer; color: var(--ink-2);
-}
-.pn-example:hover { border-color: var(--cyan); }
-.pn-ex-word { font-size: 11.5px; color: var(--ink); }
-.pn-ex-ipa { font-size: 10.5px; color: var(--ink-3); margin-inline-start: auto; }
-
-.pn-progress {
-  height: 3px; border-radius: 2px; background: var(--line);
-  overflow: hidden; margin: 4px 0 6px;
-}
-.pn-progress-fill { display: block; height: 100%; background: var(--cyan); transition: width .25s ease; }
-.pn-count { margin: 0 0 7px; font-size: 9.5px; letter-spacing: .05em; color: var(--ink-3); }
-.pn-steps { display: flex; gap: 4px; margin: 6px 0 4px; }
-.pn-step {
-  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 9px; font-weight: 700; background: var(--surf-2); color: var(--ink-3);
-  border: 1px solid var(--line);
-}
-.pn-step.on { background: var(--fill-navy); color: var(--on-fill); border-color: transparent; }
-.pn-step.past { border-color: var(--cyan); color: var(--cyan-ink); }
-.pn-lesson-meta-row { display: flex; gap: 5px; flex-wrap: wrap; }
-
-.pn-question {
-  border: 1px solid var(--line); border-radius: 11px; background: var(--surf-1);
-  padding: 10px 11px; margin-bottom: 7px;
-}
-.pn-q { margin: 0 0 7px; font-size: 11.5px; line-height: 1.5; color: var(--ink); }
-.pn-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
-.pn-option {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  background: var(--surf-2); border: 1px solid var(--line2); border-radius: 8px;
-  padding: 7px 9px; color: var(--ink-2); font-size: 11px; text-align: start; cursor: pointer;
-}
-.pn-option:hover:not(:disabled) { border-color: var(--cyan); }
-.pn-option:disabled { cursor: default; opacity: 1; }
-.pn-option.right {
-  background: color-mix(in srgb, var(--leaf) 12%, var(--surf-1));
-  border-color: var(--leaf); color: var(--ink);
-}
-.pn-option.wrong {
-  background: color-mix(in srgb, var(--red) 10%, var(--surf-1));
-  border-color: var(--red); color: var(--ink);
-}
-.pn-option-ipa { font-size: 9.5px; color: var(--ink-3); }
-.pn-feedback {
-  margin-top: 8px; padding: 7px 9px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--surf-2);
-}
-.pn-feedback b { font-size: 10.5px; }
-.pn-feedback p { margin: 3px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
-.pn-feedback.ok { border-color: color-mix(in srgb, var(--leaf) 38%, transparent); }
-.pn-feedback.ok b { color: var(--leaf-ink); }
-.pn-feedback.no { border-color: color-mix(in srgb, var(--red) 34%, transparent); }
-.pn-feedback.no b { color: var(--red-ink); }
-
-.pn-produce {
-  border: 1px solid var(--line); border-radius: 10px; background: var(--surf-1);
-  padding: 9px 10px; margin-bottom: 6px;
-}
-.pn-produce-stage {
-  font-size: 9px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--cyan-ink);
-}
-.pn-checks { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; }
-.pn-check-row {
-  display: flex; align-items: center; gap: 7px; padding: 4px 0;
-  font-size: 11px; line-height: 1.45; color: var(--ink-2);
-}
-.pn-check-row input { accent-color: var(--cyan); width: 13px; height: 13px; flex: 0 0 auto; }
-.pn-check-row .pn-speak { margin-inline-start: auto; }
-.pn-prompt {
-  margin: 6px 0 0; padding: 7px 9px; border-radius: 8px;
-  background: var(--surf-2); border-inline-start: 2px solid var(--cyan);
-  font-size: 11px; line-height: 1.55; color: var(--ink);
-}
-.pn-self { margin: 5px 0 0; padding-inline-start: 17px; }
-.pn-self li { font-size: 10.5px; line-height: 1.7; color: var(--ink-2); }
-.pn-result {
-  border: 1px solid var(--line2); border-radius: 11px; padding: 10px 11px;
-  background: var(--surf-2); margin-bottom: 8px;
-}
-.pn-result .pn-chip { margin-inline-start: 6px; }
-.pn-big { display: block; font-family: var(--font-display); font-size: 25px; color: var(--ink); }
-.pn-contrast-card {
-  margin-top: 9px; padding: 9px 10px; border-radius: 9px;
-  background: var(--surf-2); border: 1px solid var(--line);
-}
-.pn-contrast-card b { font-size: 11.5px; color: var(--ink); }
-.pn-profile { border: 1px solid var(--line2); border-radius: 12px; background: var(--surf-1); padding: 11px; }
-.pn-profile-level { display: flex; flex-direction: column; gap: 4px; }
-.pn-profile-level .pn-actions { margin-top: 5px; }
-.pn-ear .pn-q { font-size: 12.5px; }
-.pn-speak {
-  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
-  border: 1px solid var(--line2); background: var(--surf-2);
-  color: var(--cyan-ink); font-size: 9px; cursor: pointer;
-  display: inline-grid; place-items: center;
-}
-.pn-speak:hover { border-color: var(--cyan); }
-.pn-loading { padding: 18px 4px; font-size: 11px; color: var(--ink-3); }
-
-@media (max-width: 420px) {
-  .pn-title { font-size: 17px; }
-  .pn-sound-ipa { font-size: 32px; }
-  .pn-chart { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
-  .pn-stats { margin-inline-start: 0; }
-  .pn-stat { flex: 1; }
-  .pn-options { grid-template-columns: 1fr; }
-  .pn-phase-fa { display: none; }
-}
-
 /* ==========================================================================
      FLUENTIFY KIDS
      Every rule in this block sits behind body.kids, a class that is only put
@@ -10748,7 +10218,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids #stpanel.open, body.kids #acpanel.open, body.kids #pathpanel.open,
   body.kids #lvlpanel.open, body.kids #rpanel.open, body.kids #dpanel.open,
   body.kids #npanel.open, body.kids #bpanel.open, body.kids #wqpanel.open,
-  body.kids #phpanel.open,
+  body.kids .open,
   body.kids #hqpanel.open, body.kids #wrqpanel.open, body.kids #cwpanel.open {
     background-image:
       linear-gradient(180deg, rgba(255, 228, 189, .91) 0%, rgba(255, 216, 170, .93) 100%),
@@ -14240,12 +13710,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids #dpanel, body.kids #dailyset, body.kids #dcardtoggle { display: none !important; }
   body.kids #wqpanel, body.kids #weeklyquiz { display: none !important; }
   /* The four adult course tools a child never opens: the one-time level check,
-     the seven-level learning path built from it, the phonetics/rhythm panel
+     the seven-level learning path built from it
      and the course-book library. The button and the panel both go; the code
      behind them stays for adults, whose copy is untouched. */
   body.kids #lvltoggle, body.kids #lvlpanel,
   body.kids #pathtoggle, body.kids #pathpanel,
-  body.kids #phtoggle, body.kids #phpanel,
+  body.kids 
   body.kids #btoggle, body.kids #bpanel { display: none !important; }
   /* One theme for kids: the light one. The switch itself leaves the
      toolbar with the dark skin, so there is no setting left to set. */
@@ -17124,7 +16594,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --violet-ink: var(--ag-violet-ink);
 
     /* the four book sections, each a different stop on the same ramp */
-    --book-plum: var(--ag-book-plum); --book-plum-wash: var(--ag-book-plum-wash);
     --book-berry: var(--ag-book-berry); --book-berry-wash: var(--ag-book-berry-wash);
     --book-jade: var(--ag-book-jade); --book-jade-wash: var(--ag-book-jade-wash);
     --book-coral: var(--ag-book-coral); --book-coral-wash: var(--ag-book-coral-wash);
@@ -17316,8 +16785,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   :root:not([data-theme="dark"]) body:not(.kids) #bpanel.open,
   :root:not([data-theme="dark"]) body:not(.kids) #rdpanel,
   :root:not([data-theme="dark"]) body:not(.kids) #rdpanel.open,
-  :root:not([data-theme="dark"]) body:not(.kids) #phpanel,
-  :root:not([data-theme="dark"]) body:not(.kids) #phpanel.open,
+  :root:not([data-theme="dark"]) body:not(.kids) 
+  :root:not([data-theme="dark"]) body:not(.kids) .open,
   :root:not([data-theme="dark"]) body:not(.kids) #pathpanel,
   :root:not([data-theme="dark"]) body:not(.kids) #pathpanel.open,
   :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel,
@@ -17511,14 +16980,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   :root:not([data-theme="dark"]) body:not(.kids) #stpanel { --sect: var(--ag-sect-st); }
   :root:not([data-theme="dark"]) body:not(.kids) #bpanel { --sect: var(--ag-sect-b); }
   :root:not([data-theme="dark"]) body:not(.kids) #rdpanel { --sect: var(--ag-sect-rd); }
-  :root:not([data-theme="dark"]) body:not(.kids) #phpanel { --sect: var(--ag-sect-ph); }
   :root:not([data-theme="dark"]) body:not(.kids) #pathpanel { --sect: var(--ag-sect-path); }
   :root:not([data-theme="dark"]) body:not(.kids) #lvlpanel { --sect: var(--ag-sect-lvl); }
   :root:not([data-theme="dark"]) body:not(.kids) #acpanel { --sect: var(--ag-sect-ac); }
   :root:not([data-theme="dark"]) body:not(.kids) #wqpanel { --sect: var(--ag-sect-wq); }
   :root:not([data-theme="dark"]) body:not(.kids) #prpanel { --sect: var(--ag-sect-pr); }
 
-  :root:not([data-theme="dark"]) body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
+  :root:not([data-theme="dark"]) body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
     background:
       radial-gradient(135% 64% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 64%),
       radial-gradient(90% 46% at 0% 0%, color-mix(in srgb, var(--sect) 16%, transparent), transparent 62%),
@@ -17567,14 +17035,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   :root[data-theme="dark"] body:not(.kids) #stpanel { --sect: var(--dk-sect-st); }
   :root[data-theme="dark"] body:not(.kids) #bpanel { --sect: var(--dk-sect-b); }
   :root[data-theme="dark"] body:not(.kids) #rdpanel { --sect: var(--dk-sect-rd); }
-  :root[data-theme="dark"] body:not(.kids) #phpanel { --sect: var(--dk-sect-ph); }
   :root[data-theme="dark"] body:not(.kids) #pathpanel { --sect: var(--dk-sect-path); }
   :root[data-theme="dark"] body:not(.kids) #lvlpanel { --sect: var(--dk-sect-lvl); }
   :root[data-theme="dark"] body:not(.kids) #acpanel { --sect: var(--dk-sect-ac); }
   :root[data-theme="dark"] body:not(.kids) #wqpanel { --sect: var(--dk-sect-wq); }
   :root[data-theme="dark"] body:not(.kids) #prpanel { --sect: var(--dk-sect-pr); }
 
-  :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #phpanel, #phpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
+  :root[data-theme="dark"] body:not(.kids) :is(#vpanel, #vpanel.open, #gpanel, #gpanel.open, #lpanel, #lpanel.open, #fpanel, #fpanel.open, #npanel, #npanel.open, #dpanel, #dpanel.open, #rpanel, #rpanel.open, #stpanel, #stpanel.open, #bpanel, #bpanel.open, #rdpanel, #rdpanel.open, #pathpanel, #pathpanel.open, #lvlpanel, #lvlpanel.open, #acpanel, #acpanel.open, #wqpanel, #wqpanel.open, #prpanel, #prpanel.open) {
     background-image:
       radial-gradient(135% 66% at 102% 0%, color-mix(in srgb, var(--sect) 34%, transparent), transparent 66%),
       radial-gradient(90% 44% at 0% 0%, color-mix(in srgb, var(--sect) 14%, transparent), transparent 64%),
@@ -17853,8 +17320,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 15.2v-3.4a7.6 7.6 0 0 1 15.2 0v3.4"/><rect x="2.6" y="13.8" width="4.4" height="6.6" rx="2.2"/><rect x="17" y="13.8" width="4.4" height="6.6" rx="2.2"/></svg></i><span>Listen</span></button>
       <button class="hbtn tint-rose" id="ftoggle" data-cloud-feature="vocabulary" aria-expanded="false" title="Sentences — جملات کاربردی" aria-label="Say — everyday sentences / جملات کاربردی">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg></i><span>Say</span></button>
-      <button class="hbtn tint-indigo" id="phtoggle" data-cloud-feature="listening" aria-expanded="false" title="Phonetics — تلفظ و آهنگ" aria-label="Sounds — pronunciation and rhythm / تلفظ و آهنگ">
-        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12h1.4M7.2 7.6v8.8M11.4 4.6v14.8M15.6 8.6v6.8M19.8 10.6v2.8"/></svg></i><span>Sounds</span></button>
       <button class="hbtn tint-leaf" id="rdtoggle" data-cloud-feature="reading" aria-expanded="false" title="Reading strategies — راهبردهای خواندن" aria-label="Reading — strategies, a passage and questions">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.4 5.2 8.2 4.6 5 4.8v13.4c3.2-.2 5.4.4 7 1.6 1.6-1.2 3.8-1.8 7-1.6V4.8c-3.2-.2-5.4.4-7 1.8Z"/><path d="M12 6.6v13.2"/><path d="M8 8.6h1.6M8 11.6h1.6M14.4 8.6H16M14.4 11.6H16"/></svg></i><span>Reading</span></button>
       <button class="hbtn tint-violet" id="stoggle" data-cloud-feature="reading" aria-expanded="false" title="Mini stories — داستان‌های کوتاه" aria-label="Mini stories — an English story, its Persian, and questions">
@@ -18028,11 +17493,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="lpanel">
     <h3>Listen to real conversations — <bdi class="fa" lang="fa" dir="rtl">شنیدن</bdi></h3>
     <div id="llevels"></div>
-  </div>
-
-  <div id="phpanel">
-    <h3>Pronunciation studio — <bdi class="fa" lang="fa" dir="rtl">استودیوی تلفظ</bdi></h3>
-    <div id="phstage"></div>
   </div>
 
   <div id="rpanel">
@@ -20709,7 +20169,7 @@ const Motion = (() => {
 const Panels = (() => {
   const TILES = {
     dpanel: 'dtoggle', npanel: 'ntoggle', vpanel: 'vtoggle', gpanel: 'gtoggle',
-    fpanel: 'ftoggle', lpanel: 'ltoggle', phpanel: 'phtoggle',
+    fpanel: 'ftoggle', lpanel: 'ltoggle',
     bpanel: 'btoggle', rpanel: 'rtoggle', rdpanel: 'rdtoggle',
     stpanel: 'stoggle',
     // the kids home page has a tile that only exists in the kids experience
@@ -21692,1051 +21152,6 @@ document.addEventListener('visibilitychange', () => {
 if ('speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = () => { Speech.voice = Speech.pickVoice(); };
 }
-
-/* ============================================================ PRONUNCIATION
- * A Pre-A1 to C2 pronunciation course for General American English, built for
- * Persian speakers. The old Sounds panel was a handbook of IPA rows: it listed
- * contrasts but never asked the learner to hear, say or use one. This module is
- * the replacement, and the data behind it is pronunciation.json.
- *
- * Every lesson follows the same shape: notice, perceive, produce, prosody, use,
- * self-check. Perception comes before production, every answer gets a reason,
- * one contrast is taught at a time, and progress (level, mastered sounds, a
- * spaced review queue) lives on the device. Audio is the device voice through
- * Speech, the same engine as the rest of the app: no recordings to download and
- * no invented timestamps.
- */
-const Pronunciation = (() => {
-  const KEY = 'fluentify.pronunciation.v1';
-  const SPACING = [1, 3, 7, 14, 30];
-  const ORDER = ['preA1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  let data = null;
-  let box = null;
-  let view = 'home';
-  let state = null;
-  let lessonRun = null;
-  let drillRun = null;
-  let placeRun = null;
-  let band = 'consonant';
-  let chartQuery = '';
-  let confirmReset = false;
-
-  const today = () => new Date().toISOString().slice(0, 10);
-  const addDays = (n) => {
-    const d = new Date();
-    d.setDate(d.getDate() + n);
-    return d.toISOString().slice(0, 10);
-  };
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-  const fa = (text, cls) => {
-    const n = el('span', cls || 'pn-fa', text);
-    n.lang = 'fa';
-    n.dir = 'rtl';
-    return n;
-  };
-  const strip = (s) => String(s || '').replace(/[↗↘]/g, '').trim();
-  const shuffle = (list) => {
-    const a = list.slice();
-    for (let i = a.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-  const levelOf = (id) => ORDER.indexOf(id);
-  const levelInfo = (id) => (data.levels || []).find((l) => l.id === id) || {};
-  const sound = (id) => (data.sounds || []).find((s) => s.id === id) || null;
-  const contrast = (id) => (data.contrasts || []).find((c) => c.id === id) || null;
-  const lesson = (id) => (data.lessons || []).find((l) => l.id === id) || null;
-  const lessonDone = (id) => !!(state.lessons && state.lessons[id]);
-  const nextLesson = () => (data.lessons || []).find((l) => !lessonDone(l.id)) || data.lessons[0];
-  const dueSounds = () => Object.keys(state.reviews || {})
-    .filter((id) => (state.reviews[id] || {}).due <= today());
-  const isMastered = (id) => (state.mastered || []).includes(id);
-  const isShaky = (id) => (state.shaky || []).includes(id);
-
-  function loadState() {
-    const blank = {level: null, placement: null, mastered: [], shaky: [],
-                   lessons: {}, reviews: {}, accuracy: {seen: 0, right: 0}, focus: []};
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-      state = Object.assign(blank, saved);
-      if (!Array.isArray(state.mastered)) state.mastered = [];
-      if (!Array.isArray(state.shaky)) state.shaky = [];
-      if (!Array.isArray(state.focus)) state.focus = [];
-      if (!state.accuracy || typeof state.accuracy.seen !== 'number') state.accuracy = {seen: 0, right: 0};
-    } catch (e) { state = blank; }
-  }
-  function saveState() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
-  }
-  function stop() {
-    if (typeof Speech !== 'undefined') Speech.stop();
-  }
-  function speak(text) {
-    if (!text) return false;
-    return Speech.speak(strip(text), null, {rate: 0.9});
-  }
-  function addFocus(id) {
-    if (!id) return;
-    state.focus = [id, ...(state.focus || []).filter((x) => x !== id)].slice(0, 3);
-    saveState();
-  }
-  function schedule(id) {
-    if (!state.reviews[id]) state.reviews[id] = {stage: 0, due: addDays(SPACING[0])};
-    saveState();
-  }
-  function advanceReview(id) {
-    const r = state.reviews[id];
-    if (!r) return;
-    r.stage = Math.min((r.stage || 0) + 1, SPACING.length - 1);
-    r.due = addDays(SPACING[r.stage]);
-    if (r.stage >= SPACING.length - 1 && !isMastered(id)) state.mastered.push(id);
-    saveState();
-  }
-
-  function shell(title, sub) {
-    const root = el('div', 'pn');
-    const head = el('header', 'pn-head');
-    // The panel heading already says what this is, so the home view starts at
-    // the level card. Subviews keep their own title and one line of guidance.
-    if (title) head.appendChild(el('h4', 'pn-title', title));
-    if (sub) head.appendChild(el('p', 'pn-sub', sub));
-    if (head.childElementCount) root.appendChild(head);
-    return {root, head};
-  }
-  function back(label, fn) {
-    const b = el('button', 'pn-back', '\u2190 ' + label);
-    b.type = 'button';
-    b.onclick = fn;
-    return b;
-  }
-  function button(label, cls, fn, title) {
-    const b = el('button', cls || 'pn-btn', label);
-    b.type = 'button';
-    if (title) b.title = title;
-    if (fn) b.onclick = fn;
-    return b;
-  }
-  function speechBtn(text, label) {
-    const b = button(label || '▶', 'pn-speak', (ev) => {
-      if (ev) ev.stopPropagation();
-      speak(text);
-    }, 'Hear it — گوش بده');
-    b.setAttribute('aria-label', 'Hear ' + text);
-    return b;
-  }
-  function chip(text, cls) {
-    return el('span', 'pn-chip' + (cls ? ' ' + cls : ''), text);
-  }
-  function statCard(value, label, cls) {
-    const c = el('div', 'pn-stat' + (cls ? ' ' + cls : ''));
-    c.append(el('b', '', String(value)), el('span', '', label));
-    return c;
-  }
-  function levelChip(id) {
-    const info = levelInfo(id);
-    return chip(info.label || id || '—', 'lvl');
-  }
-
-  async function open() {
-    box = document.getElementById('phstage');
-    if (!box) return;
-    if (!state) loadState();
-    if (!data) {
-      box.innerHTML = '<div class="pn-loading">Loading the pronunciation studio…</div>';
-      try {
-        data = await loadJSONOnce('pronunciation');
-      } catch (e) {
-        console.warn('pronunciation:', e);
-        box.innerHTML = '';
-        box.appendChild(el('p', 'pn-note',
-          'The pronunciation course could not be read. The rest of the app is still available.'));
-        return;
-      }
-    }
-    if (typeof Panels !== 'undefined' && Panels.addSearch) {
-      Panels.addSearch('phpanel', 'Search sounds, keywords or lessons…',
-        (v) => search(v));
-    }
-    paintHome();
-  }
-  function closed() {
-    stop();
-    view = 'home';
-    lessonRun = null;
-    drillRun = null;
-    placeRun = null;
-    // A filter whose field is collapsed on close is a filter nobody can see.
-    // Clear both the query and the header input, so reopening starts whole.
-    chartQuery = '';
-    const box = document.querySelector('#phpanel .psearch');
-    if (box) {
-      const input = box.querySelector('input');
-      if (input) input.value = '';
-      box.classList.remove('open');
-      box.querySelector('.pstoggle')?.setAttribute('aria-expanded', 'false');
-    }
-    // Repaint the home view while the panel is hidden: reopening it must not
-    // show the filtered chart from last time with an empty, collapsed field.
-    if (data && box) paintHome();
-  }
-
-  function paintHome() {
-    stop();
-    view = 'home';
-    box.innerHTML = '';
-    const {root} = shell();
-    const total = (data.lessons || []).length;
-    const done = Object.keys(state.lessons || {}).length;
-    const due = dueSounds().length;
-
-    const hero = el('section', 'pn-hero');
-    const top = el('div', 'pn-hero-top');
-    const who = el('div', 'pn-who');
-    who.appendChild(el('span', 'pn-label', 'Your level'));
-    who.appendChild(state.level ? levelChip(state.level) : chip('Placement needed', 'warn'));
-    top.appendChild(who);
-    const stats = el('div', 'pn-stats');
-    stats.append(
-      statCard(done + ' / ' + total, 'lessons'),
-      statCard((state.mastered || []).length, 'sounds mastered'),
-      statCard(due, due === 1 ? 'review due' : 'reviews due', due ? 'due' : '')
-    );
-    top.appendChild(stats);
-    hero.appendChild(top);
-    const goal = el('p', 'pn-goal', state.level
-      ? (levelInfo(state.level).scope || '')
-      : (data.l1 && data.l1.note) || '');
-    if (goal) hero.appendChild(goal);
-    hero.appendChild(fa(
-      'هدف: شنیده شدن راحت، نه حذف لهجه. ابتدا گوش، بعد دهان؛ یک تضاد در هر درس.',
-      'pn-fa'));
-    root.appendChild(hero);
-
-    const actions = el('div', 'pn-actions');
-    const next = nextLesson();
-    const main = button(
-      done >= total ? 'Review what you know' : (done ? 'Continue: ' + next.title.en : 'Start Lesson 1: ' + next.title.en),
-      'pn-btn primary',
-      () => paintLesson(done >= total ? (data.lessons[0] || {}).id : next.id));
-    actions.appendChild(main);
-    actions.appendChild(button('Placement test', 'pn-btn', () => paintPlacement()));
-    actions.appendChild(button('IPA chart', 'pn-btn', () => paintChart()));
-    actions.appendChild(button('Review' + (due ? ' · ' + due : ''), 'pn-btn', () => paintReview()));
-    actions.appendChild(button('My profile', 'pn-btn', () => paintProfile()));
-    root.appendChild(actions);
-
-    const roadmap = el('section', 'pn-section');
-    const rh = el('div', 'pn-sec-head');
-    rh.append(el('h5', 'pn-h', 'Roadmap'), el('p', 'pn-note',
-      'Five phases, Pre-A1 to C2. Each lesson is one focus and takes about 10 to 25 minutes.'));
-    roadmap.appendChild(rh);
-    (data.roadmap || []).forEach((phase) => {
-      const card = el('div', 'pn-phase');
-      const ph = el('div', 'pn-phase-head');
-      const pt = el('div', '');
-      pt.append(el('p', 'pn-kicker', 'Phase ' + phase.phase), el('b', 'pn-phase-title', phase.title.en));
-      ph.appendChild(pt);
-      ph.appendChild(fa(phase.title.fa, 'pn-phase-fa'));
-      card.appendChild(ph);
-      card.appendChild(el('p', 'pn-sub', phase.goal));
-      const list = el('div', 'pn-lessons');
-      (phase.lessons || []).forEach((id) => {
-        const l = lesson(id);
-        if (!l) return;
-        const row = el('button', 'pn-lesson' + (lessonDone(id) ? ' done' : ''));
-        row.type = 'button';
-        row.setAttribute('aria-label', 'Lesson ' + l.title.en);
-        const mark = el('span', 'pn-mark', lessonDone(id) ? '✓' : String(l.level));
-        const body = el('span', 'pn-lesson-body');
-        body.appendChild(el('span', 'pn-lesson-title', l.title.en));
-        body.appendChild(el('span', 'pn-lesson-meta',
-          l.level + ' · ' + l.minutes + ' min' + (l.contrast ? ' · one contrast' : '')));
-        row.append(mark, body, el('span', 'pn-go', '→'));
-        row.onclick = () => paintLesson(id);
-        list.appendChild(row);
-      });
-      card.appendChild(list);
-      card.append(el('p', 'pn-check', 'Checkpoint: ' + phase.checkpoint));
-      roadmap.appendChild(card);
-    });
-    root.appendChild(roadmap);
-
-    const about = el('details', 'pn-about');
-    about.appendChild(el('summary', '', 'How this course works, and its sources'));
-    const p1 = el('p', 'pn-note', 'Variety: ' + data.variety.name + '. ' + data.variety.note);
-    const p2 = el('p', 'pn-note', 'First language: ' + data.l1.name + '. ' + data.l1.note);
-    const p3 = el('p', 'pn-note', 'Automatic speech is guidance, not truth. The device voice is one speaker; listening to several real speakers is part of the homework.');
-    about.append(p1, p2, p3);
-    const links = el('ul', 'pn-links');
-    (data.resources || []).forEach((r) => {
-      const li = el('li', '');
-      const a = el('a', '', r.name);
-      a.href = r.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      li.append(a, el('span', 'pn-link-why', ' — ' + r.why));
-      links.appendChild(li);
-    });
-    about.appendChild(links);
-    root.appendChild(about);
-    box.appendChild(root);
-  }
-
-  /* The header search (the magnifier added by Panels.addSearch) finds a sound
-     by symbol, keyword, respelling or example word. Typing from any view lands
-     on the chart, where the results can actually be seen; clearing the field
-     leaves the full chart on screen. */
-  function search(value) {
-    chartQuery = String(value || '').trim().toLowerCase();
-    if (!data) return;
-    if (chartQuery || view === 'chart') paintChart();
-    else if (view === 'home') paintHome();
-  }
-
-  function paintChart() {
-    stop();
-    view = 'chart';
-    box.innerHTML = '';
-    const {root} = shell('The sound chart',
-      'Every sound in this course, with a keyword, a mouth cue and a Persian note.');
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-
-    const tools = el('div', 'pn-tools');
-    const tabs = el('div', 'pn-tabs');
-    ['consonant', 'vowel'].forEach((type) => {
-      const b = button(type === 'consonant' ? 'Consonants' : 'Vowels',
-        'pn-tab' + (band === type ? ' on' : ''), () => { band = type; paintChart(); });
-      b.setAttribute('aria-pressed', band === type ? 'true' : 'false');
-      tabs.appendChild(b);
-    });
-    tools.appendChild(tabs);
-    root.appendChild(tools);
-
-    const host = el('div', 'pn-chart-host');
-    root.appendChild(host);
-
-    function paintGrid() {
-      host.innerHTML = '';
-      const list = (data.sounds || []).filter((s) => s.type === band).filter((s) => {
-        if (!chartQuery) return true;
-        return [s.ipa, s.keyword, s.respelling, ...(s.examples || []).map((e) => e.word)]
-          .join(' ').toLowerCase().includes(chartQuery);
-      });
-      if (!list.length) {
-        host.appendChild(el('p', 'pn-note', 'No sound matches that search.'));
-        return;
-      }
-      const grid = el('div', 'pn-chart');
-      list.forEach((s) => {
-        const b = el('button', 'pn-sound');
-        b.type = 'button';
-        b.setAttribute('aria-label', s.ipa + ' as in ' + s.keyword);
-        b.append(el('span', 'pn-ipa', s.ipa), el('span', 'pn-keyword', s.keyword),
-                 el('span', 'pn-sound-level', s.level));
-        if (isMastered(s.id)) b.appendChild(el('span', 'pn-tick', '✓'));
-        b.onclick = () => paintSound(s.id);
-        grid.appendChild(b);
-      });
-      host.appendChild(grid);
-    }
-    paintGrid();
-    root.appendChild(el('p', 'pn-note',
-      'Broad phonemic transcription in /slashes/ for General American. Tap a sound for the mouth cue and examples.'));
-    box.appendChild(root);
-  }
-
-  function paintSound(id) {
-    stop();
-    const s = sound(id);
-    if (!s) { paintChart(); return; }
-    view = 'sound';
-    box.innerHTML = '';
-    const {root} = shell(s.ipa + ' · ' + s.keyword, s.respelling);
-    root.insertBefore(back('Sound chart', paintChart), root.firstChild);
-
-    const big = el('section', 'pn-sound-page');
-    const top = el('div', 'pn-sound-top');
-    top.appendChild(el('span', 'pn-sound-ipa', s.ipa));
-    const meta = el('div', 'pn-sound-meta');
-    meta.append(levelChip(s.level), chip(s.type), speechBtn(s.keyword, '▶ Hear the keyword'));
-    top.appendChild(meta);
-    big.appendChild(top);
-    big.appendChild(el('p', 'pn-sub', s.mouth_en));
-    big.appendChild(fa(s.mouth_fa, 'pn-fa'));
-    const l1 = el('div', 'pn-l1');
-    l1.append(el('b', '', 'From Persian'), el('p', '', s.l1_en), fa(s.l1_fa, 'pn-fa'));
-    big.appendChild(l1);
-
-    const ex = el('div', 'pn-examples');
-    (s.examples || []).forEach((e) => {
-      const row = el('button', 'pn-example');
-      row.type = 'button';
-      row.append(el('span', 'pn-ex-word', e.word), el('span', 'pn-ex-ipa', e.ipa));
-      row.onclick = () => speak(e.word);
-      ex.appendChild(row);
-    });
-    big.appendChild(el('h5', 'pn-h', 'Hear it in words'));
-    big.appendChild(ex);
-    root.appendChild(big);
-
-    const acts = el('div', 'pn-actions');
-    acts.appendChild(button(isShaky(id) ? '✓ In your focus list' : 'Add to my focus',
-      'pn-btn' + (isShaky(id) ? ' on' : ''), () => {
-        state.shaky = isShaky(id) ? state.shaky.filter((x) => x !== id) : [...state.shaky, id];
-        addFocus(id);
-        saveState();
-        paintSound(id);
-      }));
-    acts.appendChild(button(isMastered(id) ? '✓ Mastered' : 'Mark as mastered',
-      'pn-btn' + (isMastered(id) ? ' on' : ''), () => {
-        state.mastered = isMastered(id) ? state.mastered.filter((x) => x !== id) : [...state.mastered, id];
-        saveState();
-        paintSound(id);
-      }));
-    root.appendChild(acts);
-
-    const linked = (data.contrasts || []).filter((c) => c.a === id || c.b === id);
-    if (linked.length) {
-      const sec = el('section', 'pn-section');
-      sec.appendChild(el('h5', 'pn-h', 'Practise it in a contrast'));
-      linked.forEach((c) => {
-        const b = button(c.title.en + ' · ' + c.level, 'pn-lesson', () => startDrill(c.id));
-        b.appendChild(el('span', 'pn-go', '→'));
-        sec.appendChild(b);
-      });
-      root.appendChild(sec);
-    }
-    box.appendChild(root);
-  }
-
-  function startPlacement() {
-    placeRun = {idx: 0, score: 0, answered: false, choice: -1, done: false};
-    paintPlacement();
-  }
-
-  function paintPlacement() {
-    stop();
-    if (!placeRun) placeRun = {idx: 0, score: 0, answered: false, choice: -1, done: false};
-    view = 'placement';
-    box.innerHTML = '';
-    const items = data.placement.items || [];
-    const {root} = shell(placeRun.done ? 'Your starting level' : 'Placement test',
-      placeRun.done ? 'A starting point, not a verdict. You can change it any time.' : data.placement.intro);
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-
-    if (placeRun.done) {
-      const band = (data.placement.bands || []).find(
-        (b) => placeRun.score >= b.min && placeRun.score <= b.max) || {level: 'preA1'};
-      const res = el('section', 'pn-result');
-      res.append(el('p', 'pn-kicker', 'Score ' + placeRun.score + ' / ' + items.length),
-                 levelChip(band.level),
-                 el('p', 'pn-sub', (levelInfo(band.level).scope || '')));
-      root.appendChild(res);
-      const acts = el('div', 'pn-actions');
-      acts.appendChild(button('See the roadmap', 'pn-btn primary', paintHome));
-      acts.appendChild(button('Take it again', 'pn-btn', startPlacement));
-      root.appendChild(acts);
-      box.appendChild(root);
-      return;
-    }
-
-    const item = items[placeRun.idx];
-    if (!item) { paintHome(); return; }
-    const bar = el('div', 'pn-progress');
-    const fill = el('i', 'pn-progress-fill');
-    fill.style.width = ((placeRun.idx) / items.length * 100) + '%';
-    bar.appendChild(fill);
-    root.appendChild(bar);
-    root.appendChild(el('p', 'pn-count', 'Question ' + (placeRun.idx + 1) + ' of ' + items.length));
-
-    const card = el('section', 'pn-question');
-    card.appendChild(el('p', 'pn-q', item.prompt));
-    if (item.audio) {
-      card.appendChild(button('▶ Hear it', 'pn-btn', () => speak(item.audio), 'Play the word once'));
-    }
-    const opts = el('div', 'pn-options');
-    item.options.forEach((text, i) => {
-      const b = el('button', 'pn-option', text);
-      b.type = 'button';
-      if (placeRun.answered) {
-        if (i === item.answer) b.classList.add('right');
-        if (i === placeRun.choice && i !== item.answer) b.classList.add('wrong');
-        b.disabled = true;
-      } else {
-        b.onclick = () => {
-          placeRun.choice = i;
-          placeRun.answered = true;
-          if (i === item.answer) placeRun.score += 1;
-          paintPlacement();
-        };
-      }
-      opts.appendChild(b);
-    });
-    card.appendChild(opts);
-    if (placeRun.answered) {
-      const ok = placeRun.choice === item.answer;
-      const fb = el('div', 'pn-feedback ' + (ok ? 'ok' : 'no'));
-      fb.append(el('b', '', ok ? 'Correct.' : 'Not quite.'), el('p', '', item.why));
-      card.appendChild(fb);
-      const next = button(placeRun.idx + 1 >= items.length ? 'See my level' : 'Next question',
-        'pn-btn primary', () => {
-          if (placeRun.idx + 1 >= items.length) {
-            placeRun.done = true;
-            const band = (data.placement.bands || []).find(
-              (b) => placeRun.score >= b.min && placeRun.score <= b.max) || {level: 'preA1'};
-            state.placement = {score: placeRun.score, level: band.level, date: today()};
-            state.level = band.level;
-            saveState();
-          } else {
-            placeRun.idx += 1;
-            placeRun.answered = false;
-            placeRun.choice = -1;
-          }
-          paintPlacement();
-        });
-      card.appendChild(next);
-    }
-    root.appendChild(card);
-    box.appendChild(root);
-  }
-
-  function paintLesson(id) {
-    stop();
-    const l = lesson(id);
-    if (!l) { paintHome(); return; }
-    if (!lessonRun || lessonRun.id !== id) {
-      lessonRun = {id, step: 0, answers: {}, checks: {}, finished: lessonDone(id)};
-    }
-    view = 'lesson';
-    renderLesson();
-  }
-
-  function renderLesson() {
-    const l = lesson(lessonRun.id);
-    if (!l) { paintHome(); return; }
-    box.innerHTML = '';
-    const steps = ['Notice', 'Listen', 'Speak', 'Use', 'Summary'];
-    const {root} = shell(l.title.en, l.goal);
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-
-    const meta = el('div', 'pn-lesson-meta-row');
-    meta.append(levelChip(l.level), chip(l.minutes + ' min'), chip('Phase ' + l.phase));
-    root.appendChild(meta);
-
-    const bar = el('div', 'pn-progress');
-    const fill = el('i', 'pn-progress-fill');
-    fill.style.width = (lessonRun.step / (steps.length - 1) * 100) + '%';
-    bar.appendChild(fill);
-    root.appendChild(bar);
-    const stepRow = el('div', 'pn-steps');
-    steps.forEach((s, i) => {
-      const n = el('span', 'pn-step' + (i === lessonRun.step ? ' on' : '') + (i < lessonRun.step ? ' past' : ''), String(i + 1));
-      n.title = s;
-      stepRow.appendChild(n);
-    });
-    root.appendChild(stepRow);
-    root.appendChild(el('p', 'pn-count', steps[lessonRun.step]));
-
-    const body = el('section', 'pn-step-body');
-    root.appendChild(body);
-    if (lessonRun.step === 0) renderNotice(l, body);
-    if (lessonRun.step === 1) renderPerceive(l, body);
-    if (lessonRun.step === 2) renderProduce(l, body);
-    if (lessonRun.step === 3) renderUse(l, body);
-    if (lessonRun.step === 4) renderSummary(l, body);
-
-    const nav = el('div', 'pn-actions pn-nav');
-    nav.appendChild(button('‹ Back', 'pn-btn', () => {
-      lessonRun.step = Math.max(0, lessonRun.step - 1);
-      renderLesson();
-    }));
-    const last = lessonRun.step >= steps.length - 1;
-    const next = button(last ? (lessonRun.finished ? 'Back to studio' : 'Finish lesson') : 'Next ›',
-      'pn-btn primary', () => {
-        if (last) {
-          if (lessonRun.finished) { paintHome(); return; }
-          finishLesson(l);
-          return;
-        }
-        lessonRun.step += 1;
-        renderLesson();
-      });
-    if (lessonRun.step === 1) {
-      const total = (l.perceive || []).length;
-      const answered = Object.keys(lessonRun.answers).length;
-      next.disabled = answered < total;
-      if (next.disabled) next.title = 'Answer every listening item first';
-    }
-    nav.appendChild(next);
-    root.appendChild(nav);
-    box.appendChild(root);
-  }
-
-  function renderNotice(l, body) {
-    body.appendChild(el('p', 'pn-sub', l.notice.en));
-    body.appendChild(fa(l.notice.fa, 'pn-fa'));
-    if ((l.sounds || []).length) {
-      const row = el('div', 'pn-chips');
-      l.sounds.forEach((sid) => {
-        const s = sound(sid);
-        if (!s) return;
-        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(sid)));
-      });
-      body.appendChild(row);
-    }
-    if (l.contrast) {
-      const c = contrast(l.contrast);
-      if (c) {
-        const card = el('div', 'pn-contrast-card');
-        card.append(el('b', '', c.title.en), el('p', 'pn-sub', c.why.en), fa(c.why.fa, 'pn-fa'));
-        card.appendChild(button('Open the contrast drill', 'pn-btn', () => startDrill(c.id)));
-        body.appendChild(card);
-      }
-    }
-    body.appendChild(el('p', 'pn-note',
-      'Perception first. In the next step you will hear one word at a time; answer before you look at the reason.'));
-  }
-
-  function renderPerceive(l, body) {
-    const items = l.perceive || [];
-    items.forEach((item, idx) => {
-      const card = el('div', 'pn-question');
-      card.appendChild(el('p', 'pn-q', (idx + 1) + '. ' + item.q));
-      if (item.audio) {
-        card.appendChild(button('▶ Hear it', 'pn-btn', () => speak(item.audio), 'Play the word'));
-      }
-      const opts = el('div', 'pn-options');
-      const answer = lessonRun.answers[idx];
-      item.options.forEach((text, i) => {
-        const b = el('button', 'pn-option', text);
-        b.type = 'button';
-        if (answer) {
-          if (i === item.answer) b.classList.add('right');
-          if (i === answer.choice && i !== item.answer) b.classList.add('wrong');
-          b.disabled = true;
-        } else {
-          b.onclick = () => {
-            const correct = i === item.answer;
-            lessonRun.answers[idx] = {choice: i, correct};
-            state.accuracy.seen += 1;
-            if (correct) state.accuracy.right += 1;
-            saveState();
-            renderLesson();
-          };
-        }
-        opts.appendChild(b);
-      });
-      card.appendChild(opts);
-      if (answer) {
-        const fb = el('div', 'pn-feedback ' + (answer.correct ? 'ok' : 'no'));
-        fb.append(el('b', '', answer.correct ? 'Correct.' : 'Not quite.'), el('p', '', item.why));
-        card.appendChild(fb);
-      }
-      body.appendChild(card);
-    });
-    const total = items.length;
-    const answered = Object.keys(lessonRun.answers).length;
-    body.appendChild(el('p', 'pn-count', answered + ' / ' + total + ' answered'));
-  }
-
-  function renderProduce(l, body) {
-    body.appendChild(el('p', 'pn-sub',
-      'Say each step out loud before you tick it. Start slow; speed comes later.'));
-    (l.produce || []).forEach((stage, si) => {
-      const card = el('div', 'pn-produce');
-      card.appendChild(el('b', 'pn-produce-stage', stage.stage));
-      const list = el('div', 'pn-checks');
-      (stage.items || []).forEach((text, ii) => {
-        const key = si + ':' + ii;
-        const row = el('label', 'pn-check-row');
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = !!lessonRun.checks[key];
-        cb.onchange = () => { lessonRun.checks[key] = cb.checked; };
-        row.append(cb, el('span', '', text));
-        list.appendChild(row);
-      });
-      card.appendChild(list);
-      body.appendChild(card);
-    });
-  }
-
-  function renderUse(l, body) {
-    const pro = el('div', 'pn-produce');
-    pro.appendChild(el('b', 'pn-produce-stage', 'Prosody'));
-    (l.prosody.items || []).forEach((t) => {
-      const row = el('div', 'pn-check-row');
-      row.append(el('span', '', t), speechBtn(strip(t)));
-      pro.appendChild(row);
-    });
-    body.appendChild(pro);
-    const use = el('div', 'pn-produce');
-    use.appendChild(el('b', 'pn-produce-stage', 'Use it'));
-    use.appendChild(el('p', 'pn-sub', l.use.en));
-    use.appendChild(el('p', 'pn-prompt', l.use.prompt));
-    use.appendChild(button('▶ Hear the model', 'pn-btn', () => speak(l.use.prompt)));
-    body.appendChild(use);
-  }
-
-  function renderSummary(l, body) {
-    const items = l.perceive || [];
-    const right = items.filter((x, i) => (lessonRun.answers[i] || {}).correct).length;
-    const pct = items.length ? Math.round((right / items.length) * 100) : 0;
-    const res = el('div', 'pn-result');
-    res.append(el('b', '', lessonRun.finished ? 'Completed' : 'Ready to finish'),
-               el('p', 'pn-sub', right + ' of ' + items.length + ' listening items correct (' + pct + '%).'));
-    body.appendChild(res);
-    body.appendChild(el('h5', 'pn-h', 'I can…'));
-    const ul = el('ul', 'pn-self');
-    (l.selfCheck || []).forEach((line) => ul.appendChild(el('li', '', line)));
-    body.appendChild(ul);
-    body.appendChild(el('h5', 'pn-h', 'Homework'));
-    body.appendChild(el('p', 'pn-sub', l.homework));
-    if (!lessonRun.finished) {
-      body.appendChild(button('Mark this lesson complete', 'pn-btn primary', () => finishLesson(l)));
-    }
-  }
-
-  function finishLesson(l) {
-    const items = l.perceive || [];
-    const right = items.filter((x, i) => (lessonRun.answers[i] || {}).correct).length;
-    const score = items.length ? right / items.length : 1;
-    state.lessons[l.id] = {date: today(), score};
-    (l.sounds || []).forEach((sid) => {
-      if (score >= 0.8) {
-        state.shaky = state.shaky.filter((x) => x !== sid);
-        if (!isMastered(sid)) state.mastered.push(sid);
-      } else if (!isShaky(sid)) {
-        state.shaky.push(sid);
-        addFocus(sid);
-      }
-      schedule(sid);
-    });
-    if (state.level && levelOf(l.level) > levelOf(state.level)) state.level = l.level;
-    if (!state.level) state.level = l.level;
-    saveState();
-    lessonRun.finished = true;
-    lessonRun.step = 4;
-    renderLesson();
-  }
-
-  function startDrill(cid, reviewIds) {
-    const c = contrast(cid);
-    if (!c) { paintHome(); return; }
-    const ids = (reviewIds || []).filter((id) => sound(id));
-    const pool = ids.length
-      ? (data.contrasts || []).filter((x) => ids.includes(x.a) || ids.includes(x.b))
-      : [c];
-    let pairs = [];
-    pool.forEach((x) => { pairs = pairs.concat((x.pairs || []).map((p) => ({p, x}))); });
-    pairs = shuffle(pairs).slice(0, 8);
-    if (!pairs.length) { paintHome(); return; }
-    const rounds = pairs.map(({p}) => {
-      const answer = Math.random() < 0.5 ? 0 : 1;
-      return {word: answer ? p.b : p.a, options: [p.a, p.b], answer,
-              ia: p.ia, ib: p.ib};
-    });
-    drillRun = {cid, reviewIds: ids, rounds, idx: 0, score: 0,
-                answered: false, choice: -1, spoken: -1, done: false};
-    paintDrill();
-  }
-
-  function paintDrill() {
-    stop();
-    const c = contrast(drillRun.cid);
-    if (!c) { paintHome(); return; }
-    view = 'drill';
-    box.innerHTML = '';
-    const reviewing = (drillRun.reviewIds || []).length > 0;
-    const {root} = shell(reviewing ? 'Spaced review' : c.title.en,
-      reviewing ? 'Old sounds, new words. Every answer is scheduled further away when you get it right.'
-                : c.why.en);
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-    if (reviewing) root.appendChild(fa(c.why.fa, 'pn-fa'));
-
-    const bar = el('div', 'pn-progress');
-    const fill = el('i', 'pn-progress-fill');
-    fill.style.width = ((drillRun.done ? 1 : drillRun.idx / drillRun.rounds.length) * 100) + '%';
-    bar.appendChild(fill);
-    root.appendChild(bar);
-
-    if (drillRun.done) {
-      const res = el('section', 'pn-result');
-      res.append(el('p', 'pn-kicker', 'Result'),
-                 el('b', 'pn-big', drillRun.score + ' / ' + drillRun.rounds.length),
-                 el('p', 'pn-sub', drillRun.score >= drillRun.rounds.length * 0.8
-                   ? 'Strong. These sounds move to a longer review gap.'
-                   : 'Keep these in your focus list; short daily practice beats a long session.'));
-      root.appendChild(res);
-      const acts = el('div', 'pn-actions');
-      acts.appendChild(button('Practise again', 'pn-btn primary',
-        () => startDrill(drillRun.cid, drillRun.reviewIds)));
-      acts.appendChild(button('Back to studio', 'pn-btn', paintHome));
-      root.appendChild(acts);
-      box.appendChild(root);
-      return;
-    }
-
-    const round = drillRun.rounds[drillRun.idx];
-    const card = el('section', 'pn-question pn-ear');
-    card.appendChild(el('p', 'pn-count', 'Word ' + (drillRun.idx + 1) + ' of ' + drillRun.rounds.length));
-    card.appendChild(el('p', 'pn-q', 'Which word did you hear?'));
-    card.appendChild(button('▶ Play the word', 'pn-btn big', () => speak(round.word), 'Hear it again'));
-    if (!drillRun.answered) card.appendChild(el('p', 'pn-note', 'Listen first, then choose. The reason appears after your answer.'));
-
-    const opts = el('div', 'pn-options pn-options-pair');
-    round.options.forEach((text, i) => {
-      const b = el('button', 'pn-option', text);
-      b.type = 'button';
-      b.appendChild(el('span', 'pn-option-ipa', i ? round.ib : round.ia));
-      if (drillRun.answered) {
-        if (i === round.answer) b.classList.add('right');
-        if (i === drillRun.choice && i !== round.answer) b.classList.add('wrong');
-        b.disabled = true;
-      } else {
-        b.onclick = () => {
-          drillRun.choice = i;
-          drillRun.answered = true;
-          if (i === round.answer) drillRun.score += 1;
-          state.accuracy.seen += 1;
-          if (i === round.answer) state.accuracy.right += 1;
-          saveState();
-          paintDrill();
-        };
-      }
-      opts.appendChild(b);
-    });
-    card.appendChild(opts);
-
-    if (drillRun.answered) {
-      const ok = drillRun.choice === round.answer;
-      const fb = el('div', 'pn-feedback ' + (ok ? 'ok' : 'no'));
-      fb.append(el('b', '', ok ? 'Correct.' : 'That was “' + round.word + '”.'),
-                el('p', '', c.why.en));
-      card.appendChild(fb);
-      card.appendChild(button(drillRun.idx + 1 >= drillRun.rounds.length ? 'See result' : 'Next word',
-        'pn-btn primary', () => {
-          if (drillRun.idx + 1 >= drillRun.rounds.length) {
-            drillRun.done = true;
-            const ids = reviewing ? drillRun.reviewIds : [c.a, c.b];
-            ids.forEach((sid) => {
-              if (reviewing) advanceReview(sid);
-              else schedule(sid);
-            });
-          } else {
-            drillRun.idx += 1;
-            drillRun.answered = false;
-            drillRun.choice = -1;
-          }
-          paintDrill();
-        }));
-    } else if (drillRun.spoken !== drillRun.idx) {
-      drillRun.spoken = drillRun.idx;
-      setTimeout(() => { if (view === 'drill') speak(round.word); }, 350);
-    }
-    root.appendChild(card);
-    box.appendChild(root);
-  }
-
-  function paintReview() {
-    stop();
-    view = 'review';
-    box.innerHTML = '';
-    const due = dueSounds();
-    const {root} = shell('Spaced review',
-      'Reviews are scheduled for day 1, 3, 7, 14 and 30 after you meet a sound.');
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-
-    if (!Object.keys(state.reviews || {}).length) {
-      root.appendChild(el('p', 'pn-sub',
-        'No reviews yet. Finish a lesson and its sounds enter the queue automatically.'));
-      root.appendChild(button('Start the first lesson', 'pn-btn primary',
-        () => paintLesson((nextLesson() || {}).id)));
-      box.appendChild(root);
-      return;
-    }
-
-    const todayList = el('div', 'pn-chips');
-    due.forEach((id) => {
-      const s = sound(id);
-      if (s) todayList.appendChild(chip(s.ipa + ' ' + s.keyword));
-    });
-    if (due.length) {
-      root.appendChild(el('h5', 'pn-h', 'Due today (' + due.length + ')'));
-      root.appendChild(todayList);
-      const first = (data.contrasts || []).find((c) => due.includes(c.a) || due.includes(c.b));
-      root.appendChild(button('Start review · ' + due.length + ' sounds', 'pn-btn primary',
-        () => startDrill(first ? first.id : (data.contrasts[0] || {}).id, due)));
-    } else {
-      root.appendChild(el('p', 'pn-sub', 'Nothing is due today. Come back tomorrow, or practise any contrast now.'));
-    }
-
-    const all = el('section', 'pn-section');
-    all.appendChild(el('h5', 'pn-h', 'Your queue'));
-    Object.keys(state.reviews || {}).forEach((id) => {
-      const s = sound(id);
-      if (!s) return;
-      const r = state.reviews[id];
-      const row = el('button', 'pn-lesson');
-      row.type = 'button';
-      const body = el('span', 'pn-lesson-body');
-      body.append(el('span', 'pn-lesson-title', s.ipa + ' · ' + s.keyword),
-                  el('span', 'pn-lesson-meta',
-                    'Stage ' + ((r.stage || 0) + 1) + ' of ' + SPACING.length + ' · due ' + r.due));
-      row.append(el('span', 'pn-mark', r.due <= today() ? '!' : String((r.stage || 0) + 1)), body);
-      row.onclick = () => paintSound(id);
-      all.appendChild(row);
-    });
-    root.appendChild(all);
-    box.appendChild(root);
-  }
-
-  function paintProfile() {
-    stop();
-    view = 'profile';
-    box.innerHTML = '';
-    const {root} = shell('Learner profile',
-      'You, your level and your next three priorities. Everything stays on this device.');
-    root.insertBefore(back('Studio', paintHome), root.firstChild);
-
-    const who = el('section', 'pn-profile');
-    const lvl = el('div', 'pn-profile-level');
-    lvl.append(el('span', 'pn-label', 'Working level'), state.level ? levelChip(state.level) : chip('Not set', 'warn'));
-    if (state.level) {
-      lvl.appendChild(el('p', 'pn-sub', levelInfo(state.level).title + ' — ' + levelInfo(state.level).scope));
-    }
-    const arrows = el('div', 'pn-actions');
-    arrows.appendChild(button('‹ Easier', 'pn-btn', () => {
-      const i = Math.max(0, levelOf(state.level) - 1);
-      state.level = ORDER[i];
-      saveState();
-      paintProfile();
-    }));
-    arrows.appendChild(button('Harder ›', 'pn-btn', () => {
-      const i = Math.min(ORDER.length - 1, (state.level ? levelOf(state.level) : 0) + 1);
-      state.level = ORDER[i];
-      saveState();
-      paintProfile();
-    }));
-    lvl.appendChild(arrows);
-    who.appendChild(lvl);
-
-    const stats = el('div', 'pn-stats');
-    const seen = state.accuracy.seen || 0;
-    const right = state.accuracy.right || 0;
-    stats.append(
-      statCard(Object.keys(state.lessons || {}).length + ' / ' + (data.lessons || []).length, 'lessons'),
-      statCard(seen ? Math.round((right / seen) * 100) + '%' : '—', 'listening accuracy'),
-      statCard((state.mastered || []).length, 'mastered')
-    );
-    who.appendChild(stats);
-    if (state.placement) {
-      who.appendChild(el('p', 'pn-note',
-        'Placement: ' + state.placement.score + ' / ' + (data.placement.items || []).length +
-        ' on ' + state.placement.date + '.'));
-    }
-    who.appendChild(fa('لهجه بخشی از هویت است؛ هدف راحتی در فهمیدن و فهماندن است.', 'pn-fa'));
-    root.appendChild(who);
-
-    const focus = el('section', 'pn-section');
-    focus.appendChild(el('h5', 'pn-h', 'Your top three'));
-    if (!(state.focus || []).length) {
-      focus.appendChild(el('p', 'pn-sub', 'Finish a lesson or add a sound from the chart and it will appear here.'));
-    } else {
-      const row = el('div', 'pn-chips');
-      state.focus.forEach((id) => {
-        const s = sound(id);
-        if (!s) return;
-        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(id)));
-      });
-      focus.appendChild(row);
-    }
-    root.appendChild(focus);
-
-    const shaky = (state.shaky || []).filter((id) => sound(id));
-    if (shaky.length) {
-      const sec = el('section', 'pn-section');
-      sec.appendChild(el('h5', 'pn-h', 'Needs another pass'));
-      const row = el('div', 'pn-chips');
-      shaky.forEach((id) => {
-        const s = sound(id);
-        row.appendChild(button(s.ipa + ' ' + s.keyword, 'pn-chipbtn', () => paintSound(id)));
-      });
-      sec.appendChild(row);
-      root.appendChild(sec);
-    }
-
-    const mastered = (state.mastered || []).filter((id) => sound(id));
-    if (mastered.length) {
-      const sec = el('section', 'pn-section');
-      sec.appendChild(el('h5', 'pn-h', 'Mastered'));
-      const row = el('div', 'pn-chips');
-      mastered.forEach((id) => row.appendChild(chip(sound(id).ipa + ' ' + sound(id).keyword, 'good')));
-      sec.appendChild(row);
-      root.appendChild(sec);
-    }
-
-    const acts = el('div', 'pn-actions');
-    acts.appendChild(button('Retake placement', 'pn-btn', startPlacement));
-    acts.appendChild(button(confirmReset ? 'Tap again to erase progress' : 'Reset my progress',
-      'pn-btn' + (confirmReset ? ' danger' : ''), () => {
-        if (!confirmReset) { confirmReset = true; paintProfile(); return; }
-        state = {level: null, placement: null, mastered: [], shaky: [],
-                 lessons: {}, reviews: {}, accuracy: {seen: 0, right: 0}, focus: []};
-        saveState();
-        confirmReset = false;
-        paintHome();
-      }));
-    root.appendChild(acts);
-    box.appendChild(root);
-  }
-
-  /* Home's view of the studio. Accuracy is shown only once the learner has
-     actually been heard: an empty record is "not practised", not 0%. */
-  function progress() {
-    loadState();
-    const seen = state.accuracy.seen || 0;
-    const next = nextLesson();
-    return {
-      seen, right: state.accuracy.right || 0,
-      accuracy: seen ? Math.round((state.accuracy.right || 0) * 100 / seen) : null,
-      lessons: Object.keys(state.lessons || {}).length,
-      total: (data && data.lessons || []).length,
-      next: next ? {id: next.id, title: (next.title || {}).en || '',
-        level: next.level || '', minutes: next.minutes || 0} : null,
-    };
-  }
-  function catalog() {
-    return (data && data.lessons || []).map((l) => ({
-      id: l.id, level: l.level || '', minutes: l.minutes || 0,
-      title_en: (l.title || {}).en || '', title_fa: (l.title || {}).fa || '',
-    }));
-  }
-  async function openLesson(id) {
-    Panels.set('phpanel', true);
-    await open();
-    if (data && data.lessons.some((l) => l.id === id)) paintLesson(id);
-  }
-
-  return {open, closed, home: paintHome, lesson: paintLesson, chart: paintChart,
-          profile: paintProfile, review: paintReview, drill: startDrill, search,
-          progress, catalog, openLesson};
-})();
-
-async function loadPhonetics() {
-  await Pronunciation.open();
-}
-
-/* The panel shell stops Speech when the section closes; the studio also
-   forgets the half-finished lesson so reopening starts from the roadmap. */
-Panels.onClose('phpanel', () => Pronunciation.closed());
 
 const Listen = (() => {
   const KEY = 'fluentify.listen.v3';
@@ -26868,21 +25283,21 @@ const Kids = (() => {
     actoggle: 'من',
     /* the tools behind More are mostly the adult ones, but a child who opens
        that drawer still has to be able to read what is in it */
-    rtoggle: 'مرور', ftoggle: 'تلفظ', phtoggle: 'صداها', btoggle: 'کتاب‌ها',
+    rtoggle: 'مرور', ftoggle: 'تلفظ', btoggle: 'کتاب‌ها',
     lvltoggle: 'سطح', pathtoggle: 'مسیر', themetoggle: 'رنگ صفحه', clear: 'پاک',
   };
   const LABELS_EN = {
     kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Me',
-    rtoggle: 'Review', ftoggle: 'Say', phtoggle: 'Sounds', btoggle: 'Books',
+    rtoggle: 'Review', ftoggle: 'Say', btoggle: 'Books',
     lvltoggle: 'Level', pathtoggle: 'Path', themetoggle: 'Theme', clear: 'Clear',
   };
   /* Tools that need a sentence of explanation: they wait behind More. The
-     level check, the learning path, the phonetics panel and the course-book
+     level check, the learning path and the course-book
      library are not on this list and not behind More either - they are gone
      from the child's copy of the app, because a seven-level placement exam,
-     a path built from one, a rhythm drill and a book shelf are the adult
+     a path built from one and a book shelf are the adult
      course, not what a child opens to learn a word. */
   const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle',
     'hqtoggle', 'wrqtoggle', 'cwtoggle'];
@@ -30642,9 +29057,6 @@ const PANEL_ON_OPEN = {
     const box = document.getElementById('llevels');
     if (box && !box.firstChild) loadListening();
   },
-  // the course draws itself when its data arrives; reopening keeps the view
-  // the learner was on. Kids do their sounds work in the Kids panel.
-  phpanel: () => { if (!Experience.kids() && !document.querySelector('#phstage .pn')) Pronunciation.open(); },
   // the library loads its catalog on first open, then remembers where the
   // reader was, so reopening the panel does not walk them back to the shelf
   bpanel: () => { if (!Experience.kids()) Books.load(); },
@@ -30902,7 +29314,6 @@ document.getElementById('vtoggle').onclick = () => togglePanel('vpanel', 'vtoggl
 document.getElementById('gtoggle').onclick = () => togglePanel('gpanel', 'gtoggle');
 document.getElementById('ftoggle').onclick = () => togglePanel('fpanel', 'ftoggle');
 document.getElementById('ltoggle').onclick = () => togglePanel('lpanel', 'ltoggle');
-document.getElementById('phtoggle').onclick = () => togglePanel('phpanel', 'phtoggle');
 document.getElementById('btoggle').onclick = () => togglePanel('bpanel', 'btoggle');
 document.getElementById('rdtoggle').onclick = () => togglePanel('rdpanel', 'rdtoggle');
 document.getElementById('stoggle').onclick = () => togglePanel('stpanel', 'stoggle');
@@ -32113,9 +30524,8 @@ const SayMatch = {
 /* --- end say match ------------------------------------------------------ */
 
 /* --- drills: pure, executed by tools/check_speech.py --------------------
-   Three mini-drills over data the app already ships: word partners from
-   collocations.json, register from register.json, and the minimal pairs the
-   phonetics reference has always listed but never tested. Seeded, so the same
+   Two mini-drills over data the app already ships: word partners from
+   collocations.json and register from register.json. Seeded, so the same
    day asks the same question and a test can check the answer key. */
 const Drills = {
   rand(seed) {
@@ -32254,67 +30664,6 @@ const Drills = {
     };
   },
 
-  /* The phonetics reference has always carried the pairs - "eat·it · seat·sit" -
-     and never asked anyone to tell them apart. This turns those strings into a
-     listening test that needs no microphone, so it works on every device. */
-  pairs(phonetics) {
-    const out = [];
-    const seen = {};
-    /* Two shapes reach this: the file (sections) and the page's own route,
-       which serves the bare list. Accepting both is what keeps the drill alive
-       on the web build and in the APK, where the same call reads a file. */
-    const sections = Array.isArray(phonetics) ? phonetics
-      : (phonetics && Array.isArray(phonetics.sections) ? phonetics.sections : []);
-    sections.forEach((s) => {
-      (s.groups || []).forEach((g) => {
-        (g.rows || []).forEach((r) => {
-          /* Only the rows that set one sound against another. A row headed
-             /ɑː/ lists words that all share the sound - park and star are not a
-             pair to tell apart, and asking which was played would teach the
-             learner nothing about a contrast they cannot hear. */
-          if (!/\bvs\b/i.test(String(r.ip || ''))) return;
-          const words = String(r.words || '').split(/[\u00b7\u2022|]/)
-            .map((w) => w.trim())
-            .filter((w) => w && /^[a-z']+$/i.test(w) && w.length <= 14)
-            .map((w) => w.toLowerCase());
-          for (let i = 0; i + 1 < words.length; i += 2) {
-            const a = words[i].toLowerCase(), b = words[i + 1].toLowerCase();
-            if (!a || !b || a === b) continue;
-            const k = a + '|' + b;
-            if (seen[k]) continue;
-            seen[k] = true;
-            out.push({a: a, b: b, ip: r.ip || '', sub: r.sub || ''});
-          }
-        });
-      });
-    });
-    return out;
-  },
-
-  /* Play one of the two and ask which. `say` is the word that is played, so the
-     caller must play question.say, not question.options[question.answer]. */
-  pairQuestion(bank, seed) {
-    const list = Array.isArray(bank) ? bank : [];
-    const p = this.pick(list, seed);
-    if (!p) return null;
-    const which = Math.abs(seed >> 1) % 2 === 0;
-    const say = which ? p.b : p.a;
-    const opts = this.shuffle([p.a, p.b], this.rand(seed + 3));
-    return {
-      id: 'pair:' + p.a + ':' + p.b,
-      cls: {key: 'listening', en: 'Sound contrasts', fa: 'تقابل صداها'},
-      kind: 'choice',
-      say: say,
-      prompt: {en: 'Which word did you hear?', fa: 'کدام واژه را شنیدی؟'},
-      options: opts, answer: opts.indexOf(say),
-      why: {en: p.ip + (p.sub ? ' — ' + p.sub : ''), fa: ''},
-      detail: {
-        en: 'Played: ' + say + ' · ' + p.a + ' / ' + p.b +
-          (p.ip ? ' (' + p.ip + ')' : ''),
-        fa: 'پخش شد: ' + say,
-      },
-    };
-  },
 };
 /* --- end drills --------------------------------------------------------- */
 
@@ -32913,19 +31262,18 @@ const Weekly = (() => {
 })();
 /* ============================================================================
  * PRACTICE
- * Five drills that use content the app already ships, in one sheet, reached
+ * Four drills that use content the app already ships, in one sheet, reached
  * from one card in the transcript. Each of them tests something the app could
  * not test before:
  *
  *   Word partners  collocations.json - "heavy rain", not "strong rain"
  *   Register       register.json - one meaning, three levels of formality
- *   Ear test       the minimal pairs the phonetics panel only ever listed
  *   Dictation      hearing a sentence and writing it, word by word
  *   Say it         reading a sentence aloud and seeing which words the
  *                  recogniser did not hear
  *
  * None of it is generated and none of it needs the network: the questions are
- * drawn from the files, seeded by the local date so a day asks the same five
+ * drawn from the files, seeded by the local date so a day asks the same four
  * questions twice, and every miss is handed to the error log so the account
  * panel can show what keeps slipping.
  * ==========================================================================*/
@@ -32938,8 +31286,6 @@ const Practice = (() => {
       'Which word goes with which — heavy rain, not strong rain.'],
     ['reg', 'Register', 'لحن',
       'One meaning at three levels of formality.'],
-    ['ear', 'Ear test', 'جفت‌های صوتی',
-      'Hear a word, pick it from a pair that sounds alike.'],
     ['dict', 'Dictation', 'دیکته',
       'Hear a sentence, type it, marked word by word.'],
     ['say', 'Say it', 'بگو',
@@ -32950,7 +31296,7 @@ const Practice = (() => {
   const cls = (key, en, fa) => ({key: key, en: en, fa: fa});
 
   let loaded = false;
-  let data = {coll: null, reg: null, pairs: null, listen: null};
+  let data = {coll: null, reg: null, listen: null};
   let tab = 'coll';
   let idx = 0;
   let picked = null;
@@ -32975,7 +31321,6 @@ const Practice = (() => {
     loaded = true;
     try { data.coll = await loadJSON('collocations'); } catch (e) { data.coll = {entries: []}; }
     try { data.reg = await loadJSON('register'); } catch (e) { data.reg = {pairs: []}; }
-    try { data.pairs = Drills.pairs(await loadJSON('phonetics')); } catch (e) { data.pairs = []; }
     try { data.listen = Drills.levels(await loadJSON('listening')); } catch (e) { data.listen = []; }
   }
 
@@ -33231,10 +31576,6 @@ const Practice = (() => {
     } else if (tab === 'reg') {
       const q = Drills.register(data.reg, seed(2));
       inner = q ? questionHtml(q, picked) : '<p class="prnote">Register data is not on this device.</p>';
-    } else if (tab === 'ear') {
-      const q = Drills.pairQuestion(data.pairs, seed(3));
-      inner = q ? questionHtml(q, picked, 'Play · پخش') :
-        '<p class="prnote">No sound pairs were found in the phonetics bank.</p>';
     } else if (tab === 'dict') {
       inner = dictationHtml();
     } else if (tab === 'say') {
@@ -33258,7 +31599,6 @@ const Practice = (() => {
   function currentQuestion() {
     if (tab === 'coll') return Drills.collocation(data.coll, seed(1));
     if (tab === 'reg') return Drills.register(data.reg, seed(2));
-    if (tab === 'ear') return Drills.pairQuestion(data.pairs, seed(3));
     return null;
   }
 
@@ -33329,11 +31669,6 @@ const Practice = (() => {
   }
 
   function play() {
-    if (tab === 'ear') {
-      const q = Drills.pairQuestion(data.pairs, seed(3));
-      if (q) Speech.speak(q.say);
-      return;
-    }
     if (tab === 'dict') { const s = sentenceFor(1); if (s) Speech.speak(s.en); return; }
     if (tab === 'say') { const s = sentenceFor(2); if (s) Speech.speak(s.en); }
   }
@@ -33341,7 +31676,7 @@ const Practice = (() => {
   function mic() {
     if (STT.listening) { STT.stop(); render(); return; }
     if (!STT.supported()) {
-      toast('This device has no speech recognition — the ear test and dictation ' +
+      toast('This device has no speech recognition — dictation ' +
         'work without a microphone. / این دستگاه تشخیص گفتار ندارد.', 4200);
       return;
     }
@@ -35190,7 +33525,7 @@ window.FluentifyPorts = {
      it and the plan engine are the TypeScript app's now (web/app/src/home).
      These are the page's doors into it: every record Home paints is read
      here, lazily, at call time, because the modules behind the doors (Path,
-     Pronunciation, Grammar, Stories, Weekly, Level) mount around the same
+     Grammar, Stories, Weekly, Level) mount around the same
      bundle. window.Home / window.StudyPlan are installed by the bundle. */
   home: {
     dailyDays: () => {
@@ -35211,13 +33546,6 @@ window.FluentifyPorts = {
     pathResume: () => {
       if (typeof Path !== 'undefined' && Path.resume) Path.resume();
       else if (typeof Panels !== 'undefined') Panels.set('pathpanel', true);
-    },
-    pronProgress: () => (typeof Pronunciation !== 'undefined' && Pronunciation.progress)
-      ? Pronunciation.progress() : {seen: 0, accuracy: null, next: null},
-    pronOpen: (id) => {
-      if (typeof Pronunciation !== 'undefined' && Pronunciation.openLesson)
-        Pronunciation.openLesson(String(id));
-      else if (typeof Panels !== 'undefined') Panels.set('phpanel', true);
     },
     grammarList: () => (typeof window.Grammar !== 'undefined' && window.Grammar.list)
       ? window.Grammar.list() : [],
@@ -35360,7 +33688,6 @@ async function loadAllSections() {
       () => (typeof window.loadGrammar === 'function' ? window.loadGrammar() : Promise.resolve()),
     loadPhrases,
     loadListening,
-    loadPhonetics,
     loadWordArch,
     bbcDoc,
   ];
@@ -35488,8 +33815,8 @@ const SECTIONS = {
   },
   listening: {
     panel: 'lpanel', btn: 'ltoggle', en: 'Listening', fa: 'گوش دادن', icon: '🎧',
-    kw: ['listening', 'audio', 'voice', 'sound', 'pronunciation practice',
-         'گوش دادن', 'شنیدن', 'صدا', 'آواز', 'ضبط'],
+    kw: ['listening', 'audio', 'voice',
+         'گوش دادن', 'شنیدن', 'آواز', 'ضبط'],
   },
   books: {
     panel: 'bpanel', btn: 'btoggle', en: 'Books', fa: 'کتاب‌ها', icon: '📚',
@@ -35513,10 +33840,6 @@ const SECTIONS = {
     kw: ['story', 'stories', 'short story', 'mini story', 'mini stories',
          'graded reader', 'graded readers', 'reading practice', 'fairy tale',
          'داستان', 'داستان کوتاه', 'داستان‌ها', 'قصه'],
-  },
-  phonetics: {
-    panel: 'phpanel', btn: 'phtoggle', en: 'Phonetics', fa: 'تلفظ', icon: '🗣',
-    kw: ['phonetics', 'phonetic', 'pronunciation', 'تلفظ', 'فونتیک', 'تلفظ انگلیسی'],
   },
   review: {
     panel: 'rpanel', btn: 'rtoggle', en: 'Review', fa: 'مرور', icon: '⭐',
@@ -36315,7 +34638,7 @@ input.addEventListener('keydown', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
     // Esc closes whichever panel is open, then stops any audio
-    const open = document.querySelector('#vpanel.open, #gpanel.open, #fpanel.open, #lpanel.open, #phpanel.open, #bpanel.open');
+    const open = document.querySelector('#vpanel.open, #gpanel.open, #fpanel.open, #lpanel.open, #bpanel.open');
     if (open) { open.classList.remove('open'); return; }
     Speech.stop();
   }
@@ -41072,32 +39395,6 @@ class Handler(BaseHTTPRequestHandler):
             for items in bands.values():
                 items.sort(key=lambda e: e["en"].lower())
             body = json.dumps(bands, ensure_ascii=False).encode("utf-8")
-            self._finish(body, "application/json; charset=utf-8")
-        elif self.path.startswith("/api/pronunciation"):
-            # The whole pronunciation course: levels, sounds, contrasts,
-            # placement, roadmap and lessons, straight from the JSON so a new
-            # lesson only ever means editing pronunciation.json.
-            body = (ROOT / "pronunciation.json").read_bytes()
-            self._finish(body, "application/json; charset=utf-8")
-        elif self.path.startswith("/api/phonetics"):
-            # Phonetics sections for the 🗣 panel — straight from the JSON,
-            # so adding a topic only ever means editing phonetics.json
-            data = json.loads((ROOT / "phonetics.json").read_text(encoding="utf-8"))
-            sections = [{
-                "id": s["id"],
-                "icon": s.get("icon", "🔊"),
-                "level": s.get("level", "A1"),
-                "title_en": s["title"]["en"],
-                "title_fa": s["title"]["fa"],
-                "blurb_en": s["blurb"]["en"],
-                "tip_en": s.get("tip", {}).get("en", ""),
-                "tip_fa": s.get("tip", {}).get("fa", ""),
-                "groups": [{
-                    "name_en": g["name"]["en"],
-                    "rows": g.get("rows", []),
-                } for g in s.get("groups", [])],
-            } for s in data["sections"]]
-            body = json.dumps(sections, ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/collocations"):
             # word partners for the practice sheet. Curated, not generated, so

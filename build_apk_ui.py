@@ -26,7 +26,7 @@ DATA = OUT.parent / "data"
 # next to the code that fetches them, and checked on every build.
 BUNDLED_DATA = [
     "memory.json", "glossary.json", "grammar.json", "phrases.json",
-    "jokes.json", "listening.json", "phonetics.json", "pronunciation.json",
+    "jokes.json", "listening.json",
     "word_arch.json",
     "distinctions.json", "idioms.json", "corrections.json",
     "stt.json", "bbc_6min.json", "register.json", "foxes.json",
@@ -235,9 +235,6 @@ html = html[:m.start()] + m.group(1) + engine + m.group(3) + failure + m.group(5
 # The Vocabulary panel is TypeScript and reads its domains through
 # loadJSON('vocabulary'), which the data-loader rewrite below already points at
 # data/vocabulary.json. There is no fetch left in the panel to rewrite.
-# loadPhonetics now reads pronunciation.json through loadJSONOnce, which the
-# offline rewrite already points at data/*.json. There is no API call left in
-# it to rewrite, so the old phonetics substitution is gone.
 # every occurrence, not just the first: loadWordArch has a second call site
 html = sub(
     html,
@@ -340,8 +337,7 @@ _offline_block = r"""/* offline boot: read every bundled file, build the engine,
    the screen is held for five seconds regardless, so reading 1.4 MB behind it
    costs the user nothing and saves the first tap a stall. It also means the
    progress bar counts real reads rather than idling at one number. */
-let bot = null, grammarTopics, phraseTopics, vocabGroups, listeningLevels,
-    phoneticSections;
+let bot = null, grammarTopics, phraseTopics, vocabGroups, listeningLevels;
 /* Filled by the boot below, read by the two helpers the panel loaders call.
    Plain values rather than promises: by the time a loader can reach them the
    files are already in hand, and a promise here would only invite a load
@@ -364,17 +360,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
    and the engine then builds out of the wrong files without saying so. */
 Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
              loadJSON('phrases'), loadJSON('jokes'), loadJSON('listening'),
-             loadJSON('phonetics'), loadJSON('distinctions'), loadJSON('idioms'),
+             loadJSON('distinctions'), loadJSON('idioms'),
              loadJSON('corrections'), loadJSON('stt'), loadJSON('register'),
              loadJSON('foxes'), loadJSON('bbc_6min'), loadJSON('word_arch'),
              loadJSON('daily'), loadJSON('slang')])
-  .then(([memory, glossary, grammar, phrases, jokes, listening, phonetics,
+  .then(([memory, glossary, grammar, phrases, jokes, listening,
           distinctions, idioms, corrections, stt, register, foxes, bbc_6min,
           word_arch, daily, slang]) => {
     // every file the engine can read must be handed to it, or a section
     // silently comes back empty offline
     bot = new Fluentify({memory, glossary, grammar, phrases, jokes, listening,
-                         phonetics, distinctions, idioms, corrections, register,
+                         distinctions, idioms, corrections, register,
                          daily, slang});
 
     // The Listen panel's catalog, links only: no transcript is ever served.
@@ -397,17 +393,6 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
       id: lv.id, title_en: lv.title.en, title_fa: lv.title.fa,
       blurb_en: lv.blurb.en, blurb_fa: lv.blurb.fa, sentences: lv.sentences,
     }));
-    phoneticSections = phonetics.sections.map((s) => ({
-      id: s.id, icon: s.icon || '🔊', level: s.level || 'A1',
-      title_en: s.title.en, title_fa: s.title.fa,
-      blurb_en: s.blurb.en,
-      tip_en: (s.tip || {}).en || '',
-      tip_fa: (s.tip || {}).fa || '',
-      groups: (s.groups || []).map((g) => ({
-        name_en: g.name.en, rows: g.rows || [],
-      })),
-    }));
-
     // Use the engine's own unwrapped maps so panel data always matches the
     // structures bot.js actually uses.
     grammarTopics = Object.entries(bot.grammar).map(([id, t]) => ({

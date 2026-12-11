@@ -23,8 +23,8 @@ PLATFORMS = {"web", "android"}
 PUBLISHABLE_FILES = {
     "daily.json", "journeys.json", "phrases.json", "listen_map.json",
     "grammar.json", "kids.json", "books.json", "travel.json", "reading.json",
-    "reading_loop.json", "stories.json", "listening.json", "pronunciation.json",
-    "phonetics.json", "word_arch.json", "vocab_examples.json", "vocab_use.json",
+    "reading_loop.json", "stories.json", "listening.json",
+    "word_arch.json", "vocab_examples.json", "vocab_use.json",
     "distinctions.json", "idioms.json", "collocations.json", "jokes.json",
     "foxes.json", "heroquest.json", "wordquest.json", "level_test.json",
     "path.json", "daily.json",

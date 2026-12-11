@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOME — the adult dashboard, and Chat as its own view, in TypeScript
    Every figure is read from a store the learner already writes: the daily
-   set, the level check, path.json progress, story marks, pronunciation
+   set, the level check, path.json progress, story marks,
    accuracy. Nothing here is generated, sampled or inferred from a page view.
 
    Moved whole from web/home.js (+ web/home.terms.js, web/app/src/home/terms.ts,
@@ -11,7 +11,7 @@
    ========================================================================== */
 import { HomeTerms, tierFor, faFor as termFaFor, hintFor as termHintFor, type HomeTier } from './terms';
 import type { StudyPlan as StudyPlanRecord, StudyPlanApi } from './studyPlan';
-import type { HomePorts, GrammarRow, PathSummary, PronProgress, WeeklySummary } from './types';
+import type { HomePorts, GrammarRow, PathSummary, WeeklySummary } from './types';
 import type { StoryCatalogRow } from '../reading/types';
 import type { MasteryApi } from '../review/mastery';
 
@@ -77,8 +77,7 @@ type RecAction =
   | {type: 'today'}
   | {type: 'grammar'; id: string}
   | {type: 'story'; id: string}
-  | {type: 'path'}
-  | {type: 'pron'; id: string};
+  | {type: 'path'};
 
 interface Recommendation {
   skill: string;
@@ -332,7 +331,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     }
   }
 
-  function skillRows(level: LevelState, pron: PronProgress | {seen?: number; accuracy?: number | null}): SkillRow[] {
+  function skillRows(level: LevelState): SkillRow[] {
     const res = level.result || {};
     const skills = res.skills || {};
     const previous: Record<string, PlanResultSkill | undefined> = level.history.length > 1 ? ((level.history[1]?.skills || {}) as Record<string, PlanResultSkill | undefined>) : {};
@@ -377,14 +376,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         'no written task in the last check');
     }
 
-    if (pron && pron.seen) {
-      add('pronunciation', 'Pronunciation', 'phpanel', null, null, 'practice',
-        pron.seen + ' sounds heard · ' + pron.accuracy + '% recognised');
-    } else {
-      add('pronunciation', 'Pronunciation', 'phpanel', null, null, 'none',
-        'not practised yet');
-    }
-
     /* Speaking is a rating against a rubric, not a CEFR band. Say so. */
     const speaking = res.practice && res.practice.speaking;
     if (speaking && speaking.rated) {
@@ -420,7 +411,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return scored.length ? (scored[0]?.s ?? null) : null;
   }
 
-  function recommend(level: LevelState, daily: DailyLike, path: PathSummary | null, skills: SkillRow[], aux: {grammar: GrammarRow[]; stories: StoryCatalogRow[]; pron: PronProgress}): Recommendation {
+  function recommend(level: LevelState, daily: DailyLike, path: PathSummary | null, skills: SkillRow[], aux: {grammar: GrammarRow[]; stories: StoryCatalogRow[]}): Recommendation {
     const checked = skills.filter((s) => s.state === 'assessed' && s.band);
     if (!level.result) {
       return {
@@ -486,16 +477,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         meta: [path.resume.levelLabel, 'includes writing'],
       };
     }
-    if (weak && weak.id === 'pronunciation' && aux.pron.next) {
-      return {
-        skill: 'pronunciation', title: aux.pron.next.title,
-        why: 'Your last ' + aux.pron.seen + ' pronunciation checks recognised ' +
-          aux.pron.accuracy + '%. This is the next lesson in the studio; it is practice, not a CEFR judgement.',
-        action: {type: 'pron' as const, id: aux.pron.next.id}, cta: 'Open the lesson',
-        meta: [minutesText(aux.pron.next.minutes), 'practice'],
-      };
-    }
-
     /* No weak area is claimable: the next honest step is the course. */
     if (path && path.resume) {
       return {
@@ -718,8 +699,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       head('skills', ICON.skills,
         '<button type="button" class="hlink" data-home="check">Report →</button>') +
       '<div class="hskills">' + rows + '</div>' +
-      '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking and pronunciation are practice, not assessed bands.</p>' +
-      fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار و تلفظ تمرین‌اند، نه سطح.') +
+      '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking is practice, not an assessed band.</p>' +
+      fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار تمرین است، نه سطح.') +
       '</section>';
   }
 
@@ -840,7 +821,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     ['quick.vocabulary', 'vpanel'],
     ['quick.listening', 'lpanel'],
     ['quick.stories', 'stpanel'],
-    ['quick.sounds', 'phpanel'],
     ['quick.sentences', 'fpanel'],
   ];
 
@@ -1430,13 +1410,12 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   /* ---- load + paint ----------------------------------------------------- */
-  async function collect(): Promise<{daily: DailyLike | null; path: PathSummary | null; pron: PronProgress; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
+  async function collect(): Promise<{daily: DailyLike | null; path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
     // Today's English is the TypeScript app's: the dashboard asks it for the
     // same three items and the same ticks, never a second calculation.
     const todayApi = window.AdultsUI && window.AdultsUI.today;
     const daily = (todayApi ? await todayApi.snapshot() : null) as unknown as DailyLike | null;
     const path = await ports.pathSummary();
-    const pron = ports.pronProgress();
     let grammar: GrammarRow[] = [];
     try {
       grammar = ports.grammarList();
@@ -1455,7 +1434,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const d = await ports.listeningLevels();
       listening = (d && d.levels) || [];
     } catch { /* same */ }
-    return {daily, path, pron, grammar, stories, listening};
+    return {daily, path, grammar, stories, listening};
   }
 
   async function refresh(force?: boolean): Promise<HomeData | null> {
@@ -1474,11 +1453,11 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       try { aux = await collect(); }
       catch (e) {
         console.warn('home:', e);
-        aux = {daily: null, path: null, pron: {seen: 0, accuracy: null, next: null}, grammar: [], stories: [], listening: []};
+        aux = {daily: null, path: null, grammar: [], stories: [], listening: []};
       }
       const level = levelState();
       setTier(level.overall);
-      const skills = skillRows(level, aux.pron);
+      const skills = skillRows(level);
       const daily: DailyLike = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
       const goalRow = goal();
       const dates = activity();
@@ -1660,11 +1639,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       ports.pathResume();
 
       return;
-    }
-    if (a.type === 'pron') {
-      ports.pronOpen(a.id || '');
-
-
     }
   }
 

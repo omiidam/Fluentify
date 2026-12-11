@@ -89,7 +89,7 @@ CASES = [
     # round 3: contextual follow-ups after opening something
     "exercises", "exam", "show answer", "examples", "cancel", "next",
     "another one", "repeat that", "vocabulary", "words", "sentences",
-    "phonetics", "واژگان", "جملات", "تلفظ", "I am fine", "I'm good",
+    "واژگان", "جملات", "I am fine", "I'm good",
     "what can I learn today", "save apple to review", "what did you say",
     # round 4: checker accuracy - correct English must stay untouched
     "I have seen him before", "I have been waiting", "He has written the letter",

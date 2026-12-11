@@ -603,7 +603,6 @@ const HELP_TEXT = {
     "- Pronunciation      → ask: 'how do you pronounce hospital'\n" +
     "- Register           → ask: 'how do I say sorry formally'\n" +
     "- Listening practice → ask: 'listen A1' or 'گوش دادن A1'\n" +
-    "- Sounds guide       → ask: 'phonetics' or 'تلفظ'\n" +
     "- Current time/date  → ask: 'what time is it' or 'ساعت چنده'\n" +
     "- Remember your name → say: 'my name is ...' or 'اسم من ... است'\n" +
     "Type 'bye' to exit.",
@@ -622,7 +621,6 @@ const HELP_TEXT = {
     "- تلفظ             → بپرس: 'تلفظ hospital' یا 'how do you pronounce hospital'\n" +
     "- سطح رسمیت        → بپرس: 'چطور بگم ببخشید دیر کردم رسمی'\n" +
     "- تمرین شنیدن      → بپرس: 'گوش دادن A1' یا 'listen A1'\n" +
-    "- راهنمای صداها    → بپرس: 'تلفظ' یا 'phonetics'\n" +
     "- ساعت و تاریخ     → بپرس: 'ساعت چنده' یا 'what time is it'\n" +
     "- یادآوری اسمت    → بگو: 'اسم من ... است' یا 'my name is ...'\n" +
     "برای خروج 'bye' یا 'خروج' رو بنویس.",
@@ -662,8 +660,6 @@ class Fluentify {
     if (data.slang) this.loadSlang(data.slang);
     this.corrections = (data.corrections && data.corrections.rules) ||
       data.corrections || [];
-    this.phonetics = (data.phonetics && data.phonetics.sections) ||
-      data.phonetics || [];
     this.register = data.register || null;
     this.daily = Object.assign(
       { version: 1, words: [], expressions: [], conversations: [] },
@@ -2996,7 +2992,6 @@ class Fluentify {
         `   Stress: ${markStress(en)} — the capital part carries the beat`];
       const note = firstSoundNote(en);
       if (note) lines.push(`   Tip: ${note}.`);
-      lines.push("   ↲ For the full guide ask: 'phonetics'");
       return lines.join('\n');
     }
 
@@ -3005,7 +3000,6 @@ class Fluentify {
       const lines = [`🗣  “${phrase.en}”`, `   ↲ ${phrase.fa}`];
       if (phrase.en.length <= 24)
         lines.push(`   Say it slowly: ${phrase.en.split('').join(' · ')}`);
-      lines.push("   ↲ For the full guide ask: 'phonetics'");
       return lines.join('\n');
     }
 
@@ -3051,9 +3045,6 @@ class Fluentify {
         phrases: ['\u{1F4AC} Sentence banks', 'جملات'],
         'جملات': ['\u{1F4AC} Sentence banks', 'جملات'],
         'جمله': ['\u{1F4AC} Sentence banks', 'جملات'],
-        phonetics: ['\u{1F5E3} Sounds & phonetics', 'تلفظ'],
-        'تلفظ': ['\u{1F5E3} Sounds & phonetics', 'تلفظ'],
-        'آوا': ['\u{1F5E3} Sounds & phonetics', 'تلفظ'],
         grammar: ['\u{1F4D8} Grammar lessons', 'گرامر'],
         'گرامر': ['\u{1F4D8} Grammar lessons', 'گرامر'],
         listening: ['\u{1F3A7} Listening', 'شنیدن'],
@@ -3097,17 +3088,6 @@ class Fluentify {
         lines.push(`   • ${topic.title.en} (${topic.title.fa})`);
       lines.push('');
       lines.push("Ask for one by name — 'travel sentences', 'daily routine'.");
-      return lines.join('\n');
-    }
-
-    if (title.startsWith('\u{1F5E3}')) {
-      const lines = [`${title} — ${titleFa} · ${this.phonetics.length} sections`];
-      for (const sec of this.phonetics) {
-        const ts = sec.title || {};
-        lines.push(`   ${sec.icon || '•'} ${ts.en || '?'} (${ts.fa || ''}) — ${sec.level || ''}`);
-      }
-      lines.push('');
-      lines.push('Open 🗣 Sounds in the app for the rows and the audio.');
       return lines.join('\n');
     }
 

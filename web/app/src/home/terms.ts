@@ -81,14 +81,12 @@ export const T: HomeTermsTable = {
   'skill.listening': { en: 'Listening', fa: 'شنیداری' },
   'skill.writing': { en: 'Writing', fa: 'نوشتن' },
   'skill.speaking': { en: 'Speaking', fa: 'گفتاری' },
-  'skill.pronunciation': { en: 'Pronunciation', fa: 'تلفظ' },
 
   /* ---- the quick actions --------------------------------------------- */
   'quick.grammar': { en: 'Grammar', fa: 'گرامر' },
   'quick.vocabulary': { en: 'Vocabulary', fa: 'واژگان' },
   'quick.listening': { en: 'Listening', fa: 'شنیداری' },
   'quick.stories': { en: 'Stories', fa: 'داستان‌ها' },
-  'quick.sounds': { en: 'Sounds', fa: 'تلفظ' },
   'quick.sentences': { en: 'Say it', fa: 'جمله‌های کاربردی' },
   'quick.path': { en: 'Learning path', fa: 'مسیر یادگیری' },
 
@@ -117,7 +115,6 @@ export const SECTION_FA: Record<string, string> = {
   dpanel: 'انگلیسی امروز',
   stpanel: 'داستان‌ها',
   fpanel: 'جمله‌ها',
-  phpanel: 'تلفظ',
   bpanel: 'کتاب‌ها',
   pathpanel: 'مسیر یادگیری',
   lvlpanel: 'سنجش سطح',
@@ -129,7 +126,6 @@ export const WHY_FA: Record<string, string> = {
   reading: 'این داستان نزدیک‌ترین سطح به شما را دارد و پرسش هم دارد.',
   listening: 'شنیدن ضعیف‌ترین مهارت شما بود؛ این تمرین از همان سطح شروع می‌کند.',
   writing: 'نوشتن با معیار سنجیده شده است؛ این درس تمرین نوشتن دارد.',
-  pronunciation: 'این درس تمرین تلفظ است و سطح CEFR نمی‌دهد.',
   'starting point': 'برای شروع، اول سطح خودتان را بسنجید؛ پنج دقیقه وقت می‌برد.',
   'your course': 'هیچ مهارتی عقب نیست؛ درس بعدی مسیر را ادامه بدهید.',
   'next step': 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.',

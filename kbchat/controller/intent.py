@@ -51,7 +51,6 @@ RULES: list[tuple[str, re.Pattern]] = [
 # because "past tense of go" is grammar and a word lookup at the same time.
 MODULE_HINT = {
     "app": "app",
-    "pronunciation": "phonetics",
     "grammar": "grammar",
     "phrases": "phrases",
     "slang": "slang",

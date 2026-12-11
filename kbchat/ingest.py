@@ -391,47 +391,6 @@ def build_slang(store, encoder) -> None:
                variants=[term, *aliases])
 
 
-def build_phonetics(store, encoder) -> None:
-    for section in _read("phonetics.json").get("sections") or []:
-        section_id = section.get("id") or ""
-        if not section_id:
-            continue
-        title = section.get("title") or {}
-        title_en = title.get("en") or section_id
-        title_fa = title.get("fa") or ""
-        level = section.get("level") or ""
-        blurb = _pair(section.get("blurb"))
-        tip = _pair(section.get("tip"))
-        rows: list[str] = []
-        for group in section.get("groups") or []:
-            name = _pair(group.get("name"))
-            if name:
-                rows.append(f"**{name}**")
-            for row in group.get("rows") or []:
-                rows.append(" · ".join(filter(None, [
-                    str(row.get("ip") or ""), str(row.get("sub") or ""),
-                    f"say: {row.get('say')}" if row.get("say") else "",
-                    str(row.get("words") or "")])))
-        text = "\n".join(part for part in (
-            f"Level {level}" if level else "", blurb,
-            "\n".join(rows[:12]), f"Tip: {tip}" if tip else "") if part)
-        heading = f"{title_en} · {title_fa}" if title_fa else title_en
-        chunk_id = _chunk(store, encoder, chunk_id=f"phonetics:{section_id}",
-                          source="phonetics.json", section=section_id,
-                          title=heading, text=text, module="phonetics",
-                          tags=["phonetics", level],
-                          variants=[title_en, title_fa, section_id,
-                                    f"{title_en} sounds"])
-        _qa(store, faq_id=f"q:phonetics:{section_id}",
-            question=f"{title_en} pronunciation",
-            answer="\n".join(part for part in (heading, blurb, f"Tip: {tip}" if tip else "") if part),
-            chunk_id=chunk_id, intent="pronunciation", module="phonetics",
-            tags=["phonetics", level],
-            variants=[title_en, title_fa, section_id,
-                      f"pronunciation {title_en}",
-                      f"{section_id} pronunciation"])
-
-
 def build_listening(store, encoder) -> None:
     for level in _read("listening.json").get("levels") or []:
         level_id = level.get("id") or ""
@@ -678,7 +637,6 @@ INDEXES = [
     ("vocabulary", "Vocabulary domains"),
     ("slang", "Slang bank"),
     ("idioms", "Idioms"),
-    ("phonetics", "Pronunciation sections"),
     ("listening", "Listening practice"),
     ("register", "Register and formality"),
     ("books", "Books and library"),
@@ -739,7 +697,6 @@ BUILDERS = [
     ("distinctions", build_distinctions),
     ("idioms", build_idioms),
     ("slang", build_slang),
-    ("phonetics", build_phonetics),
     ("listening", build_listening),
     ("register", build_register),
     ("daily", build_daily),

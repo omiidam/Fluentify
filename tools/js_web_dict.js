@@ -33,7 +33,6 @@ const data = {
   distinctions: load('distinctions.json'),
   idioms: load('idioms.json'),
   corrections: load('corrections.json'),
-  phonetics: load('phonetics.json'),
   register: load('register.json'),
   daily: load('daily.json'),
   slang: load('slang.json'),

@@ -11,7 +11,7 @@
  * bundle runs, and the dashboard opens when the shell is ready.
  *
  * The doors into the page arrive through the home ports, resolved lazily in
- * webapp.py, because the modules behind them (Panels, Path, Pronunciation,
+ * webapp.py, because the modules behind them (Panels, Path,
  * Grammar, Stories, Weekly, Level) mount around the same bundle.
  */
 import { createHome, type HomeApi } from './Home';

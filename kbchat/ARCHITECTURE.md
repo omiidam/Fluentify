@@ -164,8 +164,7 @@ source (`SELECT source, COUNT(*) … GROUP BY source`):
 | `distinctions.json` | 56 pairs (57 records; one duplicated pair merged) | `grammar` |
 | `grammar.json` | 48 lessons | `grammar` |
 | `kbchat/data/app_faq.json` | 25 written app questions → Tier 1 | `app`, `account`, … |
-| `phonetics.json` | 18 sections | `phonetics` |
-| built last | 11 module indexes ("what is in the slang bank") | each module |
+| built last | 10 module indexes ("what is in the slang bank") | each module |
 | `jokes.json` | 10 jokes | `jokes` |
 | `idioms.json` | 6 groups | `idioms` |
 | `listening.json` | 6 CEFR levels | `listening` |

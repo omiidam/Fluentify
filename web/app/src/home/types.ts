@@ -1,7 +1,7 @@
 /* ---- what the Home dashboard reads, as the page writes it ----------------
  * Home owns no record of its own except the goal, so everything it paints
  * arrives through these doors: the daily ticks, the path summary, the
- * pronunciation shelf, the grammar shelf, the stories, the weekly review and
+ * grammar shelf, the stories, the weekly review and
  * the panel switcher. Every door is a lazy wrapper in webapp.py, resolved at
  * call time, because the modules behind them mount in the same bundle.
  */
@@ -43,29 +43,6 @@ export interface PathSummary {
   level: string;
 }
 
-export interface PronNext {
-  id: string;
-  title: string;
-  level: string;
-  minutes: number;
-}
-
-export interface PronProgress {
-  seen: number;
-  right?: number;
-  accuracy: number | null;
-  lessons?: number;
-  total?: number;
-  next: PronNext | null;
-}
-
-/** The slice of pronunciation progress Home reads; older shapes may omit fields. */
-export interface PronLike {
-  seen?: number;
-  accuracy?: number | null;
-  next?: PronNext | null;
-}
-
 export interface WeeklySummary {
   period?: string;
   items: number;
@@ -97,10 +74,6 @@ export interface HomePorts {
   pathSummary(): Promise<PathSummary | null>;
   /** Continue the course where the learner left it, or open the path panel. */
   pathResume(): void;
-  /** Pronunciation progress; the empty shape when the studio is absent. */
-  pronProgress(): PronProgress;
-  /** Open one pronunciation lesson, or the studio panel. */
-  pronOpen(id: string): void;
   /** The grammar shelf rows. */
   grammarList(): GrammarRow[];
   /** Whether a grammar topic is already completed. */

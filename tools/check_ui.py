@@ -126,8 +126,7 @@ def main() -> int:
 
     # ------------------------------------------------- WCAG 2.5.3 label in name --
     # Lighthouse caught three tiles whose visible text was not inside the
-    # accessible name - "Sounds" on screen, "Phonetics" to a screen reader.
-    # A voice-control user says what they can see, so those tiles could not be
+        # A voice-control user says what they can see, so those tiles could not be
     # activated by their own label. The score was still 1.0, which is exactly
     # why it needed a check rather than a number to watch.
     for m in re.finditer(
@@ -164,7 +163,6 @@ def main() -> int:
     for fn, why in (("window.loadGrammar", "Grammar"),
                     ("loadPhrases", "Sentences"),
                     ("loadListening", "Listening"),
-                    ("loadPhonetics", "Sounds"),
                     ("loadWordArch", "the word index behind the chips"),
                     ("bbcDoc", "the audio catalog")):
         check(f"{why} is read during boot",
@@ -1618,7 +1616,7 @@ def main() -> int:
     # every check looked at the panels the CSS already mentioned.
     # The panels are the ones with a tile, in the order Panels.TILES lists
     # them: that table is what the top bar toggles, so a panel missing from the
-    # CSS is a panel that is always on screen. #phpanel and #rpanel lay
+    # CSS is a panel that is always on screen. #rpanel lays
     # themselves out with flex, so either display is accepted for the open
     # state; #emojipanel is a dialog with the hidden attribute and is not one
     # of these at all.

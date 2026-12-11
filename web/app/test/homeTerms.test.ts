@@ -56,7 +56,7 @@ describe('coverage', () => {
 
   test('every plan section has a Persian name', () => {
     for (const id of ['gpanel', 'vpanel', 'rdpanel', 'lpanel', 'dpanel', 'stpanel',
-                      'fpanel', 'phpanel', 'bpanel', 'pathpanel', 'lvlpanel', 'rpanel']) {
+                      'fpanel', 'bpanel', 'pathpanel', 'lvlpanel', 'rpanel']) {
       expect(SECTION_FA[id], id).toMatch(PERSIAN);
     }
     expect(Object.keys(SECTION_FA).length).toBeGreaterThanOrEqual(10);

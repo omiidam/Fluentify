@@ -123,7 +123,6 @@ const FREE_SECTIONS: PlanSection[] = [
   {id: 'dpanel', title: "Today's English", skills: ['vocabulary', 'listening'], tier: 0},
   {id: 'stpanel', title: 'Mini stories', skills: ['reading'], tier: 1},
   {id: 'fpanel', title: 'Sentences', skills: ['grammar', 'writing'], tier: 1},
-  {id: 'phpanel', title: 'Sounds', skills: ['listening'], tier: 1},
   {id: 'bpanel', title: 'Books', skills: ['reading', 'vocabulary'], tier: 2},
   {id: 'pathpanel', title: 'Learning path', skills: [], tier: 0},
   /* Not a lesson: the assessment itself, which an unfinished attempt offers
@@ -241,11 +240,11 @@ const DECLARED_ORDER: Record<string, string[]> = {
   A2: ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel'],
   B1: ['gpanel', 'rdpanel', 'lpanel', 'fpanel', 'vpanel', 'stpanel'],
   B2: ['rdpanel', 'bpanel', 'fpanel', 'stpanel', 'gpanel', 'vpanel'],
-  C1: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
-  C2: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel', 'phpanel'],
+  C1: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel'],
+  C2: ['rdpanel', 'bpanel', 'stpanel', 'fpanel', 'gpanel'],
 };
 const LADDER = ['vpanel', 'gpanel', 'lpanel', 'rdpanel', 'fpanel', 'stpanel',
-  'phpanel', 'bpanel'];
+  'bpanel'];
 
 /* Self-declared: the learner's own choice, used only to choose sections that
    fit that band. It is never reported as a level. */

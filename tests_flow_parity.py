@@ -37,7 +37,7 @@ FLOWS = [
      "practice today's conversation with me", "لغت امروز",
      "practice today's conversation with me", "stop", "daily word"],
     ["لغت امروز", "عبارت امروز", "مکالمه امروز", "انگلیسی روزانه"],
-    ["vocabulary", "words", "sentences", "phonetics"],
+    ["vocabulary", "words", "sentences"],
     ["translate apple", "define apple", "how do you pronounce apple",
      "difference between say and tell", "idioms", "meaning of piece of cake"],
     ["I am fine", "what can I learn today", "thanks", "bye"],

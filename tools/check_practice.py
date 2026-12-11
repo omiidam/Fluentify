@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Practice: four drills and the word-level comparison behind two of them.
+"""Practice: the drills and the word-level comparison behind two of them.
 
 Everything here answers a question the app could not answer before:
 
@@ -10,7 +10,6 @@ Everything here answers a question the app could not answer before:
                alternatives that are grammatical but not English
   register     one meaning, three levels of formality, and one question with
                one right answer
-  ear test     the minimal pairs the phonetics panel only ever listed
   content      every collocation is authored, uses both languages, and its blank
                is completed by its own answer
   wiring       the sheet, the card, the routes, the APK copy and the microphone
@@ -31,7 +30,6 @@ BUILT = ROOT / "android/app/src/main/assets/www/index.html"
 CACHE = ROOT / "tools/.cache"
 COLL = ROOT / "collocations.json"
 REGISTER = ROOT / "register.json"
-PHON = ROOT / "phonetics.json"
 LISTEN = ROOT / "listening.json"
 
 problems: list[str] = []
@@ -166,27 +164,6 @@ const reg = JSON.parse(fs.readFileSync(__REGISTER__, 'utf8'));
   check(Drills.register({pairs: []}, 1) === null, 'an empty register bank built a question');
 }
 
-/* ---- the ear test -------------------------------------------------------- */
-const phon = JSON.parse(fs.readFileSync(__PHON__, 'utf8'));
-{
-  const bank = Drills.pairs(phon);
-  out.pairs = bank.length;
-  check(bank.length >= 20, 'only ' + bank.length + ' pairs were found in the phonetics bank');
-  check(bank.every((p) => p.a && p.b && p.a !== p.b), 'a pair repeated one word');
-  check(bank.every((p) => /^[a-z']+$/.test(p.a) && /^[a-z']+$/.test(p.b)),
-    'a pair carried a word that is not one lowercase word');
-  const keys = bank.map((p) => p.a + '|' + p.b + '|' + p.b + '|' + p.a);
-  check(new Set(bank.map((p) => [p.a, p.b].sort().join('|'))).size === bank.length,
-    'the same pair was listed twice');
-  const q = Drills.pairQuestion(bank, 5);
-  check(!!q, 'no ear-test question was built');
-  if (q) {
-    check(q.options.indexOf(q.say) !== -1, 'the played word is not an option');
-    check(q.options[q.answer] === q.say, 'the key is not the word that was played');
-    check(q.options.length === 2, 'the ear test offered more than two words');
-  }
-}
-
 /* ---- the listening bank ------------------------------------------------
    listening.json is one object, {levels: [...]}, and both dictation and say-it
    read it through Drills.levels. Read as though it were already the array, the
@@ -214,7 +191,7 @@ const listen = JSON.parse(fs.readFileSync(__LISTEN__, 'utf8'));
 
 out.problems = problems;
 fs.writeFileSync(outPath, JSON.stringify(out));
-console.log('pairs', out.pairs, 'partners', out.entries);
+console.log('partners', out.entries);
 """
 
 
@@ -236,7 +213,6 @@ def run_block() -> dict:
         .replace("__DRILLS__", drills)
         .replace("__COLL__", json.dumps(str(COLL)))
         .replace("__REGISTER__", json.dumps(str(REGISTER)))
-        .replace("__PHON__", json.dumps(str(PHON)))
         .replace("__LISTEN__", json.dumps(str(LISTEN))),
         encoding="utf-8")
     out = CACHE / "practice_out.json"
@@ -319,7 +295,6 @@ def wiring() -> None:
     check("STT.sink" in src, "the microphone cannot be aimed at a drill instead of the composer")
     check("if (this.sink)" in src, "the transcript is committed to the composer anyway")
     check("SayMatch.compare(" in src, "nothing compares what was heard with the sentence")
-    check("Drills.pairQuestion(" in src, "the ear test never asks anything")
     check("Drills.collocation(" in src, "the word-partner drill never asks anything")
     check("Drills.register(" in src, "the register drill never asks anything")
     check("collocations.json" in src, "the bank is not read from a file")
@@ -360,7 +335,7 @@ def drawer() -> None:
 
     # and it is navigation only: no questions, no textarea, no marking
     for own in ("sheetHtml", "bindTo", "SayMatch.compare(", "Drills.collocation(",
-                "Drills.register(", "Drills.pairQuestion(", "<textarea"):
+                "Drills.register(", "<textarea"):
         check(own not in board,
               "the drawer still renders the sheet itself (" + own + ")")
 
@@ -412,8 +387,7 @@ def main() -> int:
         return 1
     print("PASS  practice: what was heard is compared word by word, the word partners "
           "are a curated bank asked with the partners English does not use, register "
-          "has one right answer per question, the ear test asks the pairs the "
-          "phonetics panel only listed, and the listening bank unwraps to sentences "
+          "has one right answer per question, and the listening bank unwraps to sentences "
           "for dictation and say-it")
     return 0
 

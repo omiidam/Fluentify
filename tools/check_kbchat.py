@@ -65,19 +65,19 @@ def main() -> int:
     sources = {row[0] for row in store.conn.execute("SELECT DISTINCT source FROM chunk")}
     for source in ("grammar.json", "phrases.json", "glossary.json",
                    "distinctions.json", "idioms.json", "slang.json",
-                   "phonetics.json", "listening.json", "register.json",
+                   "listening.json", "register.json",
                    "daily.json", "books.json", "jokes.json", "app_faq.json"):
         check(f"ledger: {source} is ingested", source in sources or source == "app_faq.json")
     check("ledger: >= 600 chunks", counts["chunk"] >= 600, str(counts["chunk"]))
-    check("ledger: canonical Q/A is 300-360 entries",
-          300 <= counts["qa"] <= 360, str(counts["qa"]))
+    check("ledger: canonical Q/A is 280-360 entries",
+          280 <= counts["qa"] <= 360, str(counts["qa"]))
     check("ledger: every taught word is a lexicon row", counts["lexicon"] >= 2200,
           str(counts["lexicon"]))
     check("ledger: synonyms exist for query expansion", counts["synonym"] >= 40,
           str(counts["synonym"]))
     modules = {row[0] for row in store.conn.execute("SELECT DISTINCT app_module FROM chunk")}
     for module in ("grammar", "phrases", "vocabulary", "slang", "idioms",
-                   "phonetics", "listening", "app", "jokes", "books"):
+                   "listening", "app", "jokes", "books"):
         check(f"ledger: module {module!r} has content", module in modules, str(sorted(modules)))
     second_counts = open_store(second).counts()
     check("ledger: the build is deterministic (same counts twice)",

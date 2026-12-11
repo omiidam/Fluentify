@@ -29,7 +29,6 @@ GLOSSARY = json.loads((ROOT / "glossary.json").read_text(encoding="utf-8"))["dom
 PHRASES = json.loads((ROOT / "phrases.json").read_text(encoding="utf-8"))["topics"]
 GRAMMAR = json.loads((ROOT / "grammar.json").read_text(encoding="utf-8"))["topics"]
 LISTENING = json.loads((ROOT / "listening.json").read_text(encoding="utf-8"))["levels"]
-PHONETICS = json.loads((ROOT / "phonetics.json").read_text(encoding="utf-8"))["sections"]
 ARCH = json.loads((ROOT / "word_arch.json").read_text(encoding="utf-8"))["words"]
 
 FAILURES: list[tuple[str, str, str]] = []
@@ -190,7 +189,7 @@ def run_grammar(verbose: bool) -> None:
 
 
 # --------------------------------------------------------------------------
-# 3. listening, phonetics, alphabet, numbers
+# 3. listening, alphabet, numbers
 # --------------------------------------------------------------------------
 def run_content(verbose: bool) -> None:
     b = ChatBot()
@@ -200,14 +199,11 @@ def run_content(verbose: bool) -> None:
             check_reply("listening", kw, r,
                         need=[TRANSLATE], banned=["not sure", "don't have"],
                         )
-    for sec in PHONETICS:
-        for kw in (sec["title"]["en"], sec["title"]["fa"]):
-            check_no_crash("phonetics", kw, lambda k=kw: b.respond(k))
     for kw in ["english alphabet", "الفبای فارسی", "what letter is B", "حرف ب",
                "3", "twenty one", "۵", "what time is it", "what is today's date"]:
         check_reply("misc", kw, b.respond(kw), banned=["not sure"])
     if verbose:
-        print(f"  listening {len(LISTENING)} bands · phonetics {len(PHONETICS)} sections")
+        print(f"  listening {len(LISTENING)} bands")
 
 
 # --------------------------------------------------------------------------
@@ -445,8 +441,8 @@ FLOWS = [
     ("no-open-target", ["exercises", "exam", "show answer", "examples"], None),
 ]
 
-SECTION_PROBES = ["vocabulary", "words", "sentences", "phonetics", "grammar",
-                  "listening", "واژگان", "جملات", "تلفظ", "گرامر"]
+SECTION_PROBES = ["vocabulary", "words", "sentences", "grammar",
+                  "listening", "واژگان", "جملات", "گرامر"]
 
 
 def run_conversation(verbose: bool) -> None:

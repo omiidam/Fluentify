@@ -25,7 +25,7 @@ from .intent import MODULE_HINT, IntentClassifier
 from .normalize import Normalizer
 from .safety import check as safety_check
 
-MODULE_ORDER = ("app", "phonetics", "grammar", "phrases", "slang", "idioms",
+MODULE_ORDER = ("app", "grammar", "phrases", "slang", "idioms",
                 "vocabulary", "listening", "register", "daily", "books")
 
 # A message that asks what a word means, as opposed to one that mentions a
@@ -479,7 +479,6 @@ class Router:
             "grammar": "simple present",
             "phrases": "travel sentences",
             "vocabulary": "what are the colors",
-            "phonetics": "pronunciation",
             "listening": "listening A1",
             "slang": "slang",
             "idioms": "idioms",

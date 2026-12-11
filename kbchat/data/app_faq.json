@@ -229,12 +229,11 @@
         "dictation drill",
         "تمرین‌های برنامه",
         "dictation",
-        "ear test",
         "say it drill",
         "word partners",
         "what is the dictation drill"
       ],
-      "answer": "Six drills sit behind one circular control in the transcript: **word partners** (78 curated collocations, *heavy rain* not *strong rain*), **register** (the same meaning at three levels of formality), an **ear test** over the phonetics bank's minimal pairs, **dictation** (hear it, write it, marked word by word) and **say it** (read aloud; the words the recogniser did not hear are marked).\n\nNo model, no network, no scoring theater.\n\nشش تمرین: هم‌نشینی واژه‌ها، سطح رسمیت، آزمون شنیداری، دیکته و بلندخوانی."
+      "answer": "Five drills sit behind one circular control in the transcript: **word partners** (78 curated collocations, *heavy rain* not *strong rain*), **register** (the same meaning at three levels of formality), **dictation** (hear it, write it, marked word by word) and **say it** (read aloud; the words the recogniser did not hear are marked).\n\nNo model, no network, no scoring theater.\n\nپنج تمرین: هم‌نشینی واژه‌ها، سطح رسمیت، دیکته و بلندخوانی."
     },
     {
       "id": "vocabulary_size",
@@ -315,7 +314,7 @@
         "are there audio sentences",
         "تمرین شنیدن"
       ],
-      "answer": "**48 spoken sentences graded A1 → C2**, read aloud offline by the device's own voice — tap ▶ to play.\n\nThe phonetics guide explains the sounds behind them: 18 sections on vowels, consonants, stress and the Persian-transfer traps, with minimal pairs such as ship / sheep.\n\n۴۸ جملهٔ گفتاری از A1 تا C2 که به‌صورت آفلاین خوانده می‌شوند."
+      "answer": "**48 spoken sentences graded A1 → C2**, read aloud offline by the device's own voice — tap ▶ to play.\n\n۴۸ جملهٔ گفتاری از A1 تا C2 که به‌صورت آفلاین خوانده می‌شوند."
     },
     {
       "id": "dictionary_sources",

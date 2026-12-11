@@ -41,8 +41,8 @@ TRAILING = re.compile(
 MODULES = {
     "vocabulary": "vocabulary", "glossary": "vocabulary", "word": "vocabulary",
     "grammar": "grammar", "tense": "grammar", "phrases": "phrases",
-    "sentences": "phrases", "listening": "listening", "phonetics": "phonetics",
-    "pronunciation": "phonetics", "slang": "slang", "idioms": "idioms",
+    "sentences": "phrases", "listening": "listening",
+    "slang": "slang", "idioms": "idioms",
     "idiom": "idioms", "reading": "reading", "stories": "stories",
     "path": "path", "level check": "assessment", "assessment": "assessment",
     "certificate": "account", "account": "account", "quiz": "weekly",
