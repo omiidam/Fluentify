@@ -784,6 +784,9 @@ export function GrammarPanel({ book, route, setRoute }: {
   setRoute: (r: GrammarRoute) => void;
 }) {
   useSyncExternalStore(book.subscribe, book.snapshotVersion, book.snapshotVersion);
+  /* Which band the shelf is on. It lives here, above the routes, so a lesson
+     opened from B1 comes back to B1 and not to the first page. */
+  const [bandAt, setBandAt] = useState(0);
 
   const start = (topic: GrammarTopic, stage: Stage) => {
     if (book.isKids()) {
@@ -850,6 +853,25 @@ export function GrammarPanel({ book, route, setRoute }: {
     );
   }
 
+  return (
+    <Shelf
+      book={book}
+      at={bandAt}
+      onGo={setBandAt}
+      onOpen={(t) => setRoute({ kind: 'lesson', topic: t })}
+      onStart={(t, stage) => start(t, stage)}
+    />
+  );
+}
+
+/** The shelf: one CEFR band per page, and the arrows walk the bands. */
+function Shelf({ book, at, onGo, onOpen, onStart }: {
+  book: GrammarBook;
+  at: number;
+  onGo: (i: number) => void;
+  onOpen: (t: GrammarTopic) => void;
+  onStart: (t: GrammarTopic, stage: Stage) => void;
+}) {
   const topics = book.topicList();
   const groups = new Map<string, GrammarTopic[]>();
   for (const t of topics) {
@@ -857,77 +879,83 @@ export function GrammarPanel({ book, route, setRoute }: {
     if (!groups.has(lv)) groups.set(lv, []);
     groups.get(lv)!.push(t);
   }
+  /* Only bands that still hold a shown lesson are pages, so a search that
+     empties a band never leaves an empty page behind. */
+  const levels = [...groups.keys()].sort()
+    .filter((lv) => (groups.get(lv) || []).some((t) => book.shown(t)));
+  const page = Math.max(0, Math.min(at, levels.length - 1));
+  const lv = levels[page] ?? '';
+  const rows = (groups.get(lv) || []).filter((t) => book.shown(t));
+  const band = LEVEL_NAMES[lv];
   const shownCount = topics.filter((t) => book.shown(t)).length;
   return (
     <>
       <div id="gdash" className="gdash-host">
-        <DashboardCard book={book} onOpen={(t) => setRoute({ kind: 'lesson', topic: t })} />
+        <DashboardCard book={book} onOpen={onOpen} />
       </div>
       <SearchCount book={book} shownCount={shownCount} totalCount={topics.length} />
       <div className="domains" id="gtopics">
-        {[...groups.keys()].sort().map((lv) => {
-          const band = LEVEL_NAMES[lv];
-          const rows = (groups.get(lv) || []).filter((t) => book.shown(t));
-          if (!rows.length) return null;
-          return (
-            <div className="glevel" key={lv}>
-              <div className="glevel-head">
-                {lv + ' · '}
-                <b>{band ? band[0] : lv}</b>
-                {band ? <span className="fa">{band[1]}</span> : null}
-                <span className="count">{rows.length}</span>
-              </div>
-              <div className="gtopic">
-                {rows.map((t) => {
-                  const n = book.count(t);
-                  const open = book.examUnlocked(t);
-                  return (
-                    <div className="gbtn" data-topic={t.id} data-level={lv} key={t.id}>
+        {rows.length ? (
+          <div className="glevel" key={lv}>
+            <div className="glevel-head">
+              {lv + ' · '}
+              <b>{band ? band[0] : lv}</b>
+              {band ? <span className="fa">{band[1]}</span> : null}
+              <span className="count">{rows.length}</span>
+            </div>
+            <div className="gtopic">
+              {rows.map((t) => {
+                const n = book.count(t);
+                const open = book.examUnlocked(t);
+                return (
+                  <div className="gbtn" data-topic={t.id} data-level={lv} key={t.id}>
+                    <button
+                      type="button"
+                      className="gmain"
+                      title={t.title_en + ' — ' + t.title_fa}
+                      onClick={() => onOpen(t)}
+                    >
+                      <span className="gb-top">
+                        <span className="gb-lv">{lv}</span>
+                        <span className="gb-open">{'\u203a'}</span>
+                      </span>
+                      <span className="gb-t">{t.title_en}</span>
+                      <span className="fa gb-fa">{t.title_fa}</span>
+                    </button>
+                    <div className="gacts" data-nosearch="1">
                       <button
                         type="button"
-                        className="gmain"
-                        title={t.title_en + ' — ' + t.title_fa}
-                        onClick={() => setRoute({ kind: 'lesson', topic: t })}
+                        className="go"
+                        title={n + ' practice questions — ' + t.title_en}
+                        aria-label={'Practice ' + t.title_en}
+                        onClick={() => onStart(t, 'practice')}
                       >
-                        <span className="gb-top">
-                          <span className="gb-lv">{lv}</span>
-                          <span className="gb-open">{'\u203a'}</span>
-                        </span>
-                        <span className="gb-t">{t.title_en}</span>
-                        <span className="fa gb-fa">{t.title_fa}</span>
+                        {'Practice ' + n}
                       </button>
-                      <div className="gacts" data-nosearch="1">
-                        <button
-                          type="button"
-                          className="go"
-                          title={n + ' practice questions — ' + t.title_en}
-                          aria-label={'Practice ' + t.title_en}
-                          onClick={() => start(t, 'practice')}
-                        >
-                          {'Practice ' + n}
-                        </button>
-                        <button
-                          type="button"
-                          className={'go exam' + (open ? '' : ' locked')}
-                          title={
-                            open
-                              ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
-                              : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
-                          }
-                          aria-label={'Exam ' + t.title_en}
-                          onClick={() => start(t, open ? 'exam' : 'practice')}
-                        >
-                          {'Exam ' + (t.exam_n || 0)}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className={'go exam' + (open ? '' : ' locked')}
+                        title={
+                          open
+                            ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
+                            : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
+                        }
+                        aria-label={'Exam ' + t.title_en}
+                        onClick={() => onStart(t, open ? 'exam' : 'practice')}
+                      >
+                        {'Exam ' + (t.exam_n || 0)}
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        ) : null}
       </div>
+      {levels.length > 1 ? (
+        <Pager at={page} total={levels.length} labels={levels} onGo={onGo} />
+      ) : null}
       <SearchEmpty book={book} />
     </>
   );
