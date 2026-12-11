@@ -802,19 +802,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* Says so once, right after the change lands; cleared by the next paint. */
   let passNotice = '';
 
+  /* The goal choices repaint the page, so their confirmation has to survive
+     that paint; it is cleared by the one after it. */
+  let goalNotice = '';
+
   function fmtDur(sec: any) {
     const m = Math.round((sec || 0) / 60);
     if (m < 60) return m + ' دقیقه';
     const h = Math.floor(m / 60), r = m % 60;
     return r ? h + ' ساعت و ' + r + ' دقیقه' : h + ' ساعت';
-  }
-
-  function savedWords() {
-    try {
-      const raw = localStorage.getItem('fluentify.review');
-      const list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list.length : 0;
-    } catch (e: any) { return 0; }
   }
 
   /* The whole report of the last level check, not only its band: the account
@@ -1032,94 +1028,119 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   /* The daily goal is a length of time, not a number of days: five, ten,
-     fifteen, thirty minutes or an hour. Home owns the choice and writes the
-     key; this page only reads it, to measure today's plant against it. */
+     fifteen, thirty minutes or an hour. This page and Home write the same
+     key, so the two cannot disagree about it. */
+  const GOAL_MINUTES = [5, 10, 15, 30, 60];
+
   function goalMinutes(): number {
     const raw = read('fluentify.home.goal.v1', null) || {};
     const n = Number(raw.minutes);
-    return [5, 10, 15, 30, 60].indexOf(n) >= 0 ? n : 10;
+    return GOAL_MINUTES.indexOf(n) >= 0 ? n : 10;
+  }
+
+  function goalLabel(m: number): string {
+    return m === 60 ? '۱ ساعت' : faNum(m) + ' دقیقه';
+  }
+
+  function selectGoal(minutes: any): boolean {
+    const n = Math.round(Number(minutes));
+    if (GOAL_MINUTES.indexOf(n) < 0) return false;
+    /* One field, written whole: the old weekly count is not carried along. */
+    write('fluentify.home.goal.v1', {minutes: n});
+    return true;
   }
 
   function faNum(n: number): string {
     return Number(n).toLocaleString('fa-IR');
   }
 
-  /* The plant at the foot of the daily page: it grows with today's study
-     time against today's goal. Below the goal the drawing stops part-way -
-     the shoot is drawn only as far as the time earned, the roots come first,
-     and a leaf opens only once its share of the day is done. When the goal
-     is met the whole growth animation plays, because that is the day the
-     plant finished growing. The plant itself can be dragged along the soil,
-     as drawn. */
-  function growthBlock(progress: number): string {
-    const p = Math.max(0, Math.min(1, progress || 0));
-    const done = p >= 1;
-    const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
-    const shootOff = Math.round(120 * (1 - p));
-    const rootOff = (i: number) => Math.round(70 * (1 - clamp01(p * 1.5 - i * 0.18)));
-    const leaf = (t: number) => {
-      const s = 0.35 + 0.65 * t;
-      return 'opacity:' + (t <= 0 ? '0' : (0.3 + 0.7 * t).toFixed(2)) +
-        ';transform:scale(' + s.toFixed(2) + ')';
-    };
-    const tLeft = clamp01((p - 0.25) / 0.35);
-    const tRight = clamp01((p - 0.5) / 0.3);
-    const tTop = clamp01((p - 0.75) / 0.25);
-    return '<div class="growth-footer' + (done ? ' done' : '') + '" data-p="' + p.toFixed(2) + '">' +
-      '<svg class="growth-scene" viewBox="0 0 420 190" role="img" ' +
-      'aria-label="گیاهی در حال رشد با ریشه و برگ‌ها">' +
+  /* The terrarium at the left of the daily page: a plant growing inside a
+     glass vase, with soil, stones and roots under the glass and leaves above
+     it. It is not tied to today's progress: it grows up fresh every time this
+     page opens, so the animation always runs from the soil to the leaves.
+     The drawing itself is the user's, with its own natural colours mapped
+     onto palette tokens where the checker allows only tokens, and unique
+     gradient ids so it cannot clash with the title sprout. The whole vase
+     can be dragged a little along the shelf, as drawn. */
+  function growthBlock(): string {
+    const rootOff = (_i: number) => 0;
+    return '<div class="goal-terrarium growth-footer done">' +
+      '<svg class="terrarium-svg growth-scene" viewBox="0 0 420 330" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
       '<defs>' +
-      '<linearGradient id="acStemGradient" x1="0" y1="1" x2="0" y2="0">' +
-      '<stop class="growth-stop-a" offset="0%"/><stop class="growth-stop-b" offset="100%"/></linearGradient>' +
-      '<linearGradient id="acLeafGradient" x1="0" y1="1" x2="1" y2="0">' +
-      '<stop class="growth-stop-c" offset="0%"/><stop class="growth-stop-d" offset="100%"/></linearGradient></defs>' +
-      '<path class="growth-soil-line" d="M0 112 Q100 105 210 112 Q320 105 420 112" fill="none" ' +
-      'stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path class="growth-soil" d="M0 114 Q100 108 210 114 Q320 108 420 114 L420 190 L0 190Z"/>' +
-      '<g id="plant" class="growth-plant" transform="translate(210 0)">' +
-      '<g class="growth-roots" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path class="root main-root" d="M0 112 C-2 128 3 145 0 171" stroke-width="3" ' +
-      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(0)) + '"/>' +
-      '<path class="root" d="M0 132 C-12 140 -19 151 -26 163" stroke-width="2.3" ' +
-      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(1)) + '"/>' +
-      '<path class="root" d="M0 143 C12 150 18 160 25 171" stroke-width="2.3" ' +
-      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(2)) + '"/>' +
-      '<path class="root" d="M-13 145 Q-25 143 -33 149" stroke-width="1.5" ' +
-      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(3)) + '"/>' +
-      '<path class="root" d="M15 155 Q27 151 34 158" stroke-width="1.5" ' +
-      'stroke-dasharray="70" stroke-dashoffset="' + (done ? '0' : rootOff(4)) + '"/>' +
+      '<linearGradient id="acGlass" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop class="terr-glass-a" offset="0"/><stop class="terr-glass-b" offset=".18"/><stop class="terr-glass-c" offset=".48"/><stop class="terr-glass-d" offset=".82"/><stop class="terr-glass-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="acSoil" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop class="terr-soil-a" offset="0"/><stop class="terr-soil-b" offset=".3"/><stop class="terr-soil-c" offset="1"/></linearGradient>' +
+      '<linearGradient id="acSoilTop" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop class="terr-soiltop-a" offset="0"/><stop class="terr-soiltop-b" offset="1"/></linearGradient>' +
+      '<linearGradient id="acStem" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop class="terr-stem-a" offset="0"/><stop class="terr-stem-b" offset=".5"/><stop class="terr-stem-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="acLeaf" x1="0" y1="1" x2="1" y2="0">' +
+      '<stop class="terr-leaf-a" offset="0"/><stop class="terr-leaf-b" offset=".45"/><stop class="terr-leaf-c" offset="1"/></linearGradient>' +
+      '<linearGradient id="acLeafLight" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop class="terr-leaflight-a" offset="0"/><stop class="terr-leaflight-b" offset="1"/></linearGradient>' +
+      '<linearGradient id="acRoot" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop class="terr-root-a" offset="0"/><stop class="terr-root-b" offset=".5"/><stop class="terr-root-a" offset="1"/></linearGradient>' +
+      '<clipPath id="acInsideVase"><path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65Z"/></clipPath>' +
+      '<filter id="acSoftShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+      '<ellipse class="terr-shadow" cx="210" cy="309" rx="105" ry="9" filter="url(#acSoftShadow)"/>' +
+      '<g id="movingPlant" class="growth-plant">' +
+      '<g clip-path="url(#acInsideVase)">' +
+      '<rect class="terr-inside" x="105" y="60" width="210" height="250"/>' +
+      '<path d="M105 181 Q150 176 190 181 Q255 176 315 182 L315 310 L105 310Z" fill="url(#acSoil)"/>' +
+      '<path d="M105 181 Q150 175 190 181 Q255 176 315 182 L315 194 Q255 190 190 194 Q150 189 105 195Z" fill="url(#acSoilTop)"/>' +
+      '<path class="terr-layer" d="M105 216 Q170 205 215 215 Q270 207 315 218" fill="none" stroke-width="2"/>' +
+      '<path class="terr-layer-dark" d="M105 252 Q170 244 215 252 Q270 245 315 253" fill="none" stroke-width="2"/>' +
+      '<g class="terr-stones"><ellipse cx="145" cy="188" rx="4" ry="2"/><ellipse cx="175" cy="184" rx="2.5" ry="1.5"/><ellipse cx="255" cy="190" rx="4" ry="2"/><ellipse cx="278" cy="185" rx="2" ry="1.5"/></g>' +
+      '<g class="terr-grains"><circle cx="155" cy="220" r="2"/><circle cx="260" cy="239" r="2.5"/><circle cx="190" cy="270" r="2"/><circle cx="235" cy="286" r="1.5"/></g>' +
+      '<g class="roots terr-roots" fill="none" stroke-linecap="round" stroke="url(#acRoot)">' +
+      '<path class="root terr-root r1" d="M210 180 C208 205 208 226 210 254 C212 271 205 285 201 296" stroke-width="4" stroke-dasharray="100" stroke-dashoffset="' + rootOff(0) + '"/>' +
+      '<path class="root terr-root r2" d="M209 213 C191 223 180 240 174 259 C169 271 158 280 151 286" stroke-width="2.7" stroke-dasharray="100" stroke-dashoffset="' + rootOff(1) + '"/>' +
+      '<path class="root terr-root r3" d="M211 230 C230 240 240 256 245 271 C250 282 263 287 270 293" stroke-width="2.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(2) + '"/>' +
+      '<path class="root terr-root r4" d="M176 258 C164 255 153 258 145 268" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(3) + '"/>' +
+      '<path class="root terr-root r5" d="M244 270 C258 260 270 260 281 266" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(4) + '"/>' +
+      '<path class="root terr-root r6" d="M205 258 C193 267 191 279 188 289" stroke-width="1.6" stroke-dasharray="100" stroke-dashoffset="' + rootOff(5) + '"/>' +
       '</g>' +
-      '<path class="shoot" d="M0 113 C-4 94 7 78 3 60 C0 48 5 36 11 25" fill="none" ' +
-      'stroke="url(#acStemGradient)" stroke-width="4" stroke-linecap="round" ' +
-      'stroke-dasharray="120" stroke-dashoffset="' + (done ? '0' : shootOff) + '"/>' +
-      '<g class="leaf leaf-left"' + (done ? '' : ' style="' + leaf(tLeft) + '"') + '>' +
-      '<path d="M3 77 C-22 69 -36 48 -24 39 C-10 35 3 52 3 77Z" fill="url(#acLeafGradient)"/>' +
-      '<path class="growth-vein" d="M-23 42 Q-12 55 1 73" fill="none" stroke-width="1.2"/></g>' +
-      '<g class="leaf leaf-right"' + (done ? '' : ' style="' + leaf(tRight) + '"') + '>' +
-      '<path d="M7 53 C23 29 45 28 48 40 C47 56 27 64 7 53Z" fill="url(#acLeafGradient)"/>' +
-      '<path class="growth-vein" d="M11 52 Q29 43 46 40" fill="none" stroke-width="1.2"/></g>' +
-      '<g class="leaf leaf-top"' + (done ? '' : ' style="' + leaf(tTop) + '"') + '>' +
-      '<path class="growth-top-leaf" d="M10 27 C-3 11 0 -2 11 1 C22 7 22 18 10 27Z"/>' +
-      '<path class="growth-vein" d="M10 25 Q13 12 11 3" fill="none" stroke-width="1"/></g>' +
+      '<path class="mainStem terr-stem-path" d="M210 182 C207 158 218 138 211 116 C205 96 210 77 218 59" fill="none" stroke="url(#acStem)" stroke-width="5" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M211 132 Q190 116 177 111" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M213 108 Q232 92 246 91" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<g class="plantLeaf terr-leaf leafOne leaf-left">' +
+      '<path d="M178 112 C154 109 143 89 150 79 C160 67 184 82 190 105 Q185 110 178 112Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M152 81 Q168 94 185 108" fill="none" stroke-width="1.2"/>' +
+      '<path class="terr-vein-light2" d="M163 91 L160 83 M173 100 L175 91" stroke-width=".8"/></g>' +
+      '<g class="plantLeaf terr-leaf leafTwo leaf-right">' +
+      '<path d="M243 92 C256 68 281 67 286 79 C291 93 270 108 246 103 Q242 98 243 92Z" fill="url(#acLeafLight)"/>' +
+      '<path class="terr-vein-light" d="M247 99 Q267 83 284 80" fill="none" stroke-width="1.2"/>' +
+      '<path class="terr-vein-light2" d="M260 91 L263 80 M271 86 L278 89" stroke-width=".8"/></g>' +
+      '<g class="plantLeaf terr-leaf leafThree leaf-top">' +
+      '<path d="M218 61 C197 47 199 27 211 24 C225 25 231 45 218 61Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M215 57 Q214 39 211 27" fill="none" stroke-width="1.2"/></g>' +
+      '<g class="bud terr-bud">' +
+      '<path d="M219 60 Q231 46 239 53 Q237 65 219 60Z"/></g>' +
       '</g>' +
-      '<g class="growth-dots">' +
-      '<circle cx="170" cy="116" r="1.5"/><circle cx="246" cy="117" r="2"/>' +
-      '<circle cx="260" cy="111" r="1"/><circle cx="151" cy="110" r="1"/></g>' +
-      '</svg></div>';
+      '<path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65" fill="url(#acGlass)" stroke-width="2.2" class="terr-glass-body"/>' +
+      '<path class="terr-refl-strong" d="M124 82 Q119 110 126 170 L132 260" fill="none" stroke-width="3" stroke-linecap="round"/>' +
+      '<path class="terr-refl" d="M296 92 Q301 130 291 190" fill="none" stroke-width="2" stroke-linecap="round"/>' +
+      '<path class="terr-refl-strong terr-refl-low" d="M140 290 Q210 307 280 290" fill="none" stroke-width="1.5"/>' +
+      '<ellipse class="terr-rim" cx="210" cy="65" rx="98" ry="10" stroke-width="2"/>' +
+      '<ellipse class="terr-rim-line" cx="210" cy="65" rx="90" ry="6" fill="none" stroke-width="1"/>' +
+      '<path class="terr-bottom" d="M137 297 Q210 316 283 297" fill="none" stroke-width="2.5"/>' +
+      '</g></svg></div>';
   }
 
-  /* Dragging the plant along the soil: the drawing hands over its own
-     pointer, clamped to the bed, and the hand closes while it holds. */
+  /* Dragging the terrarium along its shelf: the drawing hands over its own
+     pointer, the vase moves a little either way and stays inside the page,
+     and the hand closes while it holds. */
   function wireGrowth(): void {
-    const svg = document.querySelector('.growth-scene') as any;
-    const plant = document.getElementById('plant') as any;
+    const svg = document.querySelector('.terrarium-svg') as any;
+    const plant = document.getElementById('movingPlant') as any;
     if (!svg || !plant) return;
     let dragging = false;
     let startX = 0;
-    let currentX = 210;
+    let offset = 0;
     const pointerX = (event: any): number => {
       const ctm = svg.getScreenCTM && svg.getScreenCTM();
-      if (!ctm) return currentX;
+      if (!ctm) return 210 + offset;
       const point = svg.createSVGPoint();
       point.x = event.clientX;
       point.y = event.clientY;
@@ -1127,14 +1148,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
     };
     plant.addEventListener('pointerdown', (event: any) => {
       dragging = true;
-      startX = pointerX(event) - currentX;
+      startX = pointerX(event) - 210 - offset;
       plant.classList.add('dragging');
       try { plant.setPointerCapture(event.pointerId); } catch (e: any) { /* no capture */ }
     });
     plant.addEventListener('pointermove', (event: any) => {
       if (!dragging) return;
-      currentX = Math.max(45, Math.min(375, pointerX(event) - startX));
-      plant.setAttribute('transform', 'translate(' + currentX + ' 0)');
+      offset = Math.max(-55, Math.min(55, pointerX(event) - startX - 210));
+      plant.setAttribute('transform', 'translate(' + offset + ' 0)');
     });
     const stop = () => {
       dragging = false;
@@ -1186,10 +1207,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       `aria-pressed="${id === face}">${faces().svg(id)}<b lang="fa" dir="rtl">${faceList[id]?.fa ?? faceList[id]?.en ?? ''}</b></button>`).join('');
     const joined = new Date(account.at).toLocaleDateString('fa-IR',
       {day: 'numeric', month: 'short', year: 'numeric'});
-    const perDay = stats.activeDays ? Math.round(stats.total / stats.activeDays) : 0;
     const age = experience().cleanAge(account.age);
     const goal = goalMinutes();
-    const goalProgress = Math.min(1, (stats.today || 0) / Math.max(1, goal * 60));
 
     /* The profile summary stays at the root: it says who is signed in before
        any of the eight destinations is opened, and it is a reading, not a
@@ -1221,18 +1240,16 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>
       <div class="ac-week" aria-label="هفت روز گذشته">${week}</div>
 
-
       <div class="ac-block">
-        <div class="ac-blockh"><b>کارنامهٔ مطالعه</b><small>روی همین دستگاه</small></div>
-        <div class="ac-facts">
-          <div class="ac-fact"><span>زمان مطالعه</span><b>${fmtDur(stats.total)}</b></div>
-          <div class="ac-fact"><span>روزهای مطالعه</span><b>${stats.activeDays}</b></div>
-          <div class="ac-fact"><span>میانگین روزانه</span><b>${fmtDur(perDay)}</b></div>
-          <div class="ac-fact"><span>بهترین روز</span><b>${fmtDur(stats.best)}</b></div>
-          <div class="ac-fact"><span>واژه‌های در فهرست مرور</span><b>${savedWords()}</b></div>
+        <div class="ac-blockh"><b>هدف روزانه</b><small>${goalLabel(goal)} در روز</small></div>
+        <div class="ac-goalopts" role="group" aria-label="هدف روزانه">
+          ${GOAL_MINUTES.map((m) =>
+            `<button type="button" class="ac-goalopt${m === goal ? ' on' : ''}" ` +
+            `data-ac="goal-min" data-min="${m}" aria-pressed="${m === goal}">${goalLabel(m)}</button>`).join('')}
         </div>
+        ${goalNotice ? `<p class="ac-goalfb">${goalNotice}</p>` : ''}
       </div>
-      ${growthBlock(goalProgress)}`;
+      ${growthBlock()}`;
 
     /* ---- destination 3: general ----------------------------------------- */
     const generalPage =
@@ -1620,6 +1637,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
         else if (act === 'back') { acView = 'root'; paintAccount(); }
         else if (act === 'share') { void shareApp(); }
         else if (act === 'copy-diag') { void copyDiagnostics(); }
+        else if (act === 'goal-min') {
+          const ok = selectGoal(b.dataset.min);
+          goalNotice = ok ? 'هدف روزانه ذخیره شد.' : 'این گزینه در دسترس نیست.';
+          paintAccount();
+          if (ok) window.setTimeout(() => { goalNotice = ''; }, 4000);
+        }
         else if (act === 'signout') signOut();
         else if (act === 'open') show('signup', false);
         else if (act === 'age') experience().askAge();

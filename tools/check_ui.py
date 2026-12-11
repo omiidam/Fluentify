@@ -1386,7 +1386,7 @@ def main() -> int:
     # Every block the panel already had still exists, once, inside a page.
     for needle, what in (
         ('ac-stat', "the study numbers are gone"),
-        ('growth-footer', "the plant at the foot of the daily page is gone"),
+        ('growth-footer', "the terrarium on the daily page is gone"),
         ('id="acslip"', "the repeated-mistakes block is gone"),
         ('ac-avatars', "the face picker is gone"),
         ('ac-versions', "the room switch is gone"),
@@ -1397,21 +1397,29 @@ def main() -> int:
         check(what, auth_ts.count(needle) >= 1 and needle in auth_ts,
               f"{needle} has to stay in the panel it was moved inside")
     home_goal_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
-    check("the daily page reads the one goal store Home writes",
+    check("the daily page and Home write the one goal store",
           "read('fluentify.home.goal.v1', null)" in auth_ts
-          and "write('fluentify.home.goal.v1'" not in auth_ts
+          and "write('fluentify.home.goal.v1', {minutes: n})" in auth_ts
+          and "selectGoal" in auth_ts
           and "write(GOAL_KEY, {minutes: m})" in home_goal_ts,
-          "a second goal store would let Home and Account disagree")
+          "the daily choices or the shared goal store are gone")
     check("the daily goal is a length of time, not a number of days",
           "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in home_goal_ts
           and "{minutes: m}" in home_goal_ts and "days: n" not in home_goal_ts
           and "days: n" not in auth_ts,
           "a page still writes a weekly count of days")
-    check("the plant grows with today's goal progress",
-          "growthBlock(goalProgress)" in auth_ts
-          and "stats.today" in auth_ts and "goal * 60" in auth_ts
-          and "growth-footer" in src and "margin-top: 18px" in src,
-          "the plant is not tied to the day's progress, or the gap above it is gone")
+    check("the daily goal offers all five choices and the study report stays gone",
+          "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in auth_ts
+          and 'data-ac="goal-min"' in auth_ts and "ac-goalopt" in auth_ts
+          and "کارنامهٔ مطالعه" not in auth_ts,
+          "a daily-goal choice is missing, or the study report came back")
+    check("the terrarium grows on every open, at the left, at half size",
+          "growthBlock()" in auth_ts and "goalProgress" not in auth_ts
+          and "goal-terrarium" in auth_ts and "terrarium-svg" in auth_ts
+          and "growth-footer" in src and "margin-top: 18px" in src
+          and "justify-content: flex-end" in src and "height: 165px" in src
+          and "max-width: 210px" in src,
+          "the terrarium does not grow on open, is not at the visual left in this RTL page, or is not half size")
     check("the daily page title carries a small potted sprout at its left end",
           "sproutBlock()" in auth_ts and "ac-sprout" in auth_ts
           and "ac-sprout" in src and "ac-subhead-end" in src,

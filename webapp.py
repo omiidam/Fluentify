@@ -9687,13 +9687,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids .jn-sporthead .jn-art { width: 44px; height: 44px; }
 
 
-  /* ---------- 10b. the goal plant ----------------------------------
-     A finished day earns the whole growth: the shoot draws itself, the
-     roots follow, each leaf opens in turn and the two side leaves sway.
-     Below the goal none of this runs - the drawing is set part-way from
-     today's progress inline, and only the day that is done animates. */
+  /* ---------- 10b. the goal terrarium ---------------------------------
+     A finished day earns the whole growth: the stem draws itself, the roots
+     follow, the branches and leaves open in turn and the side leaves sway.
+     This runs on every open of the daily page, not only on a finished day. */
   @keyframes acGrowShoot { to { stroke-dashoffset: 0; } }
   @keyframes acGrowRoot { to { stroke-dashoffset: 0; } }
+  @keyframes acTerrBranch { to { stroke-dashoffset: 0; } }
   @keyframes acLeafGrow {
     0% { opacity: 0; transform: scale(0) rotate(-25deg); }
     70% { opacity: 1; transform: scale(1.12) rotate(5deg); }
@@ -9703,31 +9703,41 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     0%, 100% { rotate: 0deg; }
     50% { rotate: 5deg; }
   }
-  #acpanel .growth-footer.done .shoot {
-    stroke-dasharray: 120; stroke-dashoffset: 120;
-    animation: acGrowShoot 2s ease-out .4s forwards;
+  @keyframes acBudIn { to { opacity: 1; } }
+  #acpanel .growth-footer.done .mainStem {
+    stroke-dasharray: 140; stroke-dashoffset: 140;
+    animation: acGrowShoot 2.5s cubic-bezier(.22,.61,.36,1) .3s forwards;
   }
-  #acpanel .growth-footer.done .root {
-    stroke-dasharray: 70; stroke-dashoffset: 70;
-    animation: acGrowRoot 1.8s ease-out forwards;
+  #acpanel .growth-footer.done .terr-root {
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+    animation: acGrowRoot 2.6s ease-out .4s forwards;
   }
-  #acpanel .growth-footer.done .root:nth-child(2) { animation-delay: .5s; }
-  #acpanel .growth-footer.done .root:nth-child(3) { animation-delay: .8s; }
-  #acpanel .growth-footer.done .root:nth-child(4) { animation-delay: 1s; }
-  #acpanel .growth-footer.done .root:nth-child(5) { animation-delay: 1.2s; }
-  #acpanel .growth-footer.done .leaf { opacity: 0; }
+  #acpanel .growth-footer.done .r2 { animation-delay: .8s; }
+  #acpanel .growth-footer.done .r3 { animation-delay: 1s; }
+  #acpanel .growth-footer.done .r4 { animation-delay: 1.3s; }
+  #acpanel .growth-footer.done .r5 { animation-delay: 1.5s; }
+  #acpanel .growth-footer.done .r6 { animation-delay: 1.7s; }
+  #acpanel .growth-footer.done .terr-branch {
+    stroke-dasharray: 50; stroke-dashoffset: 50;
+    animation: acTerrBranch 1.1s ease-out 1.5s forwards;
+  }
+  #acpanel .growth-footer.done .terr-leaf { opacity: 0; }
   #acpanel .growth-footer.done .leaf-left {
-    animation: acLeafGrow .8s ease-out 1.8s forwards,
-               acLeafSway 4s ease-in-out 2.8s infinite;
+    animation: acLeafGrow .9s cubic-bezier(.2,.8,.2,1) 1.7s forwards,
+               acLeafSway 5s ease-in-out 2.7s infinite;
   }
   #acpanel .growth-footer.done .leaf-right {
-    animation: acLeafGrow .8s ease-out 2.2s forwards,
-               acLeafSway 4.5s ease-in-out 3.2s infinite;
+    animation: acLeafGrow .9s cubic-bezier(.2,.8,.2,1) 2.1s forwards,
+               acLeafSway 5.5s ease-in-out 3.1s infinite;
   }
   #acpanel .growth-footer.done .leaf-top {
-    animation: acLeafGrow .8s ease-out 2.6s forwards;
+    animation: acLeafGrow .9s cubic-bezier(.2,.8,.2,1) 2.5s forwards,
+               acLeafSway 4.5s ease-in-out 3.5s infinite;
   }
-
+  #acpanel .growth-footer.done .terr-bud {
+    opacity: 0;
+    animation: acBudIn .8s ease 2.9s forwards;
+  }
 
 /* ==========================================================================
      FLUENTIFY KIDS
@@ -14014,19 +14024,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .ltab.on, .bbc-tab.on, .bbc-lvl, .hbtn, .tile,
     .count.pop, .toast, .ripple,
     .mic.rec, .stt-dot, .bbc-play.on::before { animation: none !important; }
+    .kspark, .kstars i, .kbuild .kshake { animation: none !important; transition: none !important; }
     /* the goal plant's sway is a forever motif too: at rest the finished
        plant stands drawn whole, stem and roots grown, leaves open. */
     #acpanel .growth-footer.done .leaf-left,
     #acpanel .growth-footer.done .leaf-right,
-    #acpanel .growth-footer.done .shoot,
-    #acpanel .growth-footer.done .root,
+    #acpanel .growth-footer.done .mainStem,
+    #acpanel .growth-footer.done .terr-root,
+    #acpanel .growth-footer.done .terr-branch,
+    #acpanel .growth-footer.done .terr-bud,
     #acpanel .growth-footer.done .leaf-top { animation: none !important; }
-    #acpanel .growth-footer.done .leaf { opacity: 1; }
+    #acpanel .growth-footer.done .terr-leaf,
+    #acpanel .growth-footer.done .terr-bud { opacity: 1; }
     body.speaking .mav.bot { animation: none !important; }
     #rpanel .rprog i { transition: none; }
     /* the Kids layer: its stars pop, its tiles lift and its cards breathe, and
        all of that is an entrance or a tap response too */
-    .kspark, .kstars i, .kbuild .kshake { animation: none !important; transition: none !important; }
     .kchar, .kchar *, .kwa, .kwave.on i, .kstagger > *, .kseq i,
     .kcelebrate i, .kline.now::before,
     .tr-cat, .tr-s, .tr-star.on,
@@ -14449,39 +14462,73 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 9px 0 0; font-size: 11.5px; line-height: 1.85; color: var(--ink-3);
     text-align: right;
   }
+  #acpanel .ac-goalopts { display: flex; flex-wrap: wrap; gap: 7px; }
+  #acpanel .ac-goalopt {
+    min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    background: var(--surf-1); border: 1px solid var(--line2); color: var(--ink-2);
+    font: inherit; font-size: 12.5px; font-weight: 700;
+  }
+  #acpanel .ac-goalopt:hover { background: var(--surf-2); }
+  #acpanel .ac-goalopt.on { background: var(--raise); border-color: var(--focus); color: var(--ink); }
+  #acpanel .ac-goalopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #acpanel .ac-goalfb {
     margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
     text-align: right;
   }
-  /* The plant at the foot of the daily page, with a clear gap above it:
-     the cards end, then empty space, then the soil. Below the goal the
-     stem and roots stop part-way (their dash offset is set inline from
-     today's progress) and every leaf opens only as its share of the day
-     is done; on a finished day the whole growth plays. The colours come
-     from the palette, so the plant follows the theme like everything else. */
-  #acpanel .growth-footer {
-    margin-top: 18px; width: 100%; height: 190px;
+  /* The terrarium at the left of the daily page, at half its drawn size,
+     with a clear gap above it: the cards end, then empty space, then the
+     glass vase. In this Persian right-to-left page flex-start packs to the
+     right, so flex-end is what puts the vase at the visual left edge, with
+     the empty shelf running to its right. It is not tied to today's
+     progress: it grows up fresh every time the page opens. The drawing
+     colours are the user's natural ones, mapped onto palette tokens and
+     tints so the vase follows the theme like everything else. */
+  #acpanel .goal-terrarium {
+    margin-top: 18px; width: 100%; height: 165px;
     overflow: hidden; position: relative;
-    display: flex; justify-content: center; align-items: center;
+    display: flex; justify-content: flex-end; align-items: center;
     user-select: none;
   }
-  #acpanel .growth-scene { width: 100%; max-width: 420px; height: 100%; overflow: visible; }
-  #acpanel .growth-stop-a { stop-color: var(--green-ink); }
-  #acpanel .growth-stop-b { stop-color: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); }
-  #acpanel .growth-stop-c { stop-color: var(--green-ink); }
-  #acpanel .growth-stop-d { stop-color: color-mix(in srgb, var(--leaf) 45%, var(--surf-1)); }
-  #acpanel .growth-soil-line { stroke: var(--ink-4); }
-  #acpanel .growth-soil { fill: var(--gold-ink); opacity: .08; }
-  #acpanel .growth-roots { stroke: var(--gold-ink); }
-  #acpanel .growth-vein { stroke: var(--green-ink); }
-  #acpanel .growth-top-leaf { fill: color-mix(in srgb, var(--leaf) 60%, var(--surf-1)); }
-  #acpanel .growth-dots { fill: var(--gold-ink); opacity: .45; }
-  #acpanel .growth-plant { cursor: grab; touch-action: none; }
+  #acpanel .terrarium-svg { width: 210px; max-width: 210px; height: 165px; overflow: visible; flex: none; }
+  #acpanel .growth-plant { cursor: grab; touch-action: pan-y; transform-origin: 210px 180px; }
   #acpanel .growth-plant.dragging { cursor: grabbing; }
-  #acpanel .growth-footer .leaf { transform-box: fill-box; transform-origin: bottom center; }
-  /* The growth and the sway themselves live in the motion system, at the
-     foot of the stylesheet, so its one reduced-motion block is still the
-     last word: everything that moves forever is named there. */
+  #acpanel .growth-footer .terr-leaf, #acpanel .growth-footer .terr-bud {
+    transform-box: fill-box; transform-origin: bottom center;
+  }
+  #acpanel .terr-glass-a { stop-color: var(--surf-1); stop-opacity: .08; }
+  #acpanel .terr-glass-b { stop-color: var(--surf-1); stop-opacity: .35; }
+  #acpanel .terr-glass-c { stop-color: var(--leaf); stop-opacity: .06; }
+  #acpanel .terr-glass-d { stop-color: var(--surf-1); stop-opacity: .24; }
+  #acpanel .terr-soil-a { stop-color: color-mix(in srgb, var(--gold-ink) 55%, var(--ink-3)); }
+  #acpanel .terr-soil-b { stop-color: color-mix(in srgb, var(--gold-ink) 38%, var(--ink-3)); }
+  #acpanel .terr-soil-c { stop-color: var(--ink-3); }
+  #acpanel .terr-soiltop-a { stop-color: color-mix(in srgb, var(--gold-ink) 68%, var(--ink-3)); }
+  #acpanel .terr-soiltop-b { stop-color: color-mix(in srgb, var(--gold-ink) 48%, var(--ink-3)); }
+  #acpanel .terr-stem-a { stop-color: var(--green-ink); }
+  #acpanel .terr-stem-b { stop-color: color-mix(in srgb, var(--leaf) 70%, var(--surf-1)); }
+  #acpanel .terr-leaf-a { stop-color: var(--green-ink); }
+  #acpanel .terr-leaf-b { stop-color: var(--leaf); }
+  #acpanel .terr-leaf-c { stop-color: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); }
+  #acpanel .terr-leaflight-a { stop-color: color-mix(in srgb, var(--leaf) 45%, var(--surf-1)); }
+  #acpanel .terr-leaflight-b { stop-color: var(--leaf); }
+  #acpanel .terr-root-a { stop-color: color-mix(in srgb, var(--gold-ink) 72%, var(--ink-4)); }
+  #acpanel .terr-root-b { stop-color: color-mix(in srgb, var(--gold-ink) 85%, var(--surf-1)); }
+  #acpanel .terr-shadow { fill: var(--green-ink); opacity: .12; }
+  #acpanel .terr-inside { fill: var(--leaf); opacity: .07; }
+  #acpanel .terr-layer { stroke: color-mix(in srgb, var(--gold-ink) 62%, var(--ink-3)); opacity: .45; }
+  #acpanel .terr-layer-dark { stroke: var(--ink-3); opacity: .3; }
+  #acpanel .terr-stones { fill: color-mix(in srgb, var(--gold-ink) 75%, var(--surf-1)); opacity: .75; }
+  #acpanel .terr-grains { fill: var(--ink-3); opacity: .7; }
+  #acpanel .terr-branch { stroke: color-mix(in srgb, var(--leaf) 62%, var(--green-ink)); }
+  #acpanel .terr-vein-light { stroke: color-mix(in srgb, var(--leaf) 35%, var(--surf-1)); opacity: .7; }
+  #acpanel .terr-vein-light2 { stroke: color-mix(in srgb, var(--leaf) 35%, var(--surf-1)); opacity: .55; }
+  #acpanel .terr-bud path { fill: color-mix(in srgb, var(--leaf) 52%, var(--surf-1)); }
+  #acpanel .terr-glass-body { fill: url(#acGlass); stroke: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); stroke-opacity: .85; }
+  #acpanel .terr-refl { stroke: var(--surf-1); opacity: .5; }
+  #acpanel .terr-refl-strong { stroke: var(--surf-1); opacity: .65; }
+  #acpanel .terr-rim { fill: color-mix(in srgb, var(--leaf) 30%, var(--surf-1)); fill-opacity: .15; stroke: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); }
+  #acpanel .terr-rim-line { stroke: var(--surf-1); opacity: .65; }
+  #acpanel .terr-bottom { stroke: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); opacity: .65; }
   #acpanel .ac-sub .ac-stats { border-radius: 14px; }
   /* A study time is a sentence, not a digit: at the hero's size "29 ساعت و 37
      دقیقه" in a quarter-width cell was cut in two. */
