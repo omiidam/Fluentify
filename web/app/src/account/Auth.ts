@@ -882,8 +882,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       ['adults', '🎓', 'بزرگسالان', 'دورهٔ کامل، گفت‌وگو و مرور'],
     ];
     return '<div class="ac-block">' +
-      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخهٔ فلوئنتی‌فای</b><small>هر وقت خواستی عوض کن</small></div>' +
-      '<div class="ac-versions" role="group" aria-label="نسخهٔ فلوئنتی‌فای">' +
+      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخه برنامه</b><small>هر وقت خواستی عوض کن</small></div>' +
+      '<div class="ac-versions" role="group" aria-label="نسخه برنامه">' +
       rooms.map(([id, ico, faText, note]) =>
         '<button type="button" class="ac-ver" data-ac="band" data-band="' + id + '" ' +
         'aria-pressed="' + (now === id ? 'true' : 'false') + '">' +

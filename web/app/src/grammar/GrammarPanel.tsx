@@ -8,7 +8,7 @@
  *
  * The lesson teaches first: the scene, the pattern, the Persian contrast,
  * the common mistakes, then the drill buttons. The full reference (forms,
- * uses, examples) stays folded away below, as it was.
+ * uses, examples) is folded away inside the In context part only.
  */
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -287,6 +287,84 @@ function LessonView({ book, topic, onStart, onBack }: {
               </span>
             ))}
           </div>
+        <details className="gref vnode">
+          <summary className="gref-s">
+            <b className="gref-st">Reference</b>
+            <span className="gref-sd">forms · uses · examples</span>
+          </summary>
+          <div className="gref-b">
+            <p className="gref-lead">
+              <span>Read it in order, or jump to the part you need.</span>
+              {count ? <b className="gref-count">{count}</b> : null}
+            </p>
+
+            {refForms.length ? (
+              <div className="gref-step" data-kind="forms">
+                <RefStepHead n={nextStop()} en="The forms" fa="ساختارها" />
+                <div className="gref-forms">
+                  {refForms.map((r, i) => <RefFormCard key={i} r={r} i={i} />)}
+                </div>
+              </div>
+            ) : null}
+            {refHow.length ? (
+              <div className="gref-step" data-kind="how">
+                <RefStepHead n={nextStop()} en="How it is built" fa="چطور ساخته می‌شود" />
+                <div className="gref-list-step">
+                  {refHow.map((r) => (
+                    <div className="gref-row" key={r.en}>
+                      <span className="gref-rn" />
+                      <div className="gref-rb">
+                        <p className="gref-en"><Marked text={r.en} /></p>
+                        {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {refWhen.length ? (
+              <div className="gref-step" data-kind="when">
+                <RefStepHead n={nextStop()} en="When to use it" fa="کجا به کار می‌رود" />
+                <div className="gref-list-step">
+                  {refWhen.map((r, i) => (
+                    <div className="gref-row" key={r.en}>
+                      <span className="gref-rn">{i + 1}</span>
+                      <div className="gref-rb">
+                        <p className="gref-en"><Marked text={r.en} /></p>
+                        {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {refEx.length ? (
+              <div className="gref-step" data-kind="examples">
+                <RefStepHead n={nextStop()} en="Examples" fa="مثال‌ها" />
+                <div className="gref-list-step">
+                  {refEx.map((r, i) => (
+                    <div className="gref-row" key={r.en}>
+                      <span className="gref-rn">{i + 1}</span>
+                      <div className="gref-rb">
+                        <p className="gref-en gref-quote"><Marked text={r.en} /></p>
+                        {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {remember ? (
+              <div className="gref-step" data-kind="tip">
+                <RefStepHead n={nextStop()} en="Remember" fa="نکته" />
+                <div className="gref-tip">
+                  <p className="gref-en"><Marked text={remember.en} /></p>
+                  {remember.fa ? <Fa text={noMark(remember.fa)} cls="gref-fat" /> : null}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </details>
         </Section>
       ) : null}
 
@@ -414,84 +492,6 @@ function LessonView({ book, topic, onStart, onBack }: {
         <Pager at={at} total={keys.length} labels={keys.map((k) => titles[k] ?? k)} onGo={setPage} />
       ) : null}
 
-      <details className="gref vnode">
-        <summary className="gref-s">
-          <b className="gref-st">Reference</b>
-          <span className="gref-sd">forms · uses · examples</span>
-        </summary>
-        <div className="gref-b">
-          <p className="gref-lead">
-            <span>Read it in order, or jump to the part you need.</span>
-            {count ? <b className="gref-count">{count}</b> : null}
-          </p>
-
-          {refForms.length ? (
-            <div className="gref-step" data-kind="forms">
-              <RefStepHead n={nextStop()} en="The forms" fa="ساختارها" />
-              <div className="gref-forms">
-                {refForms.map((r, i) => <RefFormCard key={i} r={r} i={i} />)}
-              </div>
-            </div>
-          ) : null}
-          {refHow.length ? (
-            <div className="gref-step" data-kind="how">
-              <RefStepHead n={nextStop()} en="How it is built" fa="چطور ساخته می‌شود" />
-              <div className="gref-list-step">
-                {refHow.map((r) => (
-                  <div className="gref-row" key={r.en}>
-                    <span className="gref-rn" />
-                    <div className="gref-rb">
-                      <p className="gref-en"><Marked text={r.en} /></p>
-                      {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {refWhen.length ? (
-            <div className="gref-step" data-kind="when">
-              <RefStepHead n={nextStop()} en="When to use it" fa="کجا به کار می‌رود" />
-              <div className="gref-list-step">
-                {refWhen.map((r, i) => (
-                  <div className="gref-row" key={r.en}>
-                    <span className="gref-rn">{i + 1}</span>
-                    <div className="gref-rb">
-                      <p className="gref-en"><Marked text={r.en} /></p>
-                      {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {refEx.length ? (
-            <div className="gref-step" data-kind="examples">
-              <RefStepHead n={nextStop()} en="Examples" fa="مثال‌ها" />
-              <div className="gref-list-step">
-                {refEx.map((r, i) => (
-                  <div className="gref-row" key={r.en}>
-                    <span className="gref-rn">{i + 1}</span>
-                    <div className="gref-rb">
-                      <p className="gref-en gref-quote"><Marked text={r.en} /></p>
-                      {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {remember ? (
-            <div className="gref-step" data-kind="tip">
-              <RefStepHead n={nextStop()} en="Remember" fa="نکته" />
-              <div className="gref-tip">
-                <p className="gref-en"><Marked text={remember.en} /></p>
-                {remember.fa ? <Fa text={noMark(remember.fa)} cls="gref-fat" /> : null}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </details>
     </>
   );
 }

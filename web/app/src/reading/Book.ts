@@ -28,22 +28,6 @@ const pretty = (raw: string | null | undefined) => {
   return m && m[1] ? m[1].replace(/\s+/g, ' ').trim() : '';
 };
 const title = (txt: string | null | undefined) => String(txt || '').replace(/\b[a-z]/g, (c: string) => c.toUpperCase());
-/* "A1" + "Beginner" from either panel's level heading, whichever order the
-   heading puts them in. */
-const levelName = (sec: Element) => {
-  const head = sec.querySelector('.vgroup-head, .glevel-head');
-  if (!head) return '';
-  const parts: string[] = [];
-  [...head.childNodes].forEach((n) => {
-    if (n.nodeType === 3) {
-      const t = (n.textContent || '').replace(/\s*·\s*$/, '').trim();
-      if (t) parts.push(t);
-    } else if ((n as HTMLElement).tagName === 'B' && (n.textContent || '').trim()) {
-      parts.push((n.textContent || '').trim());
-    }
-  });
-  return parts.join(' · ');
-};
 const labelOf = (el: Element) => pretty(
   (el.querySelector(':scope > .rdlabel') || {}).textContent
   || (el.querySelector('.rdqhead b') || {}).textContent
@@ -101,29 +85,6 @@ function chaptersOf(flow: HTMLElement): {name: string; nodes: Element[]}[] {
     (groups[0] as {name: string; nodes: Element[]}).nodes.unshift(...lead);
     (groups[groups.length - 1] as {name: string; nodes: Element[]}).nodes.push(...tail);
     return groups;
-  }
-
-  /* vocabulary and grammar: one leaf per CEFR band, in order */
-  const levelBox = flow.querySelector(':scope > .domains');
-  if (levelBox && !(levelBox as HTMLElement).hidden) {
-    const all = [...levelBox.children]
-      .filter((el) => el.matches('.vgroup, .glevel'));
-    const bands = all
-      /* a band the search emptied is not a leaf you should be able to
-         turn to; it reads as a blank page */
-      .filter((band) => !(band as HTMLElement).hidden
-        && [...band.querySelectorAll('.vbtn, .gbtn')].some((b) => !(b as HTMLElement).hidden));
-    if (bands.length) {
-      const parts = bands.map((band) => ({
-        name: levelName(band) || 'Contents',
-        nodes: [band],
-      }));
-      kids.forEach((el) => {
-        if (el !== levelBox) (parts[parts.length - 1] as {name: string; nodes: Element[]}).nodes.push(el);
-      });
-      return parts;
-    }
-    if (all.length) return [{name: 'No matches', nodes: kids}];
   }
 
   /* reading strategies: one shelf page; a long shelf scrolls */
@@ -216,14 +177,11 @@ const OPTS: Record<string, {pin: string}> = {
   rdbody: {pin: '.rdbar'},
   bbooks: {pin: '.bstick, .bback, .bhead2, .bmeta'},
   phstage: {pin: ''},
-  vbody: {pin: '.vbar'},
-  // gbody is deliberately absent: Grammar is a React root there (the
-  // TypeScript app), and this frame adopts a host's children into its own
-  // page and moves them back out on a re-render. Moving a React root's
-  // children makes every later render fail to remove the nodes it placed
-  // there, so the shelf empties and the panel goes blank. Vocabulary's
-  // root sits one level deeper (#vbody > #vapp, with #vbody's own children
-  // static), which is why it coexists; Grammar's root is #gbody itself.
+  // vbody and gbody are deliberately absent: Vocabulary and Grammar are
+  // React roots, and Vocabulary has no book pager. This frame adopts a host's
+  // children into its own page and moves them back out on a re-render;
+  // moving a React root's children makes every later render fail to remove
+  // the nodes it placed there, so the shelf empties and the panel goes blank.
 };
 const books = new Map<string, {host: HTMLElement; ensure: () => void; stop: () => void; go: (n: number) => void; refresh: () => void}>();
 let guardTimer = 0;

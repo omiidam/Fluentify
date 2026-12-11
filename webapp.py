@@ -7149,17 +7149,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #vpanel  { --bk-accent: var(--book-sky);   --bk-wash: var(--book-sky-wash); }
   #gpanel  { --bk-accent: var(--book-violet); --bk-wash: var(--book-violet-wash); }
   #stpanel.bk-on, #rdpanel.bk-on, #bpanel.bk-on,
-  #vpanel.bk-on, #gpanel.bk-on {
+  #gpanel.bk-on {
     background: linear-gradient(180deg, var(--surf-1) 0%,
       var(--surf-2) 58%, var(--bk-wash) 100%);
   }
   #stpanel.bk-on h3, #rdpanel.bk-on h3,
   #bpanel.bk-on h3,
-  #vpanel.bk-on h3, #gpanel.bk-on h3 {
+  #gpanel.bk-on h3 {
     border-inline-start-color: var(--bk-accent);
   }
   #stpanel.bk-on.open, #rdpanel.bk-on.open, #bpanel.bk-on.open,
-    #vpanel.bk-on.open, #gpanel.bk-on.open {
+    #gpanel.bk-on.open {
     display: flex; flex-direction: column; overflow: hidden;
   }
   .bk-host {
@@ -7297,7 +7297,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      The panel is a reader now, so these are the pages a learner turns: a
      grid of words, then one word with its meaning and its examples. */
   #vpanel .vbar, #gpanel .vbar { margin: 0 0 10px; }
-  .bkpins .vbar { margin: 0 0 6px; }
   #vpanel .vhead, #gpanel .vhead {
     display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0;
   }
@@ -7450,14 +7449,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #vpanel .vlnote {
     margin: 9px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--muted);
   }
-  #vpanel .vlback {
-    font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
-    padding: 5px 11px; border-radius: 999px;
-    color: var(--ink-3); background: var(--surf-1); border: 1px solid var(--line);
-  }
-  #vpanel .vlback:hover { color: var(--ink); border-color: var(--line2); }
-  #vpanel .vlback:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
-
   /* a dialogue card: label, scenario, Persian, and what it costs to read */
   #vpanel .vldlg {
     width: 100%; display: flex; flex-direction: column; align-items: flex-start;
@@ -7710,7 +7701,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #vpanel .vlret span { font-size: 10.5px; color: var(--ink-2); }
   #vpanel .vlmistake {
     display: flex; align-items: baseline; gap: 8px; cursor: pointer; width: 100%;
-    text-align: left; padding: 6px 0; font: inherit; background: none; border: 0;
+    text-align: start; padding: 6px 0; font: inherit; background: none; border: 0;
     border-top: 1px solid var(--line);
   }
   #vpanel .vlmistake b { font-size: 12px; color: var(--ink); }
@@ -14270,7 +14261,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #npanel  { --desk: var(--violet); --desk-wash: rgba(74,85,128,.10); }
   #lvlpanel { --desk: var(--indigo); --desk-wash: rgba(74,79,160,.10); }
   #pathpanel { --desk: var(--leaf); --desk-wash: rgba(47,107,79,.09); }
-  #acpanel { --desk: var(--navy);   --desk-wash: rgba(34,55,94,.09); }
+  #acpanel { --desk: var(--navy);   --desk-wash: rgba(34,55,94,.09); direction: rtl; }
 
   /* ---- Review ----------------------------------------------------------- */
   /* The tab strip is a segmented control now: one track, the active segment
@@ -17429,9 +17420,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <h3>Practice — <bdi class="fa" lang="fa" dir="rtl">تمرین</bdi></h3>
     <div id="prbody" aria-live="polite"></div>
   </div>
-  <div id="acpanel">
+  <div id="acpanel" dir="rtl" lang="fa">
     <h3><bdi class="fa" lang="fa" dir="rtl">حساب من</bdi> — Account</h3>
-    <div id="acbody" aria-live="polite"></div>
+    <div id="acbody" dir="rtl" lang="fa" aria-live="polite"></div>
   </div>
 
     <div id="pathpanel">

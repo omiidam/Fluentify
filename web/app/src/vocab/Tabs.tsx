@@ -38,7 +38,7 @@ export function ProgressView() {
   if (!summary) return null;
 
   return (
-    <div className="vlprog">
+    <div className="vlprog" dir="rtl" lang="fa">
       <div className="vlbigrow">
         <div className="vlstat">
           <b>{String(summary.met)}</b>
@@ -111,7 +111,7 @@ export function ProgressView() {
             className="vlmistake"
             onClick={() => book.openNamed(row.word)}
           >
-            <b>{row.word}</b>
+            <b><bdi dir="ltr">{row.word}</bdi></b>
             <span className="vlmeta">{`${KIND_FA[row.kind] ?? row.kind} \u00b7 ${row.n}\u00d7 اشتباه`}</span>
           </button>
         )) : (

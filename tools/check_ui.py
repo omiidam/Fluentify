@@ -1358,6 +1358,14 @@ def main() -> int:
     check("the account panel still draws its actions",
           actions_at != -1,
           "the panel's buttons have to be in the markup it repaints")
+    check("the account panel is right to left",
+          'id="acpanel" dir="rtl" lang="fa"' in src
+          and 'id="acbody" dir="rtl" lang="fa"' in src
+          and "#acpanel {" in src and "direction: rtl;" in src,
+          "the account follows the Persian structure: right to left")
+    check("the version block is named for the app version",
+          "نسخه برنامه" in auth_ts and "نسخهٔ فلوئنتی‌فای" not in auth_ts,
+          "the block names the app version, not Fluentify in Persian")
     home_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
     check("the adults home has no Today's English card",
           "todayCard(" not in home_ts and "htoday" not in home_ts,
@@ -1908,9 +1916,11 @@ def main() -> int:
     check("the lesson is the template's six blocks, in its order",
           all(i >= 0 for i in order) and order == sorted(order),
           f"found at {order}: a learner reads the rule before the example otherwise")
-    check("the reference is folded away under the drill",
-          'className="gref vnode"' in lesson,
-          "the full chapter stays available, but not before the three-minute lesson")
+    check("the reference is folded away inside the In context part only",
+          'className="gref vnode"' in lesson
+          and lesson.index('title="In context"') < lesson.index('className="gref vnode"')
+          < lesson.index('title="The pattern"'),
+          "the full chapter stays in the scene page, not on every part of the lesson")
     check("the reference is numbered stops, forms first",
           "gref-step" in lesson and "gref-n" in grammar_panel
           and 0 < lesson.find("The forms") < lesson.find("How it is built")
@@ -2073,6 +2083,21 @@ def main() -> int:
     check("the examples page has a way back to its word",
           "book.setRoute({ kind: 'word', dom, pair, from })" in ex_page,
           "a page inside the entry with no way back traps the reader in it")
+    # The footer pager over the vocabulary body ('< Contents >' with its
+    # previous/next arrows) is gone: Vocabulary is a React root now and the
+    # book frame must not adopt it. The header back chip stays, so the
+    # All/Collection pages still return to the contents page.
+    vocab_tabs = (ROOT / "web" / "app" / "src" / "vocab" / "Tabs.tsx").read_text(encoding="utf-8")
+    check("the progress block is right to left",
+          '<div className="vlprog" dir="rtl" lang="fa">' in vocab_tabs,
+          "the progress block follows the Persian structure: right to left")
+    check("vocabulary has no book footer pager any more",
+          "vbody:" not in reading_book and "levelName" not in reading_book,
+          "the < Contents > footer with its arrows was redundant and stays removed")
+    check("the vocabulary book frame and its dead styles are gone",
+          "vbody:" not in reading_book and "#vpanel.bk-on" not in src
+          and ".bkpins .vbar" not in src and ".vlback" not in src,
+          "no code of the removed footer survives in the frame or the page")
     check("the APK carries the examples file",
           (ROOT / "android/app/src/main/assets/www/data/vocab_examples.json").exists(),
           "without the copy the Examples page is empty in the offline app")
