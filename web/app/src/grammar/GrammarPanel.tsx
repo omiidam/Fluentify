@@ -716,153 +716,11 @@ function ResultView({ book, topic, stage, score, total, booked, onLesson, onAgai
   );
 }
 
-/* One lesson card, as the shelf drew it: the band, the English name, the
-   Persian name under it, and the two actions on a footer. */
-function LessonCards({ book, rows, level, onOpen, onStart }: {
-  book: GrammarBook;
-  rows: GrammarTopic[];
-  level?: string;
-  onOpen: (t: GrammarTopic) => void;
-  onStart: (t: GrammarTopic, stage: Stage) => void;
-}) {
-  return (
-    <>
-      {rows.map((t) => {
-        const lv = t.level || level || 'other';
-        const n = book.count(t);
-        const open = book.examUnlocked(t);
-        return (
-          <div className="gbtn" data-topic={t.id} data-level={lv} key={t.id}>
-            <button
-              type="button"
-              className="gmain"
-              title={t.title_en + ' — ' + t.title_fa}
-              onClick={() => onOpen(t)}
-            >
-              <span className="gb-top">
-                <span className="gb-lv">{lv}</span>
-                <span className="gb-open">{'\u203a'}</span>
-              </span>
-              <span className="gb-t">{t.title_en}</span>
-              <span className="fa gb-fa">{t.title_fa}</span>
-            </button>
-            <div className="gacts" data-nosearch="1">
-              <button
-                type="button"
-                className="go"
-                title={n + ' practice questions — ' + t.title_en}
-                aria-label={'Practice ' + t.title_en}
-                onClick={() => onStart(t, 'practice')}
-              >
-                {'Practice ' + n}
-              </button>
-              <button
-                type="button"
-                className={'go exam' + (open ? '' : ' locked')}
-                title={
-                  open
-                    ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
-                    : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
-                }
-                aria-label={'Exam ' + t.title_en}
-                onClick={() => onStart(t, open ? 'exam' : 'practice')}
-              >
-                {'Exam ' + (t.exam_n || 0)}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-/* The shelf's first page: one card per CEFR band, the way Vocabulary and the
-   library open. A band opens its own page of lessons, so the forty-eight
-   lessons are six short pages and not one long scroll. */
-function LevelsView({ book, onPick }: {
-  book: GrammarBook;
-  onPick: (level: string) => void;
-}) {
-  const rows = new Map<string, { n: number; done: number }>();
-  for (const t of book.topicList()) {
-    const lv = t.level || 'other';
-    const row = rows.get(lv) ?? { n: 0, done: 0 };
-    row.n += 1;
-    if (book.done(t.id)) row.done += 1;
-    rows.set(lv, row);
-  }
-  const known = Object.keys(LEVEL_NAMES).filter((lv) => rows.has(lv));
-  const rest = [...rows.keys()].filter((lv) => !known.includes(lv)).sort();
-  return (
-    <div className="domains" id="gtopics">
-      <div className="gtopic">
-        {[...known, ...rest].map((lv) => {
-          const band = LEVEL_NAMES[lv];
-          const row = rows.get(lv)!;
-          return (
-            <div className="gbtn" data-level={lv} key={lv}>
-              <button
-                type="button"
-                className="gmain"
-                title={lv + ' — ' + (band ? band[0] : lv)}
-                onClick={() => onPick(lv)}
-              >
-                <span className="gb-top">
-                  <span className="gb-lv">{lv}</span>
-                  <span className="gb-open">{'\u203a'}</span>
-                </span>
-                <span className="gb-t">{band ? band[0] : lv}</span>
-                {band ? <span className="fa gb-fa">{band[1]}</span> : null}
-                <span className="gb-foot">
-                  <span className="n">{row.n}</span>
-                  {row.n === 1 ? ' lesson' : ' lessons'}
-                  {row.done ? <><span>·</span><span className="n">{row.done}</span>{' done'}</> : null}
-                </span>
-              </button>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* One band's lessons, and the way back to the bands. */
-function LevelView({ book, level, onOpen, onStart, onBack }: {
-  book: GrammarBook;
-  level: string;
-  onOpen: (t: GrammarTopic) => void;
-  onStart: (t: GrammarTopic, stage: Stage) => void;
-  onBack: () => void;
-}) {
-  const band = LEVEL_NAMES[level];
-  const rows = book.topicList().filter((t) => (t.level || 'other') === level);
-  return (
-    <>
-      <div className="stbar vbar">
-        <button type="button" className="rdback vback" onClick={onBack}>{'‹ '}Grammar</button>
-        <div className="vhead">
-          <b>{level + ' · ' + (band ? band[0] : level)}</b>
-          {band ? <Fa text={band[1]} /> : null}
-        </div>
-        <span className="vlevel">{rows.length + (rows.length === 1 ? ' lesson' : ' lessons')}</span>
-      </div>
-      <div className="domains" id="gtopics">
-        <div className="gtopic">
-          <LessonCards book={book} rows={rows} level={level} onOpen={onOpen} onStart={onStart} />
-        </div>
-      </div>
-    </>
-  );
-}
-
 export type GrammarRoute =
   | { kind: 'shelf' }
-  | { kind: 'level'; level: string }
-  | { kind: 'lesson'; topic: GrammarTopic; fromLevel?: string | null }
-  | { kind: 'drill'; topic: GrammarTopic; stage: Stage; list: DrillItem[]; run: number; fromLevel?: string | null }
-  | { kind: 'result'; topic: GrammarTopic; stage: Stage; score: number; total: number; booked: ReturnType<GrammarBook['schedule']> | null; run: number; fromLevel?: string | null };
+  | { kind: 'lesson'; topic: GrammarTopic }
+  | { kind: 'drill'; topic: GrammarTopic; stage: Stage; list: DrillItem[]; run: number }
+  | { kind: 'result'; topic: GrammarTopic; stage: Stage; score: number; total: number; booked: ReturnType<GrammarBook['schedule']> | null; run: number };
 
 export function GrammarPanel({ book, route, setRoute }: {
   book: GrammarBook;
@@ -883,37 +741,20 @@ export function GrammarPanel({ book, route, setRoute }: {
     }
     const list = book.stageList(topic, stage);
     if (!list.length) return;
-    setRoute({ kind: 'drill', topic, stage, list, run: Date.now(), fromLevel: topic.level || null });
+    setRoute({ kind: 'drill', topic, stage, list, run: Date.now() });
   };
-
-  const open = (t: GrammarTopic) =>
-    setRoute({ kind: 'lesson', topic: t, fromLevel: t.level || null });
-  const backFromLesson = (level: string | null | undefined) =>
-    level ? setRoute({ kind: 'level', level }) : setRoute({ kind: 'shelf' });
-
-  if (route.kind === 'level') {
-    return (
-      <LevelView
-        book={book}
-        level={route.level}
-        onOpen={open}
-        onStart={start}
-        onBack={() => setRoute({ kind: 'shelf' })}
-      />
-    );
-  }
 
   if (route.kind === 'lesson') {
     return (
       <>
         <div id="gdash" className="gdash-host">
-          <DashboardCard book={book} onOpen={open} />
+          <DashboardCard book={book} onOpen={(t) => setRoute({ kind: 'lesson', topic: t })} />
         </div>
         <LessonView
           book={book}
           topic={route.topic}
           onStart={(stage) => start(route.topic, stage)}
-          onBack={() => backFromLesson(route.fromLevel ?? route.topic.level)}
+          onBack={() => setRoute({ kind: 'shelf' })}
         />
       </>
     );
@@ -927,10 +768,10 @@ export function GrammarPanel({ book, route, setRoute }: {
         topic={route.topic}
         stage={route.stage}
         list={route.list}
-        onLesson={() => setRoute({ kind: 'lesson', topic: route.topic, fromLevel: route.fromLevel ?? route.topic.level ?? null })}
+        onLesson={() => setRoute({ kind: 'lesson', topic: route.topic })}
         onFinish={(score, firstOk, started) => {
           const booked = book.finishRun(route.topic, route.stage, score, route.list.length, firstOk, started);
-          setRoute({ kind: 'result', topic: route.topic, stage: route.stage, score, total: route.list.length, booked, run: Date.now(), fromLevel: route.fromLevel ?? route.topic.level ?? null });
+          setRoute({ kind: 'result', topic: route.topic, stage: route.stage, score, total: route.list.length, booked, run: Date.now() });
         }}
       />
     );
@@ -945,54 +786,91 @@ export function GrammarPanel({ book, route, setRoute }: {
         score={route.score}
         total={route.total}
         booked={route.booked}
-        onLesson={() => setRoute({ kind: 'lesson', topic: route.topic, fromLevel: route.fromLevel ?? route.topic.level ?? null })}
+        onLesson={() => setRoute({ kind: 'lesson', topic: route.topic })}
         onAgain={() => start(route.topic, route.stage)}
         onExam={() => start(route.topic, 'exam')}
       />
     );
   }
 
-  /* The shelf's first page: the bands. A search is the one thing that reads
-     across them, so while the field has text the matched lessons are listed
-     by band on one page, and the bands come back when it is cleared. Kids
-     keep the flat list: their panel sends every tap to the chat. */
   const topics = book.topicList();
-  const searching = !!book.search().trim();
+  const groups = new Map<string, GrammarTopic[]>();
+  for (const t of topics) {
+    const lv = t.level || 'other';
+    if (!groups.has(lv)) groups.set(lv, []);
+    groups.get(lv)!.push(t);
+  }
   const shownCount = topics.filter((t) => book.shown(t)).length;
-  const searchRows = () => {
-    const groups = new Map<string, GrammarTopic[]>();
-    for (const t of topics) {
-      if (!book.shown(t)) continue;
-      const lv = t.level || 'other';
-      if (!groups.has(lv)) groups.set(lv, []);
-      groups.get(lv)!.push(t);
-    }
-    return [...groups.keys()].sort().map((lv) => {
-      const band = LEVEL_NAMES[lv];
-      return (
-        <div className="glevel" key={lv}>
-          <div className="glevel-head">
-            {lv + ' · '}
-            <b>{band ? band[0] : lv}</b>
-            {band ? <span className="fa">{band[1]}</span> : null}
-            <span className="count">{groups.get(lv)!.length}</span>
-          </div>
-          <div className="gtopic">
-            <LessonCards book={book} rows={groups.get(lv)!} level={lv} onOpen={open} onStart={start} />
-          </div>
-        </div>
-      );
-    });
-  };
   return (
     <>
       <div id="gdash" className="gdash-host">
-        <DashboardCard book={book} onOpen={open} />
+        <DashboardCard book={book} onOpen={(t) => setRoute({ kind: 'lesson', topic: t })} />
       </div>
       <SearchCount book={book} shownCount={shownCount} totalCount={topics.length} />
-      {searching || book.isKids()
-        ? <div className="domains" id="gtopics">{searchRows()}</div>
-        : <LevelsView book={book} onPick={(level) => setRoute({ kind: 'level', level })} />}
+      <div className="domains" id="gtopics">
+        {[...groups.keys()].sort().map((lv) => {
+          const band = LEVEL_NAMES[lv];
+          const rows = (groups.get(lv) || []).filter((t) => book.shown(t));
+          if (!rows.length) return null;
+          return (
+            <div className="glevel" key={lv}>
+              <div className="glevel-head">
+                {lv + ' · '}
+                <b>{band ? band[0] : lv}</b>
+                {band ? <span className="fa">{band[1]}</span> : null}
+                <span className="count">{rows.length}</span>
+              </div>
+              <div className="gtopic">
+                {rows.map((t) => {
+                  const n = book.count(t);
+                  const open = book.examUnlocked(t);
+                  return (
+                    <div className="gbtn" data-topic={t.id} data-level={lv} key={t.id}>
+                      <button
+                        type="button"
+                        className="gmain"
+                        title={t.title_en + ' — ' + t.title_fa}
+                        onClick={() => setRoute({ kind: 'lesson', topic: t })}
+                      >
+                        <span className="gb-top">
+                          <span className="gb-lv">{lv}</span>
+                          <span className="gb-open">{'\u203a'}</span>
+                        </span>
+                        <span className="gb-t">{t.title_en}</span>
+                        <span className="fa gb-fa">{t.title_fa}</span>
+                      </button>
+                      <div className="gacts" data-nosearch="1">
+                        <button
+                          type="button"
+                          className="go"
+                          title={n + ' practice questions — ' + t.title_en}
+                          aria-label={'Practice ' + t.title_en}
+                          onClick={() => start(t, 'practice')}
+                        >
+                          {'Practice ' + n}
+                        </button>
+                        <button
+                          type="button"
+                          className={'go exam' + (open ? '' : ' locked')}
+                          title={
+                            open
+                              ? (t.exam_n || 0) + ' exam questions — ' + t.title_en
+                              : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
+                          }
+                          aria-label={'Exam ' + t.title_en}
+                          onClick={() => start(t, open ? 'exam' : 'practice')}
+                        >
+                          {'Exam ' + (t.exam_n || 0)}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
       <SearchEmpty book={book} />
     </>
   );
