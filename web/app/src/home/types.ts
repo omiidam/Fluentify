@@ -58,6 +58,8 @@ export interface WeeklySummary {
 export interface HomePorts {
   /** True while a child is signed in: Home is not theirs. */
   isKids(): boolean;
+  /** The study record: the badges on Home count from the same numbers. */
+  study(): {stats(): {total: number; today: number; streak: number}};
   /** Open a panel by id, running its on-open hook first when one is given. */
   openPanel(id: string, hook?: (() => void) | null): void;
   /** The panel that is open, or null when Chat itself is showing. */

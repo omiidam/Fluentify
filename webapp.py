@@ -2097,35 +2097,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     box-shadow: 0 5px 14px -10px rgba(0,0,0,.6);
   }
   .ac-av.on b { color: var(--ink); }
-  .ac-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .ac-badge {
-    display: grid; grid-template-columns: 22px 1fr; gap: 7px; align-items: start;
-    padding: 8px 9px; border-radius: 12px;
-    background: var(--surf-1); border: 1px solid var(--line);
-  }
-  .ac-badge svg {
-    width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor;
-    stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round;
-    color: var(--ink-4);
-  }
-  .ac-badge b {
-    display: block; font-size: 9.5px; font-weight: 600; color: var(--ink-3);
-    line-height: 1.3;
-  }
-  .ac-badge i { display: block; font-style: normal; font-size: 8.5px; color: var(--ink-4); line-height: 1.4; }
-  .ac-badge .ac-prog {
-    display: block; height: 3px; margin-top: 5px; border-radius: 2px;
-    background: var(--line); overflow: hidden;
-  }
-  .ac-badge .ac-prog i { display: block; height: 100%; background: var(--focus); }
-  .ac-badge .ac-pct { display: block; margin-top: 3px; font-size: 8px; color: var(--ink-4); }
-  .ac-badge .ac-earned {
-    display: inline-block; margin-top: 5px; font-size: 7.5px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--gold);
-  }
-  .ac-badge.on { background: var(--raise); border-color: var(--focus); }
-  .ac-badge.on svg { color: var(--gold); }
-  .ac-badge.on b { color: var(--ink); }
   .ac-pass {
     display: grid; gap: 7px; padding: 10px; border-radius: 12px;
     background: var(--surf-2); border: 1px solid var(--line);
@@ -14561,6 +14532,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* ---- Account ---------------------------------------------------------- */
   #acpanel .ac-hero {
     border-radius: 18px; padding: 14px; gap: 13px;
+    /* The profile reads from the right like every other line on the page: the
+       face at the start, the name and its facts against it. */
+    text-align: right; justify-content: flex-start;
     background: radial-gradient(120% 100% at 100% 0%, var(--desk-wash), transparent 62%),
       linear-gradient(160deg, var(--surf-1), var(--surf-2));
     border: 1px solid var(--line); box-shadow: inset 0 1px 0 var(--raise);
@@ -14569,9 +14543,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     width: 62px; height: 62px; border-radius: 19px;
     border-color: var(--line2); box-shadow: inset 0 1px 0 var(--raise);
   }
+  #acpanel .ac-heroid { text-align: right; }
   #acpanel .ac-name { font-family: var(--font-display); font-size: 21px; letter-spacing: -.3px; }
   #acpanel .ac-user { font-size: 11.5px; color: var(--desk); }
-  #acpanel .ac-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  #acpanel .ac-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; justify-content: flex-start; }
   #acpanel .ac-tag {
     font-size: 9.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px;
     border-radius: 999px; background: var(--desk-wash); color: var(--desk);
@@ -14614,9 +14589,119 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     line-height: 1.3; color: var(--ink); overflow-wrap: anywhere;
   }
   #acpanel .ac-restart, #acpanel .ac-ver, #acpanel .ac-av { border-radius: 13px; }
+
+  /* ---- the settings list ----------------------------------------------
+     Eight rows in three groups, the shape of the reference: a round colour
+     badge on the right, the name beside it, one chevron on the left. The
+     panel is already right to left, so the order below is the reading order
+     and no row needs a direction of its own. */
+  #acpanel .ac-title {
+    margin: 0 0 12px; text-align: center;
+    font-family: var(--font-display); font-size: 21px; font-weight: 700;
+    letter-spacing: -.3px; color: var(--ink);
+  }
+  #acpanel .ac-menu { display: grid; gap: 16px; margin-top: 16px; }
+  /* Each group is one card with hairlines between its rows. Separate rounded
+     tiles per item are the shape every settings screen uses; a grouped list is
+     quieter, holds more on a phone, and reads as one place rather than eight. */
+  #acpanel .ac-group {
+    display: grid; gap: 0; overflow: hidden;
+    background: var(--surf-1); border: 1px solid var(--line);
+    border-radius: 18px; box-shadow: inset 0 1px 0 var(--raise);
+  }
+  #acpanel .ac-grouph {
+    margin: 0 2px 1px; font-size: 10.5px; font-weight: 800;
+    letter-spacing: .04em; color: var(--ink-4);
+  }
+  #acpanel .ac-row {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+    padding: 11px 12px; border: 0; border-radius: 0; cursor: pointer;
+    background: none; color: var(--ink); font: inherit; text-align: right;
+    transition: background .15s;
+  }
+  #acpanel .ac-row + .ac-row { border-top: 1px solid var(--line); }
+  #acpanel .ac-row:hover { background: var(--surf-2); }
+  #acpanel .ac-row:active { background: var(--raise); }
+  #acpanel .ac-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* The badge is the item's own colour, drawn as a tint with the glyph in the
+     full colour: a solid pastel circle with cream on it is unreadable in the
+     dark theme, where every accent token is a light tint. One rule gives both
+     themes a badge with real contrast. */
+  #acpanel .ac-ico {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--c, var(--desk));
+    background: color-mix(in srgb, var(--c, var(--desk)) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c, var(--desk)) 34%, transparent);
+  }
+  /* On a cream page the accent tokens are the pale end of the palette, so the
+     same badge would be a pale glyph on a pale disc. The light theme mixes the
+     item's colour towards ink instead, and keeps the same shape. */
+  html[data-theme="light"] #acpanel .ac-ico {
+    color: color-mix(in srgb, var(--c, var(--desk)) 55%, var(--ink));
+    background: color-mix(in srgb, var(--c, var(--desk)) 30%, var(--surf-1));
+    border-color: color-mix(in srgb, var(--c, var(--desk)) 45%, var(--surf-1));
+  }
+  #acpanel .ac-ico svg { width: 18px; height: 18px; display: block; }
+  #acpanel .ac-row .ac-t {
+    flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700;
+    line-height: 1.45; color: var(--ink);
+  }
+  #acpanel .ac-chev { flex: none; font-size: 17px; line-height: 1; color: var(--ink-4); }
+
+  /* ---- a destination ---------------------------------------------------
+     One page under the list: the way back, its own name, then the blocks
+     that were already there. Nothing is restyled: the blocks keep the card
+     the panel has always drawn. */
+  #acpanel .ac-sub { display: grid; gap: 10px; }
+  #acpanel .ac-subhead { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+  #acpanel .ac-subhead b {
+    display: block; font-family: var(--font-display); font-size: 15.5px;
+    letter-spacing: -.2px; color: var(--ink);
+  }
+  #acpanel .ac-subhead small { display: block; margin-top: 1px; font-size: 10px; color: var(--ink-4); }
+  /* The way back points right, the way forward points left: in a right-to-left
+     page the previous page is to the right, and an arrow that points the other
+     way sends the eye off the page. */
+  #acpanel .ac-back {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    background: var(--surf-1); border: 1px solid var(--line); color: var(--ink-2);
+  }
+  #acpanel .ac-back svg { display: block; }
+  #acpanel .ac-back:hover { background: var(--surf-2); color: var(--ink); }
+  #acpanel .ac-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .ac-empty {
+    margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-3);
+    text-align: right;
+  }
+  #acpanel .ac-hint {
+    margin: 9px 0 0; font-size: 11.5px; line-height: 1.85; color: var(--ink-3);
+    text-align: right;
+  }
+  #acpanel .ac-goalfb {
+    margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
+    text-align: right;
+  }
+  /* The daily goal is five lengths, not a number to type: one tap saves it. */
+  #acpanel .ac-goalopts { display: flex; flex-wrap: wrap; gap: 7px; }
+  #acpanel .ac-goalopt {
+    min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    background: var(--surf-1); border: 1px solid var(--line2); color: var(--ink-2);
+    font: inherit; font-size: 12.5px; font-weight: 700;
+  }
+  #acpanel .ac-goalopt:hover { background: var(--surf-2); }
+  #acpanel .ac-goalopt.on { background: var(--raise); border-color: var(--focus); color: var(--ink); }
+  #acpanel .ac-goalopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .ac-sub .ac-stats { border-radius: 14px; }
+  /* A study time is a sentence, not a digit: at the hero's size "29 ساعت و 37
+     دقیقه" in a quarter-width cell was cut in two. */
+  #acpanel .ac-sub .ac-stat b { font-size: 11.5px; line-height: 1.35; }
+  #acpanel .ac-sub .ac-stat span { font-size: 8px; }
+  #acpanel .ac-sub .ac-week { margin: 0; }
   #acpanel .ac-actions .lv-btn { border-radius: 999px; }
   #acpanel .ac-pass { border-radius: 13px; }
-  #acpanel .ac-badge { border-radius: 12px; }
+
 
   /* ---- Say — the everyday-sentence journeys -----------------------------
      The panel is a shelf of journeys, and every journey is a page built from
@@ -17477,7 +17562,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div id="prbody" aria-live="polite"></div>
   </div>
   <div id="acpanel" dir="rtl" lang="fa">
-    <h3><bdi class="fa" lang="fa" dir="rtl">حساب من</bdi> — Account</h3>
+    <h3><bdi class="fa" lang="fa" dir="rtl">تنظیمات</bdi></h3>
     <div id="acbody" dir="rtl" lang="fa" aria-live="polite"></div>
   </div>
 
@@ -29044,6 +29129,9 @@ const PANEL_ON_OPEN = {
   // the deck lives in the TypeScript app; opening asks it to repaint, because
   // the Due line can have moved on since the panel was last looked at
   rpanel: () => { if (window.AdultsUI) window.AdultsUI.review.open(); },
+  // the account panel is a settings page: opening it always shows the eight
+  // destinations, never the one that was left open last time
+  acpanel: () => { if (window.Auth && window.Auth.openSettings) window.Auth.openSettings(); },
   // seven level spaces, one course and its examination: read path.json on the
   // first open, then paint the level list
   pathpanel: () => { if (!Experience.kids()) Path.open(); },
@@ -33539,6 +33627,7 @@ window.FluentifyPorts = {
      bundle. window.Home / window.StudyPlan are installed by the bundle. */
   home: {
     isKids: () => typeof Experience !== 'undefined' && !!Experience.kids(),
+    study: () => Study,
     openPanel: (id, hook) => {
       if (typeof Panels !== 'undefined') Panels.set(String(id), true, hook || null);
     },

@@ -720,7 +720,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
     if (!canHash()) {
       error(['این مرورگر نمی‌تواند گذرواژه را امن نگه دارد. برنامه را روی https یا localhost باز کن.',
-             'This browser cannot store a password securely. Open Fluentify over https or localhost.']);
+             'این مرورگر نمی‌تواند گذرواژه را امن نگه دارد. برنامه را روی https یا localhost باز کن.']);
       return;
     }
 
@@ -790,19 +790,19 @@ export function createAuth(ports: AuthPorts): AuthApi {
      changes something sits below it: the face, the badges, the password, the
      appearance, then the session facts and the two doors out. */
 
-  const ICONS: Record<string, string> = {
-    seed: '<path d="M12 20.4V10"/><path d="M12 10C9.2 10 7 8.2 6.4 5.4 9.2 5 11.4 6.8 12 10Z"/><path d="M12 12.6c2.8 0 5-1.8 5.6-4.6-2.8.4-5 2.2-5.6 4.6Z"/>',
-    clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.9"/>',
-    moon: '<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/>',
-    flame: '<path d="M12 3.6c3.2 2.9 4.9 5.4 4.9 8.1a4.9 4.9 0 0 1-9.8 0c0-1.6.6-3.1 1.9-4.6.3 1.2.8 2 1.6 2.4.5-1.9.9-3.8 1.4-5.9Z"/>',
-    flag: '<path d="M6.6 20V4.6"/><path d="M6.6 5.4c3.9-1.9 7 1.9 10.8 0v6.9c-3.8 1.9-6.9-1.9-10.8 0Z"/>',
-    book: '<path d="M4.6 5.8c2.7-.8 5-.3 7.4 1.1 2.4-1.4 4.7-1.9 7.4-1.1v12c-2.7-.8-5-.3-7.4 1.1-2.4-1.4-4.7-1.9-7.4-1.1Z"/><path d="M12 6.9v12"/>',
-    star: '<path d="M12 3.9l2.4 5 5.5.8-4 3.9 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.9 5.5-.8Z"/>',
-    medal: '<circle cx="12" cy="14.4" r="4.5"/><path d="M8.7 3.8l1.9 4.8M15.3 3.8l-1.9 4.8"/>',
-  };
+  /* The build number the page already publishes on window.AdultsUI, so the
+     About page and a support note cannot claim a version the app is not. */
+  function appVersion(): string {
+    const v = (window as any).AdultsUI && (window as any).AdultsUI.version;
+    return v ? String(v) : '1.1.0';
+  }
 
   /* Says so once, right after the change lands; cleared by the next paint. */
   let passNotice = '';
+
+  /* The goal form repaints the page, so its confirmation has to survive that
+     paint; it is cleared by the one after it. */
+  let goalNotice = '';
 
   function fmtDur(sec: any) {
     const m = Math.round((sec || 0) / 60);
@@ -832,40 +832,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function levelBand() {
     const r = levelResult();
     return r ? String(r.overall) : '';
-  }
-
-  /* Every badge is a number this device already keeps, never a reward for
-     pressing a button: minutes studied, days in a row, words saved, and the
-     band the assessment last reported. A badge that cannot be reached by
-     learning would be decoration. */
-  function achievements(stats: any) {
-    const words = savedWords();
-    const band = levelBand();
-    const rank: Record<string, number> = {'Pre-A1': 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5};
-    return [
-      {icon: 'seed',  fa: 'نخستین پنج دقیقه', en: 'First five minutes', got: stats.total, goal: 300, time: true},
-      {icon: 'clock', fa: 'یک ساعت مطالعه', en: 'One hour studied', got: stats.total, goal: 3600, time: true},
-      {icon: 'moon',  fa: 'پنج ساعت مطالعه', en: 'Five hours studied', got: stats.total, goal: 18000, time: true},
-      {icon: 'flame', fa: 'سه روز پیاپی', en: 'Three days running', got: stats.streak, goal: 3},
-      {icon: 'flag',  fa: 'یک هفته پیوستگی', en: 'A week of habit', got: stats.streak, goal: 7},
-      {icon: 'book',  fa: '۲۵ واژهٔ ذخیره‌شده', en: '25 words saved', got: words, goal: 25},
-      {icon: 'star',  fa: 'سنجش سطح', en: 'Level checked', got: band ? 1 : 0, goal: 1},
-      {icon: 'medal', fa: 'رسیدن به B1', en: 'Reached B1', got: rank[band] || 0, goal: 3},
-    ];
-  }
-
-  function badgeHTML(a: any) {
-    const done = a.got >= a.goal;
-    const got = Math.min(a.got, a.goal);
-    const pct = Math.max(0, Math.min(100, Math.round((got / a.goal) * 100)));
-    const now = a.time ? fmtDur(got) : String(got);
-    const goal = a.time ? fmtDur(a.goal) : String(a.goal);
-    const foot = done
-      ? '<span class="ac-earned">به دست آمد</span>'
-      : `<span class="ac-prog"><i style="width:${pct}%"></i></span><span class="ac-pct">${now} / ${goal}</span>`;
-    return `<div class="ac-badge${done ? ' on' : ''}">
-      <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ''}</svg>
-      <div><b lang="fa" dir="rtl">${a.fa}</b>${foot}</div></div>`;
   }
 
   /* The age the experience was chosen from, stated plainly - and, for an
@@ -932,14 +898,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
       ? '<div class="kr-card">' +
         '<div class="kr-fox"><img src="brand/kids-fox-face.svg" alt="" width="92" height="92"></div>' +
         '<div class="kr-letters" aria-hidden="true"><i>A</i><i>B</i><i>C</i></div>' +
-        '<b>Loading…</b>' +
-        '<span dir="rtl" lang="fa">در حال بارگذاری…</span>' +
+        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
         '<div class="kr-bar" aria-hidden="true"><i></i></div>' +
         '</div>'
       : '<div class="kr-card">' +
         '<div class="kr-spin" aria-hidden="true"></div>' +
-        '<b>Loading…</b>' +
-        '<span dir="rtl" lang="fa">در حال بارگذاری…</span>' +
+        '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
         '</div>';
     document.body.appendChild(screen);
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
@@ -964,14 +928,112 @@ export function createAuth(ports: AuthPorts): AuthApi {
     }
     const kids = account.band === 'kids' ||
       (account.band == null && age < experience().kidsUnder());
-    return '<span class="ac-mail">' + age + ' ساله · ' +
-      (kids ? 'فلوئنتی‌فای کودکان' : 'فلوئنتی‌فای — کامل') + '</span>';
+    return '<span class="ac-mail">' + faNum(age) + ' ساله · ' +
+      (kids ? 'نسخهٔ کودکان' : 'دورهٔ بزرگسالان') + '</span>';
   }
 
   /* Which face of the account panel is showing. Adults only have one; a child
      gets the simple page until a grown-up opens the full one, and the flag is
      reset every time the panel is opened so it always starts simple. */
   let acFull = false;
+
+  /* ---- the settings screen --------------------------------------------
+     Eight destinations, in three groups, each holding the blocks the panel
+     already had. The panel is a settings page now, not one long profile:
+     the root lists the destinations, a destination shows its own blocks,
+     and the back row returns to the root. Nothing was rewritten on the
+     way across: the same blocks, the same data-action names and the same
+     storage keys, so every control keeps working where it landed. */
+  type AcDest = 'goal' | 'store' | 'general' | 'appearance' | 'notify' | 'invite' | 'support' | 'about';
+  let acView: AcDest | 'root' = 'root';
+
+  const AC_ICON: Record<AcDest, string> = {
+    goal: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2"/>',
+    store: '<path d="M6.6 8.4h10.8l1 11.2H5.6Z"/><path d="M9.4 8.4V7a2.6 2.6 0 0 1 5.2 0v1.4"/>',
+    general: '<circle cx="12" cy="12" r="3"/><path d="M19.2 12a7.2 7.2 0 0 0-.1-1.1l1.7-1.3-1.9-3.2-2 .8a7.4 7.4 0 0 0-1.9-1.1l-.3-2.1h-3.7l-.3 2.1a7.4 7.4 0 0 0-1.9 1.1l-2-.8-1.9 3.2 1.7 1.3a7.2 7.2 0 0 0 0 2.2l-1.7 1.3 1.9 3.2 2-.8a7.4 7.4 0 0 0 1.9 1.1l.3 2.1h3.7l.3-2.1a7.4 7.4 0 0 0 1.9-1.1l2 .8 1.9-3.2-1.7-1.3a7.2 7.2 0 0 0 .1-1.1Z"/>',
+    appearance: '<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.6 0 2.2-1 1.7-1.9-.6-1 .1-1.9 1.4-1.9h1.2a3.7 3.7 0 0 0 3.7-3.7c0-5.2-3.6-9.3-8-9.3Z"/><circle cx="8.4" cy="10.4" r="1"/><circle cx="12" cy="8.2" r="1"/><circle cx="15.6" cy="10.4" r="1"/>',
+    notify: '<path d="M6.6 10.4a5.4 5.4 0 0 1 10.8 0c0 4.2 1.4 5.6 1.4 5.6H5.2s1.4-1.4 1.4-5.6Z"/><path d="M10.2 19a1.9 1.9 0 0 0 3.6 0"/>',
+    invite: '<circle cx="17.4" cy="6.4" r="2.6"/><circle cx="6.6" cy="12" r="2.6"/><circle cx="17.4" cy="17.6" r="2.6"/><path d="M8.9 10.8 15.1 7.6M8.9 13.2l6.2 3.2"/>',
+    support: '<path d="M5 13.4v-1.6a7 7 0 0 1 14 0v1.6"/><path d="M5 13.4a1.8 1.8 0 0 1 3.6 0v2.2a1.8 1.8 0 0 1-3.6 0Z"/><path d="M19 13.4a1.8 1.8 0 0 0-3.6 0v2.2a1.8 1.8 0 0 0 3.6 0Z"/>',
+    about: '<circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.6M12 7.9v.1"/>',
+  };
+
+  const AC_MENU: {group: string; items: [AcDest, string, string][]}[] = [
+    {group: 'هر روز', items: [
+      ['goal', 'برنامه روزانه من', 'var(--leaf)'],
+      ['store', 'بازارچه', 'var(--rose)'],
+    ]},
+    {group: 'تنظیم و نمایش', items: [
+      ['general', 'تنظیمات پایه', 'var(--violet)'],
+      ['appearance', 'شخصی‌سازی نمایش', 'var(--navy)'],
+      ['notify', 'پیام‌ها و یادآوری‌ها', 'var(--indigo)'],
+    ]},
+    {group: 'با ما', items: [
+      ['invite', 'دعوت از دوستان', 'var(--leaf)'],
+      ['support', 'پشتیبانی و راهنمایی', 'var(--amber)'],
+      ['about', 'داستان ما', 'var(--gold)'],
+    ]},
+  ];
+
+  const AC_TITLE: Record<AcDest, string> = {
+    goal: 'برنامه روزانه من', store: 'بازارچه', general: 'تنظیمات پایه',
+    appearance: 'شخصی‌سازی نمایش', notify: 'پیام‌ها و یادآوری‌ها',
+    invite: 'دعوت از دوستان', support: 'پشتیبانی و راهنمایی', about: 'داستان ما',
+  };
+
+  /* One row: a round colour badge on the right, the name, a chevron on the
+     left. Right to left comes from the panel, not from this markup. */
+  function acRow(id: AcDest, faText: string, colour: string): string {
+    return '<button type="button" class="ac-row" data-ac="nav" data-dest="' + id + '">' +
+      '<span class="ac-ico" style="--c:' + colour + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + (AC_ICON[id] || '') + '</svg></span>' +
+      '<span class="ac-t">' + faText + '</span>' +
+      '<span class="ac-chev" aria-hidden="true">‹</span></button>';
+  }
+
+  function acMenu(): string {
+    return '<div class="ac-menu">' + AC_MENU.map((g) =>
+      '<div class="ac-group"><h4 class="ac-grouph">' + g.group + '</h4>' +
+      g.items.map(([id, label, colour]) => acRow(id, label, colour)).join('') +
+      '</div>').join('') + '</div>';
+  }
+
+  /* A destination opens with its own name and the one control every page
+     under the settings root needs: the way back. */
+  function acSub(title: string, note: string, inner: string): string {
+    return '<div class="ac-sub">' +
+      '<div class="ac-subhead">' +
+      '<button type="button" class="ac-back" data-ac="back" aria-label="بازگشت به تنظیمات">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></svg></button>' +
+      '<div><b>' + title + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</div>' +
+      '</div>' + inner + '</div>';
+  }
+
+  function acEmpty(text: string): string {
+    return '<div class="ac-block"><p class="ac-empty">' + text + '</p></div>';
+  }
+
+  /* The daily goal is a length of time, not a number of days: five, ten,
+     fifteen, thirty minutes or an hour. The key is the one Home already
+     reads, so the two pages cannot disagree about it. */
+  const GOAL_MINUTES = [5, 10, 15, 30, 60];
+
+  function goalMinutes(): number {
+    const raw = read('fluentify.home.goal.v1', null) || {};
+    const n = Number(raw.minutes);
+    return GOAL_MINUTES.indexOf(n) >= 0 ? n : 10;
+  }
+
+  function faNum(n: number): string {
+    return Number(n).toLocaleString('fa-IR');
+  }
+
+  function goalLabel(m: number): string {
+    return m === 60 ? '۱ ساعت' : faNum(m) + ' دقیقه';
+  }
 
   function paintAccount(opts?: any) {
     const body = $('acbody');
@@ -1009,8 +1071,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
       return `<div class="ac-bar${d.sec >= 60 ? ' on' : ''}" title="${fmtDur(d.sec)}">` +
         `<i style="height:${h}%"></i><span>${LETTERS[d.day]}</span></div>`;
     }).join('');
-    const badges = achievements(stats);
-    const earned = badges.filter((a) => a.got >= a.goal).length;
     const faceList = faces().list;
     const tiles = Object.keys(faceList).map((id) =>
       `<button class="ac-av${id === face ? ' on' : ''}" type="button" data-avatar="${id}" ` +
@@ -1019,8 +1079,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
       {day: 'numeric', month: 'short', year: 'numeric'});
     const perDay = stats.activeDays ? Math.round(stats.total / stats.activeDays) : 0;
     const age = experience().cleanAge(account.age);
+    const goal = goalMinutes();
 
-    body.innerHTML = `
+    /* The profile summary stays at the root: it says who is signed in before
+       any of the eight destinations is opened, and it is a reading, not a
+       control. */
+    const hero = `
       <section class="ac-hero">
         <div class="ac-face" data-ac="avatar-focus" role="img" aria-label="${faceList[face]?.fa ?? faceList[face]?.en ?? ''}">
           ${faces().svg(face)}</div>
@@ -1030,14 +1094,16 @@ export function createAuth(ports: AuthPorts): AuthApi {
           <span class="ac-mail">${esc(account.email || 'ایمیلی روی این حساب نیست')}</span>
           <div class="ac-tags">
             <span class="ac-tag">${esc(band || 'سطح هنوز مشخص نیست')}</span>
-            <span class="ac-tag plain">${experience().kids() ? 'فلوئنتی‌فای کودکان' : 'فلوئنتی‌فای — دورهٔ کامل'}</span>
+            <span class="ac-tag plain">${experience().kids() ? 'نسخهٔ کودکان' : 'دورهٔ بزرگسالان'}</span>
             <span class="ac-tag plain">عضو از ${joined}</span>
           </div>
           ${ageRow(account)}
         </div>
-      </section>
+      </section>`;
 
-      <div class="ac-stats">
+    /* ---- destination 1: the goal ---------------------------------------- */
+    const goalPage =
+      `<div class="ac-stats">
         <div class="ac-stat"><b>${fmtDur(stats.total)}</b><span>مطالعه کرده‌ام</span></div>
         <div class="ac-stat"><b>${fmtDur(stats.today)}</b><span>امروز</span></div>
         <div class="ac-stat"><b>${stats.streak}</b><span>روز پیاپی</span></div>
@@ -1046,46 +1112,32 @@ export function createAuth(ports: AuthPorts): AuthApi {
       <div class="ac-week" aria-label="هفت روز گذشته">${week}</div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">کارنامهٔ مطالعه</b><small>روی همین دستگاه</small></div>
+        <div class="ac-blockh"><b>هدف روزانه</b><small>${goalLabel(goal)} در روز</small></div>
+        <div class="ac-goalopts" role="group" aria-label="هدف روزانه">
+          ${GOAL_MINUTES.map((m) =>
+            `<button type="button" class="ac-goalopt${m === goal ? ' on' : ''}" ` +
+            `data-ac="goal-min" data-min="${m}" aria-pressed="${m === goal}">${goalLabel(m)}</button>`).join('')}
+        </div>
+        ${goalNotice ? `<p class="ac-goalfb">${goalNotice}</p>` : ''}
+      </div>
+
+      <div class="ac-block">
+        <div class="ac-blockh"><b>کارنامهٔ مطالعه</b><small>روی همین دستگاه</small></div>
         <div class="ac-facts">
           <div class="ac-fact"><span>زمان مطالعه</span><b>${fmtDur(stats.total)}</b></div>
           <div class="ac-fact"><span>روزهای مطالعه</span><b>${stats.activeDays}</b></div>
           <div class="ac-fact"><span>میانگین روزانه</span><b>${fmtDur(perDay)}</b></div>
           <div class="ac-fact"><span>بهترین روز</span><b>${fmtDur(stats.best)}</b></div>
           <div class="ac-fact"><span>واژه‌های در فهرست مرور</span><b>${savedWords()}</b></div>
-          <div class="ac-fact"><span>دستاوردها</span><b>${earned} / ${badges.length}</b></div>
         </div>
-      </div>
+      </div>`;
 
-
-      <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">دستاوردها</b><small>${earned} از ${badges.length}</small></div>
-        <div class="ac-badges">${badges.map(badgeHTML).join('')}</div>
-      </div>
-
-      <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">اشتباه‌های تکرارشده</b>
-          <small>${errors().total(errors().read())} اشتباه</small></div>
-        <div id="acslip">${slip().html()}</div>
-      </div>
-
-      <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">نمایه</b><small>${faceList[face]?.fa ?? faceList[face]?.en ?? ''}</small></div>
-        <div class="ac-avatars">${tiles}</div>
-      </div>
-
-      ${experience().kids() ? `<div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">حرکت کمتر</b><small>جنبش کمتر روی صفحه</small></div>
-        <button type="button" class="lv-btn ghost ac-calm" data-ac="calm"
-                aria-pressed="${anim().calm() ? 'true' : 'false'}">حالت آرام — حرکت کمتر</button>
-      </div>` : ''}
-
-      ${versionBlock(account)}
-
-      <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">هویت</b><small>همان‌گونه که روی گواهی دیده می‌شود</small></div>
+    /* ---- destination 3: general ----------------------------------------- */
+    const generalPage =
+      `<div class="ac-block">
+        <div class="ac-blockh"><b>هویت</b><small>همان‌گونه که روی گواهی دیده می‌شود</small></div>
         <div class="ac-facts">
-          <div class="ac-fact"><span>نام کاربری</span><b>@${esc(account.user)}</b></div>
+          <div class="ac-fact"><span>نام کاربری</span><b><bdi dir="ltr">@${esc(account.user)}</bdi></b></div>
           <div class="ac-fact"><span>عضویت از</span><b>${joined}</b></div>
           <div class="ac-fact"><span>ایمیل</span><b>${esc(account.email || '—')}</b></div>
           <div class="ac-fact"><span>سن</span><b>${age == null ? '—' : age}</b></div>
@@ -1099,7 +1151,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">گذرواژه</b><small>همان چهار قاعدهٔ ثبت‌نام</small></div>
+        <div class="ac-blockh"><b>گذرواژه</b><small>همان چهار قاعدهٔ ثبت‌نام</small></div>
         <form class="ac-pass" id="acpass" autocomplete="off">
           <label class="authfield"><span>گذرواژهٔ کنونی</span>
             <input id="acpass0" type="password" data-secret autocomplete="current-password"></label>
@@ -1114,20 +1166,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
         </form>
       </div>
 
-      ${experience().kids() ? '' : `<div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">رنگ صفحه</b><small>روشن یا تیره؛ انتخاب تو ذخیره می‌شود</small></div>
-        <div class="ac-themes" role="group" aria-label="رنگ صفحه">
-          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="light"
-                  aria-pressed="${theme().current() === 'light' ? 'true' : 'false'}">
-            <span aria-hidden="true">☀️</span><b lang="fa" dir="rtl">روشن</b></button>
-          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="dark"
-                  aria-pressed="${theme().current() === 'dark' ? 'true' : 'false'}">
-            <span aria-hidden="true">🌙</span><b lang="fa" dir="rtl">تیره</b></button>
-        </div>
-      </div>`}
+      <div class="ac-block">
+        <div class="ac-blockh"><b>اشتباه‌های تکرارشده</b>
+          <small>${errors().total(errors().read())} اشتباه</small></div>
+        <div id="acslip">${slip().html()}</div>
+      </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b lang="fa" dir="rtl">نشست</b>
+        <div class="ac-blockh"><b>نشست</b>
           <small>${left > 0 ? `${days} روز باقی مانده` : 'تمام شده'}</small></div>
         <div class="ac-facts">
           <div class="ac-fact"><span>وضعیت</span><b>${left > 0 ? 'باز' : 'تمام‌شده'}</b></div>
@@ -1139,6 +1185,94 @@ export function createAuth(ports: AuthPorts): AuthApi {
           <button class="lv-btn ghost" data-ac="signout">خروج از حساب</button>
         </div>
       </div>`;
+
+    /* ---- destination 4: appearance --------------------------------------- */
+    const appearancePage =
+      `${experience().kids() ? '' : `<div class="ac-block">
+        <div class="ac-blockh"><b>رنگ صفحه</b><small>روشن یا تیره؛ انتخاب تو ذخیره می‌شود</small></div>
+        <div class="ac-themes" role="group" aria-label="رنگ صفحه">
+          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="light"
+                  aria-pressed="${theme().current() === 'light' ? 'true' : 'false'}">
+            <span aria-hidden="true">☀️</span><b lang="fa" dir="rtl">روشن</b></button>
+          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="dark"
+                  aria-pressed="${theme().current() === 'dark' ? 'true' : 'false'}">
+            <span aria-hidden="true">🌙</span><b lang="fa" dir="rtl">تیره</b></button>
+        </div>
+      </div>`}
+
+      ${experience().kids() ? `<div class="ac-block">
+        <div class="ac-blockh"><b>حرکت کمتر</b><small>جنبش کمتر روی صفحه</small></div>
+        <button type="button" class="lv-btn ghost ac-calm" data-ac="calm"
+                aria-pressed="${anim().calm() ? 'true' : 'false'}">حالت آرام — حرکت کمتر</button>
+      </div>` : ''}
+
+      <div class="ac-block">
+        <div class="ac-blockh"><b>نمایه</b><small>${faceList[face]?.fa ?? faceList[face]?.en ?? ''}</small></div>
+        <div class="ac-avatars">${tiles}</div>
+      </div>`;
+
+    /* ---- destination 6: invite -------------------------------------------
+       There is no referral code and no referral server in this build, and
+       nothing here pretends otherwise: the one honest act is handing the app
+       itself to someone, with the browser's own share sheet where it exists. */
+    const invitePage =
+      `<div class="ac-block">
+        <div class="ac-blockh"><b>معرفی برنامه</b><small>بدون کد معرفی</small></div>
+        <p class="ac-hint">این نسخه کد معرفی یا پاداش دعوت ندارد. اگر بخواهی، همین برنامه را با کسی که انگلیسی می‌خواند شریک شو.</p>
+        <div class="ac-actions" style="margin-top:9px">
+          <button class="lv-btn" data-ac="share">هم‌رسانی برنامه</button>
+        </div>
+        <p class="ac-goalfb" id="acsharefb" role="status" hidden></p>
+      </div>`;
+
+    /* ---- destination 7: support ------------------------------------------ */
+    const supportPage =
+      `<div class="ac-block">
+        <div class="ac-blockh"><b>پشتیبانی</b><small>چیزی که باید همراه پیام بفرستی</small></div>
+        <p class="ac-hint">در این نسخه هیچ کانال پشتیبانی وصل نشده است؛ پیام‌ها جایی فرستاده نمی‌شوند. اگر جایی پشتیبانی گرفتی، همین چند خط کار را سریع می‌کند.</p>
+        <div class="ac-facts">
+          <div class="ac-fact"><span>نام کاربری</span><b><bdi dir="ltr">@${esc(account.user)}</bdi></b></div>
+          <div class="ac-fact"><span>سطح</span><b>${esc(band || '—')}</b></div>
+          <div class="ac-fact"><span>نسخهٔ برنامه</span><b>${esc(appVersion())}</b></div>
+          <div class="ac-fact"><span>ذخیره‌سازی</span><b>${online() && session && session.server ? 'سرور + همین دستگاه' : 'فقط همین دستگاه'}</b></div>
+        </div>
+        <div class="ac-actions" style="margin-top:9px">
+          <button class="lv-btn ghost" data-ac="copy-diag">رونوشت این اطلاعات</button>
+        </div>
+        <p class="ac-goalfb" id="accopyfb" role="status" hidden></p>
+      </div>`;
+
+    /* ---- destination 8: about -------------------------------------------- */
+    const aboutPage =
+      `<div class="ac-block">
+        <div class="ac-blockh"><b>دربارهٔ برنامه</b><small>دورهٔ بزرگسالان</small></div>
+        <p class="ac-hint">این برنامه یک دورهٔ انگلیسی برای بزرگسالان است: گرامر، واژگان، خواندن، شنیدن، جمله‌های کاربردی و سنجش سطح، همه در یک برنامه و همه روی همین دستگاه.</p>
+        <div class="ac-facts">
+          <div class="ac-fact"><span>نسخه</span><b>${esc(appVersion())}</b></div>
+          <div class="ac-fact"><span>عضو از</span><b>${joined}</b></div>
+          <div class="ac-fact"><span>نسخه</span><b>${experience().kids() ? 'کودکان' : 'بزرگسالان'}</b></div>
+          <div class="ac-fact"><span>سطح</span><b>${esc(band || '—')}</b></div>
+        </div>
+      </div>`;
+
+    const pages: Record<AcDest, string> = {
+      goal: acSub(AC_TITLE.goal, 'روزهای فعال در هفته و کارنامهٔ مطالعه', goalPage),
+      store: acSub(AC_TITLE.store, '', acEmpty('در این نسخه فروشگاهی نیست: هیچ کالا، اشتراک یا پرداختی داخل برنامه نیست.')),
+      general: acSub(AC_TITLE.general, 'هویت، گذرواژه، نسخهٔ برنامه و نشست', generalPage),
+      appearance: acSub(AC_TITLE.appearance, 'رنگ صفحه، حرکت و نمایه', appearancePage),
+      notify: acSub(AC_TITLE.notify, '', acEmpty('این نسخه هیچ اعلان یا یادآوری نمی‌فرستد و تنظیمی برای آن ندارد.')),
+      invite: acSub(AC_TITLE.invite, '', invitePage),
+      support: acSub(AC_TITLE.support, '', supportPage),
+      about: acSub(AC_TITLE.about, '', aboutPage),
+    };
+
+    /* The panel's own title is hidden for adults by the shell, so the
+       settings page draws its name where the reference puts it: on the page. */
+    const title = '<h2 class="ac-title">تنظیمات</h2>';
+    body.innerHTML = acView === 'root'
+      ? title + hero + versionBlock(account) + acMenu()
+      : (pages[acView] || title + hero + versionBlock(account) + acMenu());
+
     if (experience().kids()) {
       /* The grown-up page is a detour, not a destination: one control at the
          top takes the child straight back to their own page. */
@@ -1154,7 +1288,61 @@ export function createAuth(ports: AuthPorts): AuthApi {
       }
     }
     theme().paint();
-    if (panel && keep) panel.scrollTop = keep;
+    if (panel) panel.scrollTop = acView === 'root' ? keep : 0;
+  }
+
+  function openSettings() {
+    acView = 'root';
+    paintAccount();
+  }
+
+  function selectGoal(minutes: any): boolean {
+    const n = Math.round(Number(minutes));
+    if (GOAL_MINUTES.indexOf(n) < 0) return false;
+    /* One field, written whole: the old weekly count is not carried along. */
+    write('fluentify.home.goal.v1', {minutes: n});
+    return true;
+  }
+
+  /* The two acts a settings page can honestly offer with no server behind
+     them: hand the app to someone, and put the account facts on the
+     clipboard so a support conversation starts with something to read. */
+  function acToast(id: string, text: string) {
+    const box = $(id);
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = text;
+  }
+
+  async function shareApp() {
+    const url = String(location.href).split('#')[0] || String(location.href);
+    const title = 'برنامهٔ انگلیسی';
+    try {
+      if (navigator.share) {
+        await navigator.share({title, url});
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      acToast('acsharefb', 'پیوند برنامه رونوشت شد.');
+    } catch (e: any) {
+      acToast('acsharefb', 'هم‌رسانی انجام نشد؛ پیوند را از نوار نشانی بردار.');
+    }
+  }
+
+  async function copyDiagnostics() {
+    account = read(ACCOUNT, null) || account;
+    const lines = [
+      'نسخهٔ برنامه: ' + appVersion(),
+      'نام کاربری: @' + String(account.user || ''),
+      'سطح: ' + (levelBand() || '—'),
+      'ذخیره‌سازی: ' + (online() && session && session.server ? 'سرور و همین دستگاه' : 'فقط همین دستگاه'),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      acToast('accopyfb', 'رونوشت شد.');
+    } catch (e: any) {
+      acToast('accopyfb', 'رونوشت نشد؛ این اطلاعات را دستی بردار.');
+    }
   }
 
   /* ---- changing the password from inside the panel -----------------------
@@ -1325,6 +1513,24 @@ export function createAuth(ports: AuthPorts): AuthApi {
             pick.focus({preventScroll: true});
           }
         }
+        else if (act === 'nav') {
+          const dest = b.dataset.dest;
+          const known: AcDest[] = ['goal', 'store', 'general', 'appearance',
+            'notify', 'invite', 'support', 'about'];
+          if (dest && known.indexOf(dest as AcDest) >= 0) {
+            acView = dest as AcDest;
+            paintAccount();
+          }
+        }
+        else if (act === 'back') { acView = 'root'; paintAccount(); }
+        else if (act === 'share') { void shareApp(); }
+        else if (act === 'copy-diag') { void copyDiagnostics(); }
+        else if (act === 'goal-min') {
+          const ok = selectGoal(b.dataset.min);
+          goalNotice = ok ? 'هدف روزانه ذخیره شد.' : 'این گزینه در دسترس نیست.';
+          paintAccount();
+          if (ok) window.setTimeout(() => { goalNotice = ''; }, 4000);
+        }
         else if (act === 'signout') signOut();
         else if (act === 'open') show('signup', false);
         else if (act === 'age') experience().askAge();
@@ -1406,7 +1612,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
 
   return {
-    init, touch, paintAccount, signOut,
+    init, touch, paintAccount, signOut, openSettings,
     sessionLeft, isOpen, validate, strength, MIN_PASS,
     emailProblem, ruleCheck, RULES, SPECIAL,
     passwordProblems,

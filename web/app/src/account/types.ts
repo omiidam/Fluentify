@@ -123,6 +123,8 @@ export interface AuthApi {
   init(): void;
   touch(force?: boolean): void;
   paintAccount(opts?: { full?: boolean }): void;
+  /** Back to the settings root: every open of the panel starts there. */
+  openSettings(): void;
   signOut(): void;
   sessionLeft(st: SessionRecord | null, now: number): number;
   isOpen(st: SessionRecord | null, now: number): boolean;

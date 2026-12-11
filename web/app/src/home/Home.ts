@@ -11,6 +11,7 @@
    ========================================================================== */
 import { HomeTerms, tierFor, faFor as termFaFor, hintFor as termHintFor, type HomeTier } from './terms';
 import type { StudyPlan as StudyPlanRecord, StudyPlanApi } from './studyPlan';
+import { achievements as badgeList, badgeHTML } from './badges';
 import type { HomePorts, GrammarRow, PathSummary, WeeklySummary } from './types';
 import type { StoryCatalogRow } from '../reading/types';
 import type { MasteryApi } from '../review/mastery';
@@ -88,7 +89,8 @@ interface HomeData {
   mastery: MasteryLike;
   streak: {current: number; best: number};
   week: WeekStats;
-  goal: {days: number};
+  goal: {minutes: number};
+  study: {total: number; today: number; streak: number};
   activity: Set<string>;
   storiesStarted: boolean;
   storiesFinished: boolean;
@@ -203,12 +205,20 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   };
   const minutesText = (n: number): string => n ? n + ' min' : 'short';
 
-  /* ---- the goal is the one thing Home owns: a target, not a record ------ */
-  function goal(): {days: number} {
-    const raw = read<{days?: number} | null>(GOAL_KEY, null) || {};
-    return {
-      days: clamp(Number(raw.days) || 5, 1, 7),
-    };
+  /* ---- the goal is the one thing Home owns: a target, not a record ------
+     It is a length of time a day, not a number of days a week: five, ten,
+     fifteen, thirty minutes or an hour. The account page writes the same key,
+     so the two cannot disagree about it. */
+  const GOAL_MINUTES = [5, 10, 15, 30, 60];
+
+  function goal(): {minutes: number} {
+    const raw = read<{minutes?: number} | null>(GOAL_KEY, null) || {};
+    const n = Number(raw.minutes);
+    return {minutes: GOAL_MINUTES.indexOf(n) >= 0 ? n : 10};
+  }
+
+  function goalLabel(m: number): string {
+    return m === 60 ? '1 hour' : m + ' min';
   }
 
   function accountName(): string {
@@ -578,9 +588,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
       (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
       '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
-      '<div class="hgoalrow"><b>Weekly goal</b><span>' + s.week.active + ' / ' + s.goal.days + ' days</span></div>' +
+      '<div class="hgoalrow"><b>Daily goal</b><span>' + Math.floor(s.study.today / 60) +
+      ' / ' + s.goal.minutes + ' min today</span></div>' +
       '<div class="hprogressline"><div class="hbar"><i style="width:' +
-      Math.min(100, Math.round(s.week.active * 100 / s.goal.days)) + '%"></i></div></div>' +
+      Math.min(100, Math.round((s.study.today / 60) * 100 / s.goal.minutes)) + '%"></i></div></div>' +
       '<div class="hstreak"><span class="hflame" aria-hidden="true">🔥</span><div><b>' +
       s.streak.current + '-day streak</b><small>' +
       (s.streak.best > s.streak.current
@@ -592,13 +603,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   function goalForm(s: HomeData): string {
-    return '<form class="hgoalform" data-home="goalsave">' +
-      '<label>Active days a week' +
-      (tier === 'full' ? faLine('روزهای فعال در هفته', 'hlabel-fa') : '') +
-      '<input type="number" name="days" min="1" max="7" value="' +
-      s.goal.days + '" inputmode="numeric"></label>' +
-      '<button type="submit" class="hbtn primary">Save</button>' +
-      '<button type="button" class="hbtn ghost" data-home="goal">Cancel</button></form>';
+    return '<div class="hgoalform">' +
+      '<span class="hgoalform-t">Time a day' +
+      (tier === 'full' ? faLine('زمان روزانه', 'hlabel-fa') : '') + '</span>' +
+      '<div class="hgoalopts" role="group" aria-label="Daily goal">' +
+      GOAL_MINUTES.map((m) =>
+        '<button type="button" class="hgoalopt' + (m === s.goal.minutes ? ' on' : '') +
+        '" data-home="goalset" data-min="' + m + '" aria-pressed="' + (m === s.goal.minutes) + '">' +
+        goalLabel(m) + '</button>').join('') +
+      '</div></div>';
   }
 
   function skillsCard(s: HomeData): string {
@@ -668,6 +681,11 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<button type="button" class="hbtn ghost" data-home="continue">Open</button></div></section>';
   }
 
+  function bandOf(s: HomeData): string {
+    const r = s.level && s.level.result;
+    return r ? String((r as {overall?: string}).overall || '') : '';
+  }
+
   function achievements(s: HomeData): string {
     const list = [];
     if (s.streak.best >= 5) list.push({id: 'streak', label: '5-day streak', note: 'dated activity, five days running'});
@@ -676,6 +694,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (s.path && s.path.lessons.length >= 10) list.push({id: 'lessons', label: '10 course lessons', note: 'passed in the learning path'});
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     const shown = list.slice(0, 3);
+    const badges = badgeList(s.study, s.mastery.total, bandOf(s));
+    const earned = badges.filter((b) => b.got >= b.goal).length;
+    const grid = '<div class="hbadges">' + badges.map((b) => badgeHTML(b, minutesText)).join('') + '</div>';
     return '<section class="hcard hach">' + head('milestones', ICON.spark) +
       (shown.length
         ? '<div class="hquick">' + shown.map((x) => '<span title="' + esc(x.note) +
@@ -685,6 +706,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         : '<div class="hempty">No milestone yet. They are recorded from completed work — one finished item is enough to start.' +
           (tier === 'full' ? '<br>' + faLine('دستاورد از کارهای کامل‌شده ثبت می‌شود؛ یک مورد کامل کافی است.') : '') +
           '</div>') +
+      '<div class="hbadgehead"><b>Badges</b><span>' + earned + ' of ' + badges.length +
+      '</span></div>' + grid +
       '</section>';
   }
 
@@ -1379,6 +1402,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const data: HomeData = {
         path, level, skills, rec, weekly, mastery, streak: st, week: wk,
         goal: goalRow,
+        study: ports.study().stats(),
         activity: dates, storiesStarted: storyProgress.some((p) => p.started),
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
@@ -1454,6 +1478,13 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         refresh(true);
         return;
       }
+      if (what === 'goalset') {
+        const m = Number(el.dataset.min);
+        if (GOAL_MINUTES.indexOf(m) >= 0) write(GOAL_KEY, {minutes: m});
+        editingGoal = false;
+        refresh(true);
+        return;
+      }
       if (what === 'weekly') {
 
         ports.weeklyOpen(el.dataset.view === 'result' ? 'result' : 'quiz');
@@ -1488,17 +1519,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     root.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape') return;
       if (root.querySelector('[data-help-panel]:not([hidden])')) closeHelp(root);
-    });
-    root.addEventListener('submit', (ev) => {
-      const form = (ev.target as Element | null)?.closest('form[data-home="goalsave"]') as HTMLFormElement | null;
-      if (!form) return;
-      ev.preventDefault();
-      const fd = new FormData(form);
-      write(GOAL_KEY, {
-        days: clamp(Number(fd.get('days')) || 5, 1, 7),
-      });
-      editingGoal = false;
-      refresh(true);
     });
   }
 

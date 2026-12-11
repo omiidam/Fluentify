@@ -1366,6 +1366,64 @@ def main() -> int:
     check("the version block is named for the app version",
           "نسخه برنامه" in auth_ts and "نسخهٔ فلوئنتی‌فای" not in auth_ts,
           "the block names the app version, not Fluentify in Persian")
+    # The settings list: eight destinations, in this order, in three groups.
+    order = ["برنامه روزانه من", "بازارچه", "تنظیمات پایه", "شخصی‌سازی نمایش",
+             "پیام‌ها و یادآوری‌ها", "دعوت از دوستان",
+             "پشتیبانی و راهنمایی", "داستان ما"]
+    found = [auth_ts.find(lbl) for lbl in order]
+    check("the settings list holds the eight destinations in order",
+          all(i >= 0 for i in found) and found == sorted(found),
+          f"the reference order is {order}, the source has {found}")
+    menu = auth_ts[auth_ts.index("const AC_MENU"):auth_ts.index("const AC_TITLE")]
+    check("every destination appears once and the list is grouped",
+          all(menu.count("'" + lbl + "'") == 1 for lbl in order)
+          and auth_ts.count("group: 'هر روز'") == 1
+          and auth_ts.count("group: 'تنظیم و نمایش'") == 1
+          and auth_ts.count("group: 'با ما'") == 1,
+          "a menu row is drawn twice, or a group heading went missing")
+    check("the settings rows are right to left with the icon on the right",
+          "#acpanel .ac-row {" in src and "text-align: right" in
+          src[src.index("#acpanel .ac-row {"):src.index("#acpanel .ac-row {") + 500]
+          and "#acpanel .ac-ico {" in src and "border-radius: 50%" in
+          src[src.index("#acpanel .ac-ico {"):src.index("#acpanel .ac-ico {") + 300],
+          "a settings row is left aligned or its badge is not a circle")
+    # Every block the panel already had still exists, once, inside a page.
+    for needle, what in (
+        ('ac-stat', "the study numbers are gone"),
+        ('ac-goalopts', "the daily goal choices are gone"),
+        ('id="acslip"', "the repeated-mistakes block is gone"),
+        ('ac-avatars', "the face picker is gone"),
+        ('ac-versions', "the room switch is gone"),
+        ('id="acpass"', "the password form is gone"),
+        ('data-theme-set="light"', "the theme switch is gone"),
+        ('data-ac="signout"', "sign out is gone"),
+    ):
+        check(what, auth_ts.count(needle) >= 1 and needle in auth_ts,
+              f"{needle} has to stay in the panel it was moved inside")
+    check("the goal row writes the one goal store Home reads",
+          "const raw = read('fluentify.home.goal.v1', null) || {};" in auth_ts
+          and "write('fluentify.home.goal.v1'" in auth_ts,
+          "a second goal store would let Home and Account disagree")
+    check("the daily goal is a length of time, not a number of days",
+          "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in auth_ts
+          and "minutes: n" in auth_ts and "days: n" not in auth_ts,
+          "the account still writes a weekly count of days")
+    home_badges = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
+    check("the badges live on Home, not in the account",
+          "ac-badges" not in auth_ts and "badgeHTML" not in auth_ts
+          and "from './badges'" in home_badges
+          and "hbadges" in home_badges,
+          "the badge list has to move whole, not be copied")
+    check("the way back points right in the Persian page",
+          'class="ac-back"' in auth_ts and "M5 12h13M12 5.5 18.5 12 12 18.5" in auth_ts,
+          "the back arrow has to point to the right")
+    check("the version switch sits under the profile",
+          "title + hero + versionBlock(account) + acMenu()" in auth_ts,
+          "the version switch has to be visible on the settings root")
+    check("opening the panel returns to the settings root",
+          "acpanel: () => { if (window.Auth && window.Auth.openSettings)" in src
+          and "openSettings," in auth_ts,
+          "the panel would open on the destination left behind")
     home_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
     check("the adults home has no Today's English card",
           "todayCard(" not in home_ts and "htoday" not in home_ts,

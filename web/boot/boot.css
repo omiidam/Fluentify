@@ -377,7 +377,7 @@
   html[data-band="kids"] .boot-adult { display: none; }
 
   html:not([data-band="kids"]) .boot { padding: 0; background: #100a2a; }
-  html:not([data-band="kids"])[data-theme="light"] .boot { background: #eef0cd; }
+  html:not([data-band="kids"])[data-theme="light"] .boot { background: #dbe6b4; }
 
   html:not([data-band="kids"]) .boot-in {
     width: 100%; max-width: none; height: 100%; margin: 0;
@@ -397,8 +397,8 @@
     display: block; position: relative;
     width: 100%; max-width: 620px; height: 100%;
     margin: 0 auto;
-    --orbit: rgba(255, 236, 176, .95);
-    --orbit-glow: rgba(255, 214, 118, .85);
+    --orbit: rgba(196, 138, 24, .95);
+    --orbit-glow: rgba(226, 170, 60, .55);
   }
   html:not([data-band="kids"])[data-theme="dark"] .boot-adult {
     --orbit: rgba(255, 226, 158, .95);
@@ -492,35 +492,42 @@
     --orbit-bright: #fff6d8;
     --orbit-glow: rgba(255, 198, 96, .80);
   }
+  /* The same card, read in daylight. Every variable the dark block sets is
+     set here too, because a light page that inherits a dark value is a card
+     with one invisible part: the crown, the ring and the bar's track were all
+     drawn in the dark inks and disappeared into the cream. The glass is a
+     warm sheet with a green-gold edge, the words are the drawing's own deep
+     greens, and the golds are the saturated ones from the picture, not their
+     pale tints. */
   html[data-theme="light"] .glass-card {
-    --glass-border: rgba(255, 255, 255, .80);
+    --glass-border: rgba(126, 152, 58, .40);
     --glass-highlight: rgba(255, 255, 255, .95);
-    --card-fill: rgba(255, 253, 244, .22);
-    /* A light page is one bright picture, and a heavy frosted panel over it
-       read as a milky smear: the hairlines, the crown and the edge of the card
-       all washed into the drawing. The light card is a thin sheet - a little
-       tint and a light blur - so its edge and its words stay separate from
-       what is behind them. */
-    --card-blur: 8px;
-    --reflection-one: rgba(255, 255, 255, .30);
-    --reflection-two: rgba(214, 232, 150, .18);
-    --text-primary: #23421c;
-    --text-secondary: rgba(52, 74, 40, .88);
-    --word-a: #35701f; --word-b: #5d9127;
-    --word-c: #d79b25; --word-d: #ec9327;
-    --word-color: #3f8437;
-    --expression-color: #dd8b24;
-    --conversation-color: #2b8a70;
-    --feature-surface: rgba(255, 255, 255, .22);
-    --feature-border: rgba(255, 255, 255, .85);
-    --progress-track: rgba(119, 145, 64, .16);
-    --progress-fill: linear-gradient(90deg, #4c8f2c, #7fb63a 38%, #d2be2c 70%, #efa42c);
-    --orb-surface: rgba(255, 255, 255, .36);
-    --orb-border: rgba(255, 206, 104, .80);
-    --ink-shadow: rgba(255, 255, 255, .85);
-    --orbit: rgba(255, 236, 176, .95);
-    --orbit-bright: #fffdf0;
-    --orbit-glow: rgba(255, 214, 118, .85);
+    --card-fill: rgba(255, 250, 226, .72);
+    --card-blur: 14px;
+    --reflection-one: rgba(255, 255, 255, .55);
+    --reflection-two: rgba(196, 224, 120, .28);
+    --text-primary: #1f3d16;
+    --text-secondary: rgba(44, 66, 32, .92);
+    --word-a: #2f6a1b; --word-b: #5b8f22;
+    --word-c: #c98f1c; --word-d: #e08a1c;
+    --word-color: #357a2e;
+    --expression-color: #c47a16;
+    --conversation-color: #1f7a62;
+    --feature-surface: rgba(255, 255, 255, .55);
+    --feature-border: rgba(255, 255, 255, .95);
+    --progress-track: rgba(96, 122, 52, .18);
+    --progress-fill: linear-gradient(90deg, #3f8a24, #74ad2f 38%, #c9b62a 70%, #e79a26);
+    --orb-surface: rgba(255, 255, 255, .55);
+    --orb-border: rgba(214, 160, 44, .85);
+    --ink-shadow: rgba(255, 255, 255, .90);
+    --orbit: #b57a12;
+    --orbit-bright: #fff6d2;
+    --orbit-glow: rgba(226, 170, 60, .55);
+  }
+  /* The crown is gold on gold in daylight: the dark page's white glow under it
+     does nothing on cream, so the light page gives it a warm shadow instead. */
+  html[data-theme="light"] .glass-footer svg {
+    filter: drop-shadow(0 1px 3px rgba(120, 80, 10, .40));
   }
 
   /* ---- the brand ----
