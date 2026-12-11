@@ -3954,6 +3954,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 11px; line-height: 1.45; color: var(--ink-3);
     direction: rtl; unicode-bidi: plaintext; text-align: left;
   }
+  /* the band card's footer: how many lessons it holds, and how many are done */
+  body:not(.kids) #gtopics .gb-foot {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px;
+    margin-top: auto; padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 10px; letter-spacing: .02em; color: var(--ink-4);
+  }
+  body:not(.kids) #gtopics .gb-foot .n {
+    font-size: 11px; font-weight: 700; color: var(--gb);
+    font-variant-numeric: tabular-nums;
+  }
+  #gtopics .gb-foot { display: flex; flex-wrap: wrap; gap: 4px; font-size: 10px; color: var(--muted); }
   body:not(.kids) #gtopics .gacts {
     display: grid; grid-template-columns: 1fr 1fr;
     border-top: 1px solid var(--line);

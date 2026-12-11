@@ -138,7 +138,7 @@ export function mountGrammar(
         ports.sendToChat(topic.query_en || topic.title_en);
         return true;
       }
-      route = { kind: 'lesson', topic };
+      route = { kind: 'lesson', topic, fromLevel: topic.level || null };
       ports.openPanel();
       paint();
       return true;
@@ -147,7 +147,7 @@ export function mountGrammar(
       if (book.isKids()) return false;
       const topic = book.forStructure(id, phrase);
       if (!topic) return false;
-      route = { kind: 'lesson', topic };
+      route = { kind: 'lesson', topic, fromLevel: topic.level || null };
       ports.openPanel();
       paint();
       return true;
@@ -155,7 +155,7 @@ export function mountGrammar(
     openById(id) {
       const topic = book.find(id);
       if (!topic) return false;
-      route = { kind: 'lesson', topic };
+      route = { kind: 'lesson', topic, fromLevel: topic.level || null };
       ports.openPanel();
       paint();
       return true;
@@ -168,7 +168,7 @@ export function mountGrammar(
       }
       const topic = book.find(key);
       if (!topic) return false;
-      route = { kind: 'lesson', topic };
+      route = { kind: 'lesson', topic, fromLevel: topic.level || null };
       ports.openPanel();
       paint();
       return true;
