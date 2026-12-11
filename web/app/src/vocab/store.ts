@@ -80,10 +80,6 @@ function levelBand(): string {
   }
 }
 
-function dayIndex(): number {
-  return Math.floor(Date.now() / 86400000);
-}
-
 export class VocabBook {
   private snap: Snap = {
     version: 0,
@@ -225,40 +221,8 @@ export class VocabBook {
     this.set({});
   }
 
-  /** Every word a dialogue or a passage taught, credited at once. */
-  markWords(words: string[], kind: Proof): void {
-    const progress = VocabProgress;
-    const today = todayKey();
-    let state = progress.read();
-    for (const word of words) state = progress.hit(state, word, kind, today);
-    progress.write(state);
-    this.set({});
-  }
-
   stateOfWord(word: string): string {
     return VocabProgress.stateOf(VocabProgress.get(VocabProgress.read(), word));
-  }
-
-  /** The words at one band the learner has never opened, at most `limit`. */
-  newWordsAt(band: string, limit: number): UseEntry[] {
-    const progress = VocabProgress;
-    const words = this.snap.use?.words ?? {};
-    const out: UseEntry[] = [];
-    for (const word of Object.keys(words).sort()) {
-      const entry = words[word];
-      if (!entry || entry.level !== band) continue;
-      if (progress.stateOf(progress.get(progress.read(), word)) !== 'new') continue;
-      out.push(entry);
-    }
-    if (!out.length) return out;
-    const seed = dayIndex();
-    const picks: UseEntry[] = [];
-    for (let step = 0; picks.length < limit && step < out.length; step += 1) {
-      const at = (seed * 13 + step * 29) % out.length;
-      const pick = out[at];
-      if (pick && !picks.includes(pick)) picks.push(pick);
-    }
-    return picks;
   }
 
   masteryStats(): MasteryStats {

@@ -1,104 +1,25 @@
 /* Discover: the panel's first page and the pages it opens.
  *
  * One list of domains, in one place: the collections narrow that list, the
- * directory shows all of it by band, and a domain opens its dialogue, its
- * question and the door to its words. Nothing here keeps a second copy of the
- * shelf, and nothing fetches /api/vocabulary again.
+ * directory shows all of it by band, and a domain opens its words. Nothing
+ * here keeps a second copy of the shelf, and nothing fetches
+ * /api/vocabulary again.
  */
-import { useMemo } from 'react';
 import { book, useVocab } from './store';
 import { fold } from './ports';
 import type { Domain } from './types';
-import { Chips, DomainCard, Fa, PageHead, Quiz, SectionHead, WordChip } from './parts';
+import { Chips, DomainCard, Fa, PageHead, SectionHead } from './parts';
 import { WordsPage, WordPage, ExamplesPage } from './Reader';
 import { ProgressView } from './Tabs';
 
 const TABS = [
   { id: 'discover', label: '\ud83e\udded Discover' },
-  { id: 'progress', label: '\ud83d\udcca Progress' },
+  { id: 'progress', label: '\ud83d\udcca \u067e\u06cc\u0634\u0631\u0641\u062a' },
 ];
 
 const ALL_FA = '\u0647\u0645\u0647\u0654 \u062f\u0633\u062a\u0647\u200c\u0647\u0627';
 
-function dayIndex(): number {
-  return Math.floor(Date.now() / 86400000);
-}
-
-/** The day's passage and the new words at the learner's band: the daily
- *  habit, kept at the end of the first page rather than as a way in. */
-function Today() {
-  const snap = useVocab();
-  const band = snap.band;
-  const passages = snap.use?.wild ?? [];
-  const passage = passages.length ? passages[dayIndex() % passages.length] : null;
-  const waiting = useMemo(
-    () => book.newWordsAt(band, 5),
-    [band, snap.version],
-  );
-  const waitingTotal = book.newWordsAt(band, 1000).length;
-
-  return (
-    <>
-      {passage ? (
-        <>
-          <div className="rdlabel">{`Reading today \u00b7 ${passage.kind}`}</div>
-          <div className="vlctx">
-            <span className="vlkind">{passage.kind}</span>
-            <b className="vltitle">{passage.title.en}</b>
-            <p className="vltext">{passage.text}</p>
-          </div>
-          <Quiz
-            prompt={passage.question}
-            options={passage.options}
-            answer={passage.answer}
-            why={passage.why}
-            onPick={(ok) => {
-              if (ok) book.markWords(passage.words, 'recognize');
-            }}
-          />
-          <PassageWords words={passage.words} />
-        </>
-      ) : null}
-
-      {waiting.length ? (
-        <>
-          <div className="rdlabel">
-            {`New words \u00b7 ${band}`}
-            <Fa>{'\u0648\u0627\u0698\u0647\u200c\u0647\u0627\u06cc \u062a\u0627\u0632\u0647'}</Fa>
-          </div>
-          <div className="vlmeta">
-            {`${waiting.length} of ${waitingTotal} words at this band still to meet`}
-          </div>
-          <div className="vlwords">
-            {waiting.map((entry) => (
-              <WordChip
-                key={entry.w}
-                en={entry.w}
-                fa={entry.fa}
-                onPick={() => book.openNamed(entry.w)}
-              />
-            ))}
-          </div>
-        </>
-      ) : null}
-    </>
-  );
-}
-
-function PassageWords({ words }: { words: string[] }) {
-  const pick = words
-    .map((w) => book.entry(w))
-    .filter((e): e is NonNullable<ReturnType<typeof book.entry>> => e !== null);
-  if (!pick.length) return null;
-  return (
-    <div className="vlwords">
-      {pick.map((entry) => (
-        <WordChip key={entry.w} en={entry.w} fa={entry.fa} onPick={() => book.openNamed(entry.w)} />
-      ))}
-    </div>
-  );
-}
-
+/** The first page: the collections, then the whole directory. */
 function HomePage() {
   const snap = useVocab();
   const collections = snap.use?.collections ?? [];
@@ -137,7 +58,6 @@ function HomePage() {
         <span className="vlmeta">{`${total} domains \u00b7 A1 \u2192 C2`}</span>
         <span className="vlmeta">Browse the whole directory without choosing a collection.</span>
       </button>
-      <Today />
     </>
   );
 }
@@ -151,7 +71,7 @@ function AllPage() {
       <PageHead
         en="All domains"
         fa={ALL_FA}
-        meta="Every domain in the shelf, by level. Pick one to read its dialogue and its words."
+        meta="Every domain in the shelf, by level. Pick one to see its words."
       />
       <div className="vlbands">
         {bands.map(({ level, items }) => (
@@ -215,7 +135,7 @@ function CollectionPage({ id }: { id: string }) {
   );
 }
 
-/** The four shortcuts and the page under them. */
+/** The two shortcuts and the page under them. */
 export function Discover() {
   const snap = useVocab();
   const route = snap.route;

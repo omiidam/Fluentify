@@ -77,13 +77,14 @@ def main() -> int:
     order = ["Discover", "Progress"]
     tabs_at = discover.index("const TABS = [")
     tabs = discover[tabs_at:discover.index("];", tabs_at)]
-    labels = re.findall(r"id: '(\w+)', label: '[^']* (Discover|Review|Practice|Progress)'", tabs)
+    labels = re.findall(r"id: '(\w+)', label: '[^']* (Discover|Review|Practice)", tabs)
+    fa_label = re.findall(r"id: 'progress'", tabs)
     check(tabs_at >= 0, "the tab row is built from one list")
-    check([b for _a, b in labels] == order, "the shortcuts are Discover and Progress, in that order",
-          str(labels))
+    check([b for _a, b in labels] == ["Discover"] and bool(fa_label) and 'Progress' not in tabs,
+          "the shortcuts are Discover and the Persian Progress label", str(labels))
     check('Review' not in tabs and 'Practice' not in tabs,
           "Review and Practice are not shortcuts any more", str(labels))
-    check(len({a for a, _b in labels}) == len(order) and all(a for a, _b in labels),
+    check(len({a for a, _b in labels} | {'progress'}) == len(order) and all(a for a, _b in labels),
           "each shortcut has its own icon", str([a for a, _b in labels]))
     # the page order the section asks for: collections, then domains, then the
     # domain's dialogue + question + new words, then the words, then the word
@@ -99,8 +100,10 @@ def main() -> int:
           "a domain card opens the words page itself")
     check("className=\"vlback\"" not in discover,
           "the vocab footer carries no pager any more")
-    check('DialogueWords' not in discover and 'n="2"' not in discover,
-          "the vocab page carries no dialogue or question shelf")
+    check('DialogueWords' not in discover and 'n="2"' not in discover and
+          'Reading today' not in discover and 'New words' not in discover and
+          'function Today(' not in discover and 'newWordsAt' not in discover,
+          "the first page carries no reading today, question or new-words block")
     check("openWords(dom: Domain, from: From)" in store and
           "run: () => book.setRoute(route.from)" in mount,
           "the words of a domain open as the next page, with a way back")
