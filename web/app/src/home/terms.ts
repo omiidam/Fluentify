@@ -21,10 +21,6 @@ export const T: HomeTermsTable = {
   dashboard: {
     en: 'your dashboard', fa: 'داشبورد شما',
   },
-  today: {
-    en: 'Today’s English', fa: 'انگلیسی امروز',
-    hint: 'واژه، عبارت و گفت‌وگوی امروز. هر تیک هم در فهرست مرور ثبت می‌شود.',
-  },
   week: {
     en: 'This week', fa: 'این هفته',
     hint: 'فعالیت هفت روز گذشته و هدف هفتگی شما.',
@@ -129,7 +125,6 @@ export const WHY_FA: Record<string, string> = {
   'starting point': 'برای شروع، اول سطح خودتان را بسنجید؛ پنج دقیقه وقت می‌برد.',
   'your course': 'هیچ مهارتی عقب نیست؛ درس بعدی مسیر را ادامه بدهید.',
   'next step': 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.',
-  today: 'یک واژه، یک عبارت و یک گفت‌وگوی کوتاه، همه در سطح امروز شما.',
 };
 const ORDER: Record<string, number> = {PRE: 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6};
 

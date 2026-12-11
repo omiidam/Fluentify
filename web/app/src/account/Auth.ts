@@ -87,25 +87,25 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function cloudPair(err: any) {
     const code = (err && err.code) || 'network';
     const pairs: Record<string, string[]> = {
-      network: ['The server cannot be reached. Connect to the internet and try again.',
-                'سرور در دسترس نیست؛ اتصال اینترنت را بررسی کن.'],
-      invalid_credentials: ['Wrong username or password.', 'نام کاربری یا گذرواژه نادرست است.'],
-      account_suspended: ['This account is suspended. Contact support.',
-                          'این حساب معلق شده است؛ با پشتیبانی تماس بگیر.'],
-      account_disabled: ['This account is not available.', 'این حساب در دسترس نیست.'],
-      account_unverified: ['Verify your email before signing in.',
-                           'پیش از ورود، ایمیلت را تأیید کن.'],
-      account_exists: ['That username or email already has an account.',
-                       'این نام کاربری یا ایمیل از قبل حساب دارد.'],
-      rate_limited: ['Too many attempts. Wait a few minutes and try again.',
-                     'تلاش‌ها زیاد شد؛ چند دقیقه بعد دوباره امتحان کن.'],
-      session_expired: ['Your session expired. Sign in again.', 'نشست تمام شد؛ دوباره وارد شو.'],
-      invalid_token: ['That reset link is invalid or expired.', 'این پیوند بازیابی نامعتبر یا منقضی است.'],
-      weak_password: ['The server rejected that password. Choose another.',
-                      'سرور این گذرواژه را نپذیرفت؛ یکی دیگر انتخاب کن.'],
+      network: ['سرور در دسترس نیست؛ اتصال اینترنت را بررسی کن.',
+                'The server cannot be reached. Connect to the internet and try again.'],
+      invalid_credentials: ['نام کاربری یا گذرواژه نادرست است.', 'Wrong username or password.'],
+      account_suspended: ['این حساب معلق شده است؛ با پشتیبانی تماس بگیر.',
+                          'This account is suspended. Contact support.'],
+      account_disabled: ['این حساب در دسترس نیست.', 'This account is not available.'],
+      account_unverified: ['پیش از ورود، ایمیلت را تأیید کن.',
+                           'Verify your email before signing in.'],
+      account_exists: ['این نام کاربری یا ایمیل از قبل حساب دارد.',
+                       'That username or email already has an account.'],
+      rate_limited: ['تلاش‌ها زیاد شد؛ چند دقیقه بعد دوباره امتحان کن.',
+                     'Too many attempts. Wait a few minutes and try again.'],
+      session_expired: ['نشست تمام شد؛ دوباره وارد شو.', 'Your session expired. Sign in again.'],
+      invalid_token: ['این پیوند بازیابی نامعتبر یا منقضی است.', 'That reset link is invalid or expired.'],
+      weak_password: ['سرور این گذرواژه را نپذیرفت؛ یکی دیگر انتخاب کن.',
+                      'The server rejected that password. Choose another.'],
     };
-    return pairs[code] || [String((err && err.message) || 'The request failed.'),
-                           'درخواست انجام نشد.'];
+    return pairs[code] || ['درخواست انجام نشد.',
+                           String((err && err.message) || 'The request failed.')];
   }
 
   /* ---- the password rule ------------------------------------------------
@@ -128,10 +128,10 @@ export function createAuth(ports: AuthPorts): AuthApi {
   /* The rules in the order the card draws them: one segment of the meter and
      one line of the list each, so the bar and the ticks cannot disagree. */
   const RULES: [string, string][] = [
-    ['length', 'At least 8 characters'],
-    ['case', 'Upper and lower case'],
-    ['digits', 'Letters and numbers'],
-    ['special', 'One of @ # $ % !'],
+    ['length', 'دست‌کم ۸ نویسه'],
+    ['case', 'حرف بزرگ و کوچک'],
+    ['digits', 'حرف و رقم'],
+    ['special', 'یکی از @ # $ % !'],
   ];
 
   function ruleCheck(pass: any): Record<string, boolean> {
@@ -151,12 +151,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
   function emailProblem(email: any) {
     const e = String(email || '').trim();
-    if (!e) return ['Enter your email, so this account can be recovered.',
-                    'ایمیلت را وارد کن تا این حساب قابل بازیابی باشد.'];
-    if (e.length > 254) return ['That email is longer than any address can be.',
-                                'این ایمیل از بلندترین نشانی ممکن هم بلندتر است.'];
-    if (!EMAIL_RE.test(e)) return ['That does not look like an email address.',
-                                   'این شکل یک نشانی ایمیل نیست.'];
+    if (!e) return ['ایمیلت را وارد کن تا این حساب قابل بازیابی باشد.',
+                    'Enter your email, so this account can be recovered.'];
+    if (e.length > 254) return ['این ایمیل از بلندترین نشانی ممکن هم بلندتر است.',
+                                'That email is longer than any address can be.'];
+    if (!EMAIL_RE.test(e)) return ['این شکل یک نشانی ایمیل نیست.',
+                                   'That does not look like an email address.'];
     return null;
   }
 
@@ -203,34 +203,34 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function weakReason(pass: any, user: any, name: any) {
     const forms = passForms(pass);
-    if (!forms[0]) return ['Choose a password, not punctuation.', 'یک گذرواژه انتخاب کن، نه فقط نشانه.'];
+    if (!forms[0]) return ['یک گذرواژه انتخاب کن، نه فقط نشانه.', 'Choose a password, not punctuation.'];
     for (const form of forms) {
       if (form && WEAK_PASSWORDS.indexOf(form) !== -1) {
-        return ['That password is on every list a cracker tries first. Pick another.',
-                'این گذرواژه در اولین فهرستی است که هر نفوذگر امتحان می‌کند؛ یکی دیگر انتخاب کن.'];
+        return ['این گذرواژه در اولین فهرستی است که هر نفوذگر امتحان می‌کند؛ یکی دیگر انتخاب کن.',
+                'That password is on every list a cracker tries first. Pick another.'];
       }
     }
     if (/^(.)\1+$/.test(pass)) {
-      return ['One repeated character is not a password.', 'یک نویسهٔ تکراری گذرواژه نیست.'];
+      return ['یک نویسهٔ تکراری گذرواژه نیست.', 'One repeated character is not a password.'];
     }
     const u = leetFold(user || '');
     if (u.length >= 3 && forms[0].indexOf(u) !== -1) {
-      return ['Do not build the password out of your username.',
-              'گذرواژه را از نام کاربری نساز.'];
+      return ['گذرواژه را از نام کاربری نساز.',
+              'Do not build the password out of your username.'];
     }
     const parts = String(name || '').toLowerCase().split(/\s+/)
       .map((w) => leetFold(w)).filter((w) => w.length >= 3);
     for (const part of parts) {
       if (forms[0].indexOf(part) !== -1) {
-        return ['Do not build the password out of your name.',
-                'گذرواژه را از نام خودت نساز.'];
+        return ['گذرواژه را از نام خودت نساز.',
+                'Do not build the password out of your name.'];
       }
     }
     /* A run of one key is the other thing a length rule waves through:
        "aaaaaaaaaaaa" is caught above, "abcdabcdabcd" and "qwertyqwerty" here. */
     if (/^(.{2,6})\1+$/.test(pass)) {
-      return ['A repeated pattern is easy to guess. Use a phrase instead.',
-              'الگوی تکراری حدس‌زدنی است؛ یک عبارت به کار ببر.'];
+      return ['الگوی تکراری حدس‌زدنی است؛ یک عبارت به کار ببر.',
+              'A repeated pattern is easy to guess. Use a phrase instead.'];
     }
     return null;
   }
@@ -242,18 +242,18 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const p = String(pass || '');
     const rules = ruleCheck(p);
     if (!p) {
-      return {score: 0, label: 'Empty', labelFa: 'خالی', ok: false,
+      return {score: 0, label: 'خالی', labelFa: 'Empty', ok: false,
               weak: false, rules};
     }
     let score = RULES.filter(([key]) => rules[key]).length;
     const weak = weakReason(p, user, name);
     if (weak) score = 0;
     score = Math.max(0, Math.min(4, score));
-    const labels: string[][] = [['Too weak', 'بسیار ضعیف'], ['Weak', 'ضعیف'],
-                    ['Fair', 'قابل قبول'], ['Good', 'خوب'], ['Strong', 'قوی']];
+    const labels: string[][] = [['بسیار ضعیف', 'Too weak'], ['ضعیف', 'Weak'],
+                    ['قابل قبول', 'Fair'], ['خوب', 'Good'], ['قوی', 'Strong']];
     /* A blocked password is not "too weak" - it can meet all four rules and
        still be the first thing a cracker tries - so the word has to say why. */
-    if (weak) labels[0] = ['Too common', 'رایج'];
+    if (weak) labels[0] = ['رایج', 'Too common'];
     const pick = labels[score] as string[];
     return {score, label: pick[0] ?? '', labelFa: pick[1] ?? '',
             ok: !weak && score === 4, weak: !!weak, rules};
@@ -265,13 +265,13 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function passwordProblems(pass: any, user: any, name: any) {
     const errors = [];
     if (pass.length < MIN_PASS) {
-      errors.push(['Password: at least ' + MIN_PASS + ' characters.',
-                   'گذرواژه: دست‌کم ۸ نویسه.']);
+      errors.push(['گذرواژه: دست‌کم ۸ نویسه.',
+                   'Password: at least ' + MIN_PASS + ' characters.']);
       return errors;
     }
     if (pass.length > MAX_PASS) {
-      errors.push(['Password: ' + MAX_PASS + ' characters at most.',
-                   'گذرواژه: حداکثر ۱۲۸ نویسه.']);
+      errors.push(['گذرواژه: حداکثر ۱۲۸ نویسه.',
+                   'Password: ' + MAX_PASS + ' characters at most.']);
       return errors;
     }
     const weak = weakReason(pass, user, name);
@@ -282,8 +282,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const rules = ruleCheck(pass);
     const missing = RULES.filter(([key]) => !rules[key]).map(([, text]) => text.toLowerCase());
     if (missing.length) {
-      errors.push(['Password: also needs ' + missing.join(', ') + '.',
-                   'گذرواژه باید حرف بزرگ و کوچک، حرف و رقم، و یکی از @#$%! را داشته باشد.']);
+      errors.push(['گذرواژه باید حرف بزرگ و کوچک، حرف و رقم، و یکی از @#$%! را داشته باشد.',
+                   'Password: also needs ' + missing.join(', ') + '.']);
     }
     return errors;
   }
@@ -300,27 +300,27 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const age = experience().cleanAge(fields.age);
     const errors = [];
     if (!hasAccount) {
-      if (name.length < 2) errors.push(['Enter your full name.', 'نام و نام خانوادگی را وارد کن.']);
+      if (name.length < 2) errors.push(['نام و نام خانوادگی را وارد کن.', 'Enter your full name.']);
       /* No \p{L}: unicode property escapes throw at parse time on older
          WebViews, which would take the whole gate down. Digits are the only
          thing a name must not carry, and a name in any script must pass. */
       if (/[\d<>]/.test(name)) {
-        errors.push(['The name cannot contain digits.', 'نام نمی‌تواند رقم داشته باشد.']);
+        errors.push(['نام نمی‌تواند رقم داشته باشد.', 'The name cannot contain digits.']);
       }
       const mail = emailProblem(email);
       if (mail) errors.push(mail);
       if (age == null) {
-        errors.push(['Enter your age as a whole number from 0 to 120.',
-                     'سن را به‌صورت عددی درست بین ۰ تا ۱۲۰ بنویس.']);
+        errors.push(['سن را به‌صورت عددی درست بین ۰ تا ۱۲۰ بنویس.',
+                     'Enter your age as a whole number from 0 to 120.']);
       }
     }
     if (!/^[a-zA-Z0-9._-]{3,32}$/.test(user)) {
-      errors.push(['Username: 3–32 letters, digits, dot, dash or underscore.',
-                   'نام کاربری: ۳ تا ۳۲ حرف یا رقم، نقطه، خط تیره یا زیرخط.']);
+      errors.push(['نام کاربری: ۳ تا ۳۲ حرف یا رقم، نقطه، خط تیره یا زیرخط.',
+                   'Username: 3–32 letters, digits, dot, dash or underscore.']);
     }
     errors.push(...passwordProblems(pass, user, name));
     if (!hasAccount && pass !== pass2) {
-      errors.push(['The two passwords do not match.', 'دو گذرواژه یکسان نیستند.']);
+      errors.push(['دو گذرواژه یکسان نیستند.', 'The two passwords do not match.']);
     }
     return {ok: errors.length === 0, errors, name, user, email, pass, age};
   }
@@ -339,11 +339,11 @@ export function createAuth(ports: AuthPorts): AuthApi {
     all('[data-only]').forEach((n) => {
       n.hidden = n.dataset.only !== tab;
     });
-    $('authh').textContent = tab === 'signup' ? 'Create your account' : 'Welcome back';
+    $('authh').textContent = tab === 'signup' ? 'حساب تازه بساز' : 'خوش برگشتی';
     $('authsub').textContent = tab === 'signup'
-      ? 'One account on this device, so your level and certificate have a name on them.'
-      : 'Sign in to keep your level, your certificate and your place in the stories.';
-    $('authsubmit').textContent = tab === 'signup' ? 'Create account' : 'Sign in';
+      ? 'یک حساب روی همین دستگاه؛ تا سطح و گواهی‌ات نام داشته باشد.'
+      : 'وارد شو تا سطح، گواهی و جای تو در داستان‌ها بماند.';
+    $('authsubmit').textContent = tab === 'signup' ? 'ساختن حساب' : 'ورود';
     $('authpass').setAttribute('autocomplete', tab === 'signup' ? 'new-password' : 'current-password');
     const meter = $('authmeter');
     if (meter) meter.hidden = tab !== 'signup';
@@ -372,10 +372,10 @@ export function createAuth(ports: AuthPorts): AuthApi {
     paintRulesInto('authrules', res);
     if (!label) return;
     if (!pass) {
-      label.innerHTML = '<b>Choose a password</b> — all four rules below have to tick.';
+      label.innerHTML = '<b>یک گذرواژه انتخاب کن</b> — هر چهار قاعدهٔ پایین باید تیک بخورد.';
       return;
     }
-    label.innerHTML = '<b>' + res.label + ' · ' + res.labelFa + '</b>' +
+    label.innerHTML = '<b>' + res.label + '</b>' +
       '<bdi class="fa" dir="rtl" lang="fa">' +
       (res.ok ? 'خوب است؛ همین را نگه دار.'
               : res.weak ? 'این یکی در فهرست گذرواژه‌های رایج است؛ یکی دیگر بساز.'
@@ -388,7 +388,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if (!box) return;
     if (!pair) { box.textContent = ''; box.classList.remove('ok'); return; }
     box.classList.toggle('ok', !!ok);
-    box.innerHTML = `<div>${pair[0]}</div><div dir="rtl" lang="fa">${pair[1]}</div>`;
+    box.innerHTML = `<div><bdi dir="rtl" lang="fa">${pair[0]}</bdi></div>`;
   }
 
   function show(nextTab: any, expired: any) {
@@ -419,7 +419,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if ($('authpass2')) $('authpass2').value = '';
     if ($('authpass')) $('authpass').type = 'password';
     const reveal = $('authreveal');
-    if (reveal) { reveal.textContent = 'Show'; reveal.setAttribute('aria-pressed', 'false'); }
+    if (reveal) { reveal.textContent = 'نمایش'; reveal.setAttribute('aria-pressed', 'false'); }
     paintStrength();
     error('');
     showReset(false);
@@ -446,7 +446,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const box = $('reseterr');
     if (!box) return;
     box.innerHTML = pair
-      ? `<div>${pair[0]}</div><div dir="rtl" lang="fa">${pair[1]}</div>` : '';
+      ? `<div><bdi dir="rtl" lang="fa">${pair[0]}</bdi></div>` : '';
   }
 
   function paintReset() {
@@ -471,15 +471,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
       if (el) el.disabled = second;
     });
     const btn = $('resetsubmit');
-    if (btn) btn.textContent = second ? 'Set the new password' : 'Continue';
+    if (btn) btn.textContent = second ? 'ثبت گذرواژهٔ تازه' : 'ادامه';
     const head = $('reseth');
-    if (head) head.textContent = second ? 'Choose a new password' : 'Reset your password';
+    if (head) head.textContent = second ? 'یک گذرواژهٔ تازه انتخاب کن' : 'گذرواژه را بازیابی کن';
     const sub = $('resetsubtext');
     if (sub) {
       sub.textContent = second
-        ? 'The four rules are the ones sign-up asks for; the salt is new, so the old hash is gone.'
-        : 'Confirm what this device already knows about the account, then choose a new password. ' +
-          'Nothing is sent anywhere — there is nowhere to send it.';
+        ? 'همان چهار قاعدهٔ ثبت‌نام؛ نمک تازه است، پس هش قبلی از بین می‌رود.'
+        : 'اول چیزی را که این دستگاه از حساب می‌داند تأیید کن، بعد گذرواژهٔ تازه انتخاب کن. چیزی جایی فرستاده نمی‌شود.';
     }
     paintReset();
   }
@@ -516,12 +515,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if (resetStep === 0) {
       const typedUser = String(($('resetuser') || {}).value || '').trim();
       if (!typedUser) {
-        resetError(['Enter your username or email.', 'نام کاربری یا ایمیل را وارد کن.']);
+        resetError(['نام کاربری یا ایمیل را وارد کن.', 'Enter your username or email.']);
         return;
       }
       const go = $('resetsubmit');
       const label = go ? go.textContent : '';
-      if (go) { go.disabled = true; go.textContent = 'Working…'; }
+      if (go) { go.disabled = true; go.textContent = 'در حال انجام…'; }
       try {
         const data = await cloud().request('/auth/password/forgot', {
           method: 'POST', auth: false, body: {email: typedUser}});
@@ -533,9 +532,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
           const next = $('resetpass');
           if (next) setTimeout(() => next.focus({preventScroll: true}), 40);
         } else {
-          resetError(['If that account exists, reset instructions have been sent. ' +
-                      'Ask an administrator if no email arrives.',
-                      'اگر چنین حسابی وجود داشته باشد، راهنمای بازیابی فرستاده شد.']);
+          resetError(['اگر چنین حسابی وجود داشته باشد، راهنمای بازیابی فرستاده شد.',
+                      'If that account exists, reset instructions have been sent. Ask an administrator if no email arrives.']);
         }
       } catch (err: any) {
         resetError(cloudPair(err));
@@ -549,12 +547,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const problems = passwordProblems(pass, resetWho ? resetWho.user : '', '');
     if (problems.length) { resetError(problems[0]); return; }
     if (pass !== pass2) {
-      resetError(['The two passwords do not match.', 'دو گذرواژه یکسان نیستند.']);
+      resetError(['دو گذرواژه یکسان نیستند.', 'The two passwords do not match.']);
       return;
     }
     const go = $('resetsubmit');
     const label = go ? go.textContent : '';
-    if (go) { go.disabled = true; go.textContent = 'Working…'; }
+    if (go) { go.disabled = true; go.textContent = 'در حال انجام…'; }
     try {
       await cloud().request('/auth/password/reset', {
         method: 'POST', auth: false,
@@ -562,8 +560,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       resetToken = '';
       showReset(false);
       setTab('signin');
-      error(['Password changed. Sign in with the new one.',
-             'گذرواژه عوض شد؛ با گذرواژهٔ تازه وارد شو.'], true);
+      error(['گذرواژه عوض شد؛ با گذرواژهٔ تازه وارد شو.',
+             'Password changed. Sign in with the new one.'], true);
     } catch (err: any) {
       resetError(cloudPair(err));
     } finally {
@@ -577,14 +575,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if (resetStep === 0) {
       const stored = read(ACCOUNT, null);
       if (!stored) {
-        resetError(['There is no account on this device to recover.',
-                    'روی این دستگاه حسابی برای بازیابی نیست.']);
+        resetError(['روی این دستگاه حسابی برای بازیابی نیست.',
+                    'There is no account on this device to recover.']);
         return;
       }
       const typedUser = String(($('resetuser') || {}).value || '').trim().toLowerCase();
       if (typedUser !== String(stored.user).toLowerCase()) {
-        resetError(['That username is not the one saved here.',
-                    'این نام کاربری با نام ذخیره‌شده یکی نیست.']);
+        resetError(['این نام کاربری با نام ذخیره‌شده یکی نیست.',
+                    'That username is not the one saved here.']);
         return;
       }
       /* The address, or the name for an account made before an email was
@@ -594,8 +592,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       const known = [stored.email, stored.name]
         .map((v) => String(v || '').trim().toLowerCase()).filter(Boolean);
       if (!typedMail || known.indexOf(typedMail) === -1) {
-        resetError(['That is not the email on this account.',
-                    'این نشانی، ایمیل این حساب نیست.']);
+        resetError(['این نشانی، ایمیل این حساب نیست.',
+                    'That is not the email on this account.']);
         return;
       }
       resetWho = stored;
@@ -611,17 +609,17 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const problems = passwordProblems(pass, resetWho.user, resetWho.name);
     if (problems.length) { resetError(problems[0]); return; }
     if (pass !== pass2) {
-      resetError(['The two passwords do not match.', 'دو گذرواژه یکسان نیستند.']);
+      resetError(['دو گذرواژه یکسان نیستند.', 'The two passwords do not match.']);
       return;
     }
     if (!canHash()) {
-      resetError(['This browser cannot store a password securely.',
-                  'این مرورگر نمی‌تواند گذرواژه را امن نگه دارد.']);
+      resetError(['این مرورگر نمی‌تواند گذرواژه را امن نگه دارد.',
+                  'This browser cannot store a password securely.']);
       return;
     }
     const go = $('resetsubmit');
     const label = go ? go.textContent : '';
-    if (go) { go.disabled = true; go.textContent = 'Working…'; }
+    if (go) { go.disabled = true; go.textContent = 'در حال انجام…'; }
     try {
       /* A new salt as well as a new hash: the old salt is what made the old
          hash checkable, so it does not survive the reset. */
@@ -639,8 +637,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       if (document.getElementById('acbody')) paintAccount();
     } catch (err: any) {
       console.error('reset:', err);
-      resetError(['Could not save the new password.',
-                  'ذخیرهٔ گذرواژهٔ تازه انجام نشد.']);
+      resetError(['ذخیرهٔ گذرواژهٔ تازه انجام نشد.',
+                  'Could not save the new password.']);
     } finally {
       if (go) { go.disabled = false; go.textContent = label; }
     }
@@ -671,7 +669,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       if (submitBtn.disabled) return;
       submitBtn.disabled = true;
       const onlineLabel = submitBtn.textContent;
-      submitBtn.textContent = 'Working…';
+      submitBtn.textContent = 'در حال انجام…';
       try {
         let who = null;
         if (has) {
@@ -721,32 +719,32 @@ export function createAuth(ports: AuthPorts): AuthApi {
     }
 
     if (!canHash()) {
-      error(['This browser cannot store a password securely. Open Fluentify over https or localhost.',
-             'این مرورگر نمی‌تواند گذرواژه را امن نگه دارد. برنامه را روی https یا localhost باز کن.']);
+      error(['این مرورگر نمی‌تواند گذرواژه را امن نگه دارد. برنامه را روی https یا localhost باز کن.',
+             'This browser cannot store a password securely. Open Fluentify over https or localhost.']);
       return;
     }
 
     submitBtn.disabled = true;
     const label = submitBtn.textContent;
-    submitBtn.textContent = 'Working…';
+    submitBtn.textContent = 'در حال انجام…';
     try {
       if (has) {
         const stored = read(ACCOUNT, null);
-        if (!stored) { error(['No account on this device yet. Create one.', 'هنوز حسابی روی این دستگاه نیست. یکی بساز.']); return; }
+        if (!stored) { error(['هنوز حسابی روی این دستگاه نیست. یکی بساز.', 'No account on this device yet. Create one.']); return; }
         if (stored.user.toLowerCase() !== user.toLowerCase()) {
-          error(['That username is not the one saved here.', 'این نام کاربری با نام ذخیره‌شده یکی نیست.']);
+          error(['این نام کاربری با نام ذخیره‌شده یکی نیست.', 'That username is not the one saved here.']);
           return;
         }
         const digest = await derive(pass, stored.salt, stored.iter || ITER);
         if (digest !== stored.hash) {
-          error(['Wrong password. Passwords are case-sensitive.', 'گذرواژه نادرست است. گذرواژه به بزرگی و کوچکی حرف حساس است.']);
+          error(['گذرواژه نادرست است. گذرواژه به بزرگی و کوچکی حرف حساس است.', 'Wrong password. Passwords are case-sensitive.']);
           return;
         }
         account = stored;
       } else {
         if (read(ACCOUNT, null)) {
-          error(['An account already exists on this device. Sign in instead.',
-                 'روی این دستگاه حسابی هست. به جای ساختن، وارد شو.']);
+          error(['روی این دستگاه حسابی هست. به جای ساختن، وارد شو.',
+                 'An account already exists on this device. Sign in instead.']);
           return;
         }
         const salt = newSalt();
@@ -768,8 +766,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       if (document.getElementById('acbody')) paintAccount();
     } catch (err: any) {
       console.error('auth:', err);
-      error(['Could not save the account: ' + (err && err.message ? err.message : 'unknown error'),
-             'ذخیرهٔ حساب انجام نشد.']);
+      error(['ذخیرهٔ حساب انجام نشد.',
+             'Could not save the account: ' + (err && err.message ? err.message : 'unknown error')]);
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = label;
@@ -808,9 +806,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function fmtDur(sec: any) {
     const m = Math.round((sec || 0) / 60);
-    if (m < 60) return m + 'm';
+    if (m < 60) return m + ' دقیقه';
     const h = Math.floor(m / 60), r = m % 60;
-    return r ? h + 'h ' + r + 'm' : h + 'h';
+    return r ? h + ' ساعت و ' + r + ' دقیقه' : h + ' ساعت';
   }
 
   function savedWords() {
@@ -836,11 +834,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
     return r ? String(r.overall) : '';
   }
 
-  const SKILL_LABEL: Record<string, string> = {
-    grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
-    listening: 'Listening', writing: 'Writing', speaking: 'Speaking',
-  };
-
   /* Every badge is a number this device already keeps, never a reward for
      pressing a button: minutes studied, days in a row, words saved, and the
      band the assessment last reported. A badge that cannot be reached by
@@ -850,14 +843,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const band = levelBand();
     const rank: Record<string, number> = {'Pre-A1': 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5};
     return [
-      {icon: 'seed',  en: 'First five minutes', fa: 'نخستین پنج دقیقه', got: stats.total, goal: 300, time: true},
-      {icon: 'clock', en: 'One hour studied', fa: 'یک ساعت مطالعه', got: stats.total, goal: 3600, time: true},
-      {icon: 'moon',  en: 'Five hours studied', fa: 'پنج ساعت مطالعه', got: stats.total, goal: 18000, time: true},
-      {icon: 'flame', en: 'Three days running', fa: 'سه روز پیاپی', got: stats.streak, goal: 3},
-      {icon: 'flag',  en: 'A week of habit', fa: 'یک هفته پیوستگی', got: stats.streak, goal: 7},
-      {icon: 'book',  en: '25 words saved', fa: '۲۵ واژهٔ ذخیره‌شده', got: words, goal: 25},
-      {icon: 'star',  en: 'Level checked', fa: 'سنجش سطح', got: band ? 1 : 0, goal: 1},
-      {icon: 'medal', en: 'Reached B1', fa: 'رسیدن به B1', got: rank[band] || 0, goal: 3},
+      {icon: 'seed',  fa: 'نخستین پنج دقیقه', en: 'First five minutes', got: stats.total, goal: 300, time: true},
+      {icon: 'clock', fa: 'یک ساعت مطالعه', en: 'One hour studied', got: stats.total, goal: 3600, time: true},
+      {icon: 'moon',  fa: 'پنج ساعت مطالعه', en: 'Five hours studied', got: stats.total, goal: 18000, time: true},
+      {icon: 'flame', fa: 'سه روز پیاپی', en: 'Three days running', got: stats.streak, goal: 3},
+      {icon: 'flag',  fa: 'یک هفته پیوستگی', en: 'A week of habit', got: stats.streak, goal: 7},
+      {icon: 'book',  fa: '۲۵ واژهٔ ذخیره‌شده', en: '25 words saved', got: words, goal: 25},
+      {icon: 'star',  fa: 'سنجش سطح', en: 'Level checked', got: band ? 1 : 0, goal: 1},
+      {icon: 'medal', fa: 'رسیدن به B1', en: 'Reached B1', got: rank[band] || 0, goal: 3},
     ];
   }
 
@@ -868,11 +861,11 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const now = a.time ? fmtDur(got) : String(got);
     const goal = a.time ? fmtDur(a.goal) : String(a.goal);
     const foot = done
-      ? '<span class="ac-earned">Earned</span>'
+      ? '<span class="ac-earned">به دست آمد</span>'
       : `<span class="ac-prog"><i style="width:${pct}%"></i></span><span class="ac-pct">${now} / ${goal}</span>`;
     return `<div class="ac-badge${done ? ' on' : ''}">
       <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ''}</svg>
-      <div><b>${a.en}</b><i lang="fa" dir="rtl">${a.fa}</i>${foot}</div></div>`;
+      <div><b lang="fa" dir="rtl">${a.fa}</b>${foot}</div></div>`;
   }
 
   /* The age the experience was chosen from, stated plainly - and, for an
@@ -885,20 +878,19 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function versionBlock(account: any) {
     const now = experience().current() || experience().bandFor(experience().cleanAge(account.age)) || '';
     const rooms = [
-      ['kids', '🧸', 'Fluentify Kids', 'کودکان', 'Big tiles, colours and games'],
-      ['adults', '🎓', 'Fluentify', 'بزرگسالان', 'The full course, chat and review'],
+      ['kids', '🧸', 'کودکان', 'کاشی‌های بزرگ، رنگ‌ها و بازی‌ها'],
+      ['adults', '🎓', 'بزرگسالان', 'دورهٔ کامل، گفت‌وگو و مرور'],
     ];
     return '<div class="ac-block">' +
-      '<div class="ac-blockh"><b>Fluentify version — نسخه</b><small>switch any time</small></div>' +
-      '<div class="ac-versions" role="group" aria-label="Fluentify version">' +
-      rooms.map(([id, ico, en, faText, note]) =>
+      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخهٔ فلوئنتی‌فای</b><small>هر وقت خواستی عوض کن</small></div>' +
+      '<div class="ac-versions" role="group" aria-label="نسخهٔ فلوئنتی‌فای">' +
+      rooms.map(([id, ico, faText, note]) =>
         '<button type="button" class="ac-ver" data-ac="band" data-band="' + id + '" ' +
         'aria-pressed="' + (now === id ? 'true' : 'false') + '">' +
         '<span class="ac-ver-ico" aria-hidden="true">' + ico + '</span>' +
-        '<b>' + en + '</b>' +
-        '<i dir="rtl" lang="fa">' + faText + '</i>' +
+        '<b lang="fa" dir="rtl">' + faText + '</b>' +
         '<small>' + note + '</small>' +
-        '<span class="ac-ver-tag">Now</span>' +
+        '<span class="ac-ver-tag">الان</span>' +
         '</button>').join('') +
       '</div></div>';
   }
@@ -968,12 +960,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const age = experience().cleanAge(account.age);
     if (age == null) {
       return '<button class="lv-btn" data-ac="age" type="button" ' +
-        'style="margin-top:6px">Add your age — سنت را بنویس</button>';
+        'style="margin-top:6px">سنت را بنویس</button>';
     }
     const kids = account.band === 'kids' ||
       (account.band == null && age < experience().kidsUnder());
-    return '<span class="ac-mail">Age ' + age + ' · ' +
-      (kids ? 'Fluentify Kids — کودکان' : 'Fluentify — کامل') + '</span>';
+    return '<span class="ac-mail">' + age + ' ساله · ' +
+      (kids ? 'فلوئنتی‌فای کودکان' : 'فلوئنتی‌فای — کامل') + '</span>';
   }
 
   /* Which face of the account panel is showing. Adults only have one; a child
@@ -1000,8 +992,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
     account = read(ACCOUNT, null) || account;
     session = read(SESSION, null) || session;
     if (!account) {
-      body.innerHTML = `<p class="lv-sub">No account on this device.</p>
-        <div class="ac-actions"><button class="lv-btn" data-ac="open">Create one</button></div>`;
+      body.innerHTML = `<p class="lv-sub">هنوز حسابی روی این دستگاه نیست.</p>
+        <div class="ac-actions"><button class="lv-btn" data-ac="open">یکی بساز</button></div>`;
       return;
     }
     const stats = study().stats();
@@ -1022,137 +1014,129 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const faceList = faces().list;
     const tiles = Object.keys(faceList).map((id) =>
       `<button class="ac-av${id === face ? ' on' : ''}" type="button" data-avatar="${id}" ` +
-      `aria-pressed="${id === face}">${faces().svg(id)}<b>${faceList[id]?.en ?? ''}</b>` +
-      `<i lang="fa" dir="rtl">${faceList[id]?.fa ?? ''}</i></button>`).join('');
-    const level = levelResult();
-    const joined = new Date(account.at).toLocaleDateString('en-US',
+      `aria-pressed="${id === face}">${faces().svg(id)}<b lang="fa" dir="rtl">${faceList[id]?.fa ?? faceList[id]?.en ?? ''}</b></button>`).join('');
+    const joined = new Date(account.at).toLocaleDateString('fa-IR',
       {day: 'numeric', month: 'short', year: 'numeric'});
     const perDay = stats.activeDays ? Math.round(stats.total / stats.activeDays) : 0;
     const age = experience().cleanAge(account.age);
-    const skills = level && level.skills
-      ? Object.keys(level.skills).map((k) =>
-          `<span class="ac-skill">${SKILL_LABEL[k] || k} ` +
-          `<b>${esc(level.skills[k].band || '—')}</b></span>`).join('')
-      : '';
 
     body.innerHTML = `
       <section class="ac-hero">
-        <div class="ac-face" data-ac="avatar-focus" role="img" aria-label="${faceList[face]?.en ?? ''}">
+        <div class="ac-face" data-ac="avatar-focus" role="img" aria-label="${faceList[face]?.fa ?? faceList[face]?.en ?? ''}">
           ${faces().svg(face)}</div>
         <div class="ac-heroid">
           <p class="ac-name">${esc(account.name)}</p>
           <p class="ac-user">@${esc(account.user)}</p>
-          <span class="ac-mail">${esc(account.email || 'no email on this account')}</span>
+          <span class="ac-mail">${esc(account.email || 'ایمیلی روی این حساب نیست')}</span>
           <div class="ac-tags">
-            <span class="ac-tag">${esc(band || 'Level not set')}</span>
-            <span class="ac-tag plain">${experience().kids() ? 'Fluentify Kids' : 'Fluentify — full course'}</span>
-            <span class="ac-tag plain">Since ${joined}</span>
+            <span class="ac-tag">${esc(band || 'سطح هنوز مشخص نیست')}</span>
+            <span class="ac-tag plain">${experience().kids() ? 'فلوئنتی‌فای کودکان' : 'فلوئنتی‌فای — دورهٔ کامل'}</span>
+            <span class="ac-tag plain">عضو از ${joined}</span>
           </div>
           ${ageRow(account)}
         </div>
       </section>
 
       <div class="ac-stats">
-        <div class="ac-stat"><b>${fmtDur(stats.total)}</b><span>Studied<span class="fa" dir="rtl" lang="fa">مطالعه</span></span></div>
-        <div class="ac-stat"><b>${fmtDur(stats.today)}</b><span>Today<span class="fa" dir="rtl" lang="fa">امروز</span></span></div>
-        <div class="ac-stat"><b>${stats.streak}</b><span>Day streak<span class="fa" dir="rtl" lang="fa">روز پیاپی</span></span></div>
-        <div class="ac-stat"><b>${esc(band || '—')}</b><span>Level<span class="fa" dir="rtl" lang="fa">سطح</span></span></div>
+        <div class="ac-stat"><b>${fmtDur(stats.total)}</b><span>مطالعه کرده‌ام</span></div>
+        <div class="ac-stat"><b>${fmtDur(stats.today)}</b><span>امروز</span></div>
+        <div class="ac-stat"><b>${stats.streak}</b><span>روز پیاپی</span></div>
+        <div class="ac-stat"><b>${esc(band || '—')}</b><span>سطح</span></div>
       </div>
-      <div class="ac-week" aria-label="The last seven days">${week}</div>
+      <div class="ac-week" aria-label="هفت روز گذشته">${week}</div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>Study record — کارنامه</b><small>on this device</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">کارنامهٔ مطالعه</b><small>روی همین دستگاه</small></div>
         <div class="ac-facts">
-          <div class="ac-fact"><span>Time studied</span><b>${fmtDur(stats.total)}</b></div>
-          <div class="ac-fact"><span>Days studied</span><b>${stats.activeDays}</b></div>
-          <div class="ac-fact"><span>Daily average</span><b>${fmtDur(perDay)}</b></div>
-          <div class="ac-fact"><span>Best day</span><b>${fmtDur(stats.best)}</b></div>
-          <div class="ac-fact"><span>Words in review</span><b>${savedWords()}</b></div>
-          <div class="ac-fact"><span>Achievements</span><b>${earned} / ${badges.length}</b></div>
+          <div class="ac-fact"><span>زمان مطالعه</span><b>${fmtDur(stats.total)}</b></div>
+          <div class="ac-fact"><span>روزهای مطالعه</span><b>${stats.activeDays}</b></div>
+          <div class="ac-fact"><span>میانگین روزانه</span><b>${fmtDur(perDay)}</b></div>
+          <div class="ac-fact"><span>بهترین روز</span><b>${fmtDur(stats.best)}</b></div>
+          <div class="ac-fact"><span>واژه‌های در فهرست مرور</span><b>${savedWords()}</b></div>
+          <div class="ac-fact"><span>دستاوردها</span><b>${earned} / ${badges.length}</b></div>
         </div>
       </div>
 
-      <div class="ac-block">
-        <div class="ac-blockh"><b>Last assessment — سنجش سطح</b>
-          <small>${level ? new Date(level.at).toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric'}) : 'not taken yet'}</small></div>
-        ${level ? `<div class="ac-band">
-          <div class="ac-bandlvl"><b>${esc(level.overall)}</b><span>CEFR</span></div>
-          <div class="ac-bandbody">
-            <div class="ac-bandbar"><i style="width:${Math.max(0, Math.min(100, level.share || 0))}%"></i></div>
-            <div class="ac-bandrow"><span>${level.share || 0}% score</span>
-              <span>${level.questions || 0} of ${level.paper || 0} answered</span></div>
-            ${skills ? `<div class="ac-skills">${skills}</div>` : ''}
-          </div>
-        </div>` : `<p class="ac-none">No level check on this device yet.</p>`}
-      </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>Achievements — دستاوردها</b><small>${earned} of ${badges.length}</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">دستاوردها</b><small>${earned} از ${badges.length}</small></div>
         <div class="ac-badges">${badges.map(badgeHTML).join('')}</div>
       </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>What keeps slipping — اشتباه‌های تکرارشده</b>
-          <small>${errors().total(errors().read())} misses</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">اشتباه‌های تکرارشده</b>
+          <small>${errors().total(errors().read())} اشتباه</small></div>
         <div id="acslip">${slip().html()}</div>
       </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>Avatar — نمایه</b><small>${faceList[face]?.en ?? ''}</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">نمایه</b><small>${faceList[face]?.fa ?? faceList[face]?.en ?? ''}</small></div>
         <div class="ac-avatars">${tiles}</div>
       </div>
 
       ${experience().kids() ? `<div class="ac-block">
-        <div class="ac-blockh"><b>Calm mode — حرکت کمتر</b><small>less motion</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">حرکت کمتر</b><small>جنبش کمتر روی صفحه</small></div>
         <button type="button" class="lv-btn ghost ac-calm" data-ac="calm"
-                aria-pressed="${anim().calm() ? 'true' : 'false'}">Calm mode — حرکت کمتر</button>
+                aria-pressed="${anim().calm() ? 'true' : 'false'}">حالت آرام — حرکت کمتر</button>
       </div>` : ''}
 
       ${versionBlock(account)}
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>Identity — هویت</b><small>as shown on the certificate</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">هویت</b><small>همان‌گونه که روی گواهی دیده می‌شود</small></div>
         <div class="ac-facts">
-          <div class="ac-fact"><span>Username</span><b>@${esc(account.user)}</b></div>
-          <div class="ac-fact"><span>Member since</span><b>${joined}</b></div>
-          <div class="ac-fact"><span>Email</span><b>${esc(account.email || '—')}</b></div>
-          <div class="ac-fact"><span>Age</span><b>${age == null ? '—' : age}</b></div>
+          <div class="ac-fact"><span>نام کاربری</span><b>@${esc(account.user)}</b></div>
+          <div class="ac-fact"><span>عضویت از</span><b>${joined}</b></div>
+          <div class="ac-fact"><span>ایمیل</span><b>${esc(account.email || '—')}</b></div>
+          <div class="ac-fact"><span>سن</span><b>${age == null ? '—' : age}</b></div>
         </div>
         <label class="authfield" style="margin-top:10px">
-          <span>Name on the certificate — نام روی گواهی</span>
+          <span>نام روی گواهی</span>
           <input id="acname" type="text" maxlength="60" value="${esc(account.name)}"></label>
         <div class="ac-actions" style="margin-top:9px">
-          <button class="lv-btn" data-ac="save">Save name</button>
+          <button class="lv-btn" data-ac="save">ذخیرهٔ نام</button>
         </div>
       </div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>Password — گذرواژه</b><small>the same four rules as sign-up</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">گذرواژه</b><small>همان چهار قاعدهٔ ثبت‌نام</small></div>
         <form class="ac-pass" id="acpass" autocomplete="off">
-          <label class="authfield"><span>Current password — گذرواژهٔ کنونی</span>
+          <label class="authfield"><span>گذرواژهٔ کنونی</span>
             <input id="acpass0" type="password" data-secret autocomplete="current-password"></label>
-          <label class="authfield"><span>New password — گذرواژهٔ تازه</span>
+          <label class="authfield"><span>گذرواژهٔ تازه</span>
             <input id="acpass1" type="password" data-secret autocomplete="new-password"></label>
           <div class="authrules" id="acpassrules" aria-live="polite"></div>
-          <label class="authfield"><span>Repeat the new password — تکرار گذرواژهٔ تازه</span>
+          <label class="authfield"><span>تکرار گذرواژهٔ تازه</span>
             <input id="acpass2" type="password" data-secret autocomplete="new-password"></label>
-          <div class="ac-actions"><button class="lv-btn" type="submit">Change password</button></div>
+          <div class="ac-actions"><button class="lv-btn" type="submit">عوض‌کردن گذرواژه</button></div>
           <p class="ac-passerr" id="acpasserr" role="alert" hidden></p>
           ${passNotice ? `<p class="ac-ok">${passNotice}</p>` : ''}
         </form>
       </div>
 
+      ${experience().kids() ? '' : `<div class="ac-block">
+        <div class="ac-blockh"><b lang="fa" dir="rtl">رنگ صفحه</b><small>روشن یا تیره؛ انتخاب تو ذخیره می‌شود</small></div>
+        <div class="ac-themes" role="group" aria-label="رنگ صفحه">
+          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="light"
+                  aria-pressed="${theme().current() === 'light' ? 'true' : 'false'}">
+            <span aria-hidden="true">☀️</span><b lang="fa" dir="rtl">روشن</b></button>
+          <button type="button" class="ac-theme" data-ac="theme" data-theme-set="dark"
+                  aria-pressed="${theme().current() === 'dark' ? 'true' : 'false'}">
+            <span aria-hidden="true">🌙</span><b lang="fa" dir="rtl">تیره</b></button>
+        </div>
+      </div>`}
+
       <div class="ac-block">
-        <div class="ac-blockh"><b>Session — نشست</b>
-          <small>${left > 0 ? `${days} day${days === 1 ? '' : 's'} left` : 'expired'}</small></div>
+        <div class="ac-blockh"><b lang="fa" dir="rtl">نشست</b>
+          <small>${left > 0 ? `${days} روز باقی مانده` : 'تمام شده'}</small></div>
         <div class="ac-facts">
-          <div class="ac-fact"><span>Status</span><b>${left > 0 ? 'Open' : 'Expired'}</b></div>
-          <div class="ac-fact"><span>Last used</span><b>${signed ? signed.toLocaleString('en-US', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—'}</b></div>
-          <div class="ac-fact"><span>Length</span><b>7 days</b></div>
-          <div class="ac-fact"><span>Storage</span><b>${online() && session && session.server ? 'Server + this device' : 'This device only'}</b></div>
+          <div class="ac-fact"><span>وضعیت</span><b>${left > 0 ? 'باز' : 'تمام‌شده'}</b></div>
+          <div class="ac-fact"><span>آخرین استفاده</span><b>${signed ? signed.toLocaleString('fa-IR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—'}</b></div>
+          <div class="ac-fact"><span>مدت</span><b>۷ روز</b></div>
+          <div class="ac-fact"><span>ذخیره‌سازی</span><b>${online() && session && session.server ? 'سرور + همین دستگاه' : 'فقط همین دستگاه'}</b></div>
         </div>
         <div class="ac-actions" style="margin-top:10px">
-          <button class="lv-btn ghost" data-ac="signout">Sign out</button>
+          <button class="lv-btn ghost" data-ac="signout">خروج از حساب</button>
         </div>
       </div>`;
     if (experience().kids()) {
@@ -1161,18 +1145,12 @@ export function createAuth(ports: AuthPorts): AuthApi {
       const back = document.createElement('button');
       back.type = 'button';
       back.className = 'lv-btn ghost ac-kidback';
-      back.textContent = '← Back to my page — برگشت به صفحهٔ من';
+      back.textContent = '← برگشت به صفحهٔ من';
       back.onclick = () => paintAccount({full: false});
       body.prepend(back);
       const h = document.querySelector('#acpanel h3');
       if (h) {
-        h.textContent = 'Grown-ups — ';
-        const bdi = document.createElement('bdi');
-        bdi.className = 'fa';
-        bdi.lang = 'fa';
-        bdi.dir = 'rtl';
-        bdi.textContent = 'برای بزرگ‌ترها';
-        h.appendChild(bdi);
+        h.textContent = 'برای بزرگ‌ترها';
       }
     }
     theme().paint();
@@ -1188,7 +1166,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if (!box) return;
     box.hidden = !pair;
     box.innerHTML = pair
-      ? `<div>${pair[0]}</div><div dir="rtl" lang="fa">${pair[1]}</div>` : '';
+      ? `<div><bdi dir="rtl" lang="fa">${pair[0]}</bdi></div>` : '';
   }
 
   async function changePassword() {
@@ -1201,18 +1179,18 @@ export function createAuth(ports: AuthPorts): AuthApi {
     if (online()) {
       const problems = passwordProblems(next, stored.user, stored.name);
       if (!cur) {
-        passError(['Type the password you are using now.', 'گذرواژهٔ کنونی را بنویسید.']);
+        passError(['گذرواژهٔ کنونی را بنویسید.', 'Type the password you are using now.']);
         return;
       }
       if (problems.length) { passError(problems[0]); return; }
       if (next !== again) {
-        passError(['The two new passwords do not match.', 'دو گذرواژهٔ تازه یکی نیستند.']);
+        passError(['دو گذرواژهٔ تازه یکی نیستند.', 'The two new passwords do not match.']);
         return;
       }
       try {
         await cloud().request('/me/password', {method: 'POST',
           body: {current_password: cur, new_password: next}});
-        passNotice = 'Password changed — گذرواژه عوض شد.';
+        passNotice = 'گذرواژه عوض شد.';
         paintAccount();
         passNotice = '';
       } catch (err: any) {
@@ -1221,30 +1199,30 @@ export function createAuth(ports: AuthPorts): AuthApi {
       return;
     }
     if (!canHash()) {
-      passError(['This browser cannot hash a password, so nothing was changed.',
-                 'این مرورگر نمی‌تواند گذرواژه را ذخیره کند؛ چیزی تغییر نکرد.']);
+      passError(['این مرورگر نمی‌تواند گذرواژه را ذخیره کند؛ چیزی تغییر نکرد.',
+                 'This browser cannot hash a password, so nothing was changed.']);
       return;
     }
     if (!cur) {
-      passError(['Type the password you are using now.', 'گذرواژهٔ کنونی را بنویسید.']);
+      passError(['گذرواژهٔ کنونی را بنویسید.', 'Type the password you are using now.']);
       return;
     }
     const digest = await derive(cur, stored.salt, stored.iter || ITER);
     if (digest !== stored.hash) {
-      passError(['That is not the current password.', 'این گذرواژهٔ کنونی نیست.']);
+      passError(['این گذرواژهٔ کنونی نیست.', 'That is not the current password.']);
       return;
     }
     const problems = passwordProblems(next, stored.user, stored.name);
     if (problems.length) { passError(problems[0]); return; }
     if (next !== again) {
-      passError(['The two new passwords do not match.', 'دو گذرواژهٔ تازه یکی نیستند.']);
+      passError(['دو گذرواژهٔ تازه یکی نیستند.', 'The two new passwords do not match.']);
       return;
     }
     const salt = newSalt();
     const hash = await derive(next, salt, ITER);
     write(ACCOUNT, Object.assign({}, stored, {salt, hash, iter: ITER}));
     account = read(ACCOUNT, null);
-    passNotice = 'Password changed — گذرواژه عوض شد.';
+    passNotice = 'گذرواژه عوض شد.';
     paintAccount();
     passNotice = '';
   }
@@ -1278,9 +1256,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
         const box = $('authpass');
         const showing = box.type === 'text';
         box.type = showing ? 'password' : 'text';
-        reveal.textContent = showing ? 'Show' : 'Hide';
+        reveal.textContent = showing ? 'نمایش' : 'پنهان';
         reveal.setAttribute('aria-pressed', showing ? 'false' : 'true');
-        reveal.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        reveal.setAttribute('aria-label', showing ? 'نمایش گذرواژه' : 'پنهان‌کردن گذرواژه');
       });
     }
     /* Recovery is a second face of the same card, so it is bound here rather
@@ -1301,9 +1279,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
         const box = $('resetpass');
         const showing = box.type === 'text';
         box.type = showing ? 'password' : 'text';
-        resetReveal.textContent = showing ? 'Show' : 'Hide';
+        resetReveal.textContent = showing ? 'نمایش' : 'پنهان';
         resetReveal.setAttribute('aria-pressed', showing ? 'false' : 'true');
-        resetReveal.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        resetReveal.setAttribute('aria-label', showing ? 'نمایش گذرواژه' : 'پنهان‌کردن گذرواژه');
       });
     }
     all('[data-authtab]').forEach((b) => {
@@ -1352,6 +1330,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
         else if (act === 'age') experience().askAge();
         else if (act === 'band') switchBand(b.dataset.band);
         else if (act === 'calm') { anim().toggle(); paintAccount(); }
+        else if (act === 'theme') { theme().apply(b.dataset.themeSet || 'light', true); paintAccount(); }
         else if (act === 'save') {
           const input = $('acname');
           const name = input.value.trim().replace(/\s+/g, ' ');

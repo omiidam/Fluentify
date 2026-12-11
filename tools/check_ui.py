@@ -1358,18 +1358,34 @@ def main() -> int:
     check("the account panel still draws its actions",
           actions_at != -1,
           "the panel's buttons have to be in the markup it repaints")
+    home_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
+    check("the adults home has no Today's English card",
+          "todayCard(" not in home_ts and "htoday" not in home_ts,
+          "Today's English stays in its own section only")
+    check("the Today panel itself is untouched",
+          'id="dpanel"' in src,
+          "the daily section must still exist")
 
     # ------------------------------------------------------- the switch ----
-    # The switch lives in the header now. Account had a second copy of it, which
-    # is two controls for one setting - and the panel one went stale the moment
-    # the header was used.
-    check("the theme switch is the header tile and only the header tile",
-          src.count('id="themetoggle"') == 1
-          and src.count('data-theme-set=') == 0,
-          "a second appearance control in Account duplicated the header tile")
-    check("the header tile is wired, not just drawn",
-          re.search(r"getElementById\('themetoggle'\)\.onclick", src) is not None,
-          "an unwired tile is a button that does nothing")
+    # The switch lives in the account panel now. The header tile is gone, so
+    # there is exactly one place to change the theme and it is next to the
+    # account that owns it.
+    check("the theme switch is in the account panel and nowhere else",
+          'id="themetoggle"' not in src
+          and 'data-theme-set="light"' in auth_ts
+          and 'data-theme-set="dark"' in auth_ts,
+          "the theme switch must be the account panel's two buttons only")
+    check("the account theme buttons are wired to the page theme",
+          "act === 'theme'" in auth_ts and "theme().apply(" in auth_ts,
+          "a theme button that does nothing is worse than none")
+    check("there is no clear button in the header",
+          'id="clear"' not in src
+          and 'id="chatclear"' in src
+          and "getElementById('chatclear')" in src,
+          "clear belongs inside the chat section, not the header")
+    check("the account panel has no last-assessment block",
+          "Last assessment" not in auth_ts and "ac-skill" not in auth_ts,
+          "the last assessment was removed from the account section")
     check("the switch writes the choice where the head reads it",
           "fluentify.theme" in src
           and re.search(r"localStorage\.setItem\(KEY", src) is not None

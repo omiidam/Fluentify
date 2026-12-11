@@ -174,6 +174,8 @@ export interface SlipPort {
 
 export interface ThemePort {
   paint(): void;
+  current(): string;
+  apply(name: string, remember: boolean): string;
 }
 
 export interface AnimPort {

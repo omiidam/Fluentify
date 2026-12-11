@@ -74,7 +74,6 @@ interface DailyLike {
 
 type RecAction =
   | {type: 'panel'; panel: string; start?: boolean}
-  | {type: 'today'}
   | {type: 'grammar'; id: string}
   | {type: 'story'; id: string}
   | {type: 'path'};
@@ -411,7 +410,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return scored.length ? (scored[0]?.s ?? null) : null;
   }
 
-  function recommend(level: LevelState, daily: DailyLike, path: PathSummary | null, skills: SkillRow[], aux: {grammar: GrammarRow[]; stories: StoryCatalogRow[]}): Recommendation {
+  function recommend(level: LevelState, path: PathSummary | null, skills: SkillRow[], aux: {grammar: GrammarRow[]; stories: StoryCatalogRow[]}): Recommendation {
     const checked = skills.filter((s) => s.state === 'assessed' && s.band);
     if (!level.result) {
       return {
@@ -435,14 +434,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       };
     }
     if (weak && weak.id === 'vocabulary') {
-      const word = daily && daily.items.find((i) => i.kind === 'words' && !i.done);
-      if (word) return {
-        skill: 'vocabulary', title: word.title,
-        why: 'Vocabulary was the lowest assessed area in your last check (' +
-          (weak.share || 0) + '% of the bank). Today’s word is already chosen and waiting; ticking it also starts today’s set.',
-        action: {type: 'today' as const}, cta: 'Open today’s English',
-        meta: ['word of the day', 'one tick'],
-      };
       return {
         skill: 'vocabulary', title: 'Build a word set you will meet again',
         why: 'Vocabulary was the lowest assessed area in your last check. The vocabulary shelf groups words by level and keeps the ones you save in Review.',
@@ -499,16 +490,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       meta: [t.level, minutesText(t.minutes)],
     };
     return {
-      skill: 'today', title: 'Start with today’s English',
-      why: 'One word, one expression and one short conversation, all at a level you can read today.',
-      action: {type: 'today' as const}, cta: 'Open today',
-      meta: ['three short items'],
+      skill: 'next step', title: 'Open the level check',
+      why: 'No course lesson is ready yet. Take the level check to place yourself and unlock the path.',
+      action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'Take the level check',
+      meta: ['about 5 minutes'],
     };
   }
 
   /* ---- small renderers -------------------------------------------------- */
   const ICON = {
-    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/><path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2"/></svg>',
     week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.4V9.2M9.3 19.4V5.4M14.7 19.4v-6.2M20 19.4V7.2"/><path d="M3 21h18"/></svg>',
     skills: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 19.4h15.2"/><path d="M6.4 15.6v-4.2M11 15.6V7.6M15.6 15.6v-3M20.2 15.6V4.6"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></svg>',
@@ -583,34 +573,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<span>' + esc(last) + '</span></div></div></section>';
   }
 
-  function todayCard(s: HomeData): string {
-    const items = s.daily.items.length ? s.daily.items.map((it) => {
-      const kind = it.kind === 'words' ? 'Word' : it.kind === 'expressions' ? 'Expression' : 'Conversation';
-      return '<div class="htask' + (it.done ? ' done' : '') + '">' +
-        '<button type="button" class="htick" data-home="tick" data-id="' + esc(it.id) +
-        '" aria-pressed="' + (it.done ? 'true' : 'false') +
-        '" aria-label="Mark ' + esc(it.title) + ' as done">✓</button>' +
-        '<button type="button" class="htaskmain" data-home="today">' +
-        '<b>' + esc(it.title) + '</b><span>' + kind +
-        (it.level ? ' · ' + esc(it.level) : '') +
-        (it.fa ? ' · ' + esc(it.fa) : '') + '</span></button>' +
-        '<button type="button" class="htaskgo" data-home="today" aria-label="Open today’s English">→</button>' +
-        '</div>';
-    }).join('') : '<div class="hempty">The daily catalog could not be read. The Today panel may still work.</div>';
-    const pct = s.daily.total ? Math.round(s.daily.done * 100 / s.daily.total) : 0;
-    return '<section class="hcard htoday">' +
-      head('today', ICON.today,
-        '<button type="button" class="hlink" data-home="today">Open section →</button>') +
-      '<div class="htasks">' + items + '</div>' +
-      '<div class="hprogressline"><div class="hbar"><i style="width:' + pct + '%"></i></div>' +
-      '<b>' + s.daily.done + ' / ' + s.daily.total + '</b></div>' +
-      (s.daily.done === s.daily.total && s.daily.total
-        ? '<p class="hnote">Today’s set is complete. The ticks are the same record the Today panel reads.</p>' +
-          fullNote('مجموعهٔ امروز کامل شد. همین تیک‌ها را بخش «امروز» هم می‌خواند.')
-        : '<p class="hnote">A tick records that you met the item. The word also enters Review.</p>' +
-          fullNote('هر تیک یعنی آن مورد را دیده‌اید؛ واژه‌اش به فهرست مرور هم می‌رود.')) +
-      '</section>';
-  }
 
   function weekCard(s: HomeData): string {
     const days = s.week.week.map((d, i) => {
@@ -755,8 +717,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
           '<b style="font-size:10.5px">' + esc(x.label) + '</b><span style="color:var(--ink-4)">' +
           esc(x.note) + '</span></span>').join('') + '</div>'
-        : '<div class="hempty">No milestone yet. They are recorded from completed work — the first tick is enough to start.' +
-          (tier === 'full' ? '<br>' + faLine('دستاورد از کارهای کامل‌شده ثبت می‌شود؛ اولین تیک کافی است.') : '') +
+        : '<div class="hempty">No milestone yet. They are recorded from completed work — one finished item is enough to start.' +
+          (tier === 'full' ? '<br>' + faLine('دستاورد از کارهای کامل‌شده ثبت می‌شود؛ یک مورد کامل کافی است.') : '') +
           '</div>') +
       '</section>';
   }
@@ -1466,7 +1428,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const todayLessons = ((path && path.lessons) || []).filter((r) =>
         r.at && keyOf(new Date(r.at)) === todayKey()).length;
       const todayActions = daily.done + todayLessons;
-      const rec = recommend(level, daily, path, skills, aux);
+      const rec = recommend(level, path, skills, aux);
       const weekly = ports.weeklySummary();
       const mastery = masteryState();
       const st = streak(dates);
@@ -1482,7 +1444,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       };
       lastData = data;
       const html = '<div class="hwrap">' + hero(data) +
-        '<div class="hgrid"><div class="hstack">' + todayCard(data) + skillsCard(data) +
+        '<div class="hgrid"><div class="hstack">' + skillsCard(data) +
         '</div><div class="hstack">' + recCard(data) + weekCard(data) +
         continueCard(data) +
         '</div></div>' + achievements(data) + insights(data) + quick(data) + '</div>';
@@ -1552,17 +1514,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         refresh(true);
         return;
       }
-      if (what === 'tick') {
-        const todayApi = window.AdultsUI && window.AdultsUI.today;
-        if (!todayApi) return;
-        todayApi.toggleDone(el.dataset.id ?? '');
-        refresh(true);
-        return;
-      }
-      if (what === 'today') {
-        ports.openPanel('dpanel');
-        return;
-      }
       if (what === 'weekly') {
 
         ports.weeklyOpen(el.dataset.view === 'result' ? 'result' : 'quiz');
@@ -1622,7 +1573,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       }
       return;
     }
-    if (a.type === 'today') { ports.openPanel('dpanel'); return; }
     if (a.type === 'grammar') {
       ports.openPanel('gpanel');
       ports.grammarOpen(a.id || '');
@@ -1684,8 +1634,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const fresh = document.getElementById('chnew');
     if (fresh) {
       fresh.addEventListener('click', () => {
-        const clear = document.getElementById('clear');
-        if (clear) clear.click();
+        const clear = document.getElementById('chatclear');
+        if (clear) (clear as HTMLElement).click();
         openChat();
       });
     }

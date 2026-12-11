@@ -2062,6 +2062,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ac-ver[aria-pressed="true"] b { color: var(--navy); }
 
   .ac-block { margin: 0 0 11px; }
+  .ac-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ac-theme {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px; border-radius: 13px; border: 1px solid var(--line2);
+    background: var(--surf-2); color: var(--ink); cursor: pointer; font: inherit;
+  }
+  .ac-theme:hover { border-color: var(--line2); background: var(--raise-2); }
+  .ac-theme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ac-theme b { font-size: 13px; font-weight: 800; }
+  .ac-theme[aria-pressed="true"] { border-color: var(--navy); background: var(--ice); }
   .ac-blockh {
     display: flex; justify-content: space-between; align-items: baseline;
     gap: 8px; margin-bottom: 6px;
@@ -11206,7 +11216,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids #rtoggle   { --kt-c: var(--k-c6); --kt-w: var(--k-c6-w); --kt-i: var(--k-c6-i); }
   body.kids #ntoggle   { --kt-c: var(--k-c4); --kt-w: var(--k-c4-w); --kt-i: var(--k-c4-i); }
   body.kids #kidsmore  { --kt-c: var(--k-c4); --kt-w: var(--k-c4-w); --kt-i: var(--k-c4-i); }
-  body.kids #clear     { --kt-c: var(--k-c2); --kt-w: var(--k-c2-w); --kt-i: var(--k-c2-i); }
   /* The eighth tile made the strip wider than a phone, and a child does not
      guess that a row of buttons scrolls sideways - the last one simply does
      not exist for them. On a phone the row wraps to a second line instead, so
@@ -13717,9 +13726,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body.kids #pathtoggle, body.kids #pathpanel,
   body.kids 
   body.kids #btoggle, body.kids #bpanel { display: none !important; }
-  /* One theme for kids: the light one. The switch itself leaves the
-     toolbar with the dark skin, so there is no setting left to set. */
-  body.kids #themetoggle { display: none !important; }
+  /* One theme for kids: the light one. There is no theme switch on the
+     kids toolbar and none in the kids account view, so no setting remains. */
 
   /* ---- a story, read word by word -------------------------------------
      The transport is the audio: one round play button, a replay, the speed
@@ -14560,33 +14568,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: block; margin-top: 2px; font-family: var(--font-display); font-size: 13.5px;
     line-height: 1.3; color: var(--ink); overflow-wrap: anywhere;
   }
-  /* The last assessment, read as a band rather than a list of scores. */
-  #acpanel .ac-band { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
-  #acpanel .ac-bandlvl {
-    width: 62px; height: 62px; border-radius: 18px; display: grid;
-    place-items: center; align-content: center; gap: 1px;
-    background: var(--desk-wash); border: 1px solid var(--line2);
-  }
-  #acpanel .ac-bandlvl b {
-    font-family: var(--font-display); font-size: 20px; line-height: 1; color: var(--desk);
-  }
-  #acpanel .ac-bandlvl span {
-    font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4);
-  }
-  #acpanel .ac-bandbody { min-width: 0; }
-  #acpanel .ac-bandbar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
-  #acpanel .ac-bandbar i { display: block; height: 100%; border-radius: 99px; background: var(--desk); }
-  #acpanel .ac-bandrow {
-    display: flex; justify-content: space-between; gap: 8px; margin-top: 5px;
-    font-size: 10px; color: var(--ink-3);
-  }
-  #acpanel .ac-skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-  #acpanel .ac-skill {
-    font-size: 9.5px; padding: 2px 8px; border-radius: 999px;
-    background: var(--surf-2); border: 1px solid var(--line); color: var(--ink-3);
-  }
-  #acpanel .ac-skill b { color: var(--desk); font-weight: 700; }
-  #acpanel .ac-none { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
   #acpanel .ac-restart, #acpanel .ac-ver, #acpanel .ac-av { border-radius: 13px; }
   #acpanel .ac-actions .lv-btn { border-radius: 999px; }
   #acpanel .ac-pass { border-radius: 13px; }
@@ -17132,94 +17113,90 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
     <div class="authbody">
-      <h2 class="authh" id="authh">Welcome back</h2>
-      <p class="authsub" id="authsub">Sign in to keep your level, your certificate and your place in the stories.</p>
+      <h2 class="authh" id="authh">خوش برگشتی</h2>
+      <p class="authsub" id="authsub">وارد شو تا سطح، گواهی و جای تو در داستان‌ها بماند.</p>
       <div class="authexpired" id="authexpired" hidden>
-        <span>Your session ended after seven days without use. Sign in again to continue —
-          <bdi dir="rtl" lang="fa">نشست پس از هفت روز بی‌استفاده بسته شد؛ دوباره وارد شو.</bdi></span>
+        <span><bdi dir="rtl" lang="fa">نشست پس از هفت روز بی‌استفاده بسته شد؛ دوباره وارد شو.</bdi></span>
       </div>
-      <div class="authtabs" role="tablist" aria-label="Sign in or create an account">
-        <button class="authtab on" type="button" role="tab" aria-selected="true" data-authtab="signin">Sign in</button>
-        <button class="authtab" type="button" role="tab" aria-selected="false" data-authtab="signup">Create account</button>
+      <div class="authtabs" role="tablist" aria-label="ورود یا ساخت حساب">
+        <button class="authtab on" type="button" role="tab" aria-selected="true" data-authtab="signin">ورود</button>
+        <button class="authtab" type="button" role="tab" aria-selected="false" data-authtab="signup">ساختن حساب</button>
       </div>
       <form id="authform" novalidate>
         <label class="authfield" data-only="signup">
-          <span>Full name — نام و نام خانوادگی</span>
+          <span>نام و نام خانوادگی</span>
           <input id="authname" type="text" autocomplete="name" placeholder="Sara Ahmadi" maxlength="60">
-          <small class="hint">Printed on your certificate. — روی گواهی چاپ می‌شود.</small>
+          <small class="hint">روی گواهی چاپ می‌شود.</small>
         </label>
         <label class="authfield">
-          <span>Username — نام کاربری</span>
+          <span>نام کاربری</span>
           <input id="authuser" type="text" autocomplete="username" placeholder="sara" maxlength="32"
                  autocapitalize="none" spellcheck="false">
         </label>
         <label class="authfield" data-only="signup">
-          <span>Email — ایمیل</span>
+          <span>ایمیل</span>
           <input id="authemail" type="email" autocomplete="email" placeholder="sara@example.com"
                  maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false"
                  dir="ltr">
-          <small class="hint">Recovers this account. — برای بازیابی حساب.</small>
+          <small class="hint">برای بازیابی حساب.</small>
         </label>
         <label class="authfield" data-only="signup">
-          <span>Age — سن</span>
+          <span>سن</span>
           <input id="authage" type="number" inputmode="numeric" min="0" max="120"
                  step="1" autocomplete="off" placeholder="9">
-          <small class="hint">We ask one number to choose the right experience. Under 15 gets
-            Fluentify Kids; 15 and over gets the full app. —
-            این عدد فقط برای انتخاب تجربهٔ مناسب است: زیر ۱۵ سال «فلوئنتی‌فای کودکان» و ۱۵ سال به بالا نسخهٔ کامل.</small>
+          <small class="hint">این عدد فقط برای انتخاب تجربهٔ مناسب است: زیر ۱۵ سال «فلوئنتی‌فای کودکان» و ۱۵ سال به بالا نسخهٔ کامل.</small>
         </label>
         <label class="authfield">
-          <span>Password — گذرواژه</span>
+          <span>گذرواژه</span>
           <span class="authwrap">
             <input id="authpass" type="password" autocomplete="current-password" maxlength="128"
                    data-secret="1">
-            <button class="authreveal" id="authreveal" type="button" aria-label="Show password"
-                    aria-pressed="false" title="Show password — نمایش گذرواژه">Show</button>
+            <button class="authreveal" id="authreveal" type="button" aria-label="نمایش گذرواژه"
+                    aria-pressed="false" title="نمایش گذرواژه">نمایش</button>
           </span>
-          <small class="hint">Typed only, never pasted. — فقط تایپ؛ چسباندن ممکن نیست.</small>
+          <small class="hint">فقط تایپ؛ چسباندن ممکن نیست.</small>
         </label>
         <div class="authmeter" id="authmeter" hidden>
           <div class="authtrack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <span class="authlabel" id="authlabel"><b>Choose a password</b></span>
+          <span class="authlabel" id="authlabel"><b>یک گذرواژه انتخاب کن</b></span>
           <ul class="authrules" id="authrules"></ul>
           <p class="authrule-fa" id="authrulesfa" lang="fa">
             دست‌کم ۸ نویسه؛ حرف بزرگ و کوچک؛ حرف و رقم؛ یکی از @#$%!</p>
         </div>
         <label class="authfield" data-only="signup">
-          <span>Repeat password — تکرار گذرواژه</span>
+          <span>تکرار گذرواژه</span>
           <input id="authpass2" type="password" autocomplete="new-password" maxlength="128"
                  data-secret="1">
         </label>
         <p class="autherr" id="autherr" role="alert"></p>
-        <button class="authsubmit" id="authsubmit" type="submit">Sign in</button>
+        <button class="authsubmit" id="authsubmit" type="submit">ورود</button>
         <button class="authlink" id="resetopen" type="button" data-only="signin">
-          Forgot password? — گذرواژه را فراموش کرده‌ای؟
+          گذرواژه را فراموش کرده‌ای؟
         </button>
       </form>
       <section class="authreset" id="authreset" hidden aria-labelledby="reseth">
-        <h3 class="authh" id="reseth">Reset your password</h3>
-        <p class="authsub" id="resetsubtext">Confirm what this device already knows about the
-          account, then choose a new password. Nothing is sent anywhere — there is nowhere to send it.</p>
+        <h3 class="authh" id="reseth">گذرواژه را بازیابی کن</h3>
+        <p class="authsub" id="resetsubtext">اول چیزی را که این دستگاه از حساب می‌داند تأیید کن، بعد گذرواژهٔ تازه انتخاب کن. چیزی جایی فرستاده نمی‌شود.</p>
         <div class="authfield">
-          <span>Username — نام کاربری</span>
+          <span>نام کاربری</span>
           <input id="resetuser" type="text" maxlength="32" autocapitalize="none" spellcheck="false">
         </div>
         <div class="authfield">
-          <span>Email — ایمیل</span>
+          <span>ایمیل</span>
           <input id="resetmail" type="text" maxlength="254" autocapitalize="none" spellcheck="false">
-          <small class="hint">The address on this account. — نشانی ثبت‌شده روی این حساب.</small>
+          <small class="hint">نشانی ثبت‌شده روی این حساب.</small>
         </div>
         <div class="authfield" id="resetnew" hidden>
-          <span>New password — گذرواژهٔ تازه</span>
+          <span>گذرواژهٔ تازه</span>
           <span class="authwrap">
             <input id="resetpass" type="password" autocomplete="new-password" maxlength="128"
                    data-secret="1">
-            <button class="authreveal" id="resetreveal" type="button" aria-label="Show password"
-                    aria-pressed="false" title="Show password — نمایش گذرواژه">Show</button>
+            <button class="authreveal" id="resetreveal" type="button" aria-label="نمایش گذرواژه"
+                    aria-pressed="false" title="نمایش گذرواژه">نمایش</button>
           </span>
         </div>
         <div class="authfield" id="resetnew2" hidden>
-          <span>Repeat the new password — تکرار گذرواژهٔ تازه</span>
+          <span>تکرار گذرواژهٔ تازه</span>
           <input id="resetpass2" type="password" autocomplete="new-password" maxlength="128"
                  data-secret="1">
         </div>
@@ -17229,11 +17206,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <p class="authrule-fa" lang="fa">دست‌کم ۸ نویسه؛ حرف بزرگ و کوچک؛ حرف و رقم؛ یکی از @#$%!</p>
         </div>
         <p class="autherr" id="reseterr" role="alert"></p>
-        <button class="authsubmit" id="resetsubmit" type="button">Continue</button>
+        <button class="authsubmit" id="resetsubmit" type="button">ادامه</button>
         <button class="authback" id="resetback" type="button">
-          Back to sign in — بازگشت به ورود</button>
+          بازگشت به ورود</button>
       </section>
-      <p class="authfoot">Stored on this device only · <bdi dir="rtl" lang="fa">فقط روی همین دستگاه</bdi></p>
+      <p class="authfoot"><bdi dir="rtl" lang="fa">فقط روی همین دستگاه ذخیره می‌شود</bdi></p>
     </div>
   </div>
 </div>
@@ -17248,19 +17225,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="authhero">
       <div class="authbadge"><img src="brand/fox-face.png" alt="" width="42" height="42"></div>
       <div class="authhero-t">
-        <b>One more thing</b>
+        <b>یک چیز دیگر</b>
         <span>یک چیز دیگر<br><bdi dir="rtl" lang="fa">فقط یک عدد لازم است</bdi></span>
       </div>
     </div>
     <div class="authbody">
-      <h2 class="authh" id="ageh">How old are you?</h2>
+      <h2 class="authh" id="ageh">چند ساله‌ای؟</h2>
       <label class="authfield">
-        <span>Your age — سن شما</span>
+        <span>سن تو</span>
         <input id="ageinput" type="number" inputmode="numeric" min="0" max="120" step="1"
                autocomplete="off" placeholder="9">
       </label>
       <p class="autherr" id="ageerr" role="alert"></p>
-      <button class="authsubmit" id="agesubmit" type="button">Continue</button>
+      <button class="authsubmit" id="agesubmit" type="button">ادامه</button>
     </div>
   </div>
 </div>
@@ -17346,10 +17323,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="hbtn tint-slate" id="kidsmore" aria-expanded="false" hidden
               title="More tools — ابزارهای بیشتر" aria-label="More tools">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></i><span>More</span></button>
-      <button class="hbtn tint-slate" id="themetoggle" aria-pressed="false" title="Theme — پوسته" aria-label="Theme — light or dark / پوسته">
-        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg></i><span>Theme</span></button>
-      <button class="hbtn danger" id="clear" title="Clear conversation — پاک کردن گفتگو" aria-label="Clear conversation">
-        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 6.8h16.4M9.4 6.8V4.4h5.2v2.4"/><path d="M6.2 6.8l.9 12.4a2 2 0 0 0 2 1.9h5.8a2 2 0 0 0 2-1.9l.9-12.4"/><path d="M10.4 10.8v6M13.6 10.8v6"/></svg></i><span>Clear</span></button>
     </nav>
   </header>
 
@@ -17457,7 +17430,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div id="prbody" aria-live="polite"></div>
   </div>
   <div id="acpanel">
-    <h3>Account — <bdi class="fa" lang="fa" dir="rtl">حساب</bdi></h3>
+    <h3><bdi class="fa" lang="fa" dir="rtl">حساب من</bdi> — Account</h3>
     <div id="acbody" aria-live="polite"></div>
   </div>
 
@@ -17511,6 +17484,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <span class="chstate"><i></i> ready</span>
       <button type="button" class="chnew" id="chnew" title="Start a new conversation">New chat</button>
+      <button type="button" class="chclear" id="chatclear" title="Clear this conversation — پاک‌کردن این گفت‌وگو" aria-label="Clear this conversation — پاک‌کردن این گفت‌وگو">Clear — <bdi dir="rtl" lang="fa">پاک</bdi></button>
     </div>
     <div id="chat" role="log" aria-live="polite"
          aria-relevant="additions" aria-label="Conversation"></div>
@@ -22495,15 +22469,11 @@ const Theme = (() => {
     const now = current();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', META[now]);
-    /* The header tile is a switch, not a panel button: it says which theme is
-       on, and it works whether or not there is an account to open. */
-    const tile = document.getElementById('themetoggle');
-    if (tile) {
-      const dark = now === 'dark';
-      tile.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      tile.title = dark ? 'Theme: dark — tap for light / پوستهٔ تیره' :
-        'Theme: light — tap for dark / پوستهٔ روشن';
-    }
+    /* The theme switch lives in the account panel: its buttons say which
+       theme is on. There is no header tile any more. */
+    document.querySelectorAll('[data-theme-set]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.themeSet === now ? 'true' : 'false');
+    });
   }
 
   /* `remember` is false for the first paint, which is applying a decision that
@@ -25284,14 +25254,14 @@ const Kids = (() => {
     /* the tools behind More are mostly the adult ones, but a child who opens
        that drawer still has to be able to read what is in it */
     rtoggle: 'مرور', ftoggle: 'تلفظ', btoggle: 'کتاب‌ها',
-    lvltoggle: 'سطح', pathtoggle: 'مسیر', themetoggle: 'رنگ صفحه', clear: 'پاک',
+    lvltoggle: 'سطح', pathtoggle: 'مسیر',
   };
   const LABELS_EN = {
     kidstoggle: 'Home', hqtoggle: 'Quest', wrqtoggle: 'Letters', cwtoggle: 'Puzzle', vtoggle: 'Words',
     gtoggle: 'Grammar', ltoggle: 'Listening', rdtoggle: 'Read', stoggle: 'Stories',
     ntoggle: 'Detective', actoggle: 'Me',
     rtoggle: 'Review', ftoggle: 'Say', btoggle: 'Books',
-    lvltoggle: 'Level', pathtoggle: 'Path', themetoggle: 'Theme', clear: 'Clear',
+    lvltoggle: 'Level', pathtoggle: 'Path',
   };
   /* Tools that need a sentence of explanation: they wait behind More. The
      level check, the learning path and the course-book
@@ -25299,7 +25269,7 @@ const Kids = (() => {
      from the child's copy of the app, because a seven-level placement exam,
      a path built from one and a book shelf are the adult
      course, not what a child opens to learn a word. */
-  const ADVANCED = ['ftoggle', 'ntoggle', 'clear', 'rtoggle',
+  const ADVANCED = ['ftoggle', 'ntoggle', 'rtoggle',
     'hqtoggle', 'wrqtoggle', 'cwtoggle'];
 
   let doc = null, pending = null, labeled = false, moreBound = false;
@@ -29322,13 +29292,8 @@ document.getElementById('actoggle').onclick = () => togglePanel('acpanel', 'acto
 /* The learning path: hidden until a level check has placed the learner, and
    the panel reads path.json on its first open. */
 document.getElementById('pathtoggle').onclick = () => togglePanel('pathpanel', 'pathtoggle');
-/* Theme is a preference, not a section, so its switch sits in the header too:
-   a learner should not have to open Account - or be signed in at all - to
-   change how the app looks, and the choice is remembered the moment it is
-   made. */
-document.getElementById('themetoggle').onclick = () => {
-  Theme.apply(Theme.current() === 'dark' ? 'light' : 'dark', true);
-};
+/* The theme switch is in the account panel now (Auth.ts paints it and calls
+   Theme.apply through its port). No header tile remains. */
 /* The age gate: one button, one field, and Enter works because a number pad
    has a go key and a child will press it. */
 document.getElementById('agesubmit').onclick = () => {
@@ -31882,16 +31847,14 @@ const Slip = (() => {
   function html() {
     const rows = ranked().slice(0, 4);
     if (!rows.length) {
-      return '<div class="ac-slip"><p class="empty" dir="ltr">Nothing recorded yet. ' +
-        'The level check, the weekly quiz and the practice drills feed this list.' +
-        '</p><p class="empty fa" dir="rtl" lang="fa">هنوز چیزی ثبت نشده؛ سنجش سطح، ' +
+      return '<div class="ac-slip"><p class="empty fa" dir="rtl" lang="fa">هنوز چیزی ثبت نشده؛ سنجش سطح، ' +
         'آزمون هفتگی و تمرین‌ها این فهرست را می‌سازند.</p></div>';
     }
     return '<div class="ac-slip">' + rows.map((r) =>
       '<div class="ac-sliprow"><span class="n">' + escapeHtml(r.en) +
       '<i lang="fa" dir="rtl">' + escapeHtml(r.fa || '') + '</i></span>' +
       '<span class="c">' + r.count + '×</span>' +
-      '<button type="button" data-slip="' + escapeHtml(r.key) + '">Practice</button></div>')
+      '<button type="button" data-slip="' + escapeHtml(r.key) + '">تمرین</button></div>')
       .join('') + '</div>';
   }
 
@@ -33761,7 +33724,8 @@ function isClearCommand(text) {
   return CLEAR_RE.test((text || '').trim());
 }
 
-document.getElementById('clear').onclick = clearChat;
+const clearBtn = document.getElementById('chatclear');
+if (clearBtn) clearBtn.onclick = clearChat;
 
 /* ---------- review list: saved words, drilled ---------------------------
    The deck - its store, its tabs and its rendering - is TypeScript now:

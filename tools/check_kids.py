@@ -812,7 +812,7 @@ def check_signup(src):
         tag = field.group(0)
         check('max="120"' in tag and 'min="0"' in tag,
               "the age field does not state the range it accepts")
-    check('id="authage"' in src and "choose the right experience" in src,
+    check('id="authage"' in src and "انتخاب تجربهٔ مناسب" in src,
           "the form does not say why the age is wanted")
     check("if (age == null)" in auth_ts,
           "sign-up does not refuse a missing age")
@@ -937,8 +937,8 @@ def check_kids_layer(src):
     # the app has read who is signed in.
     check('[data-theme="dark"] body.kids' not in src,
           "the kids copy is back to two themes")
-    check("body.kids #themetoggle { display: none !important; }" in src,
-          "the theme switch is still on the kids toolbar")
+    check('id="themetoggle"' not in src and "body.kids #themetoggle" not in src,
+          "the theme switch is back on a toolbar")
     check("who.band === 'kids'" in src and "who.age && who.age < 15" in src,
           "a child's page can still be painted dark before the app knows who they are")
     light_tokens = block.split("body.kids {", 1)[1].split("}", 1)[0]

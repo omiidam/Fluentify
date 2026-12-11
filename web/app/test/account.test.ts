@@ -72,7 +72,7 @@ const ports: AuthPorts = {
   errors: () => ({ read: () => null, total: () => 0 }),
   slip: () => ({ html: () => '' }),
   anim: () => ({ calm: () => false, toggle: () => undefined }),
-  theme: () => ({ paint: () => undefined }),
+  theme: () => ({ paint: () => undefined, current: () => 'light', apply: (_n: string, _r: boolean) => 'light' }),
 };
 
 const Auth = createAuth(ports);
@@ -133,7 +133,7 @@ describe('sign-up', () => {
     expect(Auth.validate({ name: '', user: 'sara', pass: P, pass2: P }, true).ok).toBe(true);
   });
   test('the refusal says what the minimum is', () => {
-    expect(/at least 8/.test(reason('short'))).toBe(true);
+    expect(/۸ نویسه/.test(reason('short'))).toBe(true);
   });
 });
 

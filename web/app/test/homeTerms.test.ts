@@ -29,16 +29,16 @@ describe('the band decides the amount of help', () => {
 
 describe('light hides familiar terms and keeps the opaque ones', () => {
   test('faFor follows the tier', () => {
-    expect(faFor('today', 'light')).toBe('');
+    expect(faFor('week', 'light')).toBe('');
     expect(faFor('week', 'light')).toBe('');
     expect(faFor('plan', 'light')).not.toBe('');
     expect(faFor('skills', 'light')).not.toBe('');
-    expect(faFor('today', 'full')).toBe(faFor('today', 'balanced'));
+    expect(faFor('week', 'full')).toBe(faFor('week', 'balanced'));
   });
 
   test('explanations follow the same rule', () => {
-    expect(hintFor('today', 'balanced')).not.toBe('');
-    expect(hintFor('today', 'light')).toBe('');
+    expect(hintFor('week', 'balanced')).not.toBe('');
+    expect(hintFor('week', 'light')).toBe('');
     expect(hintFor('plan', 'light')).not.toBe('');
     expect(hintFor('skills', 'light')).toMatch(PERSIAN);
   });
@@ -71,6 +71,6 @@ describe('coverage', () => {
 
   test('HomeTerms exposes the same doors', () => {
     expect(HomeTerms.tierFor).toBe(tierFor);
-    expect(HomeTerms.get('today').en).toBe(T.today.en);
+    expect(HomeTerms.get('week').en).toBe(T.week.en);
   });
 });
