@@ -91,13 +91,6 @@ export function createLevel(ports: LevelPorts): LevelApi {
   const esc = (s: string | number | null | undefined): string => String(s == null ? '' : s).replace(/[&<>"]/g,
     (c) => (({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'} as Record<string, string>)[c] || c));
 
-  /* A count in running copy is a word, not a digit: "five skills measured"
-     reads as a sentence. The number itself always comes from the blueprint, so
-     the button, the chip and the report can never disagree about how many
-     skills this paper marks. */
-  const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six',
-    'seven', 'eight', 'nine', 'ten'];
-  const numWord = (n: number): string => NUM_WORDS[n] || String(n);
   const read = <T>(k: string, d: T): T => {
     try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; }
     catch { return d; }
@@ -611,16 +604,6 @@ export function createLevel(ports: LevelPorts): LevelApi {
     BANDS.map((b) => `<span class="lv-rung${active && bandIndex(active) >= bandIndex(b) ? ' on' : ''}" data-band="${b}">${b}</span>`).join('') +
     '</div>';
 
-  function chips(): string {
-    const assessed = bank().blueprint.assessed.length;
-    return `<div class="lv-meta">
-      <span class="lv-chip"><b>${numWord(assessed)}</b> skills measured</span>
-      <span class="lv-chip"><b>${bank().blueprint.questions}</b> questions at most</span>
-      <span class="lv-chip"><b>${(bank().minutesRange || [25, bank().minutes]).join('–')}</b> min</span>
-      <span class="lv-chip">adaptive · starts at A1</span>
-    </div>`;
-  }
-
   function renderIntro(): void {
     const result = read<LevelResult | null>(KEY.result, null);
     const history = read<LevelResult[]>(KEY.history, []);
@@ -642,7 +625,7 @@ export function createLevel(ports: LevelPorts): LevelApi {
              <p class="lv-fa" dir="rtl" lang="fa">این سنجش یک بار انجام می‌شود و دوباره باز نمی‌شود.</p>
            </div>
          </div>`
-      : `${ladder(null)}${chips()}`;
+      : `${ladder(null)}`;
 
     const actions = result
       ? `<button class="lv-btn lv-cta" data-act="result">
@@ -674,24 +657,12 @@ export function createLevel(ports: LevelPorts): LevelApi {
           </div>`).join('')}</div>`
       : '';
 
-    /* What a learner needs before they press start: how long, what they will
-       be asked to do, and whether the browser will ask for a microphone. The
-       listening tasks use the device's own voice; nothing is recorded, and no
-       account or download is needed. */
-    const expect = `<div class="lv-expect">
-      <div><b>Untimed</b><span>${(bank().minutesRange || [bank().minutes]).join('–')} minutes for most people; pause and keep your place at any time.</span></div>
-      <div><b>Adaptive</b><span>Starts at A1. It climbs to B2 and C1 only when your answers support it, so a hard section is meant to be hard.</span></div>
-      <div><b>Listening</b><span>Played by your device's voice. No audio files to download and no microphone needed for the marked paper.</span></div>
-      <div><b>Honest</b><span>Writing is marked on a visible rubric; speaking is practice and is reported as not assessed.</span></div>
-    </div>`;
-
     body().innerHTML = `<div class="lv-wrap">
       <section class="lv-hero">
-        <div class="lv-eyebrow"><span class="lv-mark">${MARK}</span><span>${result ? 'Assessment complete' : 'Level check'} · one-time${(bank().content?.version ? ` · content ${esc(String(bank().content?.version))}` : '')}</span></div>
+        <div class="lv-eyebrow"><span class="lv-mark">${MARK}</span><span>${result ? 'Assessment complete' : 'Level check'}</span></div>
         <h2 class="lv-h">${result ? 'Your level, assessed once' : 'Where does your English actually sit?'}</h2>
         ${hero}
         <div class="lv-actions">${actions}</div>
-        ${result ? '' : expect}
       </section>
       <div class="lv-sectiontitle">What gets measured</div>
       <div class="lv-game">${skills}</div>

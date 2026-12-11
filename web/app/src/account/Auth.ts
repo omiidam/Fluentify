@@ -850,7 +850,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       ['adults', '🎓', 'بزرگسالان', 'دورهٔ کامل، گفت‌وگو و مرور'],
     ];
     return '<div class="ac-block">' +
-      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخه برنامه</b><small>هر وقت خواستی عوض کن</small></div>' +
+      '<div class="ac-blockh"><b lang="fa" dir="rtl">نسخه برنامه</b></div>' +
       '<div class="ac-versions" role="group" aria-label="نسخه برنامه">' +
       rooms.map(([id, ico, faText, note]) =>
         '<button type="button" class="ac-ver" data-ac="band" data-band="' + id + '" ' +
@@ -940,7 +940,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   let acFull = false;
 
   /* ---- the settings screen --------------------------------------------
-     Eight destinations, in three groups, each holding the blocks the panel
+     Eight destinations, in three cards, each holding the blocks the panel
      already had. The panel is a settings page now, not one long profile:
      the root lists the destinations, a destination shows its own blocks,
      and the back row returns to the root. Nothing was rewritten on the
@@ -960,20 +960,20 @@ export function createAuth(ports: AuthPorts): AuthApi {
     about: '<circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.6M12 7.9v.1"/>',
   };
 
-  const AC_MENU: {group: string; items: [AcDest, string, string][]}[] = [
-    {group: 'هر روز', items: [
-      ['goal', 'برنامه روزانه من', 'var(--leaf)'],
-      ['store', 'بازارچه', 'var(--rose)'],
+  const AC_MENU: {items: [AcDest, string, string][]}[] = [
+    {items: [
+      ['goal', 'برنامه روزانه من', 'var(--green-ink)'],
+      ['store', 'بازارچه', 'var(--pink-ink)'],
     ]},
-    {group: 'تنظیم و نمایش', items: [
-      ['general', 'تنظیمات پایه', 'var(--violet)'],
-      ['appearance', 'شخصی‌سازی نمایش', 'var(--navy)'],
-      ['notify', 'پیام‌ها و یادآوری‌ها', 'var(--indigo)'],
+    {items: [
+      ['general', 'تنظیمات پایه', 'var(--violet-ink)'],
+      ['appearance', 'شخصی‌سازی نمایش', 'var(--navy-ink)'],
+      ['notify', 'پیام‌ها و یادآوری‌ها', 'var(--indigo-ink)'],
     ]},
-    {group: 'با ما', items: [
-      ['invite', 'دعوت از دوستان', 'var(--leaf)'],
-      ['support', 'پشتیبانی و راهنمایی', 'var(--amber)'],
-      ['about', 'داستان ما', 'var(--gold)'],
+    {items: [
+      ['invite', 'دعوت از دوستان', 'var(--green-ink)'],
+      ['support', 'پشتیبانی و راهنمایی', 'var(--gold-ink)'],
+      ['about', 'داستان ما', 'var(--gold-ink)'],
     ]},
   ];
 
@@ -996,7 +996,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function acMenu(): string {
     return '<div class="ac-menu">' + AC_MENU.map((g) =>
-      '<div class="ac-group"><h4 class="ac-grouph">' + g.group + '</h4>' +
+      '<div class="ac-group">' +
       g.items.map(([id, label, colour]) => acRow(id, label, colour)).join('') +
       '</div>').join('') + '</div>';
   }

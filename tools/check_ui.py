@@ -1374,10 +1374,9 @@ def main() -> int:
     menu = auth_ts[auth_ts.index("const AC_MENU"):auth_ts.index("const AC_TITLE")]
     check("every destination appears once and the list is grouped",
           all(menu.count("'" + lbl + "'") == 1 for lbl in order)
-          and auth_ts.count("group: 'هر روز'") == 1
-          and auth_ts.count("group: 'تنظیم و نمایش'") == 1
-          and auth_ts.count("group: 'با ما'") == 1,
-          "a menu row is drawn twice, or a group heading went missing")
+          and "ac-grouph" not in auth_ts and "ac-grouph" not in src
+          and "هر وقت خواستی عوض کن" not in auth_ts,
+          "a menu row is drawn twice, or a group heading is still there")
     check("the settings rows are right to left with the icon on the right",
           "#acpanel .ac-row {" in src and "text-align: right" in
           src[src.index("#acpanel .ac-row {"):src.index("#acpanel .ac-row {") + 500]

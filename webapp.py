@@ -2626,14 +2626,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--ink-2); margin: 4px 0 0;
   }
 
-  .lv-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .lv-chip {
-    font-size: 10.5px; padding: 4px 9px; border-radius: 999px;
-    background: var(--lift); border: 1px solid var(--line);
-    color: var(--ink-2); white-space: nowrap;
-  }
-  .lv-chip b { color: var(--ink); font-weight: 700; }
-
   /* --- a band, in one place, with one color ------------------------------ */
   [data-band="A1"] { --lvc: var(--band-a1); --lvcs: var(--band-a1-soft); }
   [data-band="A2"] { --lvc: var(--band-a2); --lvcs: var(--band-a2-soft); }
@@ -2910,14 +2902,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     text-transform: uppercase; color: var(--purple-ink);
   }
   .lv-profile ul { margin: 0; padding-inline-start: 16px; font-size: 11.5px; line-height: 1.65; color: var(--ink-2); }
-  .lv-expect {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
-    margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line);
-  }
-  .lv-expect div { display: grid; gap: 2px; }
-  .lv-expect b { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--purple-ink); }
-  .lv-expect span { font-size: 11px; line-height: 1.55; color: var(--ink-2); }
-  @media (max-width: 560px) { .lv-expect { grid-template-columns: 1fr; } }
 
   /* A single quiet rise when a question is drawn: it marks that the part
      changed without moving anything the learner is reading. Off entirely
@@ -14506,7 +14490,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #lvlpanel .lv-h { font-size: 22px; }
   #lvlpanel .lv-btn { border-radius: 12px; font-size: 12.5px; }
   #lvlpanel .lv-cta { background: var(--desk); color: var(--on-fill); }
-  #lvlpanel .lv-chip { background: var(--desk-wash); border-color: transparent; }
 
   /* ---- Path ------------------------------------------------------------- */
   #pathpanel .path-head { margin-bottom: 16px; }
@@ -14596,10 +14579,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--surf-1); border: 1px solid var(--line);
     border-radius: 18px; box-shadow: inset 0 1px 0 var(--raise);
   }
-  #acpanel .ac-grouph {
-    margin: 0 2px 1px; font-size: 10.5px; font-weight: 800;
-    letter-spacing: .04em; color: var(--ink-4);
-  }
   #acpanel .ac-row {
     display: flex; align-items: center; gap: 11px; width: 100%;
     padding: 11px 12px; border: 0; border-radius: 0; cursor: pointer;
@@ -14615,21 +14594,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      dark theme, where every accent token is a light tint. One rule gives both
      themes a badge with real contrast. */
   #acpanel .ac-ico {
-    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    flex: none; width: 38px; height: 38px; border-radius: 50%;
     display: grid; place-items: center;
-    color: var(--c, var(--desk));
-    background: color-mix(in srgb, var(--c, var(--desk)) 20%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c, var(--desk)) 34%, transparent);
+    color: var(--surf-1);
+    background: var(--c, var(--desk));
+    border: 1px solid color-mix(in srgb, var(--c, var(--desk)) 70%, transparent);
+    box-shadow: inset 0 1px 0 var(--glint-soft);
   }
+  #acpanel .ac-ico svg { stroke-width: 2.5; }
   /* On a cream page the accent tokens are the pale end of the palette, so the
      same badge would be a pale glyph on a pale disc. The light theme mixes the
      item's colour towards ink instead, and keeps the same shape. */
   html[data-theme="light"] #acpanel .ac-ico {
-    color: color-mix(in srgb, var(--c, var(--desk)) 55%, var(--ink));
-    background: color-mix(in srgb, var(--c, var(--desk)) 30%, var(--surf-1));
-    border-color: color-mix(in srgb, var(--c, var(--desk)) 45%, var(--surf-1));
+    color: var(--surf-1);
+    background: var(--c, var(--desk));
+    border-color: color-mix(in srgb, var(--c, var(--desk)) 78%, var(--ink));
   }
-  #acpanel .ac-ico svg { width: 18px; height: 18px; display: block; }
+  #acpanel .ac-ico svg { width: 20px; height: 20px; display: block; }
   #acpanel .ac-row .ac-t {
     flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700;
     line-height: 1.45; color: var(--ink);
@@ -15125,12 +15106,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   body:not(.kids) #lvlpanel .lv-sub { font-size: 12.5px; line-height: 1.6; }
   body:not(.kids) #lvlpanel .lv-fa { font-size: 12.5px; line-height: 2; color: var(--ink-3); }
-  body:not(.kids) #lvlpanel .lv-meta { gap: 5px; margin-top: 11px; }
-  body:not(.kids) #lvlpanel .lv-chip {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .03em; padding: 2px 8px;
-    background: var(--desk-wash); color: var(--desk); border-color: transparent;
-  }
-  body:not(.kids) #lvlpanel .lv-chip b { color: var(--desk); }
 
   /* the result band: a rounded tile of the band's own colour, the way the
      account panel shows the last assessment */
@@ -15169,6 +15144,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-radius: 16px; padding: 13px 16px;
     background: var(--desk); color: var(--on-fill);
   }
+  /* In dark theme --desk is pale (#b6b2ff) but --on-fill stays near-white
+     (#fffaf0), so the label vanished. Dark ink on the pale fill fixes it
+     without touching the light button. The small line drops its .78 opacity
+     veil for the same reason. */
+  [data-theme="dark"] body:not(.kids) #lvlpanel .lv-cta { color: var(--base); }
+  [data-theme="dark"] body:not(.kids) #lvlpanel .lv-cta small { opacity: 1; }
   body:not(.kids) #lvlpanel .lv-cta span {
     font-family: var(--font-display); font-size: 14px; letter-spacing: -.2px;
   }
@@ -15442,10 +15423,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 8.5px; letter-spacing: .12em; color: var(--desk);
   }
   body:not(.kids) #lvlpanel .lv-profile ul { font-size: 11.5px; color: var(--ink-2); }
-  body:not(.kids) #lvlpanel .lv-expect b {
-    font-size: 8.5px; letter-spacing: .12em; color: var(--desk);
-  }
-  body:not(.kids) #lvlpanel .lv-expect span { font-size: 11px; color: var(--ink-2); }
   body:not(.kids) #lvlpanel .lv-ladder { gap: 4px; margin-top: 12px; }
   body:not(.kids) #lvlpanel .lv-rung {
     height: 24px; border-radius: 9px; font-size: 10px;
@@ -15519,25 +15496,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   /* the four facts and the five report counts: one hairline strip, the same
      cells the journey hero and the account panel count in */
-  body:not(.kids) #lvlpanel .lv-expect,
   body:not(.kids) #lvlpanel .lv-insight {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
     gap: 1px; margin-top: 12px; padding: 0; border: 1px solid var(--line);
     border-radius: 14px; overflow: hidden; background: var(--line);
     border-top: 1px solid var(--line);
   }
-  body:not(.kids) #lvlpanel .lv-expect > div,
   body:not(.kids) #lvlpanel .lv-insight > span {
     background: var(--surf-1); padding: 9px 11px; gap: 2px;
     font-size: 11px; line-height: 1.5; color: var(--ink-3);
   }
-  body:not(.kids) #lvlpanel .lv-expect b,
   body:not(.kids) #lvlpanel .lv-insight b {
     display: block; font-size: 8.5px; letter-spacing: .12em;
     text-transform: uppercase; color: var(--desk); font-weight: 800;
     margin: 0 0 2px;
   }
-  body:not(.kids) #lvlpanel .lv-expect span { font-size: 11px; color: var(--ink-3); }
 
   /* the ladder is the band scale, so each rung wears its own band colour */
   body:not(.kids) #lvlpanel .lv-ladder { gap: 4px; margin-top: 13px; }
