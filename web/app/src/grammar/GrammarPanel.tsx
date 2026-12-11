@@ -97,10 +97,6 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
   if (book.isKids() || !d.hasAnything) return null;
   return (
     <div className="gdash">
-      <div className="gdash-h">
-        <b>Your grammar</b>
-        <Fa text="گرامر شما" />
-      </div>
       {d.due.length ? (
         <div className="gdash-due">
           <span className="gdash-lab">Due for review</span>
@@ -293,10 +289,7 @@ function LessonView({ book, topic, onStart, onBack }: {
             <span className="gref-sd">forms · uses · examples</span>
           </summary>
           <div className="gref-b">
-            <p className="gref-lead">
-              <span>Read it in order, or jump to the part you need.</span>
-              {count ? <b className="gref-count">{count}</b> : null}
-            </p>
+            {count ? <p className="gref-lead"><b className="gref-count">{count}</b></p> : null}
 
             {refForms.length ? (
               <div className="gref-step" data-kind="forms">

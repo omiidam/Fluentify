@@ -54,19 +54,10 @@ export interface DayState {
   days: Record<string, string[]>;
 }
 
-/** Whether the day is offered at all, and whether today was turned down. */
-export interface CardPrefs {
-  hidden: boolean;
-  skipped: Record<string, boolean>;
-  finished: Record<string, boolean>;
-}
-
 /** The page's own record store, reached through the ports. */
 export interface Store {
   read(): DayState;
   write(state: DayState): void;
   isDone(state: DayState, date: string, id: string): boolean;
   count(state: DayState, date: string, ids: string[]): number;
-  readCard(): CardPrefs;
-  writeCard(prefs: CardPrefs): CardPrefs;
 }

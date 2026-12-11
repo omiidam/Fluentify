@@ -72,22 +72,6 @@ function passageCounts(s: Strategy) {
   return {full: got === GROUPS.length ? 1 : 0, markedGroups: got};
 }
 
-function progress() {
-  let strategies = 0, passages = 0, sets = 0;
-  docOr().strategies.forEach((s: Strategy) => {
-    const c = passageCounts(s);
-    passages += c.full;
-    sets += c.markedGroups;
-    if (c.full === 1) strategies += 1;
-  });
-  const allPassages = docOr().totals.practices;
-  const totalSets = allPassages * GROUPS.length;
-  return {
-    strategies, passages, allPassages, sets, totalSets,
-    pct: totalSets ? Math.round(sets * 100 / totalSets) : 0,
-  };
-}
-
 /* Marking a blank: case, full stops and stray spaces are not the skill
    being tested, so they are folded away before the comparison. */
 const tidy = (x: string) => String(x).toLowerCase()
@@ -167,27 +151,6 @@ function renderList() {
     const rec = recCard(null, 'Stage 6 · the text to read next');
     if (rec) wrap.append(rec);
   }
-
-  const pr = progress();
-  const bar = h('div', {class: 'rdfill', style: 'width:' + pr.pct + '%'});
-  wrap.append(h('div', {class: 'rdprog'},
-    h('div', {class: 'rdprogtop'},
-      h('b', {}, 'Your progress'),
-      h('span', {}, pr.passages + ' of ' + pr.allPassages +
-        ' passages finished'),
-      h('span', {class: 'pct'}, pr.pct + '%')),
-    h('div', {class: 'rdtrack', role: 'progressbar', 'aria-valuemin': '0',
-      'aria-valuemax': '100', 'aria-valuenow': String(pr.pct),
-      'aria-label': 'Reading progress'}, bar),
-    h('div', {class: 'rdstats'},
-      h('span', {}, h('b', {}, String(pr.sets)), ' of ' + pr.totalSets +
-        ' practice sets checked'),
-      h('span', {}, h('b', {}, String(pr.strategies)), ' of ' +
-        docOr().strategies.length + ' strategies finished'),
-      h('span', {}, h('b', {}, String(docOr().totals.questions)),
-        ' questions'),
-      h('span', {}, h('b', {}, String(docOr().totals.words)),
-        ' words of reading'))));
 
   const list = h('div', {class: 'rdlist'});
   docOr().strategies.forEach((s: Strategy, i: number) => list.append(rdCard(s, i)));
@@ -648,8 +611,7 @@ function phaseBar(s: Strategy, _r: Passage, _entry: LoopEntry | null, phase: num
     renderStrategy(s.id);
   };
   if (phase === 0) {
-    bar.append(step(1, 'Read with help',
-      'Tap any shaded word for its Persian. Read for meaning, not for every word.',
+    bar.append(step(1, 'Read with help', '',
       h('button', {type: 'button', class: 'rdgo small', onclick: go(1)}, 'Start reading ›')));
   } else if (phase === 1) {
     bar.append(step(1, 'Read with help',
@@ -918,15 +880,6 @@ function refreshScore() {
     if (rec) foot ? foot.before(rec) : here.append(rec);
   }
 
-  /* The rail is drawn with the page; the marks arrive after it. Without
-     this the reader sees "Check" unfinished with a score on screen. */
-  const steps = here && here.querySelectorAll('.rdrailstep');
-  if (steps && steps.length === 6) {
-    (steps[4] as HTMLElement).classList.toggle('done', done >= GROUPS.length);
-    const wrote = ((loopState().write || {}).text || '').trim().match(/\S+/g) || [];
-    (steps[5] as HTMLElement).classList.toggle('done', wrote.length >= 20);
-  }
-
   box.replaceChildren(
     h('b', {}, head[0] as string),
     h('div', {class: 'rdrows'},
@@ -1026,19 +979,8 @@ function renderStrategy(id: string) {
      has to scroll a lesson they already know to reach the text. */
   const lesson = [sec1, sec2, secWhen, sec3, secEx, secMis, secTips, secCheck];
 
-  /* the loop: where this passage sits in the six stages, before its text */
   const entry = loopEntry(id);
   const phase = (loopState().phase || 0);
-  const rail = h('div', {class: 'rdrail', role: 'list',
-    'aria-label': 'The reading loop for this passage'});
-  ([['Place', !!myProfile().level], ['Prepare', phase >= 1],
-   ['Read with help', phase >= 1], ['Read without help', phase >= 3],
-   ['Check', marked(id) > 0], ['Write', !!(loopState().done || {}).write],
-  ] as [string, boolean][]).forEach(([name, done]: [string, boolean], i: number) => {
-    rail.append(h('span', {class: 'rdrailstep' + (done ? ' done' : ''), role: 'listitem'},
-      h('i', {'aria-hidden': 'true'}, String(i + 1)), name));
-  });
-
   const psg = h('div', {class: 'rdpassage'},
     h('div', {class: 'rdph'},
       h('b', {}, r.title.en),
@@ -1070,7 +1012,6 @@ function renderStrategy(id: string) {
     sumBtn.textContent = sumBox.hidden ? 'Show the Persian summary' : 'Hide the summary';
   });
   psg.append(sumBtn, sumBox);
-  wrap.append(rail);
   const pre = preCard(s, r, entry);
   if (pre) wrap.append(pre);
   wrap.append(h('div', {class: 'rdsec'},

@@ -293,7 +293,7 @@ def main() -> int:
         j = by_id.get(jid)
         if not j:
             continue
-        for key in ("topic", "title_en", "title_fa", "blurb_en", "blurb_fa"):
+        for key in ("topic", "title_en", "title_fa"):
             check(f"{jid}: declares {key}", bool(j.get(key)))
         if jid in ("makeup", "tech", "food", "entertainment", "social",
                    "nature", "fashion", "health", "home", "work"):

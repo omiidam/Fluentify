@@ -8,7 +8,7 @@
  * switch. The page keeps the record and the calendar, and hands them over.
  */
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ORDER, snapshot, subscribe, toggleDone, setHidden, type Snapshot } from './store';
+import { ORDER, snapshot, subscribe, toggleDone, type Snapshot } from './store';
 import type { Entry, Example, Kind, Line, Turn } from './types';
 
 const KIND_EN: Record<Kind, string> = {
@@ -266,7 +266,6 @@ export function Today() {
   const pct = Math.round((snap.done / 3) * 100);
   return (
     <>
-      <h3>Today&rsquo;s English — <bdi className="fa" lang="fa" dir="rtl">انگلیسی امروز</bdi></h3>
       <div className="dhead">
         <Facts snap={snap} />
       </div>
@@ -293,15 +292,6 @@ export function Today() {
             return <Card key={kind} kind={kind} entry={row ? row.entry : null} done={!!row && row.done} />;
           })
         )}
-      </div>
-      <div className="disk">
-        <button type="button" className="dibtn" id="dcardtoggle"
-                aria-pressed={snap.hidden ? 'false' : 'true'}
-                onClick={() => { setHidden(!snap.hidden); }}>
-          {snap.hidden
-            ? <>Show today&rsquo;s English in the chat — <bdi className="fa" lang="fa" dir="rtl">نمایش کارت روزانه</bdi></>
-            : <>Keep today&rsquo;s English out of the chat — <bdi className="fa" lang="fa" dir="rtl">پنهان کردن کارت روزانه</bdi></>}
-        </button>
       </div>
     </>
   );

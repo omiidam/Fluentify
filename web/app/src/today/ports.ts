@@ -27,8 +27,6 @@ export interface TodayPorts {
   store: Store;
   /** The loading page a child sees is a child's: the daily set is not theirs. */
   kids(): boolean;
-  toast(message: string): void;
-  /** A tick is the proof an item was met, so the ledger takes it at once. */
   seedMastery(catalog: Catalog, days: Record<string, string[]>): void;
 }
 

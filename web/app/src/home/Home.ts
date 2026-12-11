@@ -61,6 +61,7 @@ interface SkillRow {
   share: number | null;
   state: string;
   note: string;
+  noteFa?: string;
   improved: boolean;
 }
 
@@ -74,6 +75,7 @@ interface Recommendation {
   skill: string;
   title: string;
   why: string;
+  whyFa?: string;
   action: RecAction;
   cta: string;
   meta: string[];
@@ -160,11 +162,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   const faFor = (key: string): string => termFaFor(key, tier);
   const hintFor = (key: string): string => termHintFor(key, tier);
 
-  /* A Persian counterpart to a card's English note, only at the tier that
-     asked for it. Never a second version of the English: one line, the claim
-     that matters, and nothing when the English already carries it. */
-  const fullNote = (text: string): string => (tier === 'full' && text)
-    ? '<p class="hnote hnote-fa">' + faLine(text) + '</p>' : '';
 
   const esc = (s: unknown): string => String(s == null ? '' : s)
     .replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'} as Record<string, string>)[c] ?? c);
@@ -305,9 +302,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const skills = res.skills || {};
     const previous: Record<string, PlanResultSkill | undefined> = level.history.length > 1 ? ((level.history[1]?.skills || {}) as Record<string, PlanResultSkill | undefined>) : {};
     const rows: SkillRow[] = [];
-    const add = (id: string, label: string, panel: string, band: string | null, share: number | null, state: string, note: string, improved?: boolean): void => {
+    const add = (id: string, label: string, panel: string, band: string | null, share: number | null, state: string, note: string, improved?: boolean, noteFa?: string): void => {
       rows.push({id, label, panel, band: band || null, share: share == null ? null : share,
-        state, note, improved: !!improved});
+        state, note, noteFa, improved: !!improved});
     };
     const objective: [string, string, string][] = [
       ['grammar', 'Grammar', 'gpanel'],
@@ -318,7 +315,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     objective.forEach(([id, label, panel]) => {
       const s = skills[id];
       if (!s || !s.asked) {
-        add(id, label, panel, null, null, 'none', 'not asked in the last check');
+        add(id, label, panel, null, null, 'none', 'not asked in the last check', false, HomeTerms.get('note.skillNotAsked').fa);
         return;
       }
       const gain = previous[id] && level.overall &&
@@ -327,7 +324,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         s.band ? 'assessed' : 'none',
         s.band ? (s.share || 0) + '% of the bank · ' + s.asked + ' asked'
           : 'answered ' + s.asked + ' · band not settled',
-        !!gain);
+        !!gain, s.band
+          ? HomeTerms.get('note.skillAsked').fa.replace('{share}', String(s.share || 0)).replace('{n}', String(s.asked))
+          : HomeTerms.get('note.skillUnsettled').fa.replace('{n}', String(s.asked)));
     });
 
     /* Writing is rubric-marked only when text was actually written. A blank
@@ -339,20 +338,22 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       add('writing', 'Writing', 'pathpanel', writing.band || null,
         writing.total ? (writing.share ?? null) : null, 'practice',
         'rubric-marked · ' + written + ' task' + (written === 1 ? '' : 's'),
-        !!(previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing as unknown as string)));
+        !!(previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing as unknown as string)),
+        HomeTerms.get('note.skillWritten').fa.replace('{n}', String(written)));
     } else {
       add('writing', 'Writing', 'pathpanel', null, null, 'none',
-        'no written task in the last check');
+        'no written task in the last check', false, HomeTerms.get('note.skillNoWritten').fa);
     }
 
     /* Speaking is a rating against a rubric, not a CEFR band. Say so. */
     const speaking = res.practice && res.practice.speaking;
     if (speaking && speaking.rated) {
       add('speaking', 'Speaking', 'fpanel', null, null, 'practice',
-        speaking.rated + ' task' + (speaking.rated === 1 ? '' : 's') + ' self-rated');
+        speaking.rated + ' task' + (speaking.rated === 1 ? '' : 's') + ' self-rated', false,
+        HomeTerms.get('note.skillSpoken').fa.replace('{n}', String(speaking.rated)));
     } else {
       add('speaking', 'Speaking', 'fpanel', null, null, 'none',
-        'not assessed · self-rating only');
+        'not assessed · self-rating only', false, HomeTerms.get('note.skillNoSpoken').fa);
     }
     return rows;
   }
@@ -399,6 +400,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         skill: 'grammar', title: t.title_en,
         why: 'Your last level check put grammar at ' + bandName(weak.band) +
           ' (' + (weak.share || 0) + '% of that bank). This lesson sits at or below your assessed level, so it is a next step rather than a stretch.',
+        whyFa: HomeTerms.get('note.recGrammar').fa.replace('{band}', bandName(weak.band)).replace('{share}', String(weak.share || 0)),
         action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
         meta: [t.level, minutesText(t.minutes), 'not completed'],
       };
@@ -407,6 +409,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       return {
         skill: 'vocabulary', title: 'Build a word set you will meet again',
         why: 'Vocabulary was the lowest assessed area in your last check. The vocabulary shelf groups words by level and keeps the ones you save in Review.',
+        whyFa: HomeTerms.get('note.recVocab').fa,
         action: {type: 'panel' as const, panel: 'vpanel'}, cta: 'Open vocabulary',
         meta: [bandName(weak.band), 'word lists'],
       };
@@ -416,6 +419,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       if (s) return {
         skill: 'reading', title: s.title_en,
         why: 'Reading came out at ' + bandName(weak.band) + ' in your last check. This story is at the nearest shelf level and has three question sets, so the reading can be checked rather than assumed.',
+        whyFa: HomeTerms.get('note.recReading').fa.replace('{band}', bandName(weak.band)),
         action: {type: 'story' as const, id: s.id}, cta: 'Read the story',
         meta: [s.level, minutesText(s.minutes), 'questions included'],
       };
@@ -425,6 +429,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         skill: 'listening', title: 'Train your ear at ' + bandName(weak.band),
         why: 'Listening was the lowest assessed area (' + (weak.share || 0) +
           '% of the bank). The listening shelf plays real conversations at your band, with the transcript available after the first pass.',
+        whyFa: HomeTerms.get('note.recListening').fa.replace('{share}', String(weak.share || 0)),
         action: {type: 'panel' as const, panel: 'lpanel'}, cta: 'Open listening',
         meta: [bandName(weak.band), 'audio + transcript'],
       };
@@ -434,6 +439,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         skill: 'writing', title: path.resume.title,
         why: 'Writing was marked by rubric at ' + bandName(weak.band) +
           '. The course lesson includes a written exercise, which is the only kind of practice that produces writing evidence.',
+        whyFa: HomeTerms.get('note.recWriting').fa.replace('{band}', bandName(weak.band)),
         action: {type: 'path' as const}, cta: 'Continue the course',
         meta: [path.resume.levelLabel, 'includes writing'],
       };
@@ -448,6 +454,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
             ' — the next lesson not yet passed in your course.'
           : 'The level check is complete. Continue at ' +
             (path.resume.levelLabel || bandName(level.overall)) + '.',
+        whyFa: HomeTerms.get('note.recCourse').fa.replace('{band}', path.resume.levelLabel || bandName(level.overall)),
         action: {type: 'path' as const}, cta: 'Continue learning',
         meta: [path.resume.levelLabel, path.resume.done + ' of ' + path.resume.total + ' lessons'],
       };
@@ -456,12 +463,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (t) return {
       skill: 'next step', title: t.title_en,
       why: 'A short lesson at your assessed level, chosen because it is not yet complete.',
+      whyFa: HomeTerms.get('note.recStep').fa,
       action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
       meta: [t.level, minutesText(t.minutes)],
     };
     return {
       skill: 'next step', title: 'Open the level check',
       why: 'No course lesson is ready yet. Take the level check to place yourself and unlock the path.',
+      whyFa: HomeTerms.get('note.recReady').fa,
       action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'Take the level check',
       meta: ['about 5 minutes'],
     };
@@ -553,26 +562,46 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     }).join('');
     let quiz;
     if (!s.weekly || !s.weekly.enough) {
-      quiz = '<p class="hnote">Weekly review: ' + (s.weekly ? s.weekly.items : 0) +
-        ' of ' + (s.weekly ? s.weekly.minimum : 5) + ' learned items. It needs five.</p>';
+      const wn = s.weekly ? s.weekly.items : 0;
+      const wm = s.weekly ? s.weekly.minimum : 5;
+      quiz = '<p class="hnote">Weekly review: ' + wn +
+        ' of ' + wm + ' learned items. It needs five.</p>' +
+        (faFor('note.weekly')
+          ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weekly').fa
+              .replace('{n}', String(wn)).replace('{m}', String(wm))) + '</p>' : '');
     } else if (s.weekly.status === 'completed') {
       quiz = '<p class="hnote">This week’s review is complete' +
         (s.weekly.result ? ': ' + s.weekly.result.right + ' of ' + s.weekly.result.total : '') +
-        '. <button type="button" class="hlink" data-home="weekly" data-view="result">See it →</button></p>';
+        '. <button type="button" class="hlink" data-home="weekly" data-view="result">See it →</button></p>' +
+        (faFor('note.weeklyDone') && s.weekly.result
+          ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyDone').fa
+              .replace('{r}', String(s.weekly.result.right)).replace('{t}', String(s.weekly.result.total))) + '</p>' : '');
     } else if (s.weekly.open) {
       quiz = '<p class="hnote">The review is open now. <button type="button" class="hlink" data-home="weekly" data-view="quiz">' +
-        (s.weekly.status === 'started' ? 'Resume it →' : 'Start it →') + '</button></p>';
+        (s.weekly.status === 'started' ? 'Resume it →' : 'Start it →') + '</button></p>' +
+        (faFor('note.weeklyOpen')
+          ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyOpen').fa) + '</p>' : '');
     } else {
-      quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>';
+      quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>' +
+        (faFor('note.weeklyFriday')
+          ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyFriday').fa) + '</p>' : '');
     }
+    const todayMin = Math.floor(s.study.today / 60);
+    const goalDone = todayMin >= s.goal.minutes;
+    const goalText = goalDone
+      ? todayMin + ' min today · goal ' + s.goal.minutes + ' min · done ✓'
+      : todayMin + ' min today · goal ' + s.goal.minutes + ' min · ' +
+        (s.goal.minutes - todayMin) + ' min left';
+    const goalNote = goalDone
+      ? (faFor('note.goalDone') ? '<p class="hnote hgoalnote">' + faLine(HomeTerms.get('note.goalDone').fa) + '</p>' : '')
+      : (faFor('note.goalLeft') ? '<p class="hnote hgoalnote">' + faLine(HomeTerms.get('note.goalLeft').fa.replace('{n}', String(s.goal.minutes - todayMin))) + '</p>' : '');
     return '<section class="hcard hweek">' +
       head('week', ICON.week,
         '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
       '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
       (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
       '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
-      '<div class="hgoalrow"><b>Daily goal</b><span>' + Math.floor(s.study.today / 60) +
-      ' / ' + s.goal.minutes + ' min today</span></div>' +
+      '<div class="hgoalrow"><b>Daily goal</b><span>' + goalText + '</span></div>' + goalNote +
       '<div class="hprogressline"><div class="hbar"><i style="width:' +
       Math.min(100, Math.round((s.study.today / 60) * 100 / s.goal.minutes)) + '%"></i></div></div>' +
       '<div class="hstreak"><span class="hflame" aria-hidden="true">🔥</span><div><b>' +
@@ -598,14 +627,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   function skillsCard(s: HomeData): string {
-    if (!s.level.result) {
-      return '<section class="hcard hskills-card">' +
-        head('skills', ICON.skills,
-          '<button type="button" class="hlink" data-home="check">Take it →</button>') +
-        '<div class="hempty">Your skill map appears after the level check. It reports each skill from the questions actually asked; writing and speaking are practice ratings, never a CEFR band.' +
-        (tier === 'full' ? '<br>' + faLine('نقشهٔ مهارت‌ها بعد از سنجش سطح نمایش داده می‌شود.') : '') +
-        '</div></section>';
-    }
+    if (!s.level.result) return '';
     const rows = s.skills.map((r) => {
       const cls = r.state === 'assessed' ? '' : r.state === 'practice' ? ' weak' : ' none';
       const bar = r.share == null ? 0 : clamp(r.share, 0, 100);
@@ -619,14 +641,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         '<span class="hband' + cls + '">' + esc(label) + '</span></span>' +
         (r.share == null ? '' : '<span class="hsbar' + (r.state === 'practice' ? ' practice' : '') +
           '"><i style="width:' + bar + '%"></i></span>') +
-        '<small>' + esc(r.note) + '</small></button>';
+        '<small>' + esc(r.note) + (r.noteFa && faFor('note.skillNotAsked') ? '<br>' + '<span dir="rtl" lang="fa">' + esc(r.noteFa) + '</span>' : '') + '</small></button>';
     }).join('');
     return '<section class="hcard hskills-card">' +
       head('skills', ICON.skills,
         '<button type="button" class="hlink" data-home="check">Report →</button>') +
       '<div class="hskills">' + rows + '</div>' +
       '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking is practice, not an assessed band.</p>' +
-      fullNote('سطح‌های CEFR از سنجش می‌آیند. نوشتن با معیار سنجیده می‌شود و گفتار تمرین است، نه سطح.') +
+      (faFor('note.skillsFooter') ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.skillsFooter').fa) + '</p>' : '') +
       '</section>';
   }
 
@@ -638,8 +660,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         ? faLine(faFor('skill.' + r.skill), 'hrskill-fa', 'i') : '') +
       '</span>' +
       '<h4>' + esc(r.title) + '</h4>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '') +
-      (tier === 'full' && HomeTerms.whyFa(r.skill)
-        ? '<p class="hwhy-fa">' + faLine(HomeTerms.whyFa(r.skill)) + '</p>' : '') +
+      ((r.whyFa || HomeTerms.whyFa(r.skill))
+        ? '<p class="hwhy-fa">' + faLine(r.whyFa || HomeTerms.whyFa(r.skill)) + '</p>' : '') +
       '<div class="hmeta">' + (r.meta || []).filter(Boolean).map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' +
       '<button type="button" class="hbtn primary" data-home="rec">' + esc(r.cta) + '</button>' +
       '</section>';
@@ -651,12 +673,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
        calling that "continue" would be inventing a starting point. Only a
        placement, or an actual lesson record, makes this card a continuation. */
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
-    if (!p || !earned) {
-      return '<section class="hcard hcont">' + head('continue', ICON.path) +
-        '<div class="hempty">A course appears after the level check. Until then, the level check is the honest starting point.' +
-        (tier === 'full' ? '<br>' + faLine('درس‌ها بعد از سنجش سطح باز می‌شوند.') : '') + '</div>' +
-        '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
-    }
+    if (!p || !earned) return '';
     return '<section class="hcard hcont">' + head('continue', ICON.path) +
       '<div class="hcontinue"><span class="hcont-icon" aria-hidden="true">' + ICON.next + '</span>' +
       '<div class="hcont-body"><b>' + esc(p.title) + '</b><span>' + esc(p.unit) +
@@ -686,15 +703,16 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
           '" style="display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf-2);font-size:10.5px;color:var(--ink-2)">' +
           '<b style="font-size:10.5px">' + esc(x.label) + '</b><span style="color:var(--ink-4)">' +
           esc(x.note) + '</span></span>').join('') + '</div>'
-        : '<div class="hempty">No milestone yet. They are recorded from completed work — one finished item is enough to start.' +
-          (tier === 'full' ? '<br>' + faLine('دستاورد از کارهای کامل‌شده ثبت می‌شود؛ یک مورد کامل کافی است.') : '') +
-          '</div>') +
+        : (s.level.result
+          ? '<div class="hempty">No milestone yet. They are recorded from completed work — one finished item is enough to start.</div>'
+          : '')) +
       '<div class="hbadgehead"><b>Badges</b><span>' + earned + ' of ' + badges.length +
       '</span></div>' + grid +
       '</section>';
   }
 
   function insights(s: HomeData): string {
+    if (!s.level.result) return '';
     const by = (s.path && s.path.bySkill) || {};
     const names: Record<string, string> = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
       listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
@@ -703,9 +721,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const wanted = ['grammar', 'vocabulary', 'reading', 'listening', 'speaking'];
       const missing = wanted.filter((k) => !by[k]);
       balance = missing.length ? missing.length + ' skills untouched' : 'All five skills touched';
+      const missEn = missing.map((x) => names[x] ?? x).join(', ');
+      const missFa = missing.map((x) => HomeTerms.sectionFa(
+        ({grammar: 'gpanel', vocabulary: 'vpanel', reading: 'rdpanel', listening: 'lpanel', speaking: 'fpanel'} as Record<string, string>)[x] || '') || x).join('، ');
       balancePara = '<p>' + esc(missing.length
-        ? 'No dated lesson in ' + missing.map((x) => names[x] ?? x).join(', ') + ' this week.'
-        : 'Every core skill has at least one dated lesson this week.') + '</p>';
+        ? 'No dated lesson in ' + missEn + ' this week.'
+        : 'Every core skill has at least one dated lesson this week.') + '</p>' +
+        (missing.length
+          ? (faFor('note.balanceMissing') ? '<p class="hnote-fa">' + faLine(HomeTerms.get('note.balanceMissing').fa.replace('{list}', missFa)) + '</p>' : '')
+          : (faFor('note.balanceAll') ? '<p class="hnote-fa">' + faLine(HomeTerms.get('note.balanceAll').fa) + '</p>' : ''));
     } else {
       balance = 'Not enough to judge';
       balancePara = faLine('برای قضاوت درباره‌ی توازن، دست‌کم سه درس با تاریخ در مسیر لازم است؛ با کمتر از سه درس، قضاوت فقط حدس است.', undefined, 'p');
@@ -723,7 +747,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '</span><b>' + esc(evidence) + '</b><p>' +
       (s.level.result
         ? esc(checked + ' assessed skills · ' + (s.level.result.right || 0) + ' of ' +
-          (s.level.result.total || 0) + ' machine-marked points')
+          (s.level.result.total || 0) + ' machine-marked points') +
+          (faFor('note.evidence') ? '<br>' + faLine(HomeTerms.get('note.evidence').fa
+            .replace('{n}', String(checked)).replace('{r}', String(s.level.result.right || 0))
+            .replace('{t}', String(s.level.result.total || 0))) : '')
         : faLine('پیش از این‌که خانه درباره‌ی سطح شما ادعایی مطرح کند، در آزمون سطح شرکت کنید.', undefined, 'span')) +
       '</p></div></div>';
   }
@@ -1363,11 +1390,16 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
       lastData = data;
+      const beforeCheck = !level.result;
       const html = '<div class="hwrap">' + hero(data) +
-        '<div class="hgrid"><div class="hstack">' + skillsCard(data) +
-        '</div><div class="hstack">' + recCard(data) + weekCard(data) +
-        continueCard(data) +
-        '</div></div>' + achievements(data) + insights(data) + '</div>';
+        (beforeCheck
+          ? '<div class="hgrid hgrid-first"><div class="hstack">' + recCard(data) +
+            '</div><div class="hstack">' + weekCard(data) + '</div></div>'
+          : '<div class="hgrid"><div class="hstack">' + skillsCard(data) +
+            '</div><div class="hstack">' + recCard(data) + weekCard(data) +
+            continueCard(data) +
+            '</div></div>') +
+        achievements(data) + insights(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();

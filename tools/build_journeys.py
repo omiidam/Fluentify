@@ -67,10 +67,6 @@ JOURNEYS = [
         "icon": "🧳",
         "art": "case",
         "audiences": ["kids", "adults"],
-        "blurb_en": ("From the first booking to the last check-out, in the "
-                     "order the journey happens."),
-        "blurb_fa": ("از نخستین رزرو تا آخرین تخلیه، به همان ترتیبی که سفر "
-                     "پیش می‌رود."),
         "sources": ["tools/journeys_travel_a.txt", "tools/journeys_travel_b.txt"],
         "uses_refs": True,
         "needs_words": False,
@@ -83,10 +79,6 @@ JOURNEYS = [
         "icon": "⚽",
         "art": "soccer",
         "audiences": ["kids", "adults"],
-        "blurb_en": ("The words players, coaches and fans actually use, from "
-                     "naming a sport to arguing about a final."),
-        "blurb_fa": ("واژه‌هایی که بازیکن‌ها، مربی‌ها و هوادارها واقعاً به کار "
-                     "می‌برند؛ از نام یک ورزش تا بحث دربارهٔ فینال."),
         "sources": ["tools/journeys_sports_a.txt", "tools/journeys_sports_b.txt",
                     "tools/journeys_sports_c.txt"],
         "profiles": "tools/sports_profiles.txt",
@@ -103,10 +95,6 @@ JOURNEYS = [
         "icon": "💄",
         "art": "lipstick",
         "audiences": ["adults"],
-        "blurb_en": ("The words people really use about makeup: the products, "
-                     "the verbs, the looks, the shopping and the idioms."),
-        "blurb_fa": ("واژه‌هایی که مردم واقعاً دربارهٔ آرایش به کار می‌برند: "
-                     "محصول‌ها، فعل‌ها، مدل‌ها، خرید و اصطلاح‌ها."),
         "sources": ["tools/journeys_makeup_a.txt", "tools/journeys_makeup_b.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -121,10 +109,6 @@ JOURNEYS = [
         "icon": "💻",
         "art": "chip",
         "audiences": ["adults"],
-        "blurb_en": ("The words people use about phones, the internet, AI and "
-                     "staying safe, from a dead battery to a phishing text."),
-        "blurb_fa": ("واژه‌هایی که مردم دربارهٔ گوشی، اینترنت، هوش مصنوعی و امن "
-                     "ماندن به کار می‌برند؛ از باتری تمام‌شده تا پیام فیشینگ."),
         "sources": ["tools/journeys_tech_a.txt", "tools/journeys_tech_b.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -140,10 +124,6 @@ JOURNEYS = [
         "icon": "🍲",
         "art": "pot",
         "audiences": ["adults"],
-        "blurb_en": ("Ingredients, cooking methods, flavours, shopping, "
-                     "restaurant talk and the idioms that come with a meal."),
-        "blurb_fa": ("مواد اولیه، روش‌های پخت، مزه‌ها، خرید، گفت‌وگوی رستوران "
-                     "و اصطلاح‌هایی که با غذا می‌آیند."),
         "sources": ["tools/journeys_food_a.txt", "tools/journeys_food_b.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -159,10 +139,6 @@ JOURNEYS = [
         "icon": "🎬",
         "art": "video",
         "audiences": ["adults"],
-        "blurb_en": ("Films and series, music and concerts, books, games and "
-                     "hobbies, and the words for a review worth trusting."),
-        "blurb_fa": ("فیلم و سریال، موسیقی و کنسرت، کتاب، بازی و سرگرمی، "
-                     "و واژه‌های یک نقد قابل‌اعتماد."),
         "sources": ["tools/journeys_entertainment_a.txt",
                     "tools/journeys_entertainment_b.txt"],
         "uses_refs": False,
@@ -179,11 +155,6 @@ JOURNEYS = [
         "icon": "🤝",
         "art": "handshake",
         "audiences": ["adults"],
-        "blurb_en": ("Introductions, friends and family, invitations and "
-                     "parties, feelings and opinions, and the polite way to "
-                     "say all of it."),
-        "blurb_fa": ("آشنایی، دوست و خانواده، دعوت و مهمانی، احساس و نظر، "
-                     "و راه مؤدبانهٔ گفتن همهٔ اینها."),
         "sources": ["tools/journeys_social_a.txt",
                     "tools/journeys_social_b.txt"],
         "uses_refs": False,
@@ -200,11 +171,6 @@ JOURNEYS = [
         "icon": "🌿",
         "art": "leaf",
         "audiences": ["adults"],
-        "blurb_en": ("Animals and their habitats, weather and climate, plants "
-                     "and farms, pollution and recycling, landforms and the "
-                     "disasters that shape them."),
-        "blurb_fa": ("جانوران و زیستگاه‌هایشان، هوا و اقلیم، گیاهان و مزرعه، "
-                     "آلودگی و بازیافت، زمین‌چهرها و بلاهایی که شکلشان می‌دهند."),
         "sources": ["tools/journeys_nature_a.txt",
                     "tools/journeys_nature_b.txt"],
         "uses_refs": False,
@@ -221,11 +187,6 @@ JOURNEYS = [
         "icon": "👗",
         "art": "hanger",
         "audiences": ["adults"],
-        "blurb_en": ("Clothes, shoes and accessories, the shops and the "
-                     "fittings, the fabrics and the styles, and what your "
-                     "wardrobe says about you."),
-        "blurb_fa": ("لباس، کفش و اکسسوری، مغازه و پرو، پارچه و سبک، و آنچه "
-                     "کمد لباست دربارهٔ تو می‌گوید."),
         "sources": ["tools/journeys_fashion_a.txt",
                     "tools/journeys_fashion_b.txt",
                     "tools/journeys_fashion_c.txt",
@@ -244,11 +205,6 @@ JOURNEYS = [
         "icon": "🩺",
         "art": "heart",
         "audiences": ["adults"],
-        "blurb_en": ("Body parts and symptoms, appointments and pharmacies, "
-                     "exercise and sleep, mental well-being, and the words for "
-                     "pain and for asking for help."),
-        "blurb_fa": ("اعضای بدن و نشانه‌ها، نوبت پزشک و داروخانه، ورزش و خواب، "
-                     "سلامت روان، و واژه‌های درد و درخواست کمک."),
         "sources": ["tools/journeys_health.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -263,11 +219,6 @@ JOURNEYS = [
         "icon": "🏠",
         "art": "house",
         "audiences": ["adults"],
-        "blurb_en": ("Rooms and furniture, cleaning and repairs, renting and "
-                     "moving house, daily routines and responsibilities, and "
-                     "the neighbours next door."),
-        "blurb_fa": ("اتاق‌ها و مبلمان، تمیزکاری و تعمیرات، اجاره و اسباب‌کشی، "
-                     "برنامهٔ روز و مسئولیت‌ها، و همسایه‌های کنار خانه."),
         "sources": ["tools/journeys_home.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -282,13 +233,6 @@ JOURNEYS = [
         "icon": "💼",
         "art": "suit",
         "audiences": ["adults"],
-        "blurb_en": ("Professions and workplace vocabulary, interviews and CVs, "
-                     "meetings and presentations, negotiation and professional "
-                     "communication, business and finance, and workplace email "
-                     "etiquette."),
-        "blurb_fa": ("حرفه‌ها و واژه‌های محیط کار، مصاحبه و رزومه، جلسه و ارائه، "
-                     "مذاکره و ارتباط حرفه‌ای، کسب‌وکار و امور مالی، و آداب ایمیل "
-                     "در محیط کار."),
         "sources": ["tools/journeys_work.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -303,12 +247,6 @@ JOURNEYS = [
         "icon": "💳",
         "art": "receipt",
         "audiences": ["adults"],
-        "blurb_en": ("Opening an account, moving money, cards and payments, "
-                     "loans and credit, saving and budgeting, online banking "
-                     "and security, and reading a statement or an invoice."),
-        "blurb_fa": ("باز کردن حساب، جابه‌جایی پول، کارت و پرداخت، وام و "
-                     "اعتبار، پس‌انداز و بودجه، بانکداری آنلاین و امنیت، و "
-                     "خواندن صورت‌حساب و فاکتور."),
         "sources": ["tools/journeys_money.txt"],
         "uses_refs": False,
         "needs_words": True,
@@ -604,8 +542,6 @@ def main() -> int:
             "icon": spec["icon"],
             "art": spec["art"],
             "audiences": spec["audiences"],
-            "blurb_en": spec["blurb_en"],
-            "blurb_fa": spec["blurb_fa"],
             "levels": levels,
             "stages": stages,
             "stats": {

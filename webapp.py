@@ -4321,29 +4321,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .rdcard, .rdcard:hover, .rdcard:active { transform: none; }
   }
 
-  /* --- progress, above the cards --- */
-  .rdprog {
-    display: flex; flex-direction: column; gap: 7px;
-    background: linear-gradient(158deg, var(--surf-1), var(--surf-2));
-    border: 1px solid rgba(47,107,79,.25);
-    border-radius: 16px; padding: 12px 14px 13px;
-    box-shadow: 0 1px 0 rgba(255,255,255,.55) inset,
-      0 10px 22px -20px rgba(20,28,40,.5);
-  }
-  .rdprogtop {
-    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-    font-size: 11px; color: var(--ink-2);
-  }
-  .rdprogtop b { font-size: 12px; color: var(--ink); }
-  .rdprogtop .pct { margin-inline-start: auto; font-weight: 700; color: var(--leaf); }
-  .rdtrack { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
-  .rdfill {
-    height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--leaf), var(--surf-6));
-    transition: width .3s;
-  }
-  .rdstats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
-  .rdstats b { color: var(--ink); font-weight: 700; }
 
   /* --- the detail view --- */
   .rdbar {
@@ -4479,28 +4456,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-radius: 9px; padding: 5px 10px; color: var(--leaf);
   }
   .rdsumbtn:hover { background: var(--leaf-soft); }
-
-  /* ---- the reading loop ---------------------------------------------------
-     The six stages around a passage. Quiet, paper-like surfaces, one accent
-     for what is done and one for what is next: a reader should see where they
-     are without reading a paragraph about it. Adult only - nothing here is
-     reached in the kids band. */
-  .rdrail {
-    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 2px 0 10px;
-    padding: 8px 10px; border-radius: 12px; background: var(--surf-1);
-    border: 1px dashed rgba(47,107,79,.32);
-  }
-  .rdrailstep {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 10.5px; color: var(--muted);
-  }
-  .rdrailstep i {
-    display: inline-grid; place-items: center; width: 16px; height: 16px;
-    border-radius: 50%; font-style: normal; font-size: 9px; font-weight: 700;
-    background: rgba(47,107,79,.1); color: var(--leaf);
-  }
-  .rdrailstep.done { color: var(--leaf); }
-  .rdrailstep.done i { background: var(--leaf); color: var(--on-fill); }
 
   .rdplace {
     margin: 0 0 10px; padding: 9px 11px; border-radius: 12px;
@@ -6334,205 +6289,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      the button flipped its label and hid nothing at all. */
   .dcard.persian-off .dfa { display: none; }
 
-  /* ---------- Today's English inside the conversation ----------
-     The daily set is a container in the transcript rather than a panel: one
-     small card a day, three rows, skip it or switch it off, and the whole
-     thing stays somewhere between the chat and the top bar instead of being
-     a page of its own. */
-  /* The container itself. It had no rule at all when the card first shipped:
-     every row was styled and the box around them was not, so the card
-     inherited the transcript's handwriting face with no padding, border or
-     background and read as loose text wedged into the conversation. */
-  .dinline {
-    position: relative; overflow: hidden;
-    /* The transcript's own width, centered: the day's material is not a side
-       note, and at 760px it read as a narrow insert beside full-width
-       bubbles. Capped so a wide monitor does not stretch three short rows
-       into one long line, and auto margins do the centring. */
-    max-width: 980px; width: 100%;
-    /* #chat is a flex column, and this card clips its own content for the
-       gold top rule. A clipped flex item has an automatic minimum size of
-       zero, so on a short screen flexbox squashed the whole card to 2px and
-       the transcript never scrolled: on a phone the day could not be read at
-       all, and no amount of scrolling brought it back. It keeps its height
-       now, and the transcript scrolls instead. */
-    flex: 0 0 auto;
-    margin: 2px auto 10px;
-    border-radius: 18px; border: 1px solid rgba(138,90,0,.26);
-    background: var(--card);
-    /* Three light sources: a hairline of daylight on the top edge, a contact
-       shadow so it sits on the page, and one wide soft one so it does not read
-       as a flat rectangle pasted into the transcript. */
-    box-shadow:
-      0 1px 0 var(--edge-light) inset,
-      0 2px 5px rgba(74,58,30,.055),
-      0 20px 38px -26px rgba(74,58,30,.75);
-    font-family: var(--font-body);
-  }
-  /* A gold rule across the top edge rather than a bar down the side: the card
-     is something you read, and the rule marks where the day starts without
-     turning its left edge into a permanent stripe. */
-  .dinline::before {
-    content: ""; position: absolute; inset: 0 0 auto; height: 3px; z-index: 1;
-    background: linear-gradient(90deg, var(--gold2), var(--gold) 42%, var(--surf-4));
-  }
-  .dinline.complete { border-color: rgba(79,70,160,.32); }
-  .dinline.complete::before {
-    background: linear-gradient(90deg, var(--success), var(--surf-6) 55%, var(--surf-4));
-  }
-  /* Finished: the third tick turns the rule violet, then the card folds away
-     rather than vanishing between two frames. Opacity and transform only, so
-     the close stays on the compositor like every other animation here. */
-  .dinline.closing {
-    opacity: 0; transform: translateY(-8px) scale(.99);
-    transition: opacity .55s ease .25s, transform .55s ease .25s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dinline.closing { transition: none; }
-  }
-  /* The header is its own band: a warm wash that separates "what this is"
-     from the three things it holds, and a hairline to close it. */
-  .dihead {
-    display: flex; align-items: flex-start; gap: 9px;
-    padding: 13px 12px 10px 14px;
-    background: radial-gradient(130% 160% at 0% 0%, rgba(232,191,95,.26), transparent 64%),
-      linear-gradient(180deg, var(--surf-2), var(--surf-3));
-  }
-  .diico {
-    width: 28px; height: 28px; border-radius: 9px; flex: none;
-    display: grid; place-items: center;
-    background: linear-gradient(180deg, var(--surf-3), var(--gold-soft));
-    border: 1px solid rgba(138,90,0,.26); color: var(--gold-ink);
-    box-shadow: 0 1px 2px rgba(138,90,0,.14);
-  }
-  .diico svg { width: 16px; height: 16px; }
-  .dico svg { width: 13px; height: 13px; }
-  .dititle {
-    font-family: var(--font-display); font-size: 14px; font-weight: 700;
-    color: var(--navy2); line-height: 1.25; letter-spacing: .1px;
-  }
-  .dititle small {
-    display: block; font-family: var(--font-body); font-size: 10px;
-    font-weight: 400; color: var(--muted); margin-top: 2px;
-    font-variant-numeric: tabular-nums;
-  }
-  .dihead .spacer { flex: 1 1 auto; }
-  /* The bar runs under the whole heading instead of being squeezed between
-     the title and the counter, where it had 92px to report three steps. */
-  /* Full-bleed under the header band, so it doubles as the rule that closes
-     the band off from the three rows below it. */
-  .dump {
-    height: 4px; margin: 0; border-radius: 0;
-    border-top: 1px solid rgba(138,90,0,.16);
-    overflow: hidden; background: var(--line);
-    box-shadow: inset 0 1px 2px var(--line);
-  }
-  .dump i {
-    display: block; height: 100%; width: 0; border-radius: 0;
-    background: linear-gradient(90deg, var(--gold2), var(--gold));
-    transition: width .35s cubic-bezier(.22,1,.36,1);
-  }
-  .diprog {
-    font-family: var(--font-display); font-size: 11.5px; font-weight: 700;
-    color: var(--muted); white-space: nowrap; padding-top: 4px;
-    font-variant-numeric: tabular-nums; letter-spacing: .2px;
-  }
-  .dinline.complete .diprog { color: var(--success); }
-  .dix {
-    flex: none; width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
-    display: grid; place-items: center; padding: 0; font-family: inherit;
-    font-size: 15px; line-height: 1; color: var(--ink-4);
-    border: 1px solid transparent; background: transparent;
-    transition: background .15s, color .15s;
-  }
-  /* The header band is warm, so the ✕ darkens toward the navy on hover rather
-     than sitting in the flat gray the rows below use. */
-  .dix:hover { background: rgba(138,90,0,.12); color: var(--navy); }
-  .dirow {
-    display: flex; align-items: flex-start; gap: 8px;
-    padding: 8px 13px 7px 14px;
-    border-top: 1px solid var(--line);
-    transition: background .15s;
-  }
-  /* The meter already draws the line above the first row. */
-  .dump + .dirow { border-top: 0; }
-  @media (hover: hover) { .dirow:hover { background: var(--line); } }
-  .dirow .grow { flex: 1 1 auto; min-width: 0; cursor: pointer; }
-  /* A tinted chip per kind, so the three rows are told apart at a glance
-     without a label repeating what the row already says. */
-  .dikind {
-    flex: none; width: 24px; height: 24px; border-radius: 7px; margin-top: 1px;
-    display: grid; place-items: center;
-  }
-  .dikind svg { width: 13px; height: 13px; }
-  .dirow[data-kind="words"] .dikind { background: var(--gold-soft); color: var(--gold-ink); }
-  .dirow[data-kind="expressions"] .dikind { background: var(--ice); color: var(--ice-ink); }
-  .dirow[data-kind="conversations"] .dikind {
-    background: rgba(42,90,122,.13); color: var(--blue-ink);
-  }
-  .dimain {
-    font-family: var(--font-display); font-size: 14.5px; font-weight: 700;
-    color: var(--navy2); line-height: 1.3; word-break: break-word;
-  }
-  .dirow.done .dimain { color: var(--indigo-ink); }
-  /* Persian gets more leading than Latin here, and it keeps it: the Nastaliq
-     this face replaced needed ~2em of it to stop its tallest initials being
-     clipped by an ellipsis, and Vazirmatn - a naskh - reads comfortably at the
-     same setting rather than tightly. The row wraps instead of truncating, so
-     the leading is never the thing that decides whether a word fits. */
-  .disub {
-    direction: rtl; text-align: right; unicode-bidi: plaintext;
-    font-family: var(--font-fa);
-    font-size: 12px; color: var(--muted); margin-top: 2px;
-    line-height: 2.2;
-    overflow-wrap: anywhere;
-  }
-  /* The opened body is an inset of the card, not a second card: warm paper,
-     a hairline, and slightly looser leading than the rows above it. */
-  .dibody { margin-top: 7px; padding: 9px 11px; border-radius: 12px;
-            background: linear-gradient(180deg, var(--surf-1), var(--surf-2));
-            border: 1px solid rgba(138,90,0,.15);
-            line-height: 1.55; }
-  /* Three one-line rows until a row is opened: the card is a container in the
-     conversation, so it must not be a screenful of material the learner has
-     not asked to read yet. */
-  .dirow .dibody { display: none; }
-  .dirow.open .dibody { display: block; }
-  .ditools { display: flex; align-items: center; gap: 5px; flex: none; padding-top: 2px; }
-  .ditick, .dimore {
-    flex: none; width: 26px; height: 26px; border-radius: 8px; cursor: pointer;
-    display: grid; place-items: center; padding: 0; font-family: inherit;
-    font-size: 12px; color: var(--dim);
-    border: 1px solid var(--line); background: var(--surf-1);
-    transition: background .15s, border-color .15s, color .15s;
-  }
-  /* A done item is a filled disc, not a lightly tinted outline: at a glance
-     the day is either three unfilled boxes or three filled ones. */
-  .ditick.on, .dtick.on {
-    background: var(--success); border-color: var(--success); color: var(--on-fill);
-  }
-  .ditick:hover, .dimore:hover { border-color: var(--line2); }
-  .dimore svg { width: 11px; height: 11px; transition: transform .18s; }
-  .dirow.open .dimore svg { transform: rotate(180deg); }
-  .difoot {
-    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-    margin: 0; padding: 8px 12px 9px 14px;
-    border-top: 1px solid var(--line);
-    background: var(--line);
-  }
-  .dibtn {
-    font-family: var(--font-body); font-size: 11px; padding: 5px 9px;
-    border-radius: 999px; cursor: pointer; color: var(--navy2);
-    border: 1px solid var(--line); background: var(--surf-1);
-  }
-  .dibtn:hover { background: var(--gold-soft); }
-  .dibtn.ghost {
-    border-color: transparent; background: transparent; color: var(--dim);
-    padding-inline: 6px;
-  }
-  .dibtn.ghost:hover { background: var(--line); color: var(--navy); }
-  .difoot .spacer { flex: 1 1 auto; }
-
   /* ---------- the Today panel, scannable rather than scrollable ---------- */
   .dlead { margin-top: 2px; }
   .dmore {
@@ -7310,12 +7066,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      deliberately paper, not dashboard: one passage, four tabs, and numbers
      that only ever describe work the learner has actually done. */
   #vpanel .vhome { margin: 0 0 14px; }
-  #vpanel .vlhead { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 9px; }
-  #vpanel .vllead { display: flex; flex-direction: column; gap: 2px; }
-  #vpanel .vllead b {
-    font-family: var(--font-display); font-size: 17px; color: var(--ink);
-    letter-spacing: -.01em;
-  }
   #vpanel .vlmeta { font-size: 10.5px; color: var(--muted); letter-spacing: .01em; }
   #vpanel .vltabs {
     display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
@@ -8162,13 +7912,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: linear-gradient(160deg,
       color-mix(in srgb, var(--bk-accent) 8%, var(--surf-1)), var(--surf-1));
   }
-  #gpanel .gdash-h {
-    display: flex; align-items: baseline; gap: 6px;
-    font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 8px;
-  }
-  #gpanel .gdash-h b { color: var(--ink); font-size: 12px; letter-spacing: .02em; text-transform: none; }
-  #gpanel .gdash-due { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   #gpanel .gdash-lab { font-size: 11px; color: var(--muted); }
   #gpanel .gdash-chip {
     font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -13703,7 +13446,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* The adult daily set has no home in a child's page: its panel, its card
      and its badge are all hidden here rather than left one state away from
      appearing behind a stray Escape or a stale hash. */
-  body.kids #dpanel, body.kids #dailyset, body.kids #dcardtoggle { display: none !important; }
+  body.kids #dpanel { display: none !important; }
   body.kids #wqpanel, body.kids #weeklyquiz { display: none !important; }
   /* The four adult course tools a child never opens: the one-time level check,
      the seven-level learning path built from it
@@ -16345,24 +16088,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--desk);
   }
 
-  /* the switch for the chat's card */
-  body:not(.kids) #dpanel .disk {
-    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
-  body:not(.kids) #dpanel .disk .dibtn {
-    font-size: 11.5px; padding: 7px 13px; border-radius: 999px;
-    border: 1px solid var(--line2); background: var(--surf-2); color: var(--ink-2);
-    transition: color .15s, border-color .15s, background .15s;
-  }
-  body:not(.kids) #dpanel .disk .dibtn:hover {
-    color: var(--desk); border-color: var(--desk); background: var(--desk-wash);
-  }
-  body:not(.kids) #dpanel .disk .dibtn[aria-pressed="true"] {
-    color: var(--desk); border-color: color-mix(in srgb, var(--desk) 32%, transparent);
-    background: var(--desk-wash);
-  }
-
   /* ---- Practice ---------------------------------------------------------
      The drills are a section like the others now: a mark and a kicker over
      the drill's own name, one hairline strip carrying the three numbers the
@@ -17922,7 +17647,7 @@ function applyAvatarSkin(id) {
 }
 applyAvatarSkin(avatarId());
 
-const WELCOME = "Hey! Fluentify here. Let's learn English together.";
+const WELCOME = "";
 
 /* The four things this tutor does well, offered as the first move. Each one
    is a sentence the engine already recognizes, so a tap gets a real answer
@@ -18329,6 +18054,7 @@ function renderPhraseList(bubble, parsed) {
 let lastUserText = '';
 
 function add(text, who, opts = {}) {
+  if (!String(text || '').trim()) return;
   const row = document.createElement('div');
   row.className = 'row ' + who;
 
@@ -23733,8 +23459,6 @@ const Journey = (() => {
     const copy = el('div', 'jn-herocopy');
     copy.append(el('h4', null, j.title_en));
     copy.append(faLine(j.title_fa));
-    copy.append(el('p', null, j.blurb_en));
-    copy.append(faLine(j.blurb_fa));
     hero.append(copy);
     wrap.append(hero);
 
@@ -29465,61 +29189,6 @@ const DailyStore = {
     return ids.filter((id) => this.isDone(state, date, id)).length;
   },
 
-  /* Whether the daily set is offered at all, and whether today's offer was
-     turned down. Learning a language is not a streak to be defended: the
-     feature is a suggestion, so "not today" and "not ever, in the chat" are
-     both one tap away and neither is punished with a nagging badge. */
-  CARD_KEY: 'fluentify.daily.card.v1',
-  readCard() {
-    try {
-      const raw = localStorage.getItem(this.CARD_KEY);
-      const s = raw ? JSON.parse(raw) : null;
-      const sk = s && s.skipped && typeof s.skipped === 'object' ? s.skipped : {};
-      const fin = s && s.finished && typeof s.finished === 'object' ? s.finished : {};
-      const skipped = {}, finished = {};
-      Object.keys(sk).forEach((k) => { if (sk[k]) skipped[k] = true; });
-      Object.keys(fin).forEach((k) => { if (fin[k]) finished[k] = true; });
-      return {hidden: !!(s && s.hidden), skipped: skipped, finished: finished};
-    } catch (e) {
-      return {hidden: false, skipped: {}, finished: {}};
-    }
-  },
-  writeCard(prefs) {
-    // Both maps are per day, so they would grow forever. The newest sixty are
-    // kept: more than enough to remember the recent past, and bounded.
-    const prune = (map) => {
-      const kept = {};
-      Object.keys(map || {}).sort().reverse().slice(0, 60)
-        .forEach((k) => { kept[k] = true; });
-      return kept;
-    };
-    const skipped = prune(prefs.skipped);
-    const finished = prune(prefs.finished);
-    try {
-      localStorage.setItem(this.CARD_KEY,
-        JSON.stringify({hidden: !!prefs.hidden, skipped: skipped,
-                        finished: finished}));
-    } catch (e) { /* private mode: the choice just does not persist */ }
-    return {hidden: !!prefs.hidden, skipped: skipped, finished: finished};
-  },
-  isSkipped(prefs, date) { return !!prefs.skipped[date]; },
-  /* A day whose three items are all ticked is over too: the card closes and
-     stays closed, so the next repaint cannot reopen a finished day. */
-  isFinished(prefs, date) { return !!prefs.finished[date]; },
-  setFinished(prefs, date) {
-    prefs.finished = prefs.finished || {};
-    prefs.finished[date] = true;
-    return prefs;
-  },
-  /* One way only. There is no "un-skip" parameter, because there is no
-     un-skip: a day the learner turned down stays turned down, so the store
-     cannot be talked into reopening it by a later repaint or a stale
-     handler. */
-  setSkipped(prefs, date) {
-    prefs.skipped = prefs.skipped || {};
-    prefs.skipped[date] = true;
-    return prefs;
-  },
 };
 /* --- end daily store ---------------------------------------------------- */
 
@@ -30217,9 +29886,13 @@ const WeeklyQuiz = {
     return (state.periods && state.periods[period]) || null;
   },
 
-  /* One way, like the daily skip: there is no argument that takes a learner
-     back out of a finished week, because the paper is over and its score is
-     history. */
+  isSkipped(state, period) {
+    const rec = this.record(state, period);
+    return !!rec && rec.status === 'skipped';
+  },
+
+  /* One way: there is no argument that takes a learner back out of a
+     finished week, because the paper is over and its score is history. */
   setSkipped(state, period) {
     state.periods = state.periods || {};
     state.periods[period] = {
@@ -30776,18 +30449,15 @@ const Weekly = (() => {
     if (!WeeklyQuiz.isOpen(new Date())) return;
     const snap = snapshot();
     /* A week turned down stays turned down: the card is gone until the next
-       period, exactly as the daily card behaves, and no repaint brings it
-       back. */
-    if (snap.rec && snap.rec.status === 'skipped') return;
+       period, and no repaint brings it back. */
+    if (WeeklyQuiz.isSkipped(WeeklyQuiz.read(), snap.period)) return;
     const node = document.createElement('div');
     node.className = 'wqcard';
     node.id = 'weeklyquiz';
     node.setAttribute('role', 'region');
     node.setAttribute('aria-label', 'Weekly quiz — آزمون هفتگی');
     node.innerHTML = cardHtml(snap);
-    const daily = document.getElementById('dailyset');
-    if (daily && daily.parentNode === chatEl) chatEl.insertBefore(node, daily.nextSibling);
-    else chatEl.appendChild(node);
+    chatEl.appendChild(node);
     bindCard(node);
   }
 
@@ -33406,7 +33076,6 @@ window.FluentifyPorts = {
     untilLocalMidnight: untilLocalMidnight,
     store: DailyStore,
     kids: () => typeof Kids !== 'undefined' && Kids.on(),
-    toast: (message) => { if (typeof toast === 'function') toast(String(message)); },
     /* A tick is the proof an item was met, so the ledger takes it here
        rather than on a schedule: today's word enters the review line due
        today. */

@@ -141,12 +141,6 @@ export function Discover() {
   const route = snap.route;
   return (
     <>
-      <div className="vlhead">
-        <div className="vllead">
-          <b>Words that stay</b>
-          <span className="vlmeta">from first meeting to using it yourself</span>
-        </div>
-      </div>
       <Chips active={snap.view} items={TABS} onPick={(id) => book.choose(id as typeof snap.view)} />
       <div className="vlview">
         {snap.view === 'progress' ? <ProgressView />

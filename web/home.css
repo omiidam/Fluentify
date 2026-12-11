@@ -86,6 +86,8 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 /* ---- the two-column body: work first, evidence second ---- */
 .hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .85fr); gap: 14px; align-items: start; }
 .hstack { display: grid; gap: 14px; }
+.hgrid-first { grid-template-columns: minmax(0,1fr) minmax(280px,.85fr); }
+.hgoalnote { margin-top: 4px; font-size: 11px; line-height: 1.8; color: var(--ink-3); }
 .hcard {
   background: var(--surf-1); border: 1px solid var(--line); border-radius: 18px;
   padding: 16px 17px; min-width: 0;

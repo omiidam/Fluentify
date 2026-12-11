@@ -374,93 +374,9 @@ check(!('2026-01-05' in s.days), 'a non-array day survived the clean-up');
 check(JSON.stringify(s.days['2026-01-06']) === '["w002"]',
   'non-string ids were not filtered out: ' + JSON.stringify(s.days['2026-01-06']));
 
-/* 4) the offer: skipping a day and switching the card off. The daily set is a
-   suggestion, so both answers are remembered. Turning *today* down is final
-   for the day - the card is removed and nothing brings it back - while the
-   permanent switch is a preference that can be changed from the panel. The
-   per-day record must also not grow without bound. */
-mem[DailyStore.KEY] = '';
-mem[DailyStore.CARD_KEY] = '';
-delete mem[DailyStore.KEY];
-delete mem[DailyStore.CARD_KEY];
-
-let p = DailyStore.readCard();
-check(p.hidden === false && Object.keys(p.skipped).length === 0,
-  'a fresh learner should be offered the card and to skip nothing');
-check(!DailyStore.isSkipped(p, DAY1), 'a fresh day should not read as skipped');
-
-DailyStore.writeCard(DailyStore.setSkipped(p, DAY1));
-p = DailyStore.readCard();
-check(DailyStore.isSkipped(p, DAY1), 'skipping today did not survive a write/read');
-check(!DailyStore.isSkipped(p, DAY2), 'skipping one day skipped the next as well');
-
-// there is no path back: never mind the UI, the store itself must not be
-// callable into reopening a day the learner turned down
-check(DailyStore.setSkipped.length === 2,
-  'setSkipped grew an on/off argument again - a skipped day is reopenable at ' +
-  'the store level');
-DailyStore.setSkipped(DailyStore.readCard(), DAY1);
-check(DailyStore.isSkipped(DailyStore.readCard(), DAY1),
-  'writing the skip a second time cleared it');
-
-/* Finishing the day closes the card, and the day is recorded as finished so
-   a repaint cannot mount it again. Like the skip flag it is one-way at the
-   store: there is no argument that reopens a day already read. */
-check(!DailyStore.isFinished(p, DAY1), 'a fresh day should not read as finished');
-DailyStore.writeCard(DailyStore.setFinished(p, DAY1));
-p = DailyStore.readCard();
-check(DailyStore.isFinished(p, DAY1), 'finishing today did not survive a write/read');
-check(!DailyStore.isFinished(p, DAY2), 'finishing one day finished the next as well');
-// the two are separate decisions, not one flag with two names
-DailyStore.writeCard(DailyStore.setFinished(DailyStore.readCard(), DAY2));
-p = DailyStore.readCard();
-check(!DailyStore.isSkipped(p, DAY2), 'finishing a day also marked it skipped');
-check(DailyStore.isSkipped(p, DAY1), 'finishing another day cleared the skip');
-check(DailyStore.setFinished.length === 2,
-  'setFinished grew an on/off argument - a finished day is reopenable at the ' +
-  'store level');
-DailyStore.setFinished(DailyStore.readCard(), DAY1);
-check(DailyStore.isFinished(DailyStore.readCard(), DAY1),
-  'writing the finished flag a second time cleared it');
-const finKept = DailyStore.writeCard(DailyStore.readCard()).finished;
-check(Object.keys(finKept).length <= 60,
-  'finished days are not pruned, so the record grows without bound');
-
-// switching the card off is separate from skipping a day
-p = DailyStore.readCard();
-p.hidden = true;
-DailyStore.writeCard(p);
-check(DailyStore.readCard().hidden === true, 'switching the card off did not stick');
-p = DailyStore.readCard();
-p.hidden = false;
-DailyStore.writeCard(p);
-check(DailyStore.readCard().hidden === false, 'the card could not be switched back on');
-
-// a corrupt preference record must not hide the feature
-mem[DailyStore.CARD_KEY] = 'not json';
-p = DailyStore.readCard();
-check(p.hidden === false && Object.keys(p.skipped).length === 0,
-  'a corrupt preference record hid the daily card');
-mem[DailyStore.CARD_KEY] = '{"hidden":"yes","skipped":{"2026-01-05":true,"2026-01-06":0}}';
-p = DailyStore.readCard();
-check(p.hidden === true, 'a truthy hidden flag was dropped');
-check(Object.keys(p.skipped).length === 1 && p.skipped['2026-01-05'] === true,
-  'falsy skip flags were not filtered: ' + JSON.stringify(p.skipped));
-
-// skipped days are pruned when written, so a daily user cannot fill storage
-const many = {hidden: false, skipped: {}};
-for (let i = 0; i < 200; i++) {
-  const d = new Date(Date.UTC(2026, 0, 1) + i * 86400000).toISOString().slice(0, 10);
-  many.skipped[d] = true;
-}
-const kept = DailyStore.writeCard(many).skipped;
-check(Object.keys(kept).length === 60, 'skipped days were not pruned: ' +
-  Object.keys(kept).length);
-check(kept['2026-07-19'], 'pruning kept the oldest instead of the newest');
-
 fs.writeFileSync(outPath, JSON.stringify({picks, clock, problems}));
 console.log('checked', picks.length, 'dates,', clock.length, 'instants,',
-  'and the skip/opt-out store');
+  'the essay rubric');
 """
 
 

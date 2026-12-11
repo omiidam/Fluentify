@@ -83,6 +83,70 @@ export const T: HomeTermsTable = {
     fa: 'برنامهٔ اختصاصی از نتیجهٔ سنجش سطح ساخته می‌شود.',
   },
 
+
+  /* ---- long Home notes (Persian counterparts, shown at every tier) ---- */
+  'note.weekly': {
+    en: 'Weekly review', fa: 'مرور هفتگی: {n} مورد از {m} مورد آموخته‌شده انتخاب شده است. برای شروع مرور، پنج مورد لازم است.', always: true,
+  },
+  'note.weeklyDone': {
+    en: 'Review complete', fa: 'مرور این هفته کامل است: {r} پاسخ درست از {t}.', always: true,
+  },
+  'note.weeklyOpen': {
+    en: 'Review open', fa: 'مرور این هفته باز است.', always: true,
+  },
+  'note.weeklyFriday': {
+    en: 'Weekly review opens Friday', fa: 'مرور هفتگی جمعه ساعت ۹ صبح باز می‌شود.', always: true,
+  },
+  'note.goalDone': {
+    en: 'Goal reached', fa: 'هدف امروز کامل شده است.', always: true,
+  },
+  'note.goalLeft': {
+    en: 'Still to go', fa: '{n} دقیقه تا هدف امروز مانده است.', always: true,
+  },
+  'note.skillsFooter': {
+    en: 'Skill bands', fa: 'سطح هر مهارت از پاسخ‌های همان سنجش می‌آید. نوشتن با معیار سنجیده می‌شود و گفتار تمرین است، نه سطح CEFR.', always: true,
+  },
+  'note.skillNotAsked': { en: 'Not asked', fa: 'در آخرین سنجش پرسیده نشد.', always: true },
+  'note.skillAsked': { en: 'Asked', fa: '{share}% از بانک · {n} پرسش پرسیده شد.', always: true },
+  'note.skillUnsettled': { en: 'Band not settled', fa: '{n} پاسخ داده شد · سطح هنوز مشخص نیست.', always: true },
+  'note.skillWritten': { en: 'Written tasks', fa: 'با معیار سنجیده شد · {n} تکلیف نوشتاری.', always: true },
+  'note.skillNoWritten': { en: 'No written task', fa: 'در آخرین سنجش تکلیف نوشتاری نبود.', always: true },
+  'note.skillSpoken': { en: 'Spoken tasks', fa: '{n} تکلیف گفتاری با خودارزیابی انجام شد.', always: true },
+  'note.skillNoSpoken': { en: 'Not assessed', fa: 'سنجیده نشد · فقط خودارزیابی.', always: true },
+  'note.balanceMissing': {
+    en: 'Skills untouched', fa: 'این هفته در {list} درسِ با تاریخ ثبت نشد.', always: true,
+  },
+  'note.balanceAll': {
+    en: 'All skills touched', fa: 'هر پنج مهارت اصلی این هفته دست‌کم یک درس با تاریخ دارد.', always: true,
+  },
+  'note.evidence': {
+    en: 'Assessed points', fa: '{n} مهارت سنجیده شد · {r} پاسخ درست از {t} پاسخِ ماشینی.', always: true,
+  },
+  'note.recGrammar': {
+    en: 'Grammar next', fa: 'در آخرین سنجش، گرامر در سطح {band} بود ({share}% از بانک). این درس هم‌سطح یا پایین‌تر از سطح شماست؛ قدم بعدی است، نه پرش.', always: true,
+  },
+  'note.recVocab': {
+    en: 'Vocabulary next', fa: 'واژگان در آخرین سنجش پایین‌ترین بخش بود. واژه‌ها بر اساس سطح گروه‌بندی می‌شوند و آن‌هایی که ذخیره می‌کنید در مرور می‌مانند.', always: true,
+  },
+  'note.recReading': {
+    en: 'Reading next', fa: 'خواندن در آخرین سنجش {band} بود. این داستان نزدیک‌ترین سطح به شماست و سه مجموعه پرسش دارد.', always: true,
+  },
+  'note.recListening': {
+    en: 'Listening next', fa: 'شنیدن در آخرین سنجش پایین‌ترین بخش بود ({share}% از بانک). این تمرین با مکالمه‌های واقعی در سطح شما شروع می‌شود.', always: true,
+  },
+  'note.recWriting': {
+    en: 'Writing next', fa: 'نوشتن با معیار در سطح {band} سنجیده شد. این درس تمرین نوشتاری دارد؛ تنها تمرینی که شاهد نوشتاری می‌سازد.', always: true,
+  },
+  'note.recCourse': {
+    en: 'Course next', fa: 'هیچ بخشی به‌وضوح عقب نیست. در سطح {band} ادامه بدهید؛ درس بعدیِ ردشده در مسیر شماست.', always: true,
+  },
+  'note.recStep': {
+    en: 'Next step', fa: 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.', always: true,
+  },
+  'note.recReady': {
+    en: 'Ready', fa: 'هنوز درسِ دامنه‌ای آماده نیست. سنجش سطح، شما را در جای درست می‌گذارد و مسیر را باز می‌کند.', always: true,
+  },
+
   /* ---- the hero ------------------------------------------------------- */
   'hero.assessed': { en: 'assessed', fa: 'سنجیده‌شده' },
   'hero.level': { en: 'assessed level', fa: 'سطح سنجیده‌شده' },

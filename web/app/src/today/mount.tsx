@@ -1,7 +1,7 @@
 /* ---- mounting the Today panel into the page ---------------------------
  * One root, one owner. #dapp is handed to React and the whole section - the
- * heading, the strip of three numbers, the date and the bar, the three cards,
- * the footnote and the switch - is one tree over the store that owns the day.
+ * strip of three numbers, the date and the bar, and the three cards - is one
+ * tree over the store that owns the day.
  * The page keeps no copy of this markup, so there is no second place for the
  * panel to drift to.
  */

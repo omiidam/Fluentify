@@ -9,7 +9,7 @@
  * in the conversation and this panel never disagree.
  */
 import { ports } from './ports';
-import type { CardPrefs, Catalog, DayState, Entry, Kind } from './types';
+import type { Catalog, DayState, Entry, Kind } from './types';
 
 export const ORDER: readonly Kind[] = ['words', 'expressions', 'conversations'];
 export const TOTAL = ORDER.length;
@@ -31,7 +31,6 @@ export interface Snapshot {
   done: number;
   streak: number;
   left: number;
-  hidden: boolean;
 }
 
 const EMPTY = (): Snapshot => ({
@@ -43,7 +42,6 @@ const EMPTY = (): Snapshot => ({
   done: 0,
   streak: 0,
   left: TOTAL,
-  hidden: false,
 });
 
 let snap: Snapshot = EMPTY();
@@ -129,10 +127,9 @@ function paintBadge(done: number): void {
 function build(): void {
   const aside = ports();
   const key = aside.dayKey(new Date());
-  const prefs: CardPrefs = aside.store.readCard();
   shownKey = key;
   if (!catalog) {
-    snap = { ...EMPTY(), failed, key, label: aside.dayLabel(key), ready: false, hidden: prefs.hidden };
+    snap = { ...EMPTY(), failed, key, label: aside.dayLabel(key), ready: false };
     paintBadge(0);
     emit();
     return;
@@ -154,7 +151,6 @@ function build(): void {
     done,
     streak: streakOf(state),
     left: Math.max(0, TOTAL - done),
-    hidden: prefs.hidden,
   };
   paintBadge(done);
   emit();
@@ -186,14 +182,14 @@ export async function refresh(force = false): Promise<void> {
     /* the record can still have changed in another tab */
     const state = aside.store.read();
     const mask = ORDER.map((kind) => (isDone(state, key, picked[kind] ?? null) ? '1' : '0')).join('');
-    const at = key + '|' + mask + '|' + streakOf(state) + '|' + aside.store.readCard().hidden;
+    const at = key + '|' + mask + '|' + streakOf(state);
     if (at === stamped) return;
   }
   stamped = '';
   build();
   const state = aside.store.read();
   stamped = key + '|' + ORDER.map((kind) => (isDone(state, key, picked[kind] ?? null) ? '1' : '0')).join('') +
-    '|' + streakOf(state) + '|' + aside.store.readCard().hidden;
+    '|' + streakOf(state);
 }
 
 /** One place that marks an item met, for every tick on this panel. */
@@ -227,7 +223,6 @@ export interface TodayDay {
   done: number;
   total: number;
   streak: number;
-  finished: boolean;
 }
 
 export async function snapshotOf(): Promise<TodayDay | null> {
@@ -256,18 +251,7 @@ export async function snapshotOf(): Promise<TodayDay | null> {
     done: progress(key),
     total: items.length,
     streak: streakOf(state),
-    finished: aside.store.readCard().finished[key] === true,
   };
-}
-
-/** The panel's own switch: offer the day in the chat, or keep it out. */
-export function setHidden(hidden: boolean): void {
-  const aside = ports();
-  const prefs = aside.store.readCard();
-  prefs.hidden = hidden;
-  aside.store.writeCard(prefs);
-  build();
-  if (hidden) aside.toast('Daily card hidden — از بخش Today برگردان');
 }
 
 /** Repaint at the next local midnight with the app left open - one timer,
