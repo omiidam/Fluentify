@@ -1,6 +1,6 @@
 /* ---- what the Home dashboard reads, as the page writes it ----------------
  * Home owns no record of its own except the goal, so everything it paints
- * arrives through these doors: the daily ticks, the path summary, the
+ * arrives through these doors: the path summary, the
  * grammar shelf, the stories, the weekly review and
  * the panel switcher. Every door is a lazy wrapper in webapp.py, resolved at
  * call time, because the modules behind them mount in the same bundle.
@@ -56,8 +56,6 @@ export interface WeeklySummary {
 }
 
 export interface HomePorts {
-  /** The daily ticks by date (DailyStore.read().days). */
-  dailyDays(): Record<string, string[]>;
   /** True while a child is signed in: Home is not theirs. */
   isKids(): boolean;
   /** Open a panel by id, running its on-open hook first when one is given. */

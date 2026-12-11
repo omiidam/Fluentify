@@ -1362,6 +1362,13 @@ def main() -> int:
     check("the adults home has no Today's English card",
           "todayCard(" not in home_ts and "htoday" not in home_ts,
           "Today's English stays in its own section only")
+    check("home counts no daily items anywhere",
+          all(x not in home_ts for x in (
+              "dailyDays", "AdultsUI.today", "todayActions", "goal.daily",
+              "Today’s goal", "First daily item", "Daily English", "daily item",
+              "name=\"daily\"", ".done)) list", "DailyLike")) and
+          "Activities a day" not in home_ts and 'id="first"' not in home_ts,
+          "the goal, milestones and insights must not count Today's English")
     check("the Today panel itself is untouched",
           'id="dpanel"' in src,
           "the daily section must still exist")

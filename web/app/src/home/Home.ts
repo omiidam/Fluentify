@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOME — the adult dashboard, and Chat as its own view, in TypeScript
-   Every figure is read from a store the learner already writes: the daily
-   set, the level check, path.json progress, story marks,
+   Every figure is read from a store the learner already writes: the level
+   check, path.json progress, story marks,
    accuracy. Nothing here is generated, sampled or inferred from a page view.
 
    Moved whole from web/home.js (+ web/home.terms.js, web/app/src/home/terms.ts,
@@ -64,14 +64,6 @@ interface SkillRow {
   improved: boolean;
 }
 
-interface DailyLike {
-  items: {id: string; kind: string; title: string; fa?: string; level?: string; done: boolean}[];
-  done: number;
-  total: number;
-  label?: string;
-  date?: string;
-}
-
 type RecAction =
   | {type: 'panel'; panel: string; start?: boolean}
   | {type: 'grammar'; id: string}
@@ -88,7 +80,6 @@ interface Recommendation {
 }
 
 interface HomeData {
-  daily: DailyLike;
   path: PathSummary | null;
   level: LevelState;
   skills: SkillRow[];
@@ -97,8 +88,7 @@ interface HomeData {
   mastery: MasteryLike;
   streak: {current: number; best: number};
   week: WeekStats;
-  goal: {daily: number; days: number; done: boolean};
-  todayActions: number;
+  goal: {days: number};
   activity: Set<string>;
   storiesStarted: boolean;
   storiesFinished: boolean;
@@ -116,7 +106,6 @@ interface MasteryLike {
 
 interface WeekStats {
   active: number;
-  items: number;
   lessons: number;
   actions: number;
   keys: string[];
@@ -215,10 +204,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   const minutesText = (n: number): string => n ? n + ' min' : 'short';
 
   /* ---- the goal is the one thing Home owns: a target, not a record ------ */
-  function goal(): {daily: number; days: number} {
-    const raw = read<{daily?: number; days?: number} | null>(GOAL_KEY, null) || {};
+  function goal(): {days: number} {
+    const raw = read<{days?: number} | null>(GOAL_KEY, null) || {};
     return {
-      daily: clamp(Number(raw.daily) || 3, 1, 12),
       days: clamp(Number(raw.days) || 5, 1, 7),
     };
   }
@@ -230,17 +218,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   /* ---- activity: dated evidence only ----------------------------------- */
-  function dailyDays(): Record<string, string[]> {
-    try { return ports.dailyDays() || {}; }
-    catch { return {}; }
-  }
-
   function activity(): Set<string> {
     const dates = new Set<string>();
-    const days = dailyDays();
-    Object.keys(days).forEach((k) => {
-      if (Array.isArray(days[k]) && days[k].length) dates.add(k);
-    });
     const path = lastData && lastData.path;
     ((path && path.lessons) || []).forEach((r) => {
       if (r.at) dates.add(keyOf(new Date(r.at)));
@@ -286,13 +265,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const week = weekDates();
     const keys = week.map(keyOf);
     const active = keys.filter((k) => dates.has(k)).length;
-    const daily = dailyDays();
-    let items = 0;
-    keys.forEach((k) => { items += (daily[k] || []).length; });
     const path = lastData && lastData.path;
     const lessons = ((path && path.lessons) || [])
       .filter((r) => r.at && keys.indexOf(keyOf(new Date(r.at))) >= 0).length;
-    return {active, items, lessons, actions: items + lessons, keys, week};
+    return {active, lessons, actions: lessons, keys, week};
   }
 
   /* ---- level + skills --------------------------------------------------- */
@@ -611,20 +587,12 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         ? 'best run: ' + s.streak.best + ' days'
         : s.streak.current ? 'longest run so far' : 'a streak starts with one dated action') +
       '</small></div></div>' +
-      '<div class="hgoalrow"><b>Today’s goal</b><span>' + s.todayActions + ' / ' +
-      s.goal.daily + ' activities</span></div>' +
-      '<div class="hprogressline"><div class="hbar"><i style="width:' +
-      Math.min(100, Math.round(s.todayActions * 100 / s.goal.daily)) + '%"></i></div></div>' +
       (editingGoal ? goalForm(s) : '') +
       quiz + '</section>';
   }
 
   function goalForm(s: HomeData): string {
     return '<form class="hgoalform" data-home="goalsave">' +
-      '<label>Activities a day' +
-      (tier === 'full' ? faLine('فعالیت در روز', 'hlabel-fa') : '') +
-      '<input type="number" name="daily" min="1" max="12" value="' +
-      s.goal.daily + '" inputmode="numeric"></label>' +
       '<label>Active days a week' +
       (tier === 'full' ? faLine('روزهای فعال در هفته', 'hlabel-fa') : '') +
       '<input type="number" name="days" min="1" max="7" value="' +
@@ -689,7 +657,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const earned = !!(s.level.result || (s.path && s.path.lessons.length));
     if (!p || !earned) {
       return '<section class="hcard hcont">' + head('continue', ICON.path) +
-        '<div class="hempty">A course appears after the level check. Until then, Today’s English and the level check are the honest starting points.' +
+        '<div class="hempty">A course appears after the level check. Until then, the level check is the honest starting point.' +
         (tier === 'full' ? '<br>' + faLine('درس‌ها بعد از سنجش سطح باز می‌شوند.') : '') + '</div>' +
         '<button type="button" class="hbtn ghost" style="margin-top:10px;width:100%" data-home="check">Take the level check</button></section>';
     }
@@ -702,14 +670,11 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   function achievements(s: HomeData): string {
     const list = [];
-    const anyDaily = Object.values(dailyDays()).some((a) => Array.isArray(a) && a.length);
-    if (anyDaily || s.daily.done) list.push({id: 'first', label: 'First daily item', note: 'a real tick in Today'});
     if (s.streak.best >= 5) list.push({id: 'streak', label: '5-day streak', note: 'dated activity, five days running'});
     if (s.storiesStarted) list.push({id: 'story', label: 'Story started', note: 'a story opened and questions checked'});
     if (s.storiesFinished) list.push({id: 'storydone', label: 'Story finished', note: 'all three question sets checked'});
     if (s.path && s.path.lessons.length >= 10) list.push({id: 'lessons', label: '10 course lessons', note: 'passed in the learning path'});
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
-    if (s.goal.done) list.push({id: 'today', label: 'Today’s goal', note: 'the target met today'});
     const shown = list.slice(0, 3);
     return '<section class="hcard hach">' + head('milestones', ICON.spark) +
       (shown.length
@@ -731,11 +696,11 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
     let focus: string, focusText: string;
     if (s.week.actions) {
-      focus = most ? (names[most] ?? most) : 'Daily English';
+      focus = most ? (names[most] ?? most) : 'Course lessons';
       focusText = most
         ? (by[most] ?? 0) + ' course lesson' + ((by[most] ?? 0) === 1 ? '' : 's') + ' in the last seven days.'
-        : s.week.items + ' daily item' + (s.week.items === 1 ? '' : 's') +
-          '; no dated course lesson yet.';
+        : s.week.lessons + ' course lesson' + (s.week.lessons === 1 ? '' : 's') +
+          ' in the last seven days; no dated skill split yet.';
     } else {
       focus = 'No recorded work yet';
       focusText = 'This week is empty so far. Home will not call it progress.';
@@ -1372,11 +1337,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   /* ---- load + paint ----------------------------------------------------- */
-  async function collect(): Promise<{daily: DailyLike | null; path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
-    // Today's English is the TypeScript app's: the dashboard asks it for the
-    // same three items and the same ticks, never a second calculation.
-    const todayApi = window.AdultsUI && window.AdultsUI.today;
-    const daily = (todayApi ? await todayApi.snapshot() : null) as unknown as DailyLike | null;
+  async function collect(): Promise<{path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
     const path = await ports.pathSummary();
     let grammar: GrammarRow[] = [];
     try {
@@ -1396,7 +1357,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const d = await ports.listeningLevels();
       listening = (d && d.levels) || [];
     } catch { /* same */ }
-    return {daily, path, grammar, stories, listening};
+    return {path, grammar, stories, listening};
   }
 
   async function refresh(force?: boolean): Promise<HomeData | null> {
@@ -1415,19 +1376,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       try { aux = await collect(); }
       catch (e) {
         console.warn('home:', e);
-        aux = {daily: null, path: null, grammar: [], stories: [], listening: []};
+        aux = {path: null, grammar: [], stories: [], listening: []};
       }
       const level = levelState();
       setTier(level.overall);
       const skills = skillRows(level);
-      const daily: DailyLike = aux.daily || {items: [], done: 0, total: 0, label: '', date: ''};
       const goalRow = goal();
       const dates = activity();
       const wk = weekStats(dates);
       const path = aux.path;
-      const todayLessons = ((path && path.lessons) || []).filter((r) =>
-        r.at && keyOf(new Date(r.at)) === todayKey()).length;
-      const todayActions = daily.done + todayLessons;
       const rec = recommend(level, path, skills, aux);
       const weekly = ports.weeklySummary();
       const mastery = masteryState();
@@ -1437,9 +1394,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         rankOf(history[0]?.overall) > rankOf(history[1]?.overall);
       const storyProgress = aux.stories.map((x) => ports.storiesProgress(x.id));
       const data: HomeData = {
-        daily, path, level, skills, rec, weekly, mastery, streak: st, week: wk,
-        goal: Object.assign({}, goalRow, {done: todayActions >= goalRow.daily}),
-        todayActions, activity: dates, storiesStarted: storyProgress.some((p) => p.started),
+        path, level, skills, rec, weekly, mastery, streak: st, week: wk,
+        goal: goalRow,
+        activity: dates, storiesStarted: storyProgress.some((p) => p.started),
         storiesFinished: storyProgress.some((p) => p.finished), levelUp,
       };
       lastData = data;
@@ -1555,7 +1512,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       ev.preventDefault();
       const fd = new FormData(form);
       write(GOAL_KEY, {
-        daily: clamp(Number(fd.get('daily')) || 3, 1, 12),
         days: clamp(Number(fd.get('days')) || 5, 1, 7),
       });
       editingGoal = false;

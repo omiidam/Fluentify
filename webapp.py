@@ -33491,9 +33491,6 @@ window.FluentifyPorts = {
      Grammar, Stories, Weekly, Level) mount around the same
      bundle. window.Home / window.StudyPlan are installed by the bundle. */
   home: {
-    dailyDays: () => {
-      try { return DailyStore.read().days || {}; } catch (e) { return {}; }
-    },
     isKids: () => typeof Experience !== 'undefined' && !!Experience.kids(),
     openPanel: (id, hook) => {
       if (typeof Panels !== 'undefined') Panels.set(String(id), true, hook || null);
