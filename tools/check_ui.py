@@ -1944,6 +1944,15 @@ def main() -> int:
           and ".gpat-ff" in src and "direction: rtl" in src
           and ".gform-e" in src and ".gform-f" in src,
           "one mixed-direction paragraph puts the translation inside the formula")
+    check("the context, contrast and mistakes pages keep the same directions",
+          "gctx-scene\" dir=\"ltr\"" in lesson and "gctx-s\" dir=\"ltr\"" in lesson
+          and "gwarn-t\" dir=\"ltr\"" in lesson and "gpair-ok\" dir=\"ltr\"" in lesson
+          and "gmis-w\" dir=\"ltr\"" in lesson and "gmis-a\" dir=\"ltr\"" in lesson
+          and "gpair-yf" in lesson and ".gpair-yf" in src
+          and ".gctx-f" in src and ".gwarn-f" in src and ".gmis-yf" in src
+          and "gref-en\" dir=\"ltr\"" in lesson and ".gref-en" in src
+          and ".gref-formf" not in src and ".gref-rows" not in src,
+          "the why lines mixed English and Persian in one paragraph")
 
     # the pages themselves, not only the order of them: a lesson whose
     # "In context" is three bare sentences and whose pattern page shows only

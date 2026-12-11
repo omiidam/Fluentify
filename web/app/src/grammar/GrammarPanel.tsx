@@ -167,12 +167,12 @@ function DashboardCard({ book, onOpen }: { book: GrammarBook; onOpen: (t: Gramma
 function RefFormCard({ r, i }: { r: Pair; i: number }) {
   const f = splitForm(r);
   return (
-    <div className="gref-form">
-      <div className="gref-formk">
+    <div className="gref-form" dir="ltr">
+      <div className="gref-formk" dir="ltr" lang="en">
         {f.label || 'Form ' + (i + 1)}
-        {f.faLabel ? <em>{f.faLabel}</em> : null}
+        {f.faLabel ? <em><Fa text={f.faLabel} /></em> : null}
       </div>
-      <div className="gref-forme">{f.body}</div>
+      <div className="gref-forme" dir="ltr" lang="en">{f.body}</div>
       {f.faBody ? <Fa text={f.faBody} cls="gref-fat" /> : null}
     </div>
   );
@@ -276,15 +276,15 @@ function LessonView({ book, topic, onStart, onBack }: {
           <div className="gctx">
             {topic.scene?.en ? (
               <>
-                <p className="gctx-scene">{plain(topic.scene.en)}</p>
-                <p className="gctx-scenef"><Fa text={plain(topic.scene.fa || '')} /></p>
+                <p className="gctx-scene" dir="ltr" lang="en">{plain(topic.scene.en)}</p>
+                {topic.scene.fa ? <p className="gctx-scenef"><Fa text={plain(topic.scene.fa)} /></p> : null}
               </>
             ) : null}
             {(topic.context || []).slice(0, 3).map((c, i) => (
-              <span key={i}>
-                <p className="gctx-s">{plain(c.en)}</p>
-                <p className="gctx-f"><Fa text={plain(c.fa)} /></p>
-              </span>
+              <div className="gctx-r" key={i}>
+                <p className="gctx-s" dir="ltr" lang="en">{plain(c.en)}</p>
+                {c.fa ? <p className="gctx-f"><Fa text={plain(c.fa)} /></p> : null}
+              </div>
             ))}
           </div>
         <details className="gref vnode">
@@ -314,7 +314,7 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn" />
                       <div className="gref-rb">
-                        <p className="gref-en"><Marked text={r.en} /></p>
+                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
                       </div>
                     </div>
@@ -330,7 +330,7 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn">{i + 1}</span>
                       <div className="gref-rb">
-                        <p className="gref-en"><Marked text={r.en} /></p>
+                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
                       </div>
                     </div>
@@ -346,7 +346,7 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn">{i + 1}</span>
                       <div className="gref-rb">
-                        <p className="gref-en gref-quote"><Marked text={r.en} /></p>
+                        <p className="gref-en gref-quote" dir="ltr" lang="en"><Marked text={r.en} /></p>
                         {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
                       </div>
                     </div>
@@ -358,7 +358,7 @@ function LessonView({ book, topic, onStart, onBack }: {
               <div className="gref-step" data-kind="tip">
                 <RefStepHead n={nextStop()} en="Remember" fa="نکته" />
                 <div className="gref-tip">
-                  <p className="gref-en"><Marked text={remember.en} /></p>
+                  <p className="gref-en" dir="ltr" lang="en"><Marked text={remember.en} /></p>
                   {remember.fa ? <Fa text={noMark(remember.fa)} cls="gref-fat" /> : null}
                 </div>
               </div>
@@ -414,22 +414,22 @@ function LessonView({ book, topic, onStart, onBack }: {
           <div className="gwarn">
             <span className="gwarn-i">{'\u26a0'}</span>
             <div className="gwarn-b">
-              <p className="gwarn-t">{plain(topic.contrast.en)}</p>
-              <p className="gwarn-f"><Fa text={plain(topic.contrast.fa || '')} /></p>
+              <p className="gwarn-t" dir="ltr" lang="en">{plain(topic.contrast.en)}</p>
+              {topic.contrast.fa ? <p className="gwarn-f"><Fa text={plain(topic.contrast.fa)} /></p> : null}
             </div>
           </div>
           {(topic.contrast.pairs || []).filter((x) => x && x.fa && x.en).length ? (
             <div className="gpairs">
               {(topic.contrast.pairs || []).filter((x) => x && x.fa && x.en).map((x, i) => (
-                <div className="gpair" key={i}>
+                <div className="gpair" key={i} dir="ltr">
                   <div className="gpair-fa"><Fa text={plain(x.fa)} /></div>
-                  {x.literal ? <div className="gpair-x">{'\u2717 ' + plain(x.literal)}</div> : null}
-                  <div className="gpair-ok">{'\u2713 ' + plain(x.en)}</div>
+                  {x.literal ? <div className="gpair-x" dir="ltr" lang="en">{'\u2717 ' + plain(x.literal)}</div> : null}
+                  <div className="gpair-ok" dir="ltr" lang="en">{'\u2713 ' + plain(x.en)}</div>
                   {x.why?.en ? (
-                    <p className="gpair-y">
-                      {plain(x.why.en)}
-                      {x.why.fa ? <> <Fa text={plain(x.why.fa)} /></> : null}
-                    </p>
+                    <>
+                      <p className="gpair-y" dir="ltr" lang="en">{plain(x.why.en)}</p>
+                      {x.why.fa ? <p className="gpair-yf"><Fa text={plain(x.why.fa)} /></p> : null}
+                    </>
                   ) : null}
                 </div>
               ))}
@@ -442,13 +442,13 @@ function LessonView({ book, topic, onStart, onBack }: {
         <Section title="Common mistakes">
           <div className="gmis">
             {(topic.mistakes || []).map((m, i) => (
-              <div className="gmis-r" key={i}>
-                <div className="gmis-w">{'\u274c ' + m.wrong}</div>
-                <div className="gmis-a">{'\u2705 ' + m.right}</div>
+              <div className="gmis-r" key={i} dir="ltr">
+                <div className="gmis-w" dir="ltr" lang="en">{'\u274c ' + m.wrong}</div>
+                <div className="gmis-a" dir="ltr" lang="en">{'\u2705 ' + m.right}</div>
                 {m.why?.en ? (
                   <>
-                    <p className="gmis-y">{plain(m.why.en)}</p>
-                    <p className="gmis-yf"><Fa text={plain(m.why.fa || '')} /></p>
+                    <p className="gmis-y" dir="ltr" lang="en">{plain(m.why.en)}</p>
+                    {m.why.fa ? <p className="gmis-yf"><Fa text={plain(m.why.fa)} /></p> : null}
                   </>
                 ) : null}
                 {m.tag ? <span className="gmis-tag">{m.tag}</span> : null}

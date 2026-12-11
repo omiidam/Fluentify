@@ -7918,12 +7918,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      so a learner can find the one they came back for without reading the page:
      the warning is the only amber box, the mistakes are the only place with a
      cross, and the formula is the only monospaced line. */
-  #gpanel .gctx { display: grid; gap: 10px; }
+  #gpanel .gctx { display: grid; gap: 12px; }
+  /* each context line: the English sentence on its own left-to-right line,
+     its Persian translation on the next line, right to left */
+  #gpanel .gctx-r { display: grid; gap: 3px; }
   #gpanel .gctx-s {
+    direction: ltr; text-align: left;
     margin: 0; font-family: var(--font-display); font-size: 14.5px;
     line-height: 1.6; color: var(--ink);
   }
-  #gpanel .gctx-f { margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+  #gpanel .gctx-f {
+    direction: rtl; text-align: right;
+    margin: 0; font-family: var(--font-fa);
+    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+  }
   /* The pattern page: English runs left to right, Persian runs right to
      left, each on its own line, so a formula and its translation never
      collide in one mixed-direction paragraph. */
@@ -7956,6 +7964,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
   }
   #gpanel .gwarn {
+    direction: ltr;
     display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start;
     padding: 11px 13px; border-radius: 13px;
     border: 1px solid rgba(207, 159, 60, .45);
@@ -7963,20 +7972,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-inline-start: 3px solid rgba(207, 159, 60, .75);
   }
   #gpanel .gwarn-i { font-size: 13px; line-height: 1.4; color: var(--gold-ink); }
-  #gpanel .gwarn-t { margin: 0; font-size: 12.7px; line-height: 1.72; color: var(--ink-1); }
-  #gpanel .gwarn-f { margin: 5px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+  #gpanel .gwarn-t {
+    direction: ltr; text-align: left;
+    margin: 0; font-size: 12.7px; line-height: 1.72; color: var(--ink-1);
+  }
+  #gpanel .gwarn-f {
+    direction: rtl; text-align: right;
+    margin: 5px 0 0; font-family: var(--font-fa);
+    font-size: 12px; line-height: 1.8; color: var(--ink-3);
+  }
   #gpanel .gmis { display: grid; gap: 11px; }
   #gpanel .gmis-r {
+    direction: ltr;
     padding: 9px 11px; border-radius: 11px;
     border: 1px solid var(--line); background: var(--line);
   }
   #gpanel .gmis-w {
+    direction: ltr; text-align: left;
     font-size: 12.6px; line-height: 1.55; color: var(--ink-2);
     text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 55%, transparent);
   }
-  #gpanel .gmis-a { margin-top: 3px; font-size: 12.9px; line-height: 1.55; font-weight: 700; color: var(--leaf); }
-  #gpanel .gmis-y { margin: 6px 0 0; font-size: 11.8px; line-height: 1.65; color: var(--ink-3); }
-  #gpanel .gmis-yf { margin: 1px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+  #gpanel .gmis-a {
+    direction: ltr; text-align: left;
+    margin-top: 3px; font-size: 12.9px; line-height: 1.55; font-weight: 700; color: var(--leaf);
+  }
+  #gpanel .gmis-y {
+    direction: ltr; text-align: left;
+    margin: 6px 0 0; font-size: 11.8px; line-height: 1.65; color: var(--ink-3);
+  }
+  #gpanel .gmis-yf {
+    direction: rtl; text-align: right;
+    margin: 2px 0 0; font-family: var(--font-fa);
+    font-size: 11.5px; line-height: 1.8; color: var(--muted);
+  }
   #gpanel .gmis-tag {
     display: inline-block; margin-top: 6px; padding: 1px 7px; border-radius: 999px;
     font-size: 9.8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
@@ -7985,10 +8013,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   /* the scene that opens a lesson: the situation the form lives in, before
      any formula is named */
   #gpanel .gctx-scene {
+    direction: ltr; text-align: left;
     margin: 0; font-family: var(--font-display); font-size: 15px;
     line-height: 1.62; color: var(--ink);
   }
-  #gpanel .gctx-scenef { margin: 3px 0 10px; font-size: 12.2px; line-height: 1.8; color: var(--ink-3); }
+  #gpanel .gctx-scenef {
+    direction: rtl; text-align: right;
+    margin: 4px 0 10px; font-family: var(--font-fa);
+    font-size: 12.2px; line-height: 1.8; color: var(--ink-3);
+  }
   /* the pattern page: every form the lesson teaches, one row each, so a
      learner sees the negative and the question beside the affirmative */
   #gpanel .gforms { margin-top: 11px; display: grid; gap: 8px; }
@@ -8022,17 +8055,33 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      word for word, and the English that actually works */
   #gpanel .gpairs { margin-top: 11px; display: grid; gap: 9px; }
   #gpanel .gpair {
+    direction: ltr;
     padding: 9px 11px; border-radius: 11px;
     border: 1px solid var(--line); background: var(--surf-1);
   }
-  #gpanel .gpair-fa { font-size: 12.4px; line-height: 1.8; color: var(--ink-2); }
+  #gpanel .gpair-fa {
+    direction: rtl; text-align: right;
+    font-family: var(--font-fa); font-size: 12.4px; line-height: 1.8; color: var(--ink-2);
+  }
   #gpanel .gpair-x {
+    direction: ltr; text-align: left;
     margin-top: 5px; font-size: 12.2px; line-height: 1.6; color: var(--muted);
     text-decoration: line-through;
     text-decoration-color: color-mix(in srgb, var(--red) 50%, transparent);
   }
-  #gpanel .gpair-ok { margin-top: 3px; font-size: 12.6px; line-height: 1.6; font-weight: 700; color: var(--leaf); }
-  #gpanel .gpair-y { margin: 5px 0 0; font-size: 11.6px; line-height: 1.65; color: var(--muted); }
+  #gpanel .gpair-ok {
+    direction: ltr; text-align: left;
+    margin-top: 3px; font-size: 12.6px; line-height: 1.6; font-weight: 700; color: var(--leaf);
+  }
+  #gpanel .gpair-y {
+    direction: ltr; text-align: left;
+    margin: 6px 0 0; font-size: 11.6px; line-height: 1.65; color: var(--muted);
+  }
+  #gpanel .gpair-yf {
+    direction: rtl; text-align: right;
+    margin: 2px 0 0; font-family: var(--font-fa);
+    font-size: 11.5px; line-height: 1.8; color: var(--ink-3);
+  }
   #gpanel .gkind {
     font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
     color: var(--muted); margin-bottom: 7px;
@@ -8137,31 +8186,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #gpanel .gref-htf { margin-top: 1px; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
   #gpanel .gref-forms { display: grid; gap: 7px; }
   #gpanel .gref-form {
+    direction: ltr;
     padding: 9px 11px; border-radius: 11px;
     border: 1px solid var(--line);
     border-inline-start: 3px solid color-mix(in srgb, var(--tint) 55%, var(--line));
     background: var(--surf-2);
   }
   #gpanel .gref-formk {
+    direction: ltr; text-align: left;
     font-size: 9.6px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--tint);
   }
   #gpanel .gref-formk em {
-    display: inline-block; margin-inline-start: 6px; font-style: normal;
+    display: block; margin-top: 2px; font-style: normal;
     font-weight: 600; font-size: 10.5px; letter-spacing: 0;
     text-transform: none; color: var(--ink-3);
   }
   #gpanel .gref-forme {
+    direction: ltr; text-align: left;
     margin-top: 4px; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     font-size: 12.4px; line-height: 1.55; font-weight: 700;
     color: var(--bk-accent); overflow-wrap: anywhere;
   }
-  #gpanel .gref-formf { margin-top: 2px; font-size: 11.6px; line-height: 1.72; color: var(--ink-3); }
   #gpanel .gref-fat {
-    margin-top: 3px; font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
-    text-align: start;
+    direction: rtl; text-align: right;
+    margin-top: 4px; font-family: var(--font-fa);
+    font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
   }
-  #gpanel .gref-rows { display: grid; gap: 10px; }
+  #gpanel .gref-list-step { display: grid; gap: 9px; }
   #gpanel .gref-row {
     display: grid; grid-template-columns: 20px minmax(0, 1fr);
     gap: 8px; align-items: start;
@@ -8171,7 +8223,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--tint); font-variant-numeric: tabular-nums;
     border-radius: 6px; background: color-mix(in srgb, var(--tint) 13%, transparent);
   }
-  #gpanel .gref-en { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-1); }
+  #gpanel .gref-en {
+    direction: ltr; text-align: left;
+    margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-1);
+  }
   #gpanel .gref-en b { font-weight: 800; color: var(--ink); }
   #gpanel .gref-quote {
     font-family: var(--font-display); font-size: 13.2px; line-height: 1.55;
