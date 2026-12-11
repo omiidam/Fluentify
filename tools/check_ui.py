@@ -317,18 +317,15 @@ def main() -> int:
           "build_apk_ui.py rewrites send(); it must keep both repairs")
 
     # ---------------------------------------------------------- bbc list --
-    # The header used to quote doc.count while the list showed a filtered
-    # subset, so it claimed 1126 episodes while the All tab held 1123 and no
-    # level tab ever added up to the number printed above them.
+    # The header used to carry a caption: how many episodes are listed, how
+    # many were dropped and where the audio comes from. The level tabs already
+    # say what the list holds, so the caption was removed and the header is the
+    # back button alone.
     bbc = fn_body(src, "loadBBC")
     check("loadBBC exists", bool(bbc))
-    check("the bbc header counts the episodes it lists",
-          "episodes.length} BBC episodes" in bbc or
-          "BBC episodes" in bbc and "doc.count" not in bbc.split("note.textContent")[1][:400],
-          "a filtered list must not be captioned with the unfiltered total")
-    check("bbc says how many were dropped",
-          "no playable audio" in bbc,
-          "an honest count has to explain the difference")
+    check("the bbc header carries no caption paragraph",
+          "bbc-note" not in src and "note.textContent" not in bbc,
+          "the removed caption must not come back over the list")
     # BBC's transcript PDFs are not dependable from the WebView, so the list
     # must not offer a control that opens one. The grade still comes from the
     # transcript; only its dead download link is gone.

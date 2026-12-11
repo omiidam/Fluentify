@@ -2034,7 +2034,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      what the room *is* rather than naming a setting: the thing a person
      presses should be the thing they expect to see next. */
   @keyframes acspin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .ac-restart i { animation: none; } }
   .ac-versions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ac-ver {
     position: relative; display: flex; flex-direction: column; gap: 2px;
@@ -2929,11 +2928,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   @media (prefers-reduced-motion: reduce) {
     .lv-q { animation: none; }
   }
-
-  .lv-method { margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
-  .lv-method summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
-  .lv-method p { margin: 6px 0 0; line-height: 1.6; }
-  .lv-method .lv-fa { font-size: 12px; }
 
   .lv-hist { margin-top: 6px; }
   .lv-hist h4 { margin: 0 0 5px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--purple-ink); }
@@ -4236,11 +4230,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: flex; flex-direction: column; gap: 10px;
     width: 100%; max-width: 640px; margin-inline: auto;
   }
-  .rdintro {
-    font-size: 11.5px; color: var(--muted); line-height: 1.6;
-    padding: 2px 0 2px 9px; border-inline-start: 2px solid rgba(47,107,79,.35);
-  }
-  .rdintro .fa { display: block; margin-top: 2px; }
 
   /* The strategies are a shelf of slabs, drawn by the same rules as the
      stories cards: rounded, raised, one accent line along the top, a label
@@ -6775,7 +6764,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: rgba(79,70,160,.12); border-color: rgba(79,70,160,.35);
     color: var(--navy-ink);
   }
-  .dfoot { font-size: 10px; color: var(--dim); margin-inline-start: auto; }
   .dnote { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
   .dnone { font-size: 13px; color: var(--muted); line-height: 1.6; }
   @media (min-width: 620px) {
@@ -8950,7 +8938,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border: 1px solid var(--line-strong); background: var(--surf-3); color: var(--ink-2);
     font-size: 12.5px; cursor: pointer;
   }
-  .bbc-note { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
   .bbc-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 9px; }
   .bbc-tab {
     flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 12.5px;
@@ -14588,7 +14575,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: block; margin-top: 2px; font-family: var(--font-display); font-size: 13.5px;
     line-height: 1.3; color: var(--ink); overflow-wrap: anywhere;
   }
-  #acpanel .ac-restart, #acpanel .ac-ver, #acpanel .ac-av { border-radius: 13px; }
+  #acpanel .ac-ver, #acpanel .ac-av { border-radius: 13px; }
 
   /* ---- the settings list ----------------------------------------------
      Eight rows in three groups, the shape of the reference: a round colour
@@ -15287,8 +15274,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body:not(.kids) #lvlpanel .lv-passage p { font-size: 13px; color: var(--ink); }
   body:not(.kids) #lvlpanel .lv-passage details { margin-top: 9px; }
   body:not(.kids) #lvlpanel .lv-passage summary,
-  body:not(.kids) #lvlpanel .lv-transcript summary,
-  body:not(.kids) #lvlpanel .lv-method summary {
+  body:not(.kids) #lvlpanel .lv-transcript summary {
     display: inline-flex; align-items: baseline; gap: 5px; cursor: pointer;
     font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
     padding: 4px 10px; border-radius: 999px;
@@ -15504,7 +15490,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body:not(.kids) #lvlpanel .lv-crumb.done {
     color: var(--leaf); border-color: color-mix(in srgb, var(--leaf) 40%, transparent);
   }
-  body:not(.kids) #lvlpanel .lv-method { font-size: 11px; color: var(--ink-4); }
 
   /* ---- Level check, second pass: the page a learner actually sees ---------
      The first pass dressed the parts; this one changes the shape they are
@@ -15628,19 +15613,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     box-shadow: inset 0 1px 0 var(--raise);
   }
 
-  /* the method note: a card you open, not a wall of prose in the column */
-  body:not(.kids) #lvlpanel .lv-method {
-    margin-top: 10px; padding: 11px 12px; border-radius: 14px;
-    background: var(--surf-1); border: 1px solid var(--line);
-    box-shadow: inset 0 1px 0 var(--raise);
-  }
-  body:not(.kids) #lvlpanel .lv-method[open] { padding-bottom: 13px; }
-  body:not(.kids) #lvlpanel .lv-method p {
-    margin-top: 9px; font-size: 11.5px; line-height: 1.7; color: var(--ink-3);
-    max-width: 74ch;
-  }
-  body:not(.kids) #lvlpanel .lv-method .lv-fa { font-size: 11.5px; max-width: 74ch; }
-  body:not(.kids) #lvlpanel .lv-method .lv-note { color: var(--ink-4); }
 
   /* earlier assessments: one card holding hairline rows */
   body:not(.kids) #lvlpanel .lv-hist {
@@ -15700,24 +15672,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   body:not(.kids) #lvlpanel .lv-mark svg { width: 15px; height: 15px; }
   body:not(.kids) #lvlpanel .lv-hero[data-band] {
     border-inline-start: 3px solid var(--lvc, var(--desk));
-  }
-  body:not(.kids) #lvlpanel .lv-about {
-    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);
-  }
-  body:not(.kids) #lvlpanel .lv-about summary {
-    display: inline-flex; align-items: baseline; gap: 5px; cursor: pointer;
-    font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 999px;
-    background: var(--surf-2); border: 1px solid var(--line); color: var(--desk);
-  }
-  body:not(.kids) #lvlpanel .lv-about summary .fa {
-    font-family: var(--font-fa); letter-spacing: 0; text-transform: none;
-  }
-  body:not(.kids) #lvlpanel .lv-about .lv-sub { margin-top: 9px; max-width: 72ch; }
-  body:not(.kids) #lvlpanel .lv-about .lv-fa {
-    margin-top: 7px; padding: 9px 12px; border-radius: 12px;
-    background: var(--surf-2); border: 1px solid var(--line);
-    font-size: 12px; line-height: 1.95; color: var(--ink-3);
   }
 
   /* the writing sheet and the practice page read as one card each */
@@ -16257,45 +16211,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   /* ---- Today ------------------------------------------------------------
-     The daily set is a section like the others now: a mark and a kicker over
-     a title, one hairline strip carrying the three numbers that describe the
-     day, then the three items as cards in the app's own surface, corner and
-     type, under the section's gold accent. It used to open on a bare ISO date,
-     a bar and three boxes with an unstyled button under them - the one section
-     that had never been given the card language the rest of the app speaks.
+     The daily set is a section like the others now: one hairline strip
+     carrying the three numbers that describe the day, then the three items as
+     cards in the app's own surface, corner and type, under the section's gold
+     accent. It used to open on a bare ISO date, a bar and three boxes with an
+     unstyled button under them - the one section that had never been given the
+     card language the rest of the app speaks.
      Adult only: body.kids draws its own home page. */
   #dpanel { --desk: var(--gold-ink); --desk-wash: var(--gold-soft); }
 
   body:not(.kids) #dpanel .dhead { margin-bottom: 13px; }
-  body:not(.kids) #dpanel .dkick {
-    display: flex; align-items: center; gap: 9px; margin: 0 0 9px;
-    font-size: 9.5px; font-weight: 800; letter-spacing: .14em; color: var(--desk);
-  }
-  body:not(.kids) #dpanel .dmark {
-    width: 27px; height: 27px; flex: none; border-radius: 9px;
-    display: grid; place-items: center;
-    background: var(--desk-wash); color: var(--desk);
-    border: 1px solid color-mix(in srgb, var(--desk) 20%, transparent);
-  }
-  body:not(.kids) #dpanel .dmark svg { width: 15px; height: 15px; }
-  /* three numbers, one per row: the number first, its label beside it */
+  /* three numbers across one row, each number over its label: the strip stays
+     one line high instead of three, and the cards start higher up the panel */
   body:not(.kids) #dpanel .dfacts {
-    display: grid; grid-template-columns: 1fr;
-    gap: 1px; margin-top: 11px; overflow: hidden;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px; overflow: hidden;
     background: var(--line); border: 1px solid var(--line); border-radius: 14px;
   }
   body:not(.kids) #dpanel .dfacts > div {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--surf-1); padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 1px; min-width: 0;
+    background: var(--surf-1); padding: 7px 10px;
   }
   body:not(.kids) #dpanel .dfacts b {
-    flex: none; min-width: 46px;
-    font-family: var(--font-display); font-size: 16px;
+    font-family: var(--font-display); font-size: 15px;
     line-height: 1.2; color: var(--desk); font-variant-numeric: tabular-nums;
   }
   body:not(.kids) #dpanel .dfacts span {
-    font-size: 10px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--ink-4); line-height: 1.5;
+    font-size: 9px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-4); line-height: 1.4;
   }
   body:not(.kids) #dpanel .dfacts span .fa {
     font-family: var(--font-fa); letter-spacing: 0; text-transform: none;
@@ -16429,11 +16372,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--desk);
   }
 
-  /* the foot: what this page keeps, and the switch for the chat's card */
-  body:not(.kids) #dpanel .dfoot {
-    margin: 12px 0 0; max-width: 74ch;
-    font-size: 11px; line-height: 1.65; color: var(--ink-4);
-  }
+  /* the switch for the chat's card */
   body:not(.kids) #dpanel .disk {
     margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
     display: flex; flex-wrap: wrap; gap: 8px;
@@ -21433,11 +21372,7 @@ const Listen = (() => {
     root.appendChild(hero);
 
     const head = el('div', 'lc-sec-head');
-    head.append(
-      el('h4', 'lc-h2', 'Everyday topics'),
-      el('p', 'lc-note', 'Topics follow the Everyday Sentences order. Only topics ' +
-        'with a conversation are shown.'),
-    );
+    head.append(el('h4', 'lc-h2', 'Everyday topics'));
     root.appendChild(head);
 
     const tools = el('div', 'lc-tools');
@@ -22003,31 +21938,6 @@ async function loadBBC() {
     badge.onclick = () => loadListening();
     head.appendChild(badge);
 
-    const note = document.createElement('div');
-    note.className = 'bbc-note';
-    const dist = doc.distribution || {};
-    // '?' means "ungraded", not a level - it must not be listed as one
-    const spread = Object.keys(dist).filter((k) => k && k !== '?').sort().join(' · ');
-    const ungradedN = episodes.filter((e) => !e.level).length;
-    const tail = ungradedN ? ` ${ungradedN} are still ungraded.` : '';
-    // Count what is actually listed, not doc.count. Episodes with no playable
-    // stream are filtered out above, so quoting the catalog total would
-    // claim more episodes are on screen than any level tab can add up to.
-    const hidden = (doc.count || 0) - episodes.length;
-    const dropped = hidden > 0
-      ? ` ${hidden} have no playable audio and are not listed.`
-      : '';
-    note.textContent = spread
-      ? `${episodes.length} BBC episodes — ${episodes.length - ungradedN} graded ` +
-        `${spread}. Each grade is set from the episode's transcript: vocabulary, ` +
-        `sentence length and speaking pace.${tail}${dropped} ` +
-        'Audio plays from the offline mirror. These are authentic British recordings; ' +
-        'Fluentify\'s own lessons and audio use General American. / ' +
-        '<bdi class="fa" lang="fa" dir="rtl">صدا از نسخه آفلاین پخش می‌شود. این‌ها ضبط‌های اصیل بریتانیایی‌اند؛ درس‌ها و صدای خود Fluentify آمریکایی است.</bdi>'
-      : `${episodes.length} episodes from BBC Learning English. ` +
-        'Audio plays from the offline mirror. These are authentic British recordings; ' +
-        'Fluentify\'s own lessons and audio use General American.';
-    head.appendChild(note);
     wrap.appendChild(head);
 
     // Level filter. Episodes without a grade get their own tab rather than
@@ -33448,7 +33358,7 @@ const Path = (() => {
         };
       }
     }
-    return {lessons: flat, latest: flat[0] || null, bySkill, resume, level: target};
+    return {lessons: flat, bySkill, resume};
   }
 
   /* Open the course at the lesson Home offered. The panel is opened first so
@@ -33667,7 +33577,6 @@ window.FluentifyPorts = {
         return !!window.Stories.openStory(String(id));
       return false;
     },
-    listeningLevels: () => loadJSON('listening'),
     weeklySummary: () => (typeof Weekly !== 'undefined' && Weekly.summary)
       ? Weekly.summary() : null,
     weeklyOpen: (view) => { if (typeof Weekly !== 'undefined' && Weekly.open) Weekly.open(String(view)); },

@@ -100,13 +100,6 @@ function renderList() {
   const finished = docOr().stories.filter((s: Story) => marked(s.id) === GROUPS.length).length;
   const started = docOr().stories.filter((s: Story) => marked(s.id) > 0).length;
 
-  wrap.append(h('div', {class: 'rdintro'},
-    h('p', {}, 'An English story at your level, the Persian beside every '
-      + 'sentence, then the words, the grammar and the questions that make '
-      + 'it stick.'),
-    faP('یک داستان انگلیسی در سطح خودت، فارسی زیر هر جمله، و بعد واژه‌ها، '
-      + 'گرامر و پرسش‌ها.')));
-
   /* how far the shelf has got - finished is the number that matters */
   wrap.append(h('div', {class: 'stprog'},
     h('div', {class: 'stprogbar'},

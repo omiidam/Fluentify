@@ -14,40 +14,28 @@ export interface GrammarRow {
   minutes: number;
 }
 
+/** Home counts the course's passing dates and how many lessons it has; the
+ *  rest of a lesson row belongs to the path panel. */
 export interface PathLesson {
-  id: string;
-  level: string;
-  levelLabel: string;
-  skill: string;
-  unit: string;
-  title: string;
   at: number;
 }
 
 export interface PathResume {
-  levelId: string;
   levelLabel: string;
-  lessonId: string;
   title: string;
   unit: string;
-  skill: string;
   done: number;
   total: number;
 }
 
 export interface PathSummary {
   lessons: PathLesson[];
-  latest: PathLesson | null;
   bySkill: Record<string, number>;
   resume: PathResume | null;
-  level: string;
 }
 
 export interface WeeklySummary {
-  period?: string;
   items: number;
-  words?: number;
-  expressions?: number;
   minimum: number;
   enough: boolean;
   open: boolean;
@@ -88,9 +76,6 @@ export interface HomePorts {
   storiesProgress(id: string): StoryProgress;
   /** Open one story; false when the stories module is absent. */
   storiesOpen(id: string): boolean;
-  /** The listening shelf document, through the page's one cached JSON door.
-   *  Home reads its `levels` list, exactly as loadJSON('listening') gave it. */
-  listeningLevels(): Promise<{levels?: unknown[]} | null>;
   /** The weekly review's state, or null. */
   weeklySummary(): WeeklySummary | null;
   weeklyOpen(view: string): void;

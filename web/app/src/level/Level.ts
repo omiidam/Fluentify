@@ -692,20 +692,9 @@ export function createLevel(ports: LevelPorts): LevelApi {
         ${hero}
         <div class="lv-actions">${actions}</div>
         ${result ? '' : expect}
-        <details class="lv-about">
-          <summary>About this paper · <bdi class="fa" lang="fa" dir="rtl">دربارهٔ این برگه</bdi></summary>
-          <p class="lv-sub">${esc(bank().blurb.en)}</p>
-          ${faLine(bank().blurb.fa)}
-        </details>
       </section>
       <div class="lv-sectiontitle">What gets measured</div>
       <div class="lv-game">${skills}</div>
-      <details class="lv-method">
-        <summary>How the level is worked out</summary>
-        <p>${esc(bank().method.en)}</p>
-        ${faLine(bank().method.fa)}
-        <p class="lv-note">${esc(bank().caveat.en)}</p>
-      </details>
       ${hist}
     </div>`;
   }

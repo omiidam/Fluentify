@@ -123,7 +123,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
      symbol exactly like an English one. */
   const MIN_PASS = 8, MAX_PASS = 128;
   const SPECIAL = '@#$%!';
-  const SPECIAL_RE = /[@#$%!]/;
+  /* The class is built from that one string, so the set the message names and
+     the set the rule tests cannot drift apart. */
+  const SPECIAL_RE = new RegExp('[' + SPECIAL.replace(/[\\\]^-]/g, '\\$&') + ']');
 
   /* The rules in the order the card draws them: one segment of the meter and
      one line of the list each, so the bar and the ticks cannot disagree. */

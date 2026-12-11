@@ -18,9 +18,6 @@ export type HomeTermsTable = Record<string, HomeTerm>;
 
 export const T: HomeTermsTable = {
   /* ---- page and section titles ---------------------------------------- */
-  dashboard: {
-    en: 'your dashboard', fa: 'داشبورد شما',
-  },
   week: {
     en: 'This week', fa: 'این هفته',
     hint: 'فعالیت هفت روز گذشته و هدف هفتگی شما.',
@@ -74,14 +71,6 @@ export const T: HomeTermsTable = {
   'skill.writing': { en: 'Writing', fa: 'نوشتن' },
   'skill.speaking': { en: 'Speaking', fa: 'گفتاری' },
 
-  /* ---- the quick actions --------------------------------------------- */
-  'quick.grammar': { en: 'Grammar', fa: 'گرامر' },
-  'quick.vocabulary': { en: 'Vocabulary', fa: 'واژگان' },
-  'quick.listening': { en: 'Listening', fa: 'شنیداری' },
-  'quick.stories': { en: 'Stories', fa: 'داستان‌ها' },
-  'quick.sentences': { en: 'Say it', fa: 'جمله‌های کاربردی' },
-  'quick.path': { en: 'Learning path', fa: 'مسیر یادگیری' },
-
   /* ---- the study-plan overlay ---------------------------------------- */
   'plan.title': { en: 'Personalized Study Plan', fa: 'برنامهٔ مطالعهٔ اختصاصی' },
   'plan.provisional': { en: 'Provisional Plan', fa: 'برنامهٔ موقت' },
@@ -97,7 +86,6 @@ export const T: HomeTermsTable = {
   /* ---- the hero ------------------------------------------------------- */
   'hero.assessed': { en: 'assessed', fa: 'سنجیده‌شده' },
   'hero.level': { en: 'assessed level', fa: 'سطح سنجیده‌شده' },
-  'hero.noLevel': { en: 'No level yet', fa: 'هنوز سطحی ثبت نشده' },
 };
 export const SECTION_FA: Record<string, string> = {
   gpanel: 'گرامر',

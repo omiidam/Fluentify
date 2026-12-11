@@ -28,9 +28,7 @@ const svg = (paths: ReactNode) => (
        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg>
 );
 
-const ICON: Record<Kind | 'today', ReactNode> = {
-  today: svg(<><rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4" />
-    <path d="M3.4 9.6h17.2M8.2 3.2v3.2M15.8 3.2v3.2" /></>),
+const ICON: Record<Kind, ReactNode> = {
   words: svg(<><path d="M12 7.6C10.5 6.4 8.5 5.8 6 5.8H4.2v12.4H6c2.5 0 4.5.6 6 1.8" />
     <path d="M12 7.6c1.5-1.2 3.5-1.8 6-1.8h1.8v12.4H18c-2.5 0-4.5.6-6 1.8" /><path d="M12 7.6v12.4" /></>),
   /* solid blocks, not strokes: two outline quotes at 13px read as "55" */
@@ -270,10 +268,6 @@ export function Today() {
     <>
       <h3>Today&rsquo;s English — <bdi className="fa" lang="fa" dir="rtl">انگلیسی امروز</bdi></h3>
       <div className="dhead">
-        <p className="dkick">
-          <span className="dmark" aria-hidden="true">{ICON.today}</span>
-          <span>Today · <bdi className="fa" lang="fa" dir="rtl">امروز</bdi></span>
-        </p>
         <Facts snap={snap} />
       </div>
       <div className="dbar">
@@ -300,8 +294,6 @@ export function Today() {
           })
         )}
       </div>
-      <p className="dfoot">The same three are offered once a day in the chat. Switching that card off
-        only stops the one in the conversation — this page always keeps today&rsquo;s set.</p>
       <div className="disk">
         <button type="button" className="dibtn" id="dcardtoggle"
                 aria-pressed={snap.hidden ? 'false' : 'true'}

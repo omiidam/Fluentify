@@ -27,7 +27,6 @@ export interface HomeApi {
 
 interface LevelState {
   result: LevelResult | null;
-  raw: string | null;
   unusable: boolean;
   history: LevelResult[];
   overall: string | null;
@@ -86,7 +85,7 @@ interface HomeData {
   skills: SkillRow[];
   rec: Recommendation;
   weekly: WeeklySummary | null;
-  mastery: MasteryLike;
+  mastery: number;
   streak: {current: number; best: number};
   week: WeekStats;
   goal: {minutes: number};
@@ -97,19 +96,9 @@ interface HomeData {
   levelUp: boolean;
 }
 
-interface MasteryLike {
-  total: number;
-  due: number;
-  learning: number;
-  mature: number;
-  pct7: number | null;
-  next: string | null;
-}
-
 interface WeekStats {
   active: number;
   lessons: number;
-  actions: number;
   keys: string[];
   week: Date[];
 }
@@ -278,7 +267,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const path = lastData && lastData.path;
     const lessons = ((path && path.lessons) || [])
       .filter((r) => r.at && keys.indexOf(keyOf(new Date(r.at))) >= 0).length;
-    return {active, lessons, actions: lessons, keys, week};
+    return {active, lessons, keys, week};
   }
 
   /* ---- level + skills --------------------------------------------------- */
@@ -292,27 +281,22 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
        it is reported as unavailable, so the plan says "provisional" instead of
        pretending the learner never sat the check. */
     return {
-      result, raw, unusable: !!raw && !overall,
+      result, unusable: !!raw && !overall,
       history: Array.isArray(history) ? history : [],
       overall, rank: rankOf(overall),
     };
   }
 
-  /* The review line is the one store Home had never shown. It is a count of
-     items whose date has arrived and a retention figure measured only from
-     answers after a real gap, so it is safe to print as a number. */
-  function masteryState(): MasteryLike {
+  /* Home reads one number from the review ledger: how many items it holds,
+     which is what the badges count against their goals. Nothing else from the
+     schedule is shown here, so nothing else is measured. */
+  function masteryTotal(): number {
     try {
-      if (!masteryApi() || !masteryApi()!.stats) {
-        return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
-      }
-      const state = masteryApi()!.read();
-      const day = masteryApi()!.keyOf(new Date());
-      const stats = masteryApi()!.stats(state, day);
-      const ret = masteryApi()!.retention(state);
-      return Object.assign({pct7: ret.pct7, next: masteryApi()!.next(state)}, stats);
+      const api = masteryApi();
+      if (!api || !api.stats) return 0;
+      return api.stats(api.read(), api.keyOf(new Date())).total;
     } catch {
-      return {total: 0, due: 0, learning: 0, mature: 0, pct7: null, next: null};
+      return 0;
     }
   }
 
@@ -532,15 +516,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
-    const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : 'not yet assessed';
+    const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : '';
     /* The hero says who you are and where you stand; the numbers that used to
        sit under it are all in the cards below, and a paragraph repeating them
        in prose was read once and never again. The one control it keeps is the
        plan's own button - an icon, because the plan is one tap away and a word
        for it would be the longest thing on the line. */
     return '<section class="hhero" aria-labelledby="hgreet">' +
-      '<div><p class="hkick"><i></i> ' + esc(HomeTerms.get('dashboard').en) +
-      faLine(faFor('dashboard'), 'hkick-fa') + '</p>' +
+      '<div>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
       (tier === 'full'
         ? faLine('این صفحه نمای کلی کارهای شما و قدم بعدی است.', 'hintro-fa', 'p')
@@ -550,13 +533,13 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
         ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
       '<span><b>' + esc(band) + '</b><small>assessed</small></span></div>' +
-      '<div class="hleveltxt"><b>' + (lv.overall ? 'CEFR level · ' + esc(band)
-        : esc(HomeTerms.get('hero.noLevel').en)) + '</b>' +
-      (faFor('hero.assessed')
-        ? faLine(lv.overall ? HomeTerms.get('hero.level').fa
-          : faFor('hero.noLevel'), 'hlevel-fa')
-        : '') +
-      '<span>' + esc(last) + '</span></div></div></section>';
+      (lv.overall
+        ? '<div class="hleveltxt"><b>CEFR level · ' + esc(band) + '</b>' +
+          (faFor('hero.assessed')
+            ? faLine(HomeTerms.get('hero.level').fa, 'hlevel-fa')
+            : '') +
+          (last ? '<span>' + esc(last) + '</span>' : '') + '</div>'
+        : '') + '</div></div></section>';
   }
 
 
@@ -694,7 +677,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (s.path && s.path.lessons.length >= 10) list.push({id: 'lessons', label: '10 course lessons', note: 'passed in the learning path'});
     if (s.levelUp) list.push({id: 'levelup', label: 'Level improved', note: 'a higher overall band than the previous check'});
     const shown = list.slice(0, 3);
-    const badges = badgeList(s.study, s.mastery.total, bandOf(s));
+    const badges = badgeList(s.study, s.mastery, bandOf(s));
     const earned = badges.filter((b) => b.got >= b.goal).length;
     const grid = '<div class="hbadges">' + badges.map((b) => badgeHTML(b, minutesText)).join('') + '</div>';
     return '<section class="hcard hach">' + head('milestones', ICON.spark) +
@@ -715,17 +698,17 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const by = (s.path && s.path.bySkill) || {};
     const names: Record<string, string> = {grammar: 'Grammar', vocabulary: 'Vocabulary', reading: 'Reading',
       listening: 'Listening', writing: 'Writing', speaking: 'Speaking', review: 'Review'};
-    let balance: string, balanceText: string;
+    let balance: string, balancePara: string;
     if (s.week.lessons >= 3) {
       const wanted = ['grammar', 'vocabulary', 'reading', 'listening', 'speaking'];
       const missing = wanted.filter((k) => !by[k]);
       balance = missing.length ? missing.length + ' skills untouched' : 'All five skills touched';
-      balanceText = missing.length
+      balancePara = '<p>' + esc(missing.length
         ? 'No dated lesson in ' + missing.map((x) => names[x] ?? x).join(', ') + ' this week.'
-        : 'Every core skill has at least one dated lesson this week.';
+        : 'Every core skill has at least one dated lesson this week.') + '</p>';
     } else {
       balance = 'Not enough to judge';
-      balanceText = 'Balance needs at least three dated course lessons; judging it from fewer would be a guess.';
+      balancePara = faLine('برای قضاوت درباره‌ی توازن، دست‌کم سه درس با تاریخ در مسیر لازم است؛ با کمتر از سه درس، قضاوت فقط حدس است.', undefined, 'p');
     }
     const checked = s.skills.filter((r) => r.state === 'assessed').length;
     const evidence = s.level.result
@@ -734,37 +717,15 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return '<div class="hinsights">' +
       '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.balance').en) +
       (faFor('insight.balance') ? faLine(faFor('insight.balance'), 'hik-fa', 'i') : '') +
-      '</span><b>' + esc(balance) + '</b><p>' +
-      esc(balanceText) + '</p></div>' +
+      '</span><b>' + esc(balance) + '</b>' + balancePara + '</div>' +
       '<div class="hinsight"><span class="hik">' + esc(HomeTerms.get('insight.evidence').en) +
       (faFor('insight.evidence') ? faLine(faFor('insight.evidence'), 'hik-fa', 'i') : '') +
       '</span><b>' + esc(evidence) + '</b><p>' +
       (s.level.result
         ? esc(checked + ' assessed skills · ' + (s.level.result.right || 0) + ' of ' +
           (s.level.result.total || 0) + ' machine-marked points')
-        : 'Take the level check before Home makes a claim about your level.') +
+        : faLine('پیش از این‌که خانه درباره‌ی سطح شما ادعایی مطرح کند، در آزمون سطح شرکت کنید.', undefined, 'span')) +
       '</p></div></div>';
-  }
-
-  /* The quick actions read the same dictionary as the cards: a learner who has
-     just read "Vocabulary — واژگان" does not meet a different word on the pill
-     beside it. */
-  const QUICK: [string, string][] = [
-    ['quick.grammar', 'gpanel'],
-    ['quick.vocabulary', 'vpanel'],
-    ['quick.listening', 'lpanel'],
-    ['quick.stories', 'stpanel'],
-    ['quick.sentences', 'fpanel'],
-  ];
-
-  function quick(s: HomeData): string {
-    const item = ([key, panel]: [string, string]) => '<button type="button" data-home="panel" data-panel="' +
-      panel + '">' + esc(HomeTerms.get(key).en) +
-      (faFor(key) ? faLine(faFor(key), 'hq-fa', 'i') : '') + '</button>';
-    return '<section class="hcard hflat"><div class="hquick">' +
-      QUICK.map(item).join('') +
-      (s && s.level.result ? item(['quick.path', 'pathpanel']) : '') +
-      '</div></section>';
   }
 
   /* ---- the study plan: a glass card over the dashboard ------------------
@@ -1343,7 +1304,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   /* ---- load + paint ----------------------------------------------------- */
-  async function collect(): Promise<{path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]; listening: unknown[]}> {
+  async function collect(): Promise<{path: PathSummary | null; grammar: GrammarRow[]; stories: StoryCatalogRow[]}> {
     const path = await ports.pathSummary();
     let grammar: GrammarRow[] = [];
     try {
@@ -1358,12 +1319,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       await ports.storiesLoad();
       stories = ports.storiesCatalog();
     } catch { /* same */ }
-    let listening: unknown[] = [];
-    try {
-      const d = await ports.listeningLevels();
-      listening = (d && d.levels) || [];
-    } catch { /* same */ }
-    return {path, grammar, stories, listening};
+    return {path, grammar, stories};
   }
 
   async function refresh(force?: boolean): Promise<HomeData | null> {
@@ -1382,7 +1338,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       try { aux = await collect(); }
       catch (e) {
         console.warn('home:', e);
-        aux = {path: null, grammar: [], stories: [], listening: []};
+        aux = {path: null, grammar: [], stories: []};
       }
       const level = levelState();
       setTier(level.overall);
@@ -1393,7 +1349,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const path = aux.path;
       const rec = recommend(level, path, skills, aux);
       const weekly = ports.weeklySummary();
-      const mastery = masteryState();
+      const mastery = masteryTotal();
       const st = streak(dates);
       const history = level.history;
       const levelUp = history.length > 1 &&
@@ -1411,7 +1367,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         '<div class="hgrid"><div class="hstack">' + skillsCard(data) +
         '</div><div class="hstack">' + recCard(data) + weekCard(data) +
         continueCard(data) +
-        '</div></div>' + achievements(data) + insights(data) + quick(data) + '</div>';
+        '</div></div>' + achievements(data) + insights(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();
