@@ -1388,7 +1388,6 @@ def main() -> int:
     for needle, what in (
         ('ac-stat', "the study numbers are gone"),
         ('growth-footer', "the terrarium on the daily page is gone"),
-        ('id="acslip"', "the repeated-mistakes block is gone"),
         ('ac-avatars', "the face picker is gone"),
         ('ac-versions', "the room switch is gone"),
         ('id="acpass"', "the password form is gone"),
@@ -1409,22 +1408,32 @@ def main() -> int:
           and "{minutes: m}" in home_goal_ts and "days: n" not in home_goal_ts
           and "days: n" not in auth_ts,
           "a page still writes a weekly count of days")
-    check("the daily goal offers all five choices and the study report stays gone",
-          "const GOAL_MINUTES = [5, 10, 15, 30, 60];" in auth_ts
+    check("the daily goal is five ranks, marked and named, and the study report stays gone",
+          all(f"title: '{name}'" in auth_ts for name in
+              ("آغازگر", "استوار", "مصمم", "پیشتاز", "شکست‌ناپذیر"))
+          and all(f"minutes: {m}" in auth_ts for m in (5, 10, 15, 30, 60))
           and 'data-ac="goal-min"' in auth_ts and "ac-goalopt" in auth_ts
-          and "کارنامهٔ مطالعه" not in auth_ts,
-          "a daily-goal choice is missing, or the study report came back")
+          and "ac-goalico" in auth_ts and "کارنامهٔ مطالعه" not in auth_ts,
+          "a daily-goal rank is missing, or the study report came back")
+    check("the repeated-mistake sheet lives on Home, not in settings",
+          'id="hslip"' in home_goal_ts and "slipCard" in home_goal_ts
+          and "اشتباه‌های تکرارشده" in home_goal_ts
+          and "acslip" not in auth_ts and "اشتباه‌های تکرارشده" not in auth_ts
+          and "slip: () => Slip," in src and ".hsliprow {" in src
+          and "document.getElementById('hslip')" in src,
+          "the sheet is still in settings, or Home never drew it")
     check("the terrarium grows on every open, small, at the left, on the bottom edge",
           "growthBlock()" in auth_ts and "goalProgress" not in auth_ts
           and "goal-terrarium" in auth_ts and "terrarium-svg" in auth_ts
           and "growth-footer" in src and "margin-top: auto" in src
           and "justify-content: flex-end" in src and "align-items: flex-end" in src
-          and "max-width: 168px" in src
+          and "max-width: 176px" in src
           and "clip-path=\"url(#acInsideVase)\"" in auth_ts,
           "the terrarium does not grow on open, is not at the visual left in this RTL page, is not small, or is not seated on the bottom edge")
-    check("the plant reaches out of the vase while its soil stays inside",
-          "M216 57 C200 50" in auth_ts and "M219 31 Q228 20" in auth_ts
-          and 'viewBox="0 16 420 300"' in auth_ts,
+    check("the plant twists out of the vase while its soil stays inside",
+          "M233 35 C247 21" in auth_ts and "M199 57 C180 60" in auth_ts
+          and "M218 12 Q225 -2" in auth_ts
+          and 'viewBox="0 -6 420 316"' in auth_ts,
           "the leaves stop under the rim, so the plant never rises out of the vase")
     check("the daily page grows one plant, the terrarium, not two",
           "sproutBlock" not in auth_ts and "ac-sprout" not in auth_ts

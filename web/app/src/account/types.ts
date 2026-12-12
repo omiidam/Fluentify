@@ -164,16 +164,6 @@ export interface SpeechPort {
   stop(): void;
 }
 
-/** The page's own mistake log, repeated-mistake sheet and motion switch. */
-export interface ErrorLogPort {
-  read(): unknown;
-  total(log: unknown): number;
-}
-
-export interface SlipPort {
-  html(): string;
-}
-
 export interface ThemePort {
   paint(): void;
   current(): string;
@@ -193,8 +183,6 @@ export interface AuthPorts {
   faces(): FacePort;
   study(): StudyPort;
   speech(): SpeechPort | undefined;
-  errors(): ErrorLogPort;
-  slip(): SlipPort;
   anim(): AnimPort;
   theme(): ThemePort;
 }

@@ -185,14 +185,18 @@ def wiring() -> None:
     check("recordWeek(quiz, picks);" in src, "the weekly quiz does not record its misses")
     check("ErrorLog.drill(" in src, "nothing can ask the missed questions again")
     auth_ts = (ROOT / "web" / "app" / "src" / "account" / "Auth.ts").read_text(encoding="utf-8")
-    check('id="acslip"' in auth_ts, "the account panel has no place for the profile")
-    check("slip().html()" in auth_ts, "the profile is never painted into the account panel")
+    home_ts = (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
+    # The profile paints on Home now: it is about the day's practice, not the
+    # account, and the settings page no longer draws it.
+    check('id="hslip"' in home_ts, "Home has no place for the profile")
+    check("ports.slip().html()" in home_ts, "the profile is never painted into Home")
+    check("acslip" not in auth_ts, "the settings page still draws the profile")
     check("Practice.open('slip'" in src, "the profile's Practice button goes nowhere")
     check("fluentify.errors.v1" in src, "the log has no storage key")
     if BUILT.exists():
         built = BUILT.read_text(encoding="utf-8")
         check("ErrorLog" in built, "the built page does not carry the error log")
-        check('id="acslip"' in built, "the built page has no profile block")
+        check('hslip' in built, "the built page has no profile block")
 
 
 def main() -> int:
@@ -205,7 +209,7 @@ def main() -> int:
         return 1
     print("PASS  error log: the level check, the weekly quiz and the drills all write "
           "one record, classes rank by how often they happen, the drill re-asks the "
-          "questions that were missed, and the account panel shows the result")
+          "questions that were missed, and Home shows the result")
     return 0
 
 

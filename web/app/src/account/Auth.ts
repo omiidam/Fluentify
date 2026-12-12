@@ -19,8 +19,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
   const kids = () => ports.kids();
   const faces = () => ports.faces();
   const study = () => ports.study();
-  const errors = () => ports.errors();
-  const slip = () => ports.slip();
   const anim = () => ports.anim();
   const theme = () => ports.theme();
   const ACCOUNT = 'fluentify.auth.account';
@@ -1021,9 +1019,25 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   /* The daily goal is a length of time, not a number of days: five, ten,
-     fifteen, thirty minutes or an hour. This page and Home write the same
-     key, so the two cannot disagree about it. */
-  const GOAL_MINUTES = [5, 10, 15, 30, 60];
+     fifteen, thirty minutes or an hour. Each length carries the name a
+     learner earns at it and a mark of its own, so the row reads as five
+     ranks rather than five numbers. This page and Home write the same key,
+     so the two cannot disagree about it. */
+  const GOAL_TIERS: {minutes: number; title: string; mark: string}[] = [
+    {minutes: 5, title: 'آغازگر', mark:
+      '<path d="M12 20.4v-6.2"/><path d="M12 14.2C12 10.6 9.4 8.2 5.8 8.2c0 3.6 2.6 6 6.2 6Z"/>' +
+      '<path d="M12 14.2c0-3.2 2.4-5.4 5.6-5.4 0 3.2-2.4 5.4-5.6 5.4Z"/><path d="M8.4 20.4h7.2"/>'},
+    {minutes: 10, title: 'استوار', mark:
+      '<path d="M3.6 19.6h4.8v-4.6h4.8v-4.6h4.8V5.6"/><path d="M18 3.4 20.6 5.8 18 8.2"/>'},
+    {minutes: 15, title: 'مصمم', mark:
+      '<path d="M12 20.6c3.4 0 5.8-2.3 5.8-5.4 0-2.6-1.5-4.4-3-6-1.5-1.7-2.5-3-2.5-5.2-2.3 1.5-3.3 3.6-3.3 5.6 0 1.1.4 1.9.4 2.3 0 .8-.7 1.2-1.3.8-.5-.4-.8-1.1-.8-2.3-1.4 1.4-1.1 8.2 4.7 10.2Z"/>'},
+    {minutes: 30, title: 'پیشتاز', mark:
+      '<path d="m7.4 5.6 6.4 6.4-6.4 6.4"/><path d="m13.4 5.6 6.4 6.4-6.4 6.4"/>'},
+    {minutes: 60, title: 'شکست‌ناپذیر', mark:
+      '<path d="M12 3.4 19 5.8v6c0 4-3 7.4-7 8.8-4-1.4-7-4.8-7-8.8v-6Z"/>' +
+      '<path d="m9.2 11.8 2 2 3.6-3.8"/>'},
+  ];
+  const GOAL_MINUTES = GOAL_TIERS.map((t) => t.minutes);
 
   function goalMinutes(): number {
     const raw = read('fluentify.home.goal.v1', null) || {};
@@ -1033,6 +1047,11 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function goalLabel(m: number): string {
     return m === 60 ? '۱ ساعت' : faNum(m) + ' دقیقه';
+  }
+
+  function goalTitle(m: number): string {
+    const tier = GOAL_TIERS.filter((t) => t.minutes === m)[0];
+    return tier ? tier.title : 'استوار';
   }
 
   function selectGoal(minutes: any): boolean {
@@ -1063,7 +1082,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function growthBlock(): string {
     const rootOff = (_i: number) => 0;
     return '<div class="goal-terrarium growth-footer done">' +
-      '<svg class="terrarium-svg growth-scene" viewBox="0 16 420 300" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
+      '<svg class="terrarium-svg growth-scene" viewBox="0 -6 420 316" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
       '<defs>' +
       '<linearGradient id="acGlass" x1="0" y1="0" x2="1" y2="0">' +
       '<stop class="terr-glass-a" offset="0"/><stop class="terr-glass-b" offset=".18"/><stop class="terr-glass-c" offset=".48"/><stop class="terr-glass-d" offset=".82"/><stop class="terr-glass-a" offset="1"/></linearGradient>' +
@@ -1081,7 +1100,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<stop class="terr-root-a" offset="0"/><stop class="terr-root-b" offset=".5"/><stop class="terr-root-a" offset="1"/></linearGradient>' +
       '<clipPath id="acInsideVase"><path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65Z"/></clipPath>' +
       '<filter id="acSoftShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
-      '<ellipse class="terr-shadow" cx="210" cy="309" rx="105" ry="9" filter="url(#acSoftShadow)"/>' +
+      '<ellipse class="terr-shadow" cx="210" cy="303" rx="104" ry="6" filter="url(#acSoftShadow)"/>' +
       '<g id="movingPlant" class="growth-plant">' +      '<path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65" fill="url(#acGlass)" stroke-width="1.8" class="terr-glass-body"/>' +
 
       '<g clip-path="url(#acInsideVase)">' +
@@ -1100,20 +1119,29 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<path class="root terr-root r5" d="M244 270 C258 260 270 260 281 266" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(4) + '"/>' +
       '<path class="root terr-root r6" d="M205 258 C193 267 191 279 188 289" stroke-width="1.6" stroke-dasharray="100" stroke-dashoffset="' + rootOff(5) + '"/>' +
       '</g>' +
-      '<path class="mainStem terr-stem-path" d="M210 181 C207 163 214 146 210 130 C205 114 212 100 210 82 C208 66 214 50 218 40" fill="none" stroke="url(#acStem)" stroke-width="4" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M210 143 Q198 136 192 135" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M211 110 Q225 99 235 98" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="mainStem terr-stem-path" d="M210 181 C202 166 218 154 210 138 C201 122 219 112 212 96 C204 80 220 70 226 58 C232 46 221 36 224 24 C226 15 220 9 214 4" fill="none" stroke="url(#acStem)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M210 142 Q198 138 192 136" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M213 110 Q224 102 234 100" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M224 62 Q211 60 200 57" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M227 40 Q230 37 233 35" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M217 14 Q215 12 213 11" fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
       '<g class="plantLeaf terr-leaf leafOne leaf-left">' +
-      '<path d="M191 136 C172 140 159 130 162 118 C167 106 187 115 191 130 Q193 134 191 136Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M165 121 Q177 129 189 134" fill="none" stroke-width="1"/></g>' +
+      '<path d="M191 137 C172 141 159 131 162 119 C167 107 187 116 191 131 Q193 135 191 137Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M165 122 Q177 130 189 135" fill="none" stroke-width="1"/></g>' +
       '<g class="plantLeaf terr-leaf leafTwo leaf-right">' +
-      '<path d="M235 98 C248 80 269 79 273 90 C277 101 256 113 237 106 Q234 102 235 98Z" fill="url(#acLeafLight)"/>' +
-      '<path class="terr-vein-light" d="M238 103 Q255 92 271 89" fill="none" stroke-width="1"/></g>' +
-      '<g class="plantLeaf terr-leaf leafThree leaf-top">' +
-      '<path d="M216 57 C200 50 202 30 213 27 C226 29 230 47 218 58Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M215 55 Q214 41 214 30" fill="none" stroke-width="1"/></g>' +
+      '<path d="M234 101 C247 83 268 82 272 93 C276 104 255 116 236 109 Q233 105 234 101Z" fill="url(#acLeafLight)"/>' +
+      '<path class="terr-vein-light" d="M237 106 Q254 95 270 92" fill="none" stroke-width="1"/></g>' +
+      '<g class="plantLeaf terr-leaf leafThree leaf-left">' +
+      '<path d="M199 57 C180 60 168 48 172 37 C177 25 196 37 199 51 Q201 55 199 57Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M175 39 Q185 47 196 55" fill="none" stroke-width=".9"/></g>' +
+      '<g class="plantLeaf terr-leaf leafFour leaf-right">' +
+      '<path d="M233 35 C247 21 266 24 268 33 C269 44 250 52 235 46 Q232 40 233 35Z" fill="url(#acLeafLight)"/>' +
+      '<path class="terr-vein-light" d="M236 41 Q252 30 265 31" fill="none" stroke-width=".9"/></g>' +
+      '<g class="plantLeaf terr-leaf leafFive leaf-top">' +
+      '<path d="M213 11 C196 13 187 4 191 -3 C196 -10 209 -1 213 7Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M194 1 Q202 6 211 10" fill="none" stroke-width=".8"/></g>' +
       '<g class="bud terr-bud">' +
-      '<path d="M219 31 Q228 20 235 25 Q233 35 219 31Z"/></g>' +
+      '<path d="M218 12 Q225 -2 233 2 Q233 13 218 12Z"/></g>' +
       '</g>' +
       '<path class="terr-refl-strong" d="M125 84 Q120 112 127 172 L132 262" fill="none" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path class="terr-refl" d="M296 92 Q301 130 291 190" fill="none" stroke-width="2" stroke-linecap="round"/>' +
@@ -1237,11 +1265,18 @@ export function createAuth(ports: AuthPorts): AuthApi {
       <div class="ac-week" aria-label="هفت روز گذشته">${week}</div>
 
       <div class="ac-block">
-        <div class="ac-blockh"><b>هدف روزانه</b><small>${goalLabel(goal)} در روز</small></div>
-        <div class="ac-goalopts" role="group" aria-label="هدف روزانه">
-          ${GOAL_MINUTES.map((m) =>
-            `<button type="button" class="ac-goalopt${m === goal ? ' on' : ''}" ` +
-            `data-ac="goal-min" data-min="${m}" aria-pressed="${m === goal}">${goalLabel(m)}</button>`).join('')}
+        <div class="ac-blockh"><b>هدف روزانه</b><small>${goalTitle(goal)} · ${goalLabel(goal)} در روز</small></div>
+        <div class="ac-goalopts" role="radiogroup" aria-label="هدف روزانه">
+          ${GOAL_TIERS.map((t, i) =>
+            `<button type="button" class="ac-goalopt${t.minutes === goal ? ' on' : ''}" ` +
+            `style="--c: var(--ac-${i + 1 === 5 ? 8 : i + 1})" ` +
+            `data-ac="goal-min" data-min="${t.minutes}" role="radio" ` +
+            `aria-checked="${t.minutes === goal}">` +
+            `<span class="ac-goalico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ` +
+            `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ` +
+            `stroke-linejoin="round">${t.mark}</svg></span>` +
+            `<span class="ac-goalmeta"><b>${t.title}</b><small>${goalLabel(t.minutes)}</small></span>` +
+            `</button>`).join('')}
         </div>
         ${goalNotice ? `<p class="ac-goalfb">${goalNotice}</p>` : ''}
       </div>
@@ -1279,12 +1314,6 @@ export function createAuth(ports: AuthPorts): AuthApi {
           <p class="ac-passerr" id="acpasserr" role="alert" hidden></p>
           ${passNotice ? `<p class="ac-ok">${passNotice}</p>` : ''}
         </form>
-      </div>
-
-      <div class="ac-block">
-        <div class="ac-blockh"><b>اشتباه‌های تکرارشده</b>
-          <small>${errors().total(errors().read())} اشتباه</small></div>
-        <div id="acslip">${slip().html()}</div>
       </div>
 
       <div class="ac-block">

@@ -682,6 +682,19 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return r ? String((r as {overall?: string}).overall || '') : '';
   }
 
+  /* The repeated-mistake sheet: it is about the day's practice, not about the
+     account, so it sits with the week and the goal rather than in settings. */
+  function slipCard(): string {
+    return '<section class="hcard hslip">' +
+      '<div class="hhead"><span class="hicon" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M5.6 20.4V3.6"/><path d="M5.6 4.6h11l-2.4 4 2.4 4h-11"/></svg></span>' +
+      '<div class="hhead-txt"><h3>Recurring slips</h3>' +
+      '<p class="hfa" lang="fa" dir="rtl">اشتباه‌های تکرارشده</p></div></div>' +
+      '<div id="hslip">' + ports.slip().html() + '</div></section>';
+  }
+
   function achievements(s: HomeData): string {
     const list = [];
     if (s.streak.best >= 5) list.push({id: 'streak', label: '5-day streak', note: 'dated activity, five days running'});
@@ -1395,7 +1408,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
             '</div><div class="hstack">' + recCard(data) + weekCard(data) +
             continueCard(data) +
             '</div></div>') +
-        achievements(data) + insights(data) + '</div>';
+        slipCard() + achievements(data) + insights(data) + '</div>';
       box.innerHTML = html;
       bind(box);
       lastRender = Date.now();

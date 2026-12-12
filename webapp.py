@@ -6151,32 +6151,33 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   /* the four verdicts in the review line: equal buttons, no "right" one */
 
-  /* what keeps slipping, in the account panel */
-  .ac-slip { display: flex; flex-direction: column; gap: 6px; }
-  .ac-sliprow {
+  /* what keeps slipping: the card on Home, beside the week and the goal */
+  .hslip { display: flex; flex-direction: column; gap: 6px; }
+  .hsliprow {
     display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
     padding: 8px 10px; border-radius: 11px;
     border: 1px solid var(--line); background: var(--surf-1);
   }
-  .ac-sliprow .n {
+  .hsliprow .n {
     font-family: var(--font-display); font-size: 12px; font-weight: 700;
     color: var(--navy2); flex: 1 1 120px; min-width: 0;
   }
-  .ac-sliprow .n i {
+  .hsliprow .n i {
     display: block; font-style: normal; font-family: var(--font-fa);
     font-size: 10.5px; color: var(--muted);
   }
-  .ac-sliprow .c {
+  .hsliprow .c {
     font-size: 11px; font-weight: 800; color: var(--red);
-    background: rgba(178,60,48,.10); border-radius: 999px; padding: 2px 8px;
+    background: color-mix(in srgb, var(--red) 12%, transparent);
+    border-radius: 999px; padding: 2px 8px;
     font-variant-numeric: tabular-nums;
   }
-  .ac-sliprow button {
+  .hsliprow button {
     font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
     padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line2);
     background: var(--surf-2); color: var(--ink-2);
   }
-  .ac-slip .empty { font-size: 12px; color: var(--muted); }
+  .hslip .empty { font-size: 12px; color: var(--muted); }
 
   /* ---------- daily english: word, expression, conversation ----------
      Three cards, one per daily item. Everything is built from the page's own
@@ -14453,15 +14454,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 9px 0 0; font-size: 11.5px; line-height: 1.85; color: var(--ink-3);
     text-align: right;
   }
-  #acpanel .ac-goalopts { display: flex; flex-wrap: wrap; gap: 7px; }
-  #acpanel .ac-goalopt {
-    min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer;
-    background: var(--surf-1); border: 1px solid var(--line2); color: var(--ink-2);
-    font: inherit; font-size: 12.5px; font-weight: 700;
+  /* The five ranks: one card each, the mark in the rank's colour, the name
+     over its length. Two a row, and the last one takes the whole row, so the
+     ladder ends on a wide rung. */
+  #acpanel .ac-goalopts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   }
+  #acpanel .ac-goalopt {
+    display: flex; align-items: center; gap: 9px; min-height: 56px;
+    padding: 8px 10px; border-radius: 14px; cursor: pointer;
+    background: var(--surf-1); border: 1px solid var(--line2);
+    color: var(--ink-2); font: inherit; text-align: right;
+    transition: background .15s, border-color .15s, box-shadow .15s;
+  }
+  #acpanel .ac-goalopt:last-child { grid-column: 1 / -1; }
   #acpanel .ac-goalopt:hover { background: var(--surf-2); }
-  #acpanel .ac-goalopt.on { background: var(--raise); border-color: var(--focus); color: var(--ink); }
+  #acpanel .ac-goalopt.on {
+    background: color-mix(in srgb, var(--c) 14%, var(--surf-1));
+    border-color: var(--c);
+    box-shadow: inset 0 0 0 1px var(--c);
+  }
   #acpanel .ac-goalopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #acpanel .ac-goalico {
+    flex: none; width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center; color: var(--on-fill);
+    background: var(--c, var(--desk));
+    box-shadow: inset 0 1px 0 var(--glint-soft);
+  }
+  #acpanel .ac-goalico svg { width: 17px; height: 17px; display: block; }
+  #acpanel .ac-goalmeta { min-width: 0; }
+  #acpanel .ac-goalmeta b {
+    display: block; font-size: 13px; font-weight: 800; color: var(--ink);
+    line-height: 1.35;
+  }
+  #acpanel .ac-goalmeta small { display: block; font-size: 11px; color: var(--ink-3); }
   #acpanel .ac-goalfb {
     margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
     text-align: right;
@@ -14481,7 +14507,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: flex; justify-content: flex-end; align-items: flex-end;
     user-select: none;
   }
-  #acpanel .terrarium-svg { width: 168px; max-width: 168px; height: 120px; overflow: visible; flex: none; }
+  #acpanel .terrarium-svg { width: 176px; max-width: 176px; height: 132px; overflow: visible; flex: none; }
   #acpanel .growth-plant { cursor: grab; touch-action: pan-y; transform-origin: 210px 180px; }
   #acpanel .growth-plant.dragging { cursor: grabbing; }
   #acpanel .growth-footer .terr-leaf, #acpanel .growth-footer .terr-bud {
@@ -31644,27 +31670,27 @@ const Slip = (() => {
   function html() {
     const rows = ranked().slice(0, 4);
     if (!rows.length) {
-      return '<div class="ac-slip"><p class="empty fa" dir="rtl" lang="fa">هنوز چیزی ثبت نشده؛ سنجش سطح، ' +
+      return '<div class="hslip"><p class="empty fa" dir="rtl" lang="fa">هنوز چیزی ثبت نشده؛ سنجش سطح، ' +
         'آزمون هفتگی و تمرین‌ها این فهرست را می‌سازند.</p></div>';
     }
-    return '<div class="ac-slip">' + rows.map((r) =>
-      '<div class="ac-sliprow"><span class="n">' + escapeHtml(r.en) +
+    return '<div class="hslip">' + rows.map((r) =>
+      '<div class="hsliprow"><span class="n">' + escapeHtml(r.en) +
       '<i lang="fa" dir="rtl">' + escapeHtml(r.fa || '') + '</i></span>' +
       '<span class="c">' + r.count + '×</span>' +
       '<button type="button" data-slip="' + escapeHtml(r.key) + '">تمرین</button></div>')
       .join('') + '</div>';
   }
 
-  /* Only the panel that is on screen needs repainting; this is called from a
-     drill on a tab the account panel cannot see. */
+  /* Only the page that is on screen needs repainting; this is called from a
+     drill on a tab Home cannot see. */
   function refresh() {
-    const host = document.getElementById('acslip');
+    const host = document.getElementById('hslip');
     if (host) host.innerHTML = html();
   }
 
-  /* The rows are inside the account panel, which repaints itself on every
-     change, so the routing is delegated from the document rather than bound to
-     the buttons that are about to be replaced. */
+  /* The rows are inside Home, which repaints itself on every change, so the
+     routing is delegated from the document rather than bound to the buttons
+     that are about to be replaced. */
   function init() {
     document.addEventListener('click', (e) => {
       if (!e.target || !e.target.closest) return;
@@ -33331,6 +33357,8 @@ window.FluentifyPorts = {
     weeklySummary: () => (typeof Weekly !== 'undefined' && Weekly.summary)
       ? Weekly.summary() : null,
     weeklyOpen: (view) => { if (typeof Weekly !== 'undefined' && Weekly.open) Weekly.open(String(view)); },
+    /* The sheet and its drill moved to Home: it is about the day's practice. */
+    slip: () => Slip,
     startCheck: () => { if (window.Level && window.Level.startCheck) window.Level.startCheck(); },
   },
   /* Level: the one-time placement paper, its adaptive route, its writing
@@ -33388,8 +33416,6 @@ window.FluentifyPorts = {
     }),
     study: () => Study,
     speech: () => (typeof Speech !== 'undefined' ? Speech : undefined),
-    errors: () => ErrorLog,
-    slip: () => Slip,
     anim: () => KAnim,
     theme: () => Theme,
     androidPrint: () => window.AndroidPrint,

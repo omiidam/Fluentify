@@ -69,8 +69,6 @@ const ports: AuthPorts = {
     stats: () => ({ total: 0, today: 0, streak: 0, activeDays: 0, best: 0, week: [] }),
   }),
   speech: () => undefined,
-  errors: () => ({ read: () => null, total: () => 0 }),
-  slip: () => ({ html: () => '' }),
   anim: () => ({ calm: () => false, toggle: () => undefined }),
   theme: () => ({ paint: () => undefined, current: () => 'light', apply: (_n: string, _r: boolean) => 'light' }),
 };

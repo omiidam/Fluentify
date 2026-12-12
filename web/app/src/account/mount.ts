@@ -20,12 +20,10 @@ import type {
   AnimPort,
   AuthApi,
   CloudPort,
-  ErrorLogPort,
   ExperienceApi,
   FacePort,
   HomePort,
   KidsPort,
-  SlipPort,
   SpeechPort,
   StudyPort,
   ThemePort,
@@ -43,8 +41,6 @@ export interface AccountPorts {
   faces(): FacePort;
   study(): StudyPort;
   speech(): SpeechPort | undefined;
-  errors(): ErrorLogPort;
-  slip(): SlipPort;
   anim(): AnimPort;
   theme(): ThemePort;
   androidPrint(): AndroidPrintPort | undefined;
@@ -70,8 +66,6 @@ export function mountAccount(win: Window, ports: AccountPorts): AccountSectionAp
     faces: () => ports.faces(),
     study: () => ports.study(),
     speech: () => ports.speech(),
-    errors: () => ports.errors(),
-    slip: () => ports.slip(),
     anim: () => ports.anim(),
     theme: () => ports.theme(),
   });

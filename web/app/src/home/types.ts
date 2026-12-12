@@ -79,6 +79,8 @@ export interface HomePorts {
   /** The weekly review's state, or null. */
   weeklySummary(): WeeklySummary | null;
   weeklyOpen(view: string): void;
+  /** The repeated-mistake sheet: what keeps slipping, and the drill for it. */
+  slip(): {html(): string};
   /** Resume (never restart) the level check. */
   startCheck(): void;
 }
