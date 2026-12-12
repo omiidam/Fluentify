@@ -415,6 +415,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --violet-ink: #6b5bd2;
     /* the daily terrarium's earth: dark in every theme, so it reads as soil */
     --soil-1: #63492f; --soil-2: #8a6a44;
+    /* the eight settings badges: saturated hues, each far enough from its
+       neighbours to be told apart by colour alone */
+    --ac-1: #0d9488; --ac-2: #ea580c; --ac-3: #4f46e5; --ac-4: #db2777;
+    --ac-5: #7c3aed; --ac-6: #0284c7; --ac-7: #16a34a; --ac-8: #b45309;
     /* Four inks for the four book sections. The rest of the app is navy, gold
        and cream; these are the hues that keep a shelf from reading like a
        form - plum for sounds, berry for stories, jade for reading and burnt
@@ -730,6 +734,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --navy-ink: #bcc7ff; --indigo-ink: #b6b2ff; --rose-ink: #f4a6c6;
     --violet-ink: #c4a6ff;
     --soil-1: #3d2f21; --soil-2: #5e4830;
+    --ac-1: #14b8a6; --ac-2: #f97316; --ac-3: #6366f1; --ac-4: #ec4899;
+    --ac-5: #8b5cf6; --ac-6: #0ea5e9; --ac-7: #22c55e; --ac-8: #d97706;
     --book-berry: #f4a6c6; --book-berry-wash: #2c1e33;
     --book-jade: #8fe0c0; --book-jade-wash: #172a2c;
     --book-coral: #ffb08a; --book-coral-wash: #2e2130;
@@ -14402,22 +14408,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      dark theme, where every accent token is a light tint. One rule gives both
      themes a badge with real contrast. */
   #acpanel .ac-ico {
-    flex: none; width: 38px; height: 38px; border-radius: 50%;
+    flex: none; width: 38px; height: 38px; border-radius: 13px;
     display: grid; place-items: center;
-    color: var(--surf-1);
+    color: var(--on-fill);
     background: var(--c, var(--desk));
-    border: 1px solid color-mix(in srgb, var(--c, var(--desk)) 70%, transparent);
-    box-shadow: inset 0 1px 0 var(--glint-soft);
+    border: 0;
+    box-shadow: inset 0 1px 0 var(--glint-soft),
+                0 3px 9px color-mix(in srgb, var(--c, var(--desk)) 34%, transparent);
   }
-  #acpanel .ac-ico svg { stroke-width: 2.5; }
-  /* On a cream page the accent tokens are the pale end of the palette, so the
-     same badge would be a pale glyph on a pale disc. The light theme mixes the
-     item's colour towards ink instead, and keeps the same shape. */
-  html[data-theme="light"] #acpanel .ac-ico {
-    color: var(--surf-1);
-    background: var(--c, var(--desk));
-    border-color: color-mix(in srgb, var(--c, var(--desk)) 78%, var(--ink));
-  }
+  #acpanel .ac-ico svg { stroke-width: 2; }
   #acpanel .ac-ico svg { width: 20px; height: 20px; display: block; }
   #acpanel .ac-row .ac-t {
     flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700;
@@ -14477,12 +14476,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      drawing colours are the user's natural ones, mapped onto palette tokens
      and tints so the vase follows the theme like everything else. */
   #acpanel .goal-terrarium {
-    margin-top: auto; padding-top: 10px; width: 100%; height: 132px;
+    margin-top: auto; padding-top: 2px; width: 100%; height: auto;
     overflow: hidden; position: relative;
     display: flex; justify-content: flex-end; align-items: flex-end;
     user-select: none;
   }
-  #acpanel .terrarium-svg { width: 176px; max-width: 176px; height: 112px; overflow: visible; flex: none; }
+  #acpanel .terrarium-svg { width: 168px; max-width: 168px; height: 120px; overflow: visible; flex: none; }
   #acpanel .growth-plant { cursor: grab; touch-action: pan-y; transform-origin: 210px 180px; }
   #acpanel .growth-plant.dragging { cursor: grabbing; }
   #acpanel .growth-footer .terr-leaf, #acpanel .growth-footer .terr-bud {

@@ -1377,12 +1377,13 @@ def main() -> int:
           and "ac-grouph" not in auth_ts and "ac-grouph" not in src
           and "هر وقت خواستی عوض کن" not in auth_ts,
           "a menu row is drawn twice, or a group heading is still there")
-    check("the settings rows are right to left with the icon on the right",
+    check("the settings rows are right to left with a colour badge on the right",
           "#acpanel .ac-row {" in src and "text-align: right" in
           src[src.index("#acpanel .ac-row {"):src.index("#acpanel .ac-row {") + 500]
-          and "#acpanel .ac-ico {" in src and "border-radius: 50%" in
-          src[src.index("#acpanel .ac-ico {"):src.index("#acpanel .ac-ico {") + 300],
-          "a settings row is left aligned or its badge is not a circle")
+          and "#acpanel .ac-ico {" in src and "border-radius: 13px" in
+          src[src.index("#acpanel .ac-ico {"):src.index("#acpanel .ac-ico {") + 300]
+          and "--ac-1:" in src and "--ac-8:" in src,
+          "a settings row is left aligned, or its badge lost its own colour")
     # Every block the panel already had still exists, once, inside a page.
     for needle, what in (
         ('ac-stat', "the study numbers are gone"),
@@ -1418,9 +1419,13 @@ def main() -> int:
           and "goal-terrarium" in auth_ts and "terrarium-svg" in auth_ts
           and "growth-footer" in src and "margin-top: auto" in src
           and "justify-content: flex-end" in src and "align-items: flex-end" in src
-          and "max-width: 176px" in src
+          and "max-width: 168px" in src
           and "clip-path=\"url(#acInsideVase)\"" in auth_ts,
-          "the terrarium does not grow on open, is not at the visual left in this RTL page, is not small, is not seated on the bottom edge, or its plant is not clipped by the vase")
+          "the terrarium does not grow on open, is not at the visual left in this RTL page, is not small, or is not seated on the bottom edge")
+    check("the plant reaches out of the vase while its soil stays inside",
+          "M216 57 C200 50" in auth_ts and "M219 31 Q228 20" in auth_ts
+          and 'viewBox="0 16 420 300"' in auth_ts,
+          "the leaves stop under the rim, so the plant never rises out of the vase")
     check("the daily page grows one plant, the terrarium, not two",
           "sproutBlock" not in auth_ts and "ac-sprout" not in auth_ts
           and "ac-sprout" not in src and "ac-subhead-end" not in src

@@ -941,31 +941,41 @@ export function createAuth(ports: AuthPorts): AuthApi {
   type AcDest = 'goal' | 'store' | 'general' | 'appearance' | 'notify' | 'invite' | 'support' | 'about';
   let acView: AcDest | 'root' = 'root';
 
+  /* One silhouette per destination, drawn in the same 24x24 frame and the
+     same stroke weight, so the eight read as one set rather than as eight
+     borrowed glyphs: a dated page for the day, an awning for the stall,
+     sliders for the base settings, a half-lit disc for the display, a bell
+     inside its bubble for the messages, a pair and a plus for the invite, a
+     headset for support, and an open book for the story. */
   const AC_ICON: Record<AcDest, string> = {
-    goal: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2"/>',
-    store: '<path d="M6.6 8.4h10.8l1 11.2H5.6Z"/><path d="M9.4 8.4V7a2.6 2.6 0 0 1 5.2 0v1.4"/>',
-    general: '<circle cx="12" cy="12" r="3"/><path d="M19.2 12a7.2 7.2 0 0 0-.1-1.1l1.7-1.3-1.9-3.2-2 .8a7.4 7.4 0 0 0-1.9-1.1l-.3-2.1h-3.7l-.3 2.1a7.4 7.4 0 0 0-1.9 1.1l-2-.8-1.9 3.2 1.7 1.3a7.2 7.2 0 0 0 0 2.2l-1.7 1.3 1.9 3.2 2-.8a7.4 7.4 0 0 0 1.9 1.1l.3 2.1h3.7l.3-2.1a7.4 7.4 0 0 0 1.9-1.1l2 .8 1.9-3.2-1.7-1.3a7.2 7.2 0 0 0 .1-1.1Z"/>',
-    appearance: '<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.6 0 2.2-1 1.7-1.9-.6-1 .1-1.9 1.4-1.9h1.2a3.7 3.7 0 0 0 3.7-3.7c0-5.2-3.6-9.3-8-9.3Z"/><circle cx="8.4" cy="10.4" r="1"/><circle cx="12" cy="8.2" r="1"/><circle cx="15.6" cy="10.4" r="1"/>',
-    notify: '<path d="M6.6 10.4a5.4 5.4 0 0 1 10.8 0c0 4.2 1.4 5.6 1.4 5.6H5.2s1.4-1.4 1.4-5.6Z"/><path d="M10.2 19a1.9 1.9 0 0 0 3.6 0"/>',
-    invite: '<circle cx="17.4" cy="6.4" r="2.6"/><circle cx="6.6" cy="12" r="2.6"/><circle cx="17.4" cy="17.6" r="2.6"/><path d="M8.9 10.8 15.1 7.6M8.9 13.2l6.2 3.2"/>',
-    support: '<path d="M5 13.4v-1.6a7 7 0 0 1 14 0v1.6"/><path d="M5 13.4a1.8 1.8 0 0 1 3.6 0v2.2a1.8 1.8 0 0 1-3.6 0Z"/><path d="M19 13.4a1.8 1.8 0 0 0-3.6 0v2.2a1.8 1.8 0 0 0 3.6 0Z"/>',
-    about: '<circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.6M12 7.9v.1"/>',
+    goal: '<rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3"/><path d="M8 3.4v3.4M16 3.4v3.4M3.4 10.6h17.2"/><path d="M8.6 15.2l2.4 2.4 4.4-4.6"/>',
+    store: '<path d="M4 9.6h16l-1.2-4.2a1.6 1.6 0 0 0-1.6-1.2H6.8A1.6 1.6 0 0 0 5.2 5.4Z"/><path d="M5 9.6v8.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8V9.6"/><path d="M9.4 20v-4.6h5.2V20"/>',
+    general: '<path d="M3.4 9h17.2M3.4 15h17.2"/><circle cx="9" cy="9" r="2.4" fill="currentColor" stroke="none"/><circle cx="16" cy="15" r="2.4" fill="currentColor" stroke="none"/>',
+    appearance: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z" fill="currentColor" stroke="none"/><path d="M15.6 6.4l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>',
+    notify: '<path d="M4.2 11.4a7.8 7.8 0 0 1 15.6 0v3.4l1.4 2.6H2.8l1.4-2.6Z"/><path d="M9.6 17.4a2.6 2.6 0 0 0 4.8 0"/><path d="M12 3.6V6"/>',
+    invite: '<circle cx="9" cy="8.4" r="3.4"/><path d="M3 19.6a6 6 0 0 1 12 0"/><path d="M17.6 6.4v5.2M15 9h5.2"/>',
+    support: '<path d="M4.4 14.6v-2.2a7.6 7.6 0 0 1 15.2 0v2.2"/><rect x="2.8" y="13.2" width="4" height="6" rx="2"/><rect x="17.2" y="13.2" width="4" height="6" rx="2"/><path d="M19.6 19.2a3.4 3.4 0 0 1-3.4 2.4h-2"/>',
+    about: '<path d="M12 6.4C9.8 4.8 6.6 4.4 3.6 5.2v13c3-.8 6.2-.4 8.4 1.2 2.2-1.6 5.4-2 8.4-1.2v-13c-3-.8-6.2-.4-8.4 1.2Z"/><path d="M12 6.4v13"/>',
   };
 
+  /* Each row carries its own colour, eight hues that stay apart from each
+     other and from the palette's inks, so a badge is found by its colour
+     before its glyph is read. They are declared with the palette, once per
+     theme. */
   const AC_MENU: {items: [AcDest, string, string][]}[] = [
     {items: [
-      ['goal', 'برنامه روزانه من', 'var(--green-ink)'],
-      ['store', 'بازارچه', 'var(--pink-ink)'],
+      ['goal', 'برنامه روزانه من', 'var(--ac-1)'],
+      ['store', 'بازارچه', 'var(--ac-2)'],
     ]},
     {items: [
-      ['general', 'تنظیمات پایه', 'var(--violet-ink)'],
-      ['appearance', 'شخصی‌سازی نمایش', 'var(--navy-ink)'],
-      ['notify', 'پیام‌ها و یادآوری‌ها', 'var(--indigo-ink)'],
+      ['general', 'تنظیمات پایه', 'var(--ac-3)'],
+      ['appearance', 'شخصی‌سازی نمایش', 'var(--ac-4)'],
+      ['notify', 'پیام‌ها و یادآوری‌ها', 'var(--ac-5)'],
     ]},
     {items: [
-      ['invite', 'دعوت از دوستان', 'var(--green-ink)'],
-      ['support', 'پشتیبانی و راهنمایی', 'var(--gold-ink)'],
-      ['about', 'داستان ما', 'var(--gold-ink)'],
+      ['invite', 'دعوت از دوستان', 'var(--ac-6)'],
+      ['support', 'پشتیبانی و راهنمایی', 'var(--ac-7)'],
+      ['about', 'داستان ما', 'var(--ac-8)'],
     ]},
   ];
 
@@ -980,7 +990,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function acRow(id: AcDest, faText: string, colour: string): string {
     return '<button type="button" class="ac-row" data-ac="nav" data-dest="' + id + '">' +
       '<span class="ac-ico" style="--c:' + colour + '" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round" stroke-linejoin="round">' + (AC_ICON[id] || '') + '</svg></span>' +
       '<span class="ac-t">' + faText + '</span>' +
       '<span class="ac-chev" aria-hidden="true">‹</span></button>';
@@ -1053,7 +1063,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
   function growthBlock(): string {
     const rootOff = (_i: number) => 0;
     return '<div class="goal-terrarium growth-footer done">' +
-      '<svg class="terrarium-svg growth-scene" viewBox="0 55 420 265" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
+      '<svg class="terrarium-svg growth-scene" viewBox="0 16 420 300" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
       '<defs>' +
       '<linearGradient id="acGlass" x1="0" y1="0" x2="1" y2="0">' +
       '<stop class="terr-glass-a" offset="0"/><stop class="terr-glass-b" offset=".18"/><stop class="terr-glass-c" offset=".48"/><stop class="terr-glass-d" offset=".82"/><stop class="terr-glass-a" offset="1"/></linearGradient>' +
@@ -1089,20 +1099,21 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<path class="root terr-root r4" d="M176 258 C164 255 153 258 145 268" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(3) + '"/>' +
       '<path class="root terr-root r5" d="M244 270 C258 260 270 260 281 266" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(4) + '"/>' +
       '<path class="root terr-root r6" d="M205 258 C193 267 191 279 188 289" stroke-width="1.6" stroke-dasharray="100" stroke-dashoffset="' + rootOff(5) + '"/>' +
-      '<path class="mainStem terr-stem-path" d="M210 181 C207 163 214 148 210 133 C206 120 212 110 214 101" fill="none" stroke="url(#acStem)" stroke-width="4" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M210 146 Q197 138 191 137" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M211 127 Q224 118 233 117" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '</g>' +
+      '<path class="mainStem terr-stem-path" d="M210 181 C207 163 214 146 210 130 C205 114 212 100 210 82 C208 66 214 50 218 40" fill="none" stroke="url(#acStem)" stroke-width="4" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M210 143 Q198 136 192 135" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M211 110 Q225 99 235 98" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
       '<g class="plantLeaf terr-leaf leafOne leaf-left">' +
-      '<path d="M190 137 C171 141 158 131 161 119 C166 107 186 116 190 131 Q192 135 190 137Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M164 122 Q176 130 188 135" fill="none" stroke-width="1"/></g>' +
+      '<path d="M191 136 C172 140 159 130 162 118 C167 106 187 115 191 130 Q193 134 191 136Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M165 121 Q177 129 189 134" fill="none" stroke-width="1"/></g>' +
       '<g class="plantLeaf terr-leaf leafTwo leaf-right">' +
-      '<path d="M233 117 C245 100 266 100 270 110 C273 121 253 133 234 126 Q231 121 233 117Z" fill="url(#acLeafLight)"/>' +
-      '<path class="terr-vein-light" d="M235 123 Q252 112 268 109" fill="none" stroke-width="1"/></g>' +
+      '<path d="M235 98 C248 80 269 79 273 90 C277 101 256 113 237 106 Q234 102 235 98Z" fill="url(#acLeafLight)"/>' +
+      '<path class="terr-vein-light" d="M238 103 Q255 92 271 89" fill="none" stroke-width="1"/></g>' +
       '<g class="plantLeaf terr-leaf leafThree leaf-top">' +
-      '<path d="M215 103 C202 94 205 78 214 76 C224 78 227 92 217 103Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M214 101 Q213 87 214 78" fill="none" stroke-width="1"/></g>' +
+      '<path d="M216 57 C200 50 202 30 213 27 C226 29 230 47 218 58Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M215 55 Q214 41 214 30" fill="none" stroke-width="1"/></g>' +
       '<g class="bud terr-bud">' +
-      '<path d="M218 80 Q226 72 232 76 Q230 85 218 80Z"/></g>' +
+      '<path d="M219 31 Q228 20 235 25 Q233 35 219 31Z"/></g>' +
       '</g>' +
       '<path class="terr-refl-strong" d="M125 84 Q120 112 127 172 L132 262" fill="none" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path class="terr-refl" d="M296 92 Q301 130 291 190" fill="none" stroke-width="2" stroke-linecap="round"/>' +
