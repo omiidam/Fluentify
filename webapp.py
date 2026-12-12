@@ -9288,6 +9288,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .pops { display: flex; flex-direction: column; gap: 6px; }
   .popt {
     display: flex; align-items: center; gap: 9px; text-align: start;
+    min-width: 0; overflow-wrap: anywhere;
     font-family: inherit; font-size: 13px; color: var(--ink); cursor: pointer;
     padding: 9px 12px; border-radius: 11px; border: 1px solid rgba(60,64,91,.22);
     background: rgba(60,64,91,.04);
@@ -9297,7 +9298,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .popt.right { border-color: rgba(88,140,84,.75); background: rgba(88,140,84,.14); }
   .popt.wrong { border-color: rgba(182,72,72,.7); background: rgba(182,72,72,.12); }
   .popt[disabled] { cursor: default; }
-  .popt-k { font-size: 10.5px; font-weight: 800; color: var(--muted); width: 12px; }
+  .popt-k {
+    font-size: 10.5px; font-weight: 800; color: var(--muted);
+    flex: 0 0 auto; width: 12px; min-width: 12px; box-sizing: border-box;
+  }
   .pwhy { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 9px 0 0; }
   .pgap {
     font-family: inherit; font-size: 14px; width: 8.5em; padding: 4px 8px;
@@ -15933,7 +15937,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-color: var(--desk); background: var(--desk-wash);
   }
   body:not(.kids) #pathpanel .popt-k {
-    width: 20px; height: 20px; border-radius: 999px; font-size: 10px;
+    flex: 0 0 20px; width: 20px; height: 20px; box-sizing: border-box;
+    display: grid; place-items: center; line-height: 1;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    border-radius: 999px; font-size: 10px;
     background: var(--surf-2); border: 1px solid var(--line2); color: var(--ink-3);
   }
   body:not(.kids) #pathpanel .popt.on,
