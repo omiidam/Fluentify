@@ -25,7 +25,7 @@ declare global {
   interface Window {
     Speech?: SpeechApi;
     /** The page Premium sheet (web/premium.js): opens the upgrade window. */
-    Premium?: { open(reason: string): void; openMarket(reason?: string): void; isPremium(): boolean; tier(): string; entitlement(): unknown };
+    Premium?: { open(reason: string): void; openMarket(reason?: string, view?: string): void; paintStore(root: HTMLElement, view: string): void; isPremium(): boolean; tier(): string; entitlement(): unknown };
     Mastery?: MasteryApi;
     /** Handed over by the page just before the bundle runs. */
     FluentifyPorts?: {

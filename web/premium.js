@@ -1,23 +1,23 @@
-/* Fluentify Premium + Market, in the page.
- * Server is the authority. This draws locks, the token count, the + button,
- * and the market page. It never unlocks and never grants tokens.
- * Free: first two per group open. Chat: 5/day free, 25/day premium.
- * Market: free sees subscription + tokens. Premium sees tokens only.
+/* Fluentify Premium و بازارچه، در صفحه.
+ * سرور مرجع است. این ماژول قفل‌ها، شمار توکن، دکمهٔ «+» و بازارچه را می‌کشد.
+ * هیچ‌وقت قفل باز نمی‌کند و توکن نمی‌دهد.
+ * رایگان: دو بخش اول از هر گروه. گفتگو: روزی ۵ برای رایگان، ۲۵ برای پریمیوم.
+ * بازارچه داخل تنظیمات است و همهٔ متن آن فارسی است. اول دو بلوک دیده می‌شود:
+ * خرید اشتراک و خرید توکن. کاربر پریمیوم فقط بلوک خرید توکن را می‌بیند.
  */
 const Premium = (() => {
   const KEY = 'fluentify.entitlement.v1';
   const API = '/api/v1/me/entitlement';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
-  const LOCK_BADGE = '<span class="vldomlock" aria-hidden="true">' + LOCK_SVG + '<span>Premium</span></span>';
+  const LOCK_BADGE = '<span class="vldomlock" aria-hidden="true">' + LOCK_SVG + '<span>پریمیوم</span></span>';
   const PACK_IMG = {25:'brand/market-25.jpg',50:'brand/market-50.jpg',100:'brand/market-100.jpg',500:'brand/market-500.jpg',1000:'brand/market-1000.jpg'};
-  const PACK_FA = {
-    25:'\u06f2\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0646',
-    50:'\u06f3\u06f8 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0646',
-    100:'\u06f7\u06f5 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0646',
-    500:'\u06f3\u06f5\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0646',
-    1000:'\u06f6\u06f7\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0646'};
-  const PACK_EN_PRICE = {25:'20,000 Toman',50:'38,000 Toman',100:'75,000 Toman',500:'350,000 Toman',1000:'670,000 Toman'};
-  let ent = null, sheetEl = null, lastFocus = null;
+  const PACK_FA_PRICE = {
+    25:'۲۰ هزار تومان',
+    50:'۳۸ هزار تومان',
+    100:'۷۵ هزار تومان',
+    500:'۳۵۰ هزار تومان',
+    1000:'۶۷۰ هزار تومان'};
+  let ent = null;
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
@@ -29,7 +29,7 @@ const Premium = (() => {
   function tierOf(e){if(!e)return'free';return e.tier||(e.premium?'premium':'free')}
   function isPremium(){const t=tierOf(ent);return t==='premium'||t==='developer'}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
-  function faNum(n){return String(n).replace(/[0-9]/g,d=>'\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9'[+d])}
+  function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
 
   function paintVocabLocks(){
     if(isKids())return;
@@ -37,7 +37,7 @@ const Premium = (() => {
       if(isPremium()){card.removeAttribute('data-locked');return}
       if(card.querySelector('.vldomlock'))return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)card.appendChild(n);
-      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'Domain')+' — Premium');
+      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — پریمیوم');
     });
   }
   function paintGrammarLocks(){
@@ -76,13 +76,13 @@ const Premium = (() => {
     }
     if(!wrap.querySelector('.seedplus')){
       const b=document.createElement('button');b.type='button';b.className='seedplus';b.textContent='+';
-      b.setAttribute('aria-label','Open market — \u0628\u0627\u0632\u0627\u0631');
-      b.title='Open market — \u0628\u0627\u0632\u0627\u0631';
+      b.setAttribute('aria-label','بازکردن بازارچه');
+      b.title='بازارچه';
       b.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();openMarket('plus')});
       wrap.appendChild(b);
     }
   }
-  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';paintChat();paintVocabLocks();paintGrammarLocks();document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
+  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
   function apply(next,cached){if(!next)return;ent=next;if(!cached)writeCache({at:Date.now(),entitlement:next});paint()}
   async function load(){
     const fresh=await fetchEntitlement();
@@ -94,85 +94,126 @@ const Premium = (() => {
 
   function packs(){const m=(ent&&ent.market)||{};const list=m.token_packs||freeShape().market.token_packs;return list.slice().sort((a,b)=>a.tokens-b.tokens)}
   function bestTokens(){let best=25,bp=Infinity;packs().forEach(p=>{const per=p.price_toman/p.tokens;if(per<bp){bp=per;best=p.tokens}});return best}
+  function chatNow(){return (ent&&ent.chat)||{}}
 
-  function marketMarkup(reason){
-    const paid=isPremium();
-    const chat=ent&&ent.chat?ent.chat:{};
-    const daily=chat.daily_allowance!=null?chat.daily_allowance:(paid?25:5);
+  /* ---- بازارچه ---------------------------------------------------------- */
+  function balanceChips(){
+    const chat=chatNow();
+    const daily=chat.daily_allowance!=null?chat.daily_allowance:(isPremium()?25:5);
     const bought=chat.bought||0;
     const left=chat.remaining!=null?chat.remaining:daily;
-    let h='<div class="prem-card" role="document">';
-    h+='<div class="prem-head"><button type="button" class="prem-x" aria-label="Close">\u00d7</button>';
-    h+='<span class="prem-seal">'+LOCK_SVG+'</span><h2 id="premTitle">Fluentify Market</h2>';
-    h+='<p>'+(paid?'Buy more chat tokens. Tokens never expire.':'Premium opens every Vocabulary domain and Grammar lesson. Tokens never expire.')+'</p></div>';
-    h+='<div class="prem-body">';
-    if(reason==='chat')h+='<p class="prem-why">Your chat tokens for today are finished. Buy tokens or go Premium.</p>';
-    else if(reason==='vocabulary'||reason==='grammar')h+='<p class="prem-why">Free accounts open the first two in each group. Premium opens everything.</p>';
-    else h+='<p class="prem-why">'+(paid?'You have Premium. Buy extra tokens when the daily 25 are not enough.':'Choose Premium for full access, or buy tokens for more chat.')+'</p>';
-    h+='<div class="prem-bal"><span>Daily: '+daily+'</span><span>Bought: '+bought+'</span><span>Left now: '+left+'</span></div>';
-    if(!paid){
-      h+='<img class="mkt-sub-img" src="brand/market-subscription.jpg" alt="">';
-      h+='<div class="mkt-list"><button type="button" class="mkt-row" data-kind="subscription"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">Fluentify Premium</span><span class="mkt-d" style="display:block">Every Vocabulary domain. Every Grammar lesson. 25 chat tokens a day.</span></span><span class="mkt-p"><b>Go Premium</b><small>see price at checkout</small></span></button></div>';
+    return '<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
+  }
+
+  /* First screen inside بازارچه: exactly two blocks. A paid account gets
+     only خرید توکن; خرید اشتراک exists for free accounts only. */
+  function storeHomeMarkup(){
+    let h='<div class="mkt-home" dir="rtl" lang="fa">';
+    h+=balanceChips();
+    if(!isPremium()){
+      h+='<button type="button" class="mkt-block" data-mkt-view="subscription"><img src="brand/market-subscription.jpg" alt=""><span class="mkt-blockt"><b>خرید اشتراک</b><small>همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     }
+    h+='<button type="button" class="mkt-block" data-mkt-view="tokens"><img src="brand/market-100.jpg" alt=""><span class="mkt-blockt"><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+    h+='</div>';
+    return h;
+  }
+
+  function subscriptionMarkup(){
+    let h='<div class="mkt-page" dir="rtl" lang="fa">';
+    h+='<img class="mkt-sub-img" src="brand/market-subscription.jpg" alt="">';
+    h+='<p class="prem-why">با خرید اشتراک، همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</p>';
+    h+='<div class="mkt-list"><button type="button" class="mkt-row" data-kind="subscription"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک پریمیوم</span><span class="mkt-d" style="display:block">دسترسی کامل به واژگان و گرامر، با ۲۵ توکن گفتگو در روز.</span></span><span class="mkt-p"><b>خرید اشتراک</b></span></button></div>';
+    h+='</div>';
+    return h;
+  }
+
+  function tokensMarkup(){
+    let h='<div class="mkt-page" dir="rtl" lang="fa">';
+    h+=balanceChips();
     h+='<div class="mkt-list">';
     const best=bestTokens();
     packs().forEach(p=>{
       const img=PACK_IMG[p.tokens]||'brand/market-100.jpg';
-      const per=(p.price_toman/p.tokens).toFixed(0);
-      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'"><img src="'+img+'" alt=""><span><span class="mkt-t">'+p.tokens+' tokens'+(p.tokens===best?'<span class="mkt-best">BEST VALUE</span>':'')+'</span><span class="mkt-d" style="display:block">'+p.tokens+' extra chat messages. Never expire. \u00b7 '+per+' Toman each</span></span><span class="mkt-p"><b>'+(PACK_EN_PRICE[p.tokens]||(p.price_toman.toLocaleString()+' Toman'))+'</b><small>'+(PACK_FA[p.tokens]||'')+'</small></span></button>';
+      const per=faNum(Math.round(p.price_toman/p.tokens));
+      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'"><img src="'+img+'" alt=""><span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">بهترین ارزش</span>':'')+'</span><span class="mkt-d" style="display:block">'+faNum(p.tokens)+' پیام گفتگوی اضافه. هیچ‌وقت تمام نمی‌شود. · هر توکن '+per+' تومان</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
     });
-    h+='</div>';
-    h+='<p class="prem-fa">\u0628\u0627 \u062d\u0633\u0627\u0628 \u0631\u0627\u06cc\u06af\u0627\u0646 \u0641\u0642\u0637 \u062f\u0648 \u0628\u062e\u0634 \u0627\u0632 \u0647\u0631 \u06af\u0631\u0648\u0647 \u0628\u0627\u0632 \u0627\u0633\u062a. \u067e\u0631\u06cc\u0645\u06cc\u0648\u0645 \u0647\u0645\u0647 \u0686\u06cc\u0632 \u0631\u0627 \u0628\u0627\u0632 \u0645\u06cc\u06a9\u0646\u062f. \u062a\u0648\u06a9\u0646\u200c\u0647\u0627 \u0627\u0646\u0642\u0636\u0627 \u0646\u062f\u0627\u0631\u0646\u062f.</p>';
-    h+='<div class="prem-row"><button type="button" class="prem-close">Not now</button></div>';
-    h+='<p class="prem-note-line" data-role="status">Online payment is not open yet. Choose a pack and we save your order. No charge happens here.</p>';
     h+='</div></div>';
     return h;
   }
 
-  function openSheet(reason,market){
-    if(!sheetEl){
-      sheetEl=document.createElement('div');sheetEl.className='prem-sheet';sheetEl.hidden=true;
-      sheetEl.setAttribute('role','dialog');sheetEl.setAttribute('aria-modal','true');sheetEl.setAttribute('aria-labelledby','premTitle');
-      document.body.appendChild(sheetEl);
-      sheetEl.addEventListener('click',(ev)=>{if(ev.target===sheetEl)close()});
-      document.addEventListener('keydown',(ev)=>{if(sheetEl&&!sheetEl.hidden&&ev.key==='Escape'){ev.stopPropagation();close()}},true);
-    }
-    sheetEl.innerHTML=marketMarkup(reason);
-    const x=sheetEl.querySelector('.prem-x');if(x)x.addEventListener('click',close);
-    const c=sheetEl.querySelector('.prem-close');if(c)c.addEventListener('click',close);
-    sheetEl.querySelectorAll('.mkt-row').forEach(btn=>{
-      btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn));
+  /* The one painter of بازارچه. Auth gives it #mkt-root and the view name;
+     it fills the room and wires every button inside. */
+  function paintStore(root,view){
+    if(!root)return;
+    const v=view==='subscription'&&!isPremium()?'subscription':(view==='tokens'?'tokens':'root');
+    root.dataset.view=v;
+    root.innerHTML=v==='subscription'?subscriptionMarkup():(v==='tokens'?tokensMarkup():storeHomeMarkup());
+    root.querySelectorAll('[data-mkt-view]').forEach(btn=>{
+      btn.addEventListener('click',()=>goStore(btn.dataset.mktView));
     });
-    lastFocus=document.activeElement;
-    sheetEl.hidden=false;
-    const f=sheetEl.querySelector('.prem-close');if(f)f.focus();
-    void market;
+    root.querySelectorAll('.mkt-row').forEach(btn=>{
+      btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn,root));
+    });
+    const back=document.createElement('button');
+    back.type='button';back.className='mkt-back';back.textContent='بازگشت به بازارچه';
+    back.addEventListener('click',()=>goStore('root'));
+    root.prepend(back);
+    if(v==='root')back.hidden=true;
   }
-  function open(reason){openSheet(reason,false)}
-  function openMarket(reason){openSheet(reason||'market',true)}
-  function close(){if(!sheetEl)return;sheetEl.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 
-  async function buy(kind,tokens,btn){
-    if(!sheetEl)return;
-    const line=sheetEl.querySelector('[data-role="status"]');
-    if(typeof Cloud==='undefined'||!Cloud.enabled||!Cloud.signedIn||!Cloud.signedIn()){
-      line.dataset.tone='';line.textContent='Sign in first, then choose again.';
-      const ac=document.getElementById('actoggle');if(ac){close();ac.click()}return;
+  function goStore(view){
+    try{
+      if(window.Auth&&window.Auth.openStore){window.Auth.openStore(view);return}
+    }catch(e){}
+    const r=document.getElementById('mkt-root');if(r)paintStore(r,view);
+  }
+
+  /* The + button and locked cards land inside بازارچه, never in a sheet. */
+  function openMarket(reason,view){
+    const v=view==='subscription'||view==='tokens'?view:'root';
+    if(window.Auth&&window.Auth.openStore){
+      window.Auth.openStore(v);
+      const ac=document.getElementById('actoggle');
+      const panel=document.getElementById('acpanel');
+      if(panel&&!panel.classList.contains('open')&&ac)ac.click();
+      return;
+    }
+    const ac=document.getElementById('actoggle');if(ac)ac.click();
+  }
+  function open(reason){
+    if(reason==='chat')openMarket('chat','tokens');
+    else openMarket(reason||'market','subscription');
+  }
+
+  async function buy(kind,tokens,btn,root){
+    if(!root)return;
+    let line=root.querySelector('[data-role="status"]');
+    if(!line){
+      line=document.createElement('p');
+      line.className='prem-note-line';line.dataset.role='status';
+      line.setAttribute('role','status');
+      root.appendChild(line);
+    }
+    const signed=typeof Cloud!=='undefined'&&Cloud.enabled&&Cloud.signedIn&&Cloud.signedIn();
+    if(!signed){
+      line.dataset.tone='';line.textContent='اول وارد حساب شو، بعد دوباره انتخاب کن.';
+      return;
     }
     if(btn)btn.setAttribute('aria-disabled','true');
-    line.dataset.tone='';line.textContent='Saving your order\u2026';
+    line.dataset.tone='';line.textContent='سفارش دارد ذخیره می‌شود…';
     try{
       const body=kind==='subscription'?{kind:'subscription'}:{kind:'token_pack',tokens:tokens};
       const data=await Cloud.request('/me/market/order',{method:'POST',body:body});
       const o=data&&data.order;
       line.dataset.tone='ok';
-      if(o&&o.id)line.textContent='Order saved ('+o.id+'). Online payment is not open yet. We contact you to finish. Nothing is charged here.';
-      else line.textContent='Order saved. Online payment is not open yet. Nothing is charged here.';
+      if(o&&o.id)line.textContent='سفارش ذخیره شد ('+o.id+'). برای پایان خرید با پشتیبانی تماس می‌گیریم. اینجا هیچ مبلغی کم نمی‌شود.';
+      else line.textContent='سفارش ذخیره شد. برای پایان خرید با پشتیبانی تماس می‌گیریم. اینجا هیچ مبلغی کم نمی‌شود.';
       if(kind==='subscription'){
-        try{await Cloud.request('/me/upgrade-request',{method:'POST',body:{note:'market subscription order'}})}catch(e){}
+        try{await Cloud.request('/me/upgrade-request',{method:'POST',body:{note:'سفارش اشتراک از بازارچه'}})}catch(e){}
       }
+      load();
     }catch(e){
-      line.dataset.tone='';line.textContent='The order did not save. Try again when you are online.';
+      line.dataset.tone='';line.textContent='سفارش ذخیره نشد. وقتی به اینترنت وصل شدی، دوباره تلاش کن.';
     }finally{if(btn)btn.removeAttribute('aria-disabled')}
   }
 
@@ -183,13 +224,18 @@ const Premium = (() => {
       const host=document.getElementById(id);
       if(host&&window.MutationObserver)new MutationObserver(()=>{paintVocabLocks();paintGrammarLocks()}).observe(host,{childList:true,subtree:true});
     });
+    const ac=document.getElementById('acbody');
+    if(ac&&window.MutationObserver)new MutationObserver(()=>{
+      const r=document.getElementById('mkt-root');
+      if(r&&!r.innerHTML.trim())paintStore(r,r.dataset.view||'root');
+    }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
     document.addEventListener('fluentify:cloud-signed-in',()=>{load()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }
-  return{init,load,open,openMarket,close,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks};
+  return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks};
 })();
 window.Premium = Premium;
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}

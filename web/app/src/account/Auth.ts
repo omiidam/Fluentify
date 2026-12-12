@@ -938,6 +938,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
      storage keys, so every control keeps working where it landed. */
   type AcDest = 'goal' | 'store' | 'general' | 'appearance' | 'notify' | 'invite' | 'support' | 'about';
   let acView: AcDest | 'root' = 'root';
+  /* Inside the store the learner first sees two blocks: buy a subscription,
+     buy tokens. A block opens its own page; the back row returns here. */
+  let storeView: 'root' | 'subscription' | 'tokens' = 'root';
 
   /* One silhouette per destination, drawn in the same 24x24 frame and the
      same stroke weight, so the eight read as one set rather than as eight
@@ -1401,7 +1404,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
     const pages: Record<AcDest, string> = {
       goal: acSub(AC_TITLE.goal, goalPage),
-      store: acSub(AC_TITLE.store, acEmpty('در این نسخه فروشگاهی نیست: هیچ کالا، اشتراک یا پرداختی داخل برنامه نیست.')),
+      store: acSub(AC_TITLE.store, '<div id="mkt-root" data-view="' + storeView + '"></div>'),
       general: acSub(AC_TITLE.general, generalPage),
       appearance: acSub(AC_TITLE.appearance, appearancePage),
       notify: acSub(AC_TITLE.notify, acEmpty('این نسخه هیچ اعلان یا یادآوری نمی‌فرستد و تنظیمی برای آن ندارد.')),
@@ -1416,6 +1419,13 @@ export function createAuth(ports: AuthPorts): AuthApi {
     body.innerHTML = acView === 'root'
       ? title + hero + versionBlock(account) + acMenu()
       : (pages[acView] || title + hero + versionBlock(account) + acMenu());
+
+    /* بازارچه is the market page: the Premium module owns its contents
+       (prices, packs, orders), this panel only gives it the room. */
+    const mktRoot = document.getElementById('mkt-root');
+    if (mktRoot && window.Premium && window.Premium.paintStore) {
+      window.Premium.paintStore(mktRoot, storeView);
+    }
 
     if (experience().kids()) {
       /* The grown-up page is a detour, not a destination: one control at the
@@ -1438,6 +1448,14 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   function openSettings() {
     acView = 'root';
+    paintAccount();
+  }
+
+  /* بازارچه, from outside the account panel: with no view it lands on the
+     two blocks (خرید اشتراک / خرید توکن); a view opens that page directly. */
+  function openStore(view?: string) {
+    acView = 'store';
+    storeView = view === 'subscription' || view === 'tokens' ? view : 'root';
     paintAccount();
   }
 
@@ -1656,6 +1674,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
             'notify', 'invite', 'support', 'about'];
           if (dest && known.indexOf(dest as AcDest) >= 0) {
             acView = dest as AcDest;
+            if (acView === 'store') storeView = 'root';
             paintAccount();
           }
         }
@@ -1749,7 +1768,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
 
   return {
-    init, touch, paintAccount, signOut, openSettings,
+    init, touch, paintAccount, signOut, openSettings, openStore,
     sessionLeft, isOpen, validate, strength, MIN_PASS,
     emailProblem, ruleCheck, RULES, SPECIAL,
     passwordProblems,

@@ -1,5 +1,6 @@
-/* Fluentify Premium + Market — first-two locks, token counter, market page.
- * Palette tokens are the app's own. Light and dark themes both work.
+/* Fluentify Premium و بازارچه — قفل‌های دوتایی اول، شمار توکن، دکمهٔ «+».
+ * بازارچه داخل صفحهٔ تنظیمات است (#mkt-root) و همهٔ متن آن فارسی است.
+ * رنگ‌ها از پالت خود برنامه‌اند. روشن و تیره هر دو کار می‌کنند.
  */
 .vldom[data-locked="true"]{cursor:pointer}
 .vldom[data-locked="true"]:hover{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));transform:none}
@@ -10,30 +11,30 @@
 .gbtn.is-locked .gmain{cursor:pointer}
 .gbtn[data-locked="true"] .gb-open{display:none}
 
-/* + button beside the token counter */
+/* دکمهٔ «+» کنار شمار توکن */
 .seedplus{width:18px;height:18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px/1 inherit;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .seedplus:hover{border-color:var(--gold2);color:var(--navy-ink)}
 .seedwrap{display:inline-flex;align-items:center;gap:5px}
 body.kids .seedplus{display:none}
 
-/* Market sheet */
-.prem-sheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;padding:0;background:color-mix(in srgb,var(--navy2) 62%,transparent);backdrop-filter:blur(5px)}
-.prem-sheet[hidden]{display:none}
-@media(min-width:640px){.prem-sheet{align-items:center;padding:18px}}
-.prem-card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;background:var(--card);border:1px solid color-mix(in srgb,var(--gold2) 34%,var(--line));box-shadow:0 26px 70px color-mix(in srgb,var(--navy2) 42%,transparent);color:var(--ink)}
-@media(min-width:640px){.prem-card{border-radius:20px}}
-.prem-card .prem-head{position:relative;padding:20px 20px 16px;background:linear-gradient(135deg,var(--navy),var(--accent2));color:var(--card)}
-.prem-card .prem-head .prem-seal{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--gold);margin-bottom:10px}
-.prem-card .prem-head .prem-seal svg{width:21px;height:21px}
-.prem-card .prem-head h2{margin:0;font-size:20px;letter-spacing:-.3px}
-.prem-card .prem-head p{margin:6px 0 0;font-size:12.5px;line-height:1.6;opacity:.92}
-.prem-x{position:absolute;top:12px;inset-inline-end:12px;width:32px;height:32px;border-radius:999px;border:1px solid color-mix(in srgb,var(--card) 35%,transparent);background:transparent;color:var(--card);font-size:16px;cursor:pointer}
-.prem-body{padding:16px 20px 20px}
-.prem-card .prem-why{margin:0 0 12px;font-size:13px;line-height:1.65}
+/* بازارچه */
+#mkt-root{direction:rtl;text-align:right;color:var(--ink)}
 .prem-bal{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .prem-bal span{font-size:11.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.mkt-home{display:grid;gap:12px}
+.mkt-block{display:flex;gap:14px;align-items:center;width:100%;text-align:right;font:inherit;color:inherit;background:var(--card);border:1px solid color-mix(in srgb,var(--gold2) 34%,var(--line));border-radius:18px;padding:14px;cursor:pointer}
+.mkt-block:hover{border-color:color-mix(in srgb,var(--gold2) 60%,var(--line))}
+.mkt-block:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.mkt-block img{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:0 0 auto;background:var(--line)}
+.mkt-blockt{display:grid;gap:4px}
+.mkt-blockt b{font-size:17px}
+.mkt-blockt small{font-size:12px;line-height:1.7;color:var(--muted)}
+.mkt-chev{margin-inline-start:auto;font-size:22px;line-height:1;color:var(--muted);flex:0 0 auto}
+.mkt-back{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:0;cursor:pointer;padding:2px 0 10px}
+.mkt-back:hover{color:var(--navy-ink)}
+.mkt-back[hidden]{display:none}
 .mkt-list{display:grid;gap:10px;margin:0 0 14px}
-.mkt-row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer}
+.mkt-row{display:flex;gap:12px;align-items:center;width:100%;text-align:right;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer}
 .mkt-row:hover{border-color:color-mix(in srgb,var(--gold2) 55%,var(--line))}
 .mkt-row:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .mkt-row[aria-disabled="true"]{opacity:.55;pointer-events:none}
@@ -42,14 +43,9 @@ body.kids .seedplus{display:none}
 .mkt-row .mkt-d{font-size:12px;color:var(--muted);line-height:1.55;margin-top:2px}
 .mkt-row .mkt-p{margin-inline-start:auto;text-align:end;flex:0 0 auto}
 .mkt-row .mkt-p b{display:block;font-size:14px;white-space:nowrap}
-.mkt-row .mkt-p small{font-size:10.5px;color:var(--muted)}
 .mkt-best{font-size:9.5px;font-weight:800;letter-spacing:.03em;background:linear-gradient(135deg,var(--navy),var(--accent2));color:var(--card);border-radius:999px;padding:2px 7px;display:inline-block;margin-inline-start:6px;vertical-align:2px}
 .mkt-sub-img{width:100%;height:150px;object-fit:cover;border-radius:14px;display:block;margin-bottom:12px;background:var(--line)}
-.prem-fa{direction:rtl;text-align:right;color:var(--muted);font-size:12px;line-height:1.8;margin:0 0 14px}
-.prem-row{display:flex;gap:9px;flex-wrap:wrap}
-.prem-card .prem-cta,.prem-card .prem-close{font:inherit;font-size:13px;font-weight:700;padding:11px 17px;border-radius:12px;cursor:pointer}
-.prem-card .prem-cta{flex:1 1 180px;border:1px solid color-mix(in srgb,var(--gold2) 45%,transparent);background:linear-gradient(135deg,var(--navy),var(--accent2));color:var(--card)}
-.prem-card .prem-close{border:1px solid var(--line);background:transparent;color:var(--muted)}
-.prem-note-line{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.prem-why{margin:0 0 12px;font-size:13px;line-height:1.8}
+.prem-note-line{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
 .prem-note-line[data-tone="ok"]{color:var(--navy-ink);font-weight:600}
-@media(max-width:520px){.prem-card .prem-head{padding:18px 17px 15px}.prem-body{padding:14px 17px 17px}.mkt-row img{width:56px;height:56px}}
+@media(max-width:520px){.mkt-row img{width:56px;height:56px}.mkt-block img{width:64px;height:64px}}
