@@ -15573,24 +15573,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     display: block; font-size: 8.5px; letter-spacing: .1em;
     text-transform: uppercase; color: var(--ink-4); margin-top: 1px;
   }
-  body:not(.kids) #pathpanel .path-about {
-    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);
-  }
-  body:not(.kids) #pathpanel .path-about summary {
-    display: inline-flex; align-items: baseline; gap: 5px; cursor: pointer;
-    font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
-    text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
-    background: var(--surf-2); border: 1px solid var(--line); color: var(--desk);
-  }
-  body:not(.kids) #pathpanel .path-about summary .fa {
-    font-family: var(--font-fa); letter-spacing: 0; text-transform: none;
-  }
-  body:not(.kids) #pathpanel .path-about .path-sub { margin-top: 9px; }
-  body:not(.kids) #pathpanel .path-about .path-sub.fa {
-    margin-top: 7px; padding: 9px 12px; border-radius: 12px;
-    background: var(--surf-2); border: 1px solid var(--line);
-    font-size: 12px; color: var(--ink-3);
-  }
 
   /* buttons: the app's pill, filled with the section accent */
   body:not(.kids) #pathpanel .path-btn {
@@ -32059,8 +32041,6 @@ const Path = (() => {
     faFirst = false;
     const host = body();
     const here = start();
-    const asked = placement();
-    const under = (asked && asked.overall) || 'PRE';
     const offer = nearestOffer(here);
     const cards = ((bank && bank.levels) || []).map((lv) => {
       const c = course(lv.id);
@@ -32120,17 +32100,6 @@ const Path = (() => {
         '</article>';
     }).join('');
 
-    /* Which courses actually exist today, so the page never advertises a level
-       whose curriculum is not written. */
-    const written = ((bank && bank.levels) || []).filter((lv) => course(lv.id)).map((lv) => lv.label);
-    const named = written.length > 1
-      ? written.slice(0, -1).join(', ') + ' and ' + written[written.length - 1]
-      : String(written[0] || '');
-    /* The same names, joined the way Persian joins a list. */
-    const namedFa = written.length > 1
-      ? written.slice(0, -1).join('، ') + ' و ' + written[written.length - 1]
-      : String(written[0] || '');
-
     /* The band answers the one question the grid cannot: what should I open
        now? It names the level the learner is on - or, when that curriculum is
        not written, the written level offered instead - and gives the single
@@ -32185,15 +32154,6 @@ const Path = (() => {
           '<div><b>33</b><span>marks, 60% to pass</span></div>' +
           '<div><b>50%</b><span>needed in each skill</span></div>' +
         '</div>' +
-        '<details class="path-about">' +
-          '<summary>About the path · <bdi class="fa" dir="rtl" lang="fa">دربارهٔ مسیر</bdi></summary>' +
-          '<p class="path-sub" dir="ltr">The path runs from Pre-A1 to C2, and all seven courses and their ' +
-          'examinations are written: ' + esc(named) + '. Passing C2 completes the path.</p>' +
-          '<p class="path-sub fa" dir="rtl" lang="fa">سنجش سطح تو را در <b>' + esc(under) +
-          '</b> قرار داد. مسیر از Pre-A1 تا C2 ادامه دارد و هر هفت دوره با ' +
-          'آزمون‌هایشان نوشته شده‌اند: ' + esc(namedFa) +
-          '. قبولی در C2 مسیر را کامل می‌کند.</p>' +
-        '</details>' +
       '</div>' +
       band +
       endBand +
@@ -32215,6 +32175,14 @@ const Path = (() => {
 
   /* One en/fa pair, ordered for the learner: faFirst puts the Persian line
      first and the English second. */
+  /* A learner who knows no English yet needs the voice slow. Pre-A1 and
+     the first part of A1 — the same lessons that read Persian first — play
+     at 0.72, about a quarter slower than the normal 0.95. Later levels
+     keep the normal speed. */
+  function playRate() {
+    return faFirst ? 0.72 : 0.95;
+  }
+
   function pairHtml(enHtml, faHtml) {
     return faFirst ? faHtml + enHtml : enHtml + faHtml;
   }
@@ -32933,7 +32901,7 @@ const Path = (() => {
         case 'exam-retake': startExam(); return;
         case 'exam-submit': return submitExam();
         case 'play': return playExample(id);
-        case 'dialogue': return Speech.speak(String(id));
+        case 'dialogue': return Speech.speak(String(id), null, {rate: playRate()});
         case 'playsay': return playSay(id);
         case 'say': return captureSay(id, false);
         case 'exam-say': return captureSay(id, true);
@@ -33026,7 +32994,7 @@ const Path = (() => {
   function playExample(i) {
     const row = currentLesson();
     const ex = row && row.lesson.examples && row.lesson.examples[Number(i)];
-    if (ex && typeof Speech !== 'undefined') Speech.speak(ex.en);
+    if (ex && typeof Speech !== 'undefined') Speech.speak(ex.en, null, {rate: playRate()});
   }
 
   function examItem(id) {
@@ -33040,12 +33008,12 @@ const Path = (() => {
     const want = String(id).indexOf('say:') === 0 ? String(id).slice(4) : String(id);
     if (screen === 'exam') {
       const item = examItem(want);
-      if (item && item.say) Speech.speak(item.say);
+      if (item && item.say) Speech.speak(item.say, null, {rate: playRate()});
       return;
     }
     const row = currentLesson();
     const e = row && row.lesson.exercises[Number(want)];
-    if (e && e.say) Speech.speak(e.say);
+    if (e && e.say) Speech.speak(e.say, null, {rate: playRate()});
   }
 
   function captureSay(id, isExam) {
