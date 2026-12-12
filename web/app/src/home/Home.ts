@@ -183,10 +183,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   const todayKey = (): string => keyOf(new Date());
   const shortDate = (iso: string | null | undefined): string => {
     const d = iso ? new Date(iso) : null;
-    if (!d || Number.isNaN(d.getTime())) return 'no date';
+    if (!d || Number.isNaN(d.getTime())) return 'بدون تاریخ';
     return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
   };
-  const minutesText = (n: number): string => n ? n + ' min' : 'short';
+  const minutesText = (n: number): string => n ? n + ' دقیقه' : 'کوتاه';
 
   /* ---- the goal is the one thing Home owns: a target, not a record ------
      It is a length of time a day, not a number of days a week: five, ten,
@@ -201,13 +201,13 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   function goalLabel(m: number): string {
-    return m === 60 ? '1 hour' : m + ' min';
+    return m === 60 ? 'یک ساعت' : m + ' دقیقه';
   }
 
   function accountName(): string {
     const a = read<{name?: string} | null>(ACCOUNT_KEY, null) || {};
     const name = String((a as {name?: string}).name || '').trim();
-    return name ? (name.split(/\s+/)[0] ?? 'there') : 'there';
+    return name ? (name.split(/\s+/)[0] ?? 'شما') : 'شما';
   }
 
   /* ---- activity: dated evidence only ----------------------------------- */
@@ -304,23 +304,23 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         state, note, noteFa, improved: !!improved});
     };
     const objective: [string, string, string][] = [
-      ['grammar', 'Grammar', 'gpanel'],
-      ['vocabulary', 'Vocabulary', 'vpanel'],
-      ['reading', 'Reading', 'rdpanel'],
-      ['listening', 'Listening', 'lpanel'],
+      ['grammar', 'گرامر', 'gpanel'],
+      ['vocabulary', 'واژگان', 'vpanel'],
+      ['reading', 'خواندن', 'rdpanel'],
+      ['listening', 'شنیداری', 'lpanel'],
     ];
     objective.forEach(([id, label, panel]) => {
       const s = skills[id];
       if (!s || !s.asked) {
-        add(id, label, panel, null, null, 'none', 'not asked in the last check', false, HomeTerms.get('note.skillNotAsked').fa);
+        add(id, label, panel, null, null, 'none', 'در سنجش اخیر پرسیده نشد', false, HomeTerms.get('note.skillNotAsked').fa);
         return;
       }
       const gain = previous[id] && level.overall &&
         rankOf(s.band) > rankOf(previous[id] as unknown as string);
       add(id, label, panel, s.band ?? null, s.share ?? null,
         s.band ? 'assessed' : 'none',
-        s.band ? (s.share || 0) + '% of the bank · ' + s.asked + ' asked'
-          : 'answered ' + s.asked + ' · band not settled',
+        s.band ? '{share}% از بانک · {n} پرسش پرسیده شد.'
+          : '{n} پاسخ داده شد · سطح هنوز مشخص نیست.',
         !!gain, s.band
           ? HomeTerms.get('note.skillAsked').fa.replace('{share}', String(s.share || 0)).replace('{n}', String(s.asked))
           : HomeTerms.get('note.skillUnsettled').fa.replace('{n}', String(s.asked)));
@@ -332,25 +332,25 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const written = writing && Array.isArray(writing.marks) &&
       writing.marks.filter((m) => String(m.text || '').trim()).length;
     if (written) {
-      add('writing', 'Writing', 'pathpanel', writing.band || null,
+      add('writing', 'نوشتن', 'pathpanel', writing.band || null,
         writing.total ? (writing.share ?? null) : null, 'practice',
-        'rubric-marked · ' + written + ' task' + (written === 1 ? '' : 's'),
+        'با معیار سنجیده شد · {n} تکلیف نوشتاری.',
         !!(previous.writing && writing.band && rankOf(writing.band) > rankOf(previous.writing as unknown as string)),
         HomeTerms.get('note.skillWritten').fa.replace('{n}', String(written)));
     } else {
-      add('writing', 'Writing', 'pathpanel', null, null, 'none',
-        'no written task in the last check', false, HomeTerms.get('note.skillNoWritten').fa);
+      add('writing', 'نوشتن', 'pathpanel', null, null, 'none',
+        'در آخرین سنجش تکلیف نوشتاری نبود.', false, HomeTerms.get('note.skillNoWritten').fa);
     }
 
     /* Speaking is a rating against a rubric, not a CEFR band. Say so. */
     const speaking = res.practice && res.practice.speaking;
     if (speaking && speaking.rated) {
-      add('speaking', 'Speaking', 'fpanel', null, null, 'practice',
-        speaking.rated + ' task' + (speaking.rated === 1 ? '' : 's') + ' self-rated', false,
+      add('speaking', 'گفتاری', 'fpanel', null, null, 'practice',
+        '{n} تکلیف گفتاری با خودارزیابی انجام شد.', false,
         HomeTerms.get('note.skillSpoken').fa.replace('{n}', String(speaking.rated)));
     } else {
-      add('speaking', 'Speaking', 'fpanel', null, null, 'none',
-        'not assessed · self-rating only', false, HomeTerms.get('note.skillNoSpoken').fa);
+      add('speaking', 'گفتاری', 'fpanel', null, null, 'none',
+        'سنجیده نشد · فقط خودارزیابی.', false, HomeTerms.get('note.skillNoSpoken').fa);
     }
     return rows;
   }
@@ -382,12 +382,12 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const checked = skills.filter((s) => s.state === 'assessed' && s.band);
     if (!level.result) {
       return {
-        skill: 'starting point', title: 'Find your level in five minutes',
+        skill: 'starting point', title: 'سطحت را در پنج دقیقه پیدا کن',
         /* No paragraph: the card already says what the check is for, and the
            next line of it is the button that starts one. */
         why: '',
-        action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'Take the level check',
-        meta: ['about 5 minutes', 'no preparation'],
+        action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'انجام سنجش سطح',
+        meta: ['حدود پنج دقیقه', 'بدون آمادگی قبلی'],
       };
     }
     const weak = checked.slice().sort((a, b) => (a.share ?? 100) - (b.share ?? 100))[0];
@@ -395,50 +395,50 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const t = findGrammar(level, aux.grammar);
       if (t) return {
         skill: 'grammar', title: t.title_en,
-        why: 'Your last level check put grammar at ' + bandName(weak.band) +
-          ' (' + (weak.share || 0) + '% of that bank). This lesson sits at or below your assessed level, so it is a next step rather than a stretch.',
+        why: 'در آخرین سنجش، گرامر در سطح ' + bandName(weak.band) +
+          ' بود (' + (weak.share || 0) + '% از بانک). این درس هم‌سطح یا پایین‌تر از سطح توست؛ قدم بعدی است، نه پرش.',
         whyFa: HomeTerms.get('note.recGrammar').fa.replace('{band}', bandName(weak.band)).replace('{share}', String(weak.share || 0)),
-        action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
-        meta: [t.level, minutesText(t.minutes), 'not completed'],
+        action: {type: 'grammar' as const, id: t.id}, cta: 'باز کردن درس',
+        meta: [t.level, minutesText(t.minutes), 'کامل نشده است'],
       };
     }
     if (weak && weak.id === 'vocabulary') {
       return {
-        skill: 'vocabulary', title: 'Build a word set you will meet again',
-        why: 'Vocabulary was the lowest assessed area in your last check. The vocabulary shelf groups words by level and keeps the ones you save in Review.',
+        skill: 'vocabulary', title: 'یک مجموعه واژه بساز که دوباره با آن روبه‌رو می‌شوی',
+        why: 'واژگان در آخرین سنجش پایین‌ترین بخش بود. واژه‌ها بر اساس سطح گروه‌بندی می‌شوند و آن‌هایی که ذخیره می‌کنی در مرور می‌مانند.',
         whyFa: HomeTerms.get('note.recVocab').fa,
-        action: {type: 'panel' as const, panel: 'vpanel'}, cta: 'Open vocabulary',
-        meta: [bandName(weak.band), 'word lists'],
+        action: {type: 'panel' as const, panel: 'vpanel'}, cta: 'باز کردن واژگان',
+        meta: [bandName(weak.band), 'فهرست واژه‌ها'],
       };
     }
     if (weak && weak.id === 'reading') {
       const s = storyFor(weak.band, aux.stories);
       if (s) return {
         skill: 'reading', title: s.title_en,
-        why: 'Reading came out at ' + bandName(weak.band) + ' in your last check. This story is at the nearest shelf level and has three question sets, so the reading can be checked rather than assumed.',
+        why: 'خواندن در آخرین سنجش ' + bandName(weak.band) + ' بود. این داستان نزدیک‌ترین سطح به توست و سه مجموعه پرسش دارد، پس خواندنت سنجیده می‌شود نه فرض.',
         whyFa: HomeTerms.get('note.recReading').fa.replace('{band}', bandName(weak.band)),
-        action: {type: 'story' as const, id: s.id}, cta: 'Read the story',
-        meta: [s.level, minutesText(s.minutes), 'questions included'],
+        action: {type: 'story' as const, id: s.id}, cta: 'خواندن داستان',
+        meta: [s.level, minutesText(s.minutes), 'همراه با پرسش‌ها'],
       };
     }
     if (weak && weak.id === 'listening') {
       return {
-        skill: 'listening', title: 'Train your ear at ' + bandName(weak.band),
-        why: 'Listening was the lowest assessed area (' + (weak.share || 0) +
-          '% of the bank). The listening shelf plays real conversations at your band, with the transcript available after the first pass.',
+        skill: 'listening', title: 'گوشت را در سطح ' + bandName(weak.band) + ' تربیت کن',
+        why: 'شنیدن در آخرین سنجش پایین‌ترین بخش بود (' + (weak.share || 0) +
+          '% از بانک). این تمرین با مکالمه‌های واقعی در سطح تو شروع می‌شود و متن مکالمه بعد از شنیدن اول در دسترس است.',
         whyFa: HomeTerms.get('note.recListening').fa.replace('{share}', String(weak.share || 0)),
-        action: {type: 'panel' as const, panel: 'lpanel'}, cta: 'Open listening',
-        meta: [bandName(weak.band), 'audio + transcript'],
+        action: {type: 'panel' as const, panel: 'lpanel'}, cta: 'باز کردن شنیداری',
+        meta: [bandName(weak.band), 'صوت + متن مکالمه'],
       };
     }
     if (weak && weak.id === 'writing') {
       if (path && path.resume) return {
         skill: 'writing', title: path.resume.title,
-        why: 'Writing was marked by rubric at ' + bandName(weak.band) +
-          '. The course lesson includes a written exercise, which is the only kind of practice that produces writing evidence.',
+        why: 'نوشتن با معیار در سطح ' + bandName(weak.band) +
+          ' سنجیده شد. این درس تمرین نوشتاری دارد؛ تنها تمرینی که شاهد نوشتاری می‌سازد.',
         whyFa: HomeTerms.get('note.recWriting').fa.replace('{band}', bandName(weak.band)),
-        action: {type: 'path' as const}, cta: 'Continue the course',
-        meta: [path.resume.levelLabel, 'includes writing'],
+        action: {type: 'path' as const}, cta: 'ادامهٔ درس',
+        meta: [path.resume.levelLabel, 'همراه با تمرین نوشتن'],
       };
     }
     /* No weak area is claimable: the next honest step is the course. */
@@ -446,30 +446,30 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       return {
         skill: 'your course', title: path.resume.title,
         why: checked.length
-          ? 'No assessed area is clearly behind the others. Continue at ' +
+          ? 'هیچ بخشی به‌وضوح عقب نیست. در سطح ' +
             (path.resume.levelLabel || bandName(level.overall)) +
-            ' — the next lesson not yet passed in your course.'
-          : 'The level check is complete. Continue at ' +
-            (path.resume.levelLabel || bandName(level.overall)) + '.',
+            ' ادامه بده؛ درس بعدی در مسیر شماست که هنوز رد نشده است.'
+          : 'سنجش کامل است. در سطح ' +
+            (path.resume.levelLabel || bandName(level.overall)) + ' ادامه بده.',
         whyFa: HomeTerms.get('note.recCourse').fa.replace('{band}', path.resume.levelLabel || bandName(level.overall)),
-        action: {type: 'path' as const}, cta: 'Continue learning',
-        meta: [path.resume.levelLabel, path.resume.done + ' of ' + path.resume.total + ' lessons'],
+        action: {type: 'path' as const}, cta: 'ادامهٔ یادگیری',
+        meta: [path.resume.levelLabel, path.resume.done + ' از ' + path.resume.total + ' درس'],
       };
     }
     const t = findGrammar(level, aux.grammar);
     if (t) return {
       skill: 'next step', title: t.title_en,
-      why: 'A short lesson at your assessed level, chosen because it is not yet complete.',
+      why: 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.',
       whyFa: HomeTerms.get('note.recStep').fa,
-      action: {type: 'grammar' as const, id: t.id}, cta: 'Open the lesson',
+      action: {type: 'grammar' as const, id: t.id}, cta: 'باز کردن درس',
       meta: [t.level, minutesText(t.minutes)],
     };
     return {
-      skill: 'next step', title: 'Open the level check',
-      why: 'No course lesson is ready yet. Take the level check to place yourself and unlock the path.',
+      skill: 'next step', title: 'باز کردن سنجش سطح',
+      why: 'هنوز درس آماده‌ای نیست. سنجش سطح جایت را مشخص می‌کند و مسیر را باز می‌کند.',
       whyFa: HomeTerms.get('note.recReady').fa,
-      action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'Take the level check',
-      meta: ['about 5 minutes'],
+      action: {type: 'panel' as const, panel: 'lvlpanel', start: true}, cta: 'انجام سنجش سطح',
+      meta: ['حدود پنج دقیقه'],
     };
   }
 
@@ -495,15 +495,16 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
      one the skill rows print. */
   function head(key: string, icon: string, action?: string): string {
     const term = HomeTerms.get(key);
-    const meaning = faFor(key);
     const hint = hintFor(key);
+    /* Home is fully Persian like Account: the Persian name leads, the English
+       name stays small underneath, and the ? opens the Persian explanation. */
     return '<div class="hhead"><span class="hicon" aria-hidden="true">' + icon +
-      '</span><div class="hhead-txt"><h3>' + esc(term.en) +
+      '</span><div class="hhead-txt"><h3 lang="fa">' + esc(term.fa) +
       (hint ? ' <button type="button" class="hhelp-btn" data-help="' + key +
         '" aria-expanded="false" aria-controls="hhelp-' + key +
-        '" aria-label="What ' + esc(term.en) + ' is — راهنما" title="راهنما">?</button>' : '') +
+        '" aria-label="راهنمای ' + esc(term.fa) + '" title="راهنما">?</button>' : '') +
       '</h3>' +
-      (meaning ? faLine(meaning, 'htitle-fa') : '') +
+      (term.en !== term.fa ? faLine(term.en, 'htitle-fa') : '') +
       (hint ? '<p class="hhelp" id="hhelp-' + key + '" data-help-panel="' + key +
         '" hidden>' + faLine(hint) + '</p>' : '') +
       '</div><span class="hspacer"></span>' + (action || '') + '</div>';
@@ -511,16 +512,16 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   function greeting(): string {
     const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    return h < 12 ? 'صبح بخیر' : h < 18 ? 'روز بخیر' : 'عصر بخیر';
   }
 
   function hero(s: HomeData): string {
     const lv = s.level;
-    const band = bandName(lv.overall) || 'not yet';
+    const band = bandName(lv.overall) || 'هنوز مشخص نیست';
     const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
-    const last = lv.result && lv.result.at ? 'last check ' + shortDate(lv.result.at) : '';
+    const last = lv.result && lv.result.at ? 'سنجش اخیر · ' + shortDate(lv.result.at) : '';
     /* The hero says who you are and where you stand; the numbers that used to
        sit under it are all in the cards below, and a paragraph repeating them
        in prose was read once and never again. The one control it keeps is the
@@ -529,14 +530,12 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      (tier === 'full'
-        ? faLine('این صفحه نمای کلی کارهای شما و قدم بعدی است.', 'hintro-fa', 'p')
-        : '') +
+      faLine('این صفحه نمای کلی کارهای شما و قدم بعدی است.', 'hintro-fa', 'p') +
       '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
-      'title="Study plan — برنامهٔ مطالعه" aria-label="Study plan">' + ICON.plan + '</button></div></div>' +
+      'title="برنامهٔ مطالعه" aria-label="برنامهٔ مطالعه">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
-        ';--band:' + colour + '" role="img" aria-label="Assessed level: ' + esc(band) + '">' +
-      '<span><b>' + esc(band) + '</b><small>' + (lv.overall ? 'assessed' : 'not checked') +
+        ';--band:' + colour + '" role="img" aria-label="سطح سنجیده‌شده: ' + esc(band) + '">' +
+      '<span><b>' + esc(band) + '</b><small>' + (lv.overall ? 'سنجیده‌شده' : 'سنجیده نشده') +
       '</small></span></div>' +
       (last ? '<span class="hlast">' + esc(last) + '</span>' : '') +
       '</div></div></section>';
@@ -557,45 +556,45 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
          card already shows is redundant, so the not-enough state is silent. */
       quiz = '';
     } else if (s.weekly.status === 'completed') {
-      quiz = '<p class="hnote">This week’s review is complete' +
-        (s.weekly.result ? ': ' + s.weekly.result.right + ' of ' + s.weekly.result.total : '') +
-        '. <button type="button" class="hlink" data-home="weekly" data-view="result">See it →</button></p>' +
+      quiz = '<p class="hnote">مرور این هفته کامل است' +
+        (s.weekly.result ? ': ' + s.weekly.result.right + ' پاسخ درست از ' + s.weekly.result.total : '') +
+        '. <button type="button" class="hlink" data-home="weekly" data-view="result">دیدن نتیجه ←</button></p>' +
         (faFor('note.weeklyDone') && s.weekly.result
           ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyDone').fa
               .replace('{r}', String(s.weekly.result.right)).replace('{t}', String(s.weekly.result.total))) + '</p>' : '');
     } else if (s.weekly.open) {
-      quiz = '<p class="hnote">The review is open now. <button type="button" class="hlink" data-home="weekly" data-view="quiz">' +
-        (s.weekly.status === 'started' ? 'Resume it →' : 'Start it →') + '</button></p>' +
+      quiz = '<p class="hnote">مرور این هفته باز است. <button type="button" class="hlink" data-home="weekly" data-view="quiz">' +
+        (s.weekly.status === 'started' ? 'ادامه ←' : 'شروع ←') + '</button></p>' +
         (faFor('note.weeklyOpen')
           ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyOpen').fa) + '</p>' : '');
     } else {
-      quiz = '<p class="hnote">The weekly review opens on Friday at 09:00 Tehran time.</p>' +
+      quiz = '<p class="hnote">مرور هفتگی جمعه ساعت ۹ صبح (تهران) باز می‌شود.</p>' +
         (faFor('note.weeklyFriday')
           ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.weeklyFriday').fa) + '</p>' : '');
     }
     const todayMin = Math.floor(s.study.today / 60);
     const goalDone = todayMin >= s.goal.minutes;
     const goalText = goalDone
-      ? todayMin + ' min today · goal ' + s.goal.minutes + ' min · done ✓'
-      : todayMin + ' min today · goal ' + s.goal.minutes + ' min · ' +
-        (s.goal.minutes - todayMin) + ' min left';
+      ? todayMin + ' دقیقه امروز · هدف ' + s.goal.minutes + ' دقیقه · انجام شد ✓'
+      : todayMin + ' دقیقه امروز · هدف ' + s.goal.minutes + ' دقیقه · ' +
+        (s.goal.minutes - todayMin) + ' دقیقه باقی مانده است';
     const goalNote = goalDone
       ? (faFor('note.goalDone') ? '<p class="hnote hgoalnote">' + faLine(HomeTerms.get('note.goalDone').fa) + '</p>' : '')
       : (faFor('note.goalLeft') ? '<p class="hnote hgoalnote">' + faLine(HomeTerms.get('note.goalLeft').fa.replace('{n}', String(s.goal.minutes - todayMin))) + '</p>' : '');
     return '<section class="hcard hweek">' +
       head('week', ICON.week,
-        '<button type="button" class="hlink" data-home="goal">Set goal</button>') +
-      '<div class="hweeknum"><b>' + s.week.active + '</b><span>active day' +
-      (s.week.active === 1 ? '' : 's') + ' of 7</span></div>' +
-      '<div class="hdays" role="img" aria-label="' + s.week.active + ' active days in the last seven">' + days + '</div>' +
-      '<div class="hgoalrow"><b>Daily goal</b><span>' + goalText + '</span></div>' + goalNote +
+        '<button type="button" class="hlink" data-home="goal">تعیین هدف</button>') +
+      '<div class="hweeknum"><b>' + s.week.active + '</b><span>' +
+      (s.week.active === 1 ? 'روز فعال از ۷' : 'روزهای فعال از ۷') + '</span></div>' +
+      '<div class="hdays" role="img" aria-label="' + s.week.active + ' روز فعال در هفت روز اخیر">' + days + '</div>' +
+      '<div class="hgoalrow"><b>هدف روزانه</b><span>' + goalText + '</span></div>' + goalNote +
       '<div class="hprogressline"><div class="hbar"><i style="width:' +
       Math.min(100, Math.round((s.study.today / 60) * 100 / s.goal.minutes)) + '%"></i></div></div>' +
       '<div class="hstreak"><span class="hflame" aria-hidden="true">🔥</span><div><b>' +
-      s.streak.current + '-day streak</b><small>' +
+      s.streak.current + ' روز پیاپی</b><small>' +
       (s.streak.best > s.streak.current
-        ? 'best run: ' + s.streak.best + ' days'
-        : s.streak.current ? 'longest run so far' : 'a streak starts with one dated action') +
+        ? 'بهترین رکورد: ' + s.streak.best + ' روز'
+        : s.streak.current ? 'تا امروز ادامه دارد' : 'با یک فعالیت در برنامه شروع می‌شود') +
       '</small></div></div>' +
       (editingGoal ? goalForm(s) : '') +
       quiz + '</section>';
@@ -603,9 +602,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   function goalForm(s: HomeData): string {
     return '<div class="hgoalform">' +
-      '<span class="hgoalform-t">Time a day' +
-      (tier === 'full' ? faLine('زمان روزانه', 'hlabel-fa') : '') + '</span>' +
-      '<div class="hgoalopts" role="group" aria-label="Daily goal">' +
+      '<span class="hgoalform-t">زمان روزانه در برنامه' +
+      faLine('زمان روزانه', 'hlabel-fa') + '</span>' +
+      '<div class="hgoalopts" role="group" aria-label="هدف روزانه">' +
       GOAL_MINUTES.map((m) =>
         '<button type="button" class="hgoalopt' + (m === s.goal.minutes ? ' on' : '') +
         '" data-home="goalset" data-min="' + m + '" aria-pressed="' + (m === s.goal.minutes) + '">' +
@@ -619,34 +618,29 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       const cls = r.state === 'assessed' ? '' : r.state === 'practice' ? ' weak' : ' none';
       const bar = r.share == null ? 0 : clamp(r.share, 0, 100);
       const label = r.state === 'assessed' ? bandName(r.band) :
-        r.state === 'practice' ? 'practice' : '—';
+        r.state === 'practice' ? 'تمرین' : '—';
       return '<button type="button" class="hskill" data-home="panel" data-panel="' +
         esc(r.panel) + '" style="border:0;background:transparent;text-align:start;cursor:pointer;color:inherit;font:inherit;width:100%">' +
-        '<span class="hsrow"><b>' + esc(r.label) +
-        (faFor('skill.' + r.id) ? faLine(faFor('skill.' + r.id), 'hsfa', 'i') : '') + '</b>' +
-        (r.improved ? '<span class="hgain" title="higher band than the previous check">↑</span>' : '') +
+        '<span class="hsrow"><b lang="fa" dir="rtl">' + esc(r.label) + '</b>' +
+        (r.improved ? '<span class="hgain" title="سطح بالاتر از سنجش قبلی">↑</span>' : '') +
         '<span class="hband' + cls + '">' + esc(label) + '</span></span>' +
         (r.share == null ? '' : '<span class="hsbar' + (r.state === 'practice' ? ' practice' : '') +
           '"><i style="width:' + bar + '%"></i></span>') +
-        '<small>' + esc(r.note) + (r.noteFa && faFor('note.skillNotAsked') ? '<br>' + '<span dir="rtl" lang="fa">' + esc(r.noteFa) + '</span>' : '') + '</small></button>';
+        '<small>' + (r.noteFa ? '<span dir="rtl" lang="fa">' + esc(r.noteFa) + '</span>' : '') + '</small></button>';
     }).join('');
     return '<section class="hcard hskills-card">' +
       head('skills', ICON.skills,
-        '<button type="button" class="hlink" data-home="check">Report →</button>') +
+        '<button type="button" class="hlink" data-home="check">گزارش ←</button>') +
       '<div class="hskills">' + rows + '</div>' +
-      '<p class="hnote">One sitting, one band. CEFR bands come from the level check. Writing is rubric-marked; speaking is practice, not an assessed band.</p>' +
-      (faFor('note.skillsFooter') ? '<p class="hnote hnote-fa">' + faLine(HomeTerms.get('note.skillsFooter').fa) + '</p>' : '') +
       '</section>';
   }
 
   function recCard(s: HomeData): string {
     const r = s.rec;
     return '<section class="hcard hrec">' +
-      '<span class="hrskill">' + ICON.spark + ' ' + esc(r.skill) +
-      (faFor('skill.' + r.skill)
-        ? faLine(faFor('skill.' + r.skill), 'hrskill-fa', 'i') : '') +
-      '</span>' +
-      '<h4>' + esc(r.title) + '</h4>' + (r.why ? '<p>' + esc(r.why) + '</p>' : '') +
+      '<span class="hrskill">' + ICON.spark + ' ' +
+      esc(HomeTerms.faFor('skill.' + r.skill, 'full') || r.skill) + '</span>' +
+      '<h4>' + esc(r.title) + '</h4>' +
       ((r.whyFa || HomeTerms.whyFa(r.skill))
         ? '<p class="hwhy-fa">' + faLine(r.whyFa || HomeTerms.whyFa(r.skill)) + '</p>' : '') +
       '<div class="hmeta">' + (r.meta || []).filter(Boolean).map((m) => '<span>' + esc(m) + '</span>').join('') + '</div>' +
@@ -667,8 +661,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
       'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M5.6 20.4V3.6"/><path d="M5.6 4.6h11l-2.4 4 2.4 4h-11"/></svg></span>' +
-      '<div class="hhead-txt"><h3>Recurring slips</h3>' +
-      '<p class="hfa" lang="fa" dir="rtl">اشتباه‌های تکرارشده</p></div></div>' +
+      '<div class="hhead-txt"><h3 lang="fa">اشتباه‌های تکرارشده</h3></div></div>' +
       '<div id="hslip">' + ports.slip().html() + '</div></section>';
   }
 
@@ -677,7 +670,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const earned = badges.filter((b) => b.got >= b.goal).length;
     const grid = '<div class="hbadges">' + badges.map((b) => badgeHTML(b, minutesText)).join('') + '</div>';
     return '<section class="hcard hach">' + head('milestones', ICON.spark,
-      '<span class="hcount">' + earned + ' of ' + badges.length + '</span>') +
+      '<span class="hcount">' + earned + ' از ' + badges.length + '</span>') +
       grid +
       '</section>';
   }
@@ -706,14 +699,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<div class="hplan-glass" aria-hidden="true"></div>' +
       '<div class="hplan-card">' +
       '<button type="button" class="hplan-x" data-plan="close" ' +
-      'aria-label="Close the study plan" title="Close — بستن">' +
+      'aria-label="بستن برنامهٔ مطالعه" title="بستن">' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"/></svg>' +
       '</button>' +
       '<div class="hplan-head">' +
       '<p class="hplan-kick"><i aria-hidden="true"></i> ' +
-      esc(HomeTerms.get('plan.from').en) + '</p>' +
-      '<h2 id="hplan-title">' + esc(HomeTerms.get('plan.title').en) + '</h2>' +
+      esc(HomeTerms.get('plan.from').fa) + '</p>' +
+      '<h2 id="hplan-title" lang="fa">' + esc(HomeTerms.get('plan.title').fa) + '</h2>' +
       '<p class="hplan-fa" id="hplan-fa" dir="rtl" lang="fa"></p>' +
       '<p class="hplan-lv" id="hplan-level"></p>' +
       '</div>' +
@@ -722,19 +715,19 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<span class="hplan-pick-txt"></span>' +
       '<span class="hplan-pick-btns">' +
       '<button type="button" class="hbtn ghost" data-plan="pick-up" ' +
-      'id="hplan-up" aria-label="Move it up one place">↑</button>' +
+      'id="hplan-up" aria-label="بردن به بالاتر">↑</button>' +
       '<button type="button" class="hbtn ghost" data-plan="pick-down" ' +
-      'id="hplan-down" aria-label="Move it down one place">↓</button>' +
+      'id="hplan-down" aria-label="بردن به پایین‌تر">↓</button>' +
       '<button type="button" class="hbtn ghost" data-plan="pick-off" ' +
-      'id="hplan-pick-off">Cancel</button>' +
+      'id="hplan-pick-off">لغو</button>' +
       '</span></p>' +
       '<p class="hplan-hint" id="hplan-hint" hidden>' +
       '<span class="hplan-hint-txt"></span>' +
       '<button type="button" class="hbtn ghost" data-plan="manual-off" ' +
-      'id="hplan-off">Use the evidence order</button>' +
+      'id="hplan-off">ترتیب بر اساس مدرک</button>' +
       '</p>' +
       '<div class="hplan-foot">' +
-      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">Start</button>' +
+      '<button type="button" class="hbtn primary" data-plan="go" id="hplan-go">شروع</button>' +
       '</div></div>';
     document.body.appendChild(host);
     host.addEventListener('click', onPlanClick);
@@ -865,8 +858,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (!holding) return;
     const txt = bar.querySelector('.hplan-pick-txt');
     if (txt) {
-      txt.textContent = 'Holding ' + titleOf(plan, pickedId ?? '') +
-        '. Tap the row you want it in.';
+      txt.textContent = 'در دست: ' + titleOf(plan, pickedId ?? '') +
+        '. روی ردیفی که می‌خواهید قرار بگیرد بزنید.';
     }
   };
 
@@ -881,7 +874,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     hint.hidden = !manual;
     if (!manual || !current) return;
     const txt = hint.querySelector('.hplan-hint-txt');
-    if (txt) txt.textContent = 'Your order · ' + current.ids.length + ' sections';
+    if (txt) txt.textContent = 'ترتیب شما · ' + current.ids.length + ' بخش';
   };
 
   const resetManualOrder = (): void => {
@@ -903,15 +896,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return '<li class="' + cls + '" data-row="' + esc(sec.id) + '">' +
       '<button type="button" class="hplan-grab" data-plan="pick" data-id="' +
       esc(sec.id) + '" aria-pressed="' + (picked ? 'true' : 'false') +
-      '" aria-label="Move ' + esc(sec.title) + '">' +
+      '" aria-label="جابه‌جایی ' + esc(sec.title) + '">' +
       '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
       '<path d="M5 3.2h.01M5 8h.01M5 12.8h.01M11 3.2h.01M11 8h.01M11 12.8h.01"/>' +
       '</svg></button>' +
       '<button type="button" class="hplan-item" data-plan="open" data-panel="' +
       esc(sec.id) + '"><span class="hplan-n" aria-hidden="true">' +
-      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b>' +
-      esc(sec.title) + '</b>' + (tier !== 'light' && HomeTerms.sectionFa(sec.id)
-        ? faLine(HomeTerms.sectionFa(sec.id), 'hplan-tfa', 'i') : '') +
+      (i < 9 ? '0' : '') + (i + 1) + '</span><span class="hplan-t"><b lang="fa" dir="rtl">' +
+      esc(sec.title) + '</b>' +
       '</span>' + CHEV + '</button></li>';
   };
 
@@ -1024,14 +1016,14 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
        below C1, and nothing extra for a learner who reads the English fine. */
     const sayFa = (text: string): void => {
       if (!titleFa) return;
-      titleFa.textContent = faFor('plan.title') ? text : '';
+      titleFa.textContent = text;
     };
-    const filled = (label: {en: string; fa: string}, extra?: string): string => esc(label.en) +
-      (faFor('plan.title') ? faLine(label.fa) : '') + (extra || '');
+    const filled = (label: {en: string; fa: string}, extra?: string): string => esc(label.fa) +
+      (extra || '');
 
     if (!plan) {
       /* Nothing to plan from at all: the honest card is the door to the check. */
-      title.textContent = 'Your Starter Study Plan';
+      title.textContent = 'برنامهٔ شروع';
       sayFa('برنامهٔ شروع');
       lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
       list.innerHTML = '<li class="hplan-empty">' +
@@ -1044,7 +1036,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
     const fallback = plan.type === 'fallback';
     title.textContent = plan.title ||
-      (fallback ? 'Your Learning Path' : HomeTerms.get('plan.title').en);
+      (fallback ? 'مسیر یادگیری' : HomeTerms.get('plan.title').fa);
     sayFa(fallback ? 'مسیر یادگیری شما' : HomeTerms.get('plan.title').fa);
     if (fallback) {
       /* A provisional plan has no measured level to print, so it prints what it
@@ -1052,19 +1044,18 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
     } else {
       const when = plan.at ? shortDate(plan.at) : '';
-      lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>CEFR level' +
-        (when && when !== 'no date' ? ' · checked ' + esc(when) : '') + '</span>' +
-        (tier === 'full' ? faLine('سطح سنجیده‌شده', 'hplan-lvfa') : '');
+      lv.innerHTML = '<b>' + esc(bandName(plan.level)) + '</b><span>سطح CEFR' +
+        (when && when !== 'بدون تاریخ' ? ' · سنجش ' + esc(when) : '') + '</span>' +
+        faLine('سطح سنجیده‌شده', 'hplan-lvfa');
     }
     renderRows(host, plan);
     setOrderHint(plan);
     setPickBar(plan);
-    /* The button restates the card in the same language as its title:
-       "Continue Assessment" / "Start Learning", never the Persian line that
-       already sits under the title. */
+    /* The button restates the card in the same language as its title: the
+       Persian action line, never the English name that sits beside it. */
     go.innerHTML = plan.action === 'continue'
-      ? HomeTerms.get('plan.resume').en
-      : HomeTerms.get('plan.start').en;
+      ? HomeTerms.get('plan.resume').fa
+      : HomeTerms.get('plan.start').fa;
   }
 
   /* The keyboard half of the same two taps: Enter picks a row up, the arrows
@@ -1334,7 +1325,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     try { return await busy; }
     catch (e) {
       busy = null;
-      box.innerHTML = '<div class="hempty">Home could not read your records just now. Your sections still work; reopen Home to try again.</div>';
+      box.innerHTML = '<div class="hempty">خانه الان نمی‌تواند رکوردهای شما را بخواند. بخش‌ها همچنان کار می‌کنند؛ برای تلاش دوباره خانه را باز کنید.</div>';
       throw e;
     }
   }

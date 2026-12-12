@@ -389,12 +389,18 @@
   }
   html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
 
-  /* the field covers the screen, so the overlay is the page itself */
+  /* the field covers the screen, so the overlay is the page itself. Light
+     uses the app page gradient so the first frame and the opened app share
+     one background; dark keeps the night sky below. */
   html:not([data-band="kids"]) .boot-adult {
     position: relative; isolation: isolate; display: block;
     width: 100%; height: 100%; min-height: 0;
     overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
     color: var(--bm-ink);
+    background-color: var(--bm-sky);
+  }
+  html:not([data-theme="dark"]):not([data-band="kids"]) .boot-adult { background-image: var(--grad-page); background-attachment: fixed; }
+  html[data-theme="dark"]:not([data-band="kids"]) .boot-adult {
     background-color: var(--bm-sky);
     background-image:
       radial-gradient(120% 90% at 50% 110%, var(--bm-wash-2) 0%, transparent 55%),
@@ -501,7 +507,7 @@
      a shadow on the floor and a cast shadow on the page it uncovers. The
      aspect ratio is the one a paperback open at the middle has. */
   .bm-bookwrap {
-    perspective: 2000px; margin: clamp(8px, 2.2vh, 22px) 0 clamp(8px, 1.8vh, 18px);
+    perspective: 2000px; margin: clamp(8px, 2.2vh, 22px) 0 clamp(20px, 3.4vh, 34px);
     width: 100%; display: flex; justify-content: center;
   }
   .bm-book {
@@ -607,7 +613,7 @@
   .bm-pr .bm-pn { right: 6.5%; }
 
   /* ---- the count ------------------------------------------------------- */
-  .bm-prog { width: min(560px, 100%); display: flex; flex-direction: column; gap: 11px; }
+  .bm-prog { width: min(560px, 100%); display: flex; flex-direction: column; gap: 11px; margin-top: clamp(14px, 2.6vh, 26px); }
   .bm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .bm-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
   .bm-msg {
@@ -778,7 +784,7 @@
     .bm-glass { padding: 16px 14px 14px; border-radius: 24px; }
     .bm-tag { margin-top: 6px; font-size: 12px; }
     .bm-div { margin-top: 9px; }
-    .bm-bookwrap { margin: 8px 0; }
+    .bm-bookwrap { margin: 8px 0 18px; }
     .bm-msg { font-size: 11.5px; }
     .bm-row { gap: 6px; }
   }

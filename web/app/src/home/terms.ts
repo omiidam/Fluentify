@@ -19,106 +19,103 @@ export type HomeTermsTable = Record<string, HomeTerm>;
 export const T: HomeTermsTable = {
   /* ---- page and section titles ---------------------------------------- */
   week: {
-    en: 'This week', fa: 'این هفته',
+    en: 'این هفته', fa: 'این هفته',
     hint: 'فعالیت هفت روز گذشته و هدف هفتگی شما.',
   },
   skills: {
-    en: 'Skill map', fa: 'نقشهٔ مهارت‌ها', always: true,
+    en: 'نقشهٔ مهارت‌ها', fa: 'نقشهٔ مهارت‌ها', always: true,
     hint: 'سطح هر مهارت از پاسخ‌های سنجش خودش می‌آید. نوشتن و گفتار تمرین‌اند، نه سطح CEFR.',
   },
   review: {
-    en: 'Review queue', fa: 'صف مرور',
+    en: 'صف مرور', fa: 'صف مرور',
     hint: 'واژه‌هایی که ذخیره کرده‌اید. وقتی موعد مرورشان برسد، اینجا می‌آیند.',
   },
   milestones: {
-    en: 'Milestones', fa: 'دستاوردها',
+    en: 'دستاوردها', fa: 'دستاوردها',
     hint: 'از کارهای واقعی که کامل کرده‌اید ساخته می‌شود، نه از زمان سپری‌شده.',
   },
   plan: {
-    en: 'Study plan', fa: 'برنامهٔ مطالعه', always: true,
+    en: 'برنامهٔ مطالعه', fa: 'برنامهٔ مطالعه', always: true,
     hint: 'از نتیجهٔ سنجش سطح ساخته می‌شود و می‌گوید از کدام بخش شروع کنید.',
   },
 
   /* ---- the glance strip ----------------------------------------------- */
   level: {
-    en: 'Level', fa: 'سطح',
+    en: 'سطح', fa: 'سطح',
     hint: 'آخرین سطح CEFR که سنجش به شما داده است.',
   },
   streak: {
-    en: 'Streak', fa: 'روزهای پیاپی', always: true,
+    en: 'روزهای پیاپی', fa: 'روزهای پیاپی', always: true,
     hint: 'روزهایی که پشت سر هم کاری انجام داده‌اید. امروز بدون فعالیت، زنجیره را نمی‌شکند.',
   },
 
   /* ---- the six skills ------------------------------------------------ */
-  'skill.grammar': { en: 'Grammar', fa: 'گرامر' },
-  'skill.vocabulary': { en: 'Vocabulary', fa: 'واژگان' },
-  'skill.reading': { en: 'Reading', fa: 'خواندن' },
-  'skill.listening': { en: 'Listening', fa: 'شنیداری' },
-  'skill.writing': { en: 'Writing', fa: 'نوشتن' },
-  'skill.speaking': { en: 'Speaking', fa: 'گفتاری' },
+  'skill.grammar': { en: 'گرامر', fa: 'گرامر' },
+  'skill.vocabulary': { en: 'واژگان', fa: 'واژگان' },
+  'skill.reading': { en: 'خواندن', fa: 'خواندن' },
+  'skill.listening': { en: 'شنیداری', fa: 'شنیداری' },
+  'skill.writing': { en: 'نوشتن', fa: 'نوشتن' },
+  'skill.speaking': { en: 'گفتاری', fa: 'گفتاری' },
 
   /* ---- the study-plan overlay ---------------------------------------- */
-  'plan.title': { en: 'Personalized Study Plan', fa: 'برنامهٔ مطالعهٔ اختصاصی' },
-  'plan.provisional': { en: 'Provisional Plan', fa: 'برنامهٔ موقت' },
-  'plan.from': { en: 'from your level check', fa: 'از نتیجهٔ سنجش سطح' },
-  'plan.start': { en: 'Start Learning', fa: 'شروع یادگیری' },
-  'plan.resume': { en: 'Continue Assessment', fa: 'ادامهٔ سنجش' },
-  'plan.take': { en: 'Take Level Assessment', fa: 'سنجش سطح' },
+  'plan.title': { en: 'برنامهٔ مطالعهٔ اختصاصی', fa: 'برنامهٔ مطالعهٔ اختصاصی' },
+  'plan.provisional': { en: 'برنامهٔ موقت', fa: 'برنامهٔ موقت' },
+  'plan.from': { en: 'از نتیجهٔ سنجش سطح', fa: 'از نتیجهٔ سنجش سطح' },
+  'plan.start': { en: 'شروع یادگیری', fa: 'شروع یادگیری' },
+  'plan.resume': { en: 'ادامهٔ سنجش', fa: 'ادامهٔ سنجش' },
+  'plan.take': { en: 'سنجش سطح', fa: 'سنجش سطح' },
   'plan.empty': {
-    en: 'The level check is what a plan of your own is built from.',
+    en: 'برنامهٔ اختصاصی از نتیجهٔ سنجش سطح ساخته می‌شود.',
     fa: 'برنامهٔ اختصاصی از نتیجهٔ سنجش سطح ساخته می‌شود.',
   },
 
 
   /* ---- long Home notes (Persian counterparts, shown at every tier) ---- */
   'note.weeklyDone': {
-    en: 'Review complete', fa: 'مرور این هفته کامل است: {r} پاسخ درست از {t}.', always: true,
+    en: 'مرور کامل شده است', fa: 'مرور این هفته کامل است: {r} پاسخ درست از {t}.', always: true,
   },
   'note.weeklyOpen': {
-    en: 'Review open', fa: 'مرور این هفته باز است.', always: true,
+    en: 'مرور باز است', fa: 'مرور این هفته باز است.', always: true,
   },
   'note.weeklyFriday': {
-    en: 'Weekly review opens Friday', fa: 'مرور هفتگی جمعه ساعت ۹ صبح باز می‌شود.', always: true,
+    en: 'مرور هفتگی جمعه باز می‌شود', fa: 'مرور هفتگی جمعه ساعت ۹ صبح باز می‌شود.', always: true,
   },
   'note.goalDone': {
-    en: 'Goal reached', fa: 'هدف امروز کامل شده است.', always: true,
+    en: 'هدف کامل شده است', fa: 'هدف امروز کامل شده است.', always: true,
   },
   'note.goalLeft': {
-    en: 'Still to go', fa: '{n} دقیقه تا هدف امروز مانده است.', always: true,
+    en: 'هنوز مانده است', fa: '{n} دقیقه تا هدف امروز مانده است.', always: true,
   },
-  'note.skillsFooter': {
-    en: 'Skill bands', fa: 'سطح هر مهارت از پاسخ‌های همان سنجش می‌آید. نوشتن با معیار سنجیده می‌شود و گفتار تمرین است، نه سطح CEFR.', always: true,
-  },
-  'note.skillNotAsked': { en: 'Not asked', fa: 'در آخرین سنجش پرسیده نشد.', always: true },
-  'note.skillAsked': { en: 'Asked', fa: '{share}% از بانک · {n} پرسش پرسیده شد.', always: true },
-  'note.skillUnsettled': { en: 'Band not settled', fa: '{n} پاسخ داده شد · سطح هنوز مشخص نیست.', always: true },
-  'note.skillWritten': { en: 'Written tasks', fa: 'با معیار سنجیده شد · {n} تکلیف نوشتاری.', always: true },
-  'note.skillNoWritten': { en: 'No written task', fa: 'در آخرین سنجش تکلیف نوشتاری نبود.', always: true },
-  'note.skillSpoken': { en: 'Spoken tasks', fa: '{n} تکلیف گفتاری با خودارزیابی انجام شد.', always: true },
-  'note.skillNoSpoken': { en: 'Not assessed', fa: 'سنجیده نشد · فقط خودارزیابی.', always: true },
+  'note.skillNotAsked': { en: 'پرسیده نشد', fa: 'در آخرین سنجش پرسیده نشد.', always: true },
+  'note.skillAsked': { en: 'پرسیده شد', fa: '{share}% از بانک · {n} پرسش پرسیده شد.', always: true },
+  'note.skillUnsettled': { en: 'سطح مشخص نیست', fa: '{n} پاسخ داده شد · سطح هنوز مشخص نیست.', always: true },
+  'note.skillWritten': { en: 'تکالیف نوشتاری', fa: 'با معیار سنجیده شد · {n} تکلیف نوشتاری.', always: true },
+  'note.skillNoWritten': { en: 'تکلیف نوشتاری نبود', fa: 'در آخرین سنجش تکلیف نوشتاری نبود.', always: true },
+  'note.skillSpoken': { en: 'تکالیف گفتاری', fa: '{n} تکلیف گفتاری با خودارزیابی انجام شد.', always: true },
+  'note.skillNoSpoken': { en: 'سنجیده نشد', fa: 'سنجیده نشد · فقط خودارزیابی.', always: true },
   'note.recGrammar': {
-    en: 'Grammar next', fa: 'در آخرین سنجش، گرامر در سطح {band} بود ({share}% از بانک). این درس هم‌سطح یا پایین‌تر از سطح شماست؛ قدم بعدی است، نه پرش.', always: true,
+    en: 'قدم بعدی: گرامر', fa: 'در آخرین سنجش، گرامر در سطح {band} بود ({share}% از بانک). این درس هم‌سطح یا پایین‌تر از سطح شماست؛ قدم بعدی است، نه پرش.', always: true,
   },
   'note.recVocab': {
-    en: 'Vocabulary next', fa: 'واژگان در آخرین سنجش پایین‌ترین بخش بود. واژه‌ها بر اساس سطح گروه‌بندی می‌شوند و آن‌هایی که ذخیره می‌کنید در مرور می‌مانند.', always: true,
+    en: 'قدم بعدی: واژگان', fa: 'واژگان در آخرین سنجش پایین‌ترین بخش بود. واژه‌ها بر اساس سطح گروه‌بندی می‌شوند و آن‌هایی که ذخیره می‌کنید در مرور می‌مانند.', always: true,
   },
   'note.recReading': {
-    en: 'Reading next', fa: 'خواندن در آخرین سنجش {band} بود. این داستان نزدیک‌ترین سطح به شماست و سه مجموعه پرسش دارد.', always: true,
+    en: 'قدم بعدی: خواندن', fa: 'خواندن در آخرین سنجش {band} بود. این داستان نزدیک‌ترین سطح به شماست و سه مجموعه پرسش دارد.', always: true,
   },
   'note.recListening': {
-    en: 'Listening next', fa: 'شنیدن در آخرین سنجش پایین‌ترین بخش بود ({share}% از بانک). این تمرین با مکالمه‌های واقعی در سطح شما شروع می‌شود.', always: true,
+    en: 'قدم بعدی: شنیداری', fa: 'شنیدن در آخرین سنجش پایین‌ترین بخش بود ({share}% از بانک). این تمرین با مکالمه‌های واقعی در سطح شما شروع می‌شود.', always: true,
   },
   'note.recWriting': {
-    en: 'Writing next', fa: 'نوشتن با معیار در سطح {band} سنجیده شد. این درس تمرین نوشتاری دارد؛ تنها تمرینی که شاهد نوشتاری می‌سازد.', always: true,
+    en: 'قدم بعدی: نوشتن', fa: 'نوشتن با معیار در سطح {band} سنجیده شد. این درس تمرین نوشتاری دارد؛ تنها تمرینی که شاهد نوشتاری می‌سازد.', always: true,
   },
   'note.recCourse': {
-    en: 'Course next', fa: 'هیچ بخشی به‌وضوح عقب نیست. در سطح {band} ادامه بدهید؛ درس بعدیِ ردشده در مسیر شماست.', always: true,
+    en: 'قدم بعدی: ادامهٔ درس', fa: 'هیچ بخشی به‌وضوح عقب نیست. در سطح {band} ادامه بدهید؛ درس بعدیِ ردشده در مسیر شماست.', always: true,
   },
   'note.recStep': {
-    en: 'Next step', fa: 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.', always: true,
+    en: 'قدم بعدی', fa: 'یک درس کوتاه در سطح شما که هنوز کامل نشده است.', always: true,
   },
   'note.recReady': {
-    en: 'Ready', fa: 'هنوز درسِ دامنه‌ای آماده نیست. سنجش سطح، شما را در جای درست می‌گذارد و مسیر را باز می‌کند.', always: true,
+    en: 'آماده است', fa: 'هنوز درسِ دامنه‌ای آماده نیست. سنجش سطح، شما را در جای درست می‌گذارد و مسیر را باز می‌کند.', always: true,
   },
 
 };
@@ -160,19 +157,20 @@ export function getTerm(key: string): HomeTerm {
   return T[key] || {en: String(key || ''), fa: ''};
 }
 
-/** The Persian equivalent to print under this term, or '' for none. */
-export function faFor(key: string, tier: HomeTier): string {
+/** The Persian to print for this term, or '' for none. Home is fully Persian
+    at every level now, so `tier` no longer hides any line. */
+export function faFor(key: string, _tier?: HomeTier): string {
+  void _tier;
   const term = getTerm(key);
   if (!term.fa) return '';
-  if (tier === 'light') return term.always ? term.fa : '';
   return term.fa;
 }
 
 /** The one-line explanation the ? control shows, or '' for none. */
-export function hintFor(key: string, tier: HomeTier): string {
+export function hintFor(key: string, _tier?: HomeTier): string {
+  void _tier;
   const term = getTerm(key);
   if (!term.hint) return '';
-  if (tier === 'light') return term.always ? term.hint : '';
   return term.hint;
 }
 

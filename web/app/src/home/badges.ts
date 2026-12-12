@@ -55,11 +55,11 @@ export function badgeHTML(a: Badge, minutes: (sec: number) => string): string {
   const now = a.time ? minutes(got) : String(got);
   const goal = a.time ? minutes(a.goal) : String(a.goal);
   const foot = done
-    ? '<span class="hbadge-done">Earned</span>'
+    ? '<span class="hbadge-done">کسب شد</span>'
     : '<span class="hbadge-bar"><i style="width:' + pct + '%"></i></span>' +
       '<span class="hbadge-pct">' + now + ' / ' + goal + '</span>';
   return '<div class="hbadge' + (done ? ' on' : '') + '">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[a.icon] || '') + '</svg>' +
-    '<div><b>' + a.en + '</b><small lang="fa" dir="rtl">' + a.fa + '</small>' + foot + '</div></div>';
+    '<div><b lang="fa" dir="rtl">' + a.fa + '</b><small>' + a.en + '</small>' + foot + '</div></div>';
 }

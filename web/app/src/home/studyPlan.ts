@@ -116,21 +116,21 @@ const RANK: Record<string, number> = Object.fromEntries(BANDS.map((b, i) => [b, 
    how much English the section assumes: 0 is core practice, 1 adds connected
    text or production, 2 is for a learner who can already read at length. */
 const FREE_SECTIONS: PlanSection[] = [
-  {id: 'gpanel', title: 'Grammar', skills: ['grammar'], tier: 0},
-  {id: 'vpanel', title: 'Vocabulary', skills: ['vocabulary'], tier: 0},
-  {id: 'rdpanel', title: 'Reading strategies', skills: ['reading'], tier: 0},
-  {id: 'lpanel', title: 'Listening', skills: ['listening'], tier: 0},
-  {id: 'dpanel', title: "Today's English", skills: ['vocabulary', 'listening'], tier: 0},
-  {id: 'stpanel', title: 'Mini stories', skills: ['reading'], tier: 1},
-  {id: 'fpanel', title: 'Sentences', skills: ['grammar', 'writing'], tier: 1},
-  {id: 'bpanel', title: 'Books', skills: ['reading', 'vocabulary'], tier: 2},
-  {id: 'pathpanel', title: 'Learning path', skills: [], tier: 0},
+  {id: 'gpanel', title: 'گرامر', skills: ['grammar'], tier: 0},
+  {id: 'vpanel', title: 'واژگان', skills: ['vocabulary'], tier: 0},
+  {id: 'rdpanel', title: 'راهبردهای خواندن', skills: ['reading'], tier: 0},
+  {id: 'lpanel', title: 'شنیداری', skills: ['listening'], tier: 0},
+  {id: 'dpanel', title: "انگلیسی امروز", skills: ['vocabulary', 'listening'], tier: 0},
+  {id: 'stpanel', title: 'داستان‌های کم‌حجم', skills: ['reading'], tier: 1},
+  {id: 'fpanel', title: 'جمله‌ها', skills: ['grammar', 'writing'], tier: 1},
+  {id: 'bpanel', title: 'کتاب‌ها', skills: ['reading', 'vocabulary'], tier: 2},
+  {id: 'pathpanel', title: 'مسیر یادگیری', skills: [], tier: 0},
   /* Not a lesson: the assessment itself, which an unfinished attempt offers
      to continue and a fallback plan never pretends to replace. */
-  {id: 'lvlpanel', title: 'Level check', skills: [], tier: 0},
+  {id: 'lvlpanel', title: 'سنجش سطح', skills: [], tier: 0},
   /* The review queue is not a lesson a level check can rank: its items are
      the words the learner saved. It belongs to a provisional plan only. */
-  {id: 'rpanel', title: 'Review', skills: [], tier: 0, fallbackOnly: true},
+  {id: 'rpanel', title: 'مرور', skills: [], tier: 0, fallbackOnly: true},
 ];
 const BY_ID: Record<string, PlanSection> = Object.fromEntries(FREE_SECTIONS.map((s) => [s.id, s]));
 const PATH_ID = 'pathpanel';
@@ -295,11 +295,11 @@ function classify(context: PlanContext | null | undefined): PlanKind {
 }
 
 const FALLBACK_TITLES: Record<string, string> = {
-  beginner: 'Your Starter Study Plan',
-  declared: 'Your Starter Study Plan',
-  returning: 'Your Learning Path',
-  unavailable: 'Your Learning Path',
-  incomplete: 'Your Learning Path',
+  beginner: 'برنامهٔ شروع',
+  declared: 'برنامهٔ شروع',
+  returning: 'مسیر یادگیری',
+  unavailable: 'مسیر یادگیری',
+  incomplete: 'مسیر یادگیری',
 };
 
 /* A saved plan checked against the registry: a section this build does not
@@ -415,7 +415,7 @@ export function createStudyPlan(storage: PlanStorage): StudyPlanApi {
     });
     const plan: StudyPlan = {
       v: 2, type: 'fallback', source: kind,
-      title: FALLBACK_TITLES[kind] || 'Your Learning Path',
+      title: FALLBACK_TITLES[kind] || 'مسیر یادگیری',
       action: kind === 'incomplete' ? 'continue' : 'start',
       level: null,
       at: '', created: '', user: '',

@@ -16809,6 +16809,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: color-mix(in srgb, var(--tint) 82%, var(--ink));
     box-shadow: inset 0 1px 0 rgba(255, 247, 210, .8);
   }
+  /* Each Home card owns one tint, so the cards read as separate blocks rather
+     than one repeated panel. Without a --tint the .hcard wash above is
+     invalid and falls back to transparent. */
+  :root:not([data-theme="dark"]) body:not(.kids) .hcard { --tint: var(--gold2); }
+  :root:not([data-theme="dark"]) body:not(.kids) .hcard.hskills-card { --tint: var(--ice); }
+  :root:not([data-theme="dark"]) body:not(.kids) .hcard.hweek { --tint: var(--leaf); }
+  :root:not([data-theme="dark"]) body:not(.kids) .hcard.hslip { --tint: var(--rose); }
+  :root:not([data-theme="dark"]) body:not(.kids) .hcard.hach { --tint: var(--violet); }
 
   /* the reading surfaces inside a section stay opaque paper: a paragraph is
      read, not looked through. They keep the cream, but take the ramp's light. */
@@ -17258,7 +17266,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div id="hpanel">
-    <h3>Home — <bdi class="fa" lang="fa" dir="rtl">خانه</bdi></h3>
+    <h3><bdi class="fa" lang="fa" dir="rtl">خانه</bdi></h3>
     <div id="hbody" aria-live="polite"></div>
   </div>
 
