@@ -6,7 +6,9 @@ var Boot = (() => {
   const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add("boot-lit")));
   const FLOOR_MS = 6000;
-  const CLOCK0 = performance.now();
+  const navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : undefined;
+  const CLOCK0 = navEntry ? navEntry.startTime : performance.now();
+  const spanLeft = (span) => Math.max(0, span - (performance.now() - CLOCK0));
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
   const adultFill = document.getElementById("bootfilladult");
@@ -269,10 +271,17 @@ var Boot = (() => {
   setTimeout(() => {
     floorUp = true;
     maybe();
-  }, FLOOR_MS);
-  deadline = setTimeout(hide, CEILING_MS);
-  window.addEventListener("error", hide);
-  window.addEventListener("unhandledrejection", hide);
+  }, spanLeft(FLOOR_MS));
+  deadline = setTimeout(hide, spanLeft(CEILING_MS));
+  let failed = false;
+  const onFail = () => {
+    if (gone || failed)
+      return;
+    failed = true;
+    setTimeout(hide, spanLeft(FLOOR_MS));
+  };
+  window.addEventListener("error", onFail);
+  window.addEventListener("unhandledrejection", onFail);
   return {
     say() {},
     step(done, total) {

@@ -54,9 +54,6 @@
     --boot-well-shadow: inset 0 0 0 1px rgba(255, 255, 255, .90),
       inset 0 -14px 26px rgba(205, 185, 140, .30),
       0 10px 26px -10px rgba(120, 95, 40, .35);
-    --boot-ring: conic-gradient(from 200deg, rgba(126, 180, 74, .95),
-      rgba(226, 182, 74, .85) 32%, rgba(255, 255, 255, .95) 56%,
-      rgba(120, 175, 72, .90) 78%, rgba(126, 180, 74, .95));
     --boot-name-a: #3f6f1c; --boot-name-b: #62851f;
     --boot-name-c: #a8931c; --boot-name-d: #eeb036;
     --boot-track-bg: linear-gradient(180deg, rgba(238, 231, 208, .95),
@@ -165,9 +162,6 @@
     --boot-well-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10),
       inset 0 -14px 26px rgba(0, 0, 0, .45),
       0 10px 26px -10px rgba(0, 0, 0, .60);
-    --boot-ring: conic-gradient(from 200deg, rgba(150, 206, 96, .85),
-      rgba(230, 186, 96, .75) 32%, rgba(255, 255, 255, .55) 56%,
-      rgba(140, 200, 96, .80) 78%, rgba(150, 206, 96, .85));
     --boot-name-a: #9ed36a; --boot-name-b: #c2d75d;
     --boot-name-c: #e4bc58; --boot-name-d: #f9cf7a;
     --boot-track-bg: linear-gradient(180deg, rgba(255, 255, 255, .10),
@@ -304,20 +298,6 @@
     background: var(--boot-well);
     box-shadow: var(--boot-well-shadow);
   }
-  .boot-halo {
-    position: absolute; inset: -5px; border-radius: 50%;
-    background: var(--boot-ring);
-    /* the ring is a stroke cut out of a disc, and a mask reads alpha, not
-       colour; kept on the element so the well's background shows through */
-    -webkit-mask: radial-gradient(farthest-side,
-      transparent calc(100% - 3px), #000 calc(100% - 3px));
-    mask: radial-gradient(farthest-side,
-      transparent calc(100% - 3px), #000 calc(100% - 3px));
-    animation: bootSpin 22s linear infinite;
-  }
-  @keyframes bootSpin {
-    to { transform: rotate(1turn); }
-  }
   /* The mascot itself, not a redrawn copy of it: the same cut-out the header
      and the launcher show, standing in the well. The picture brings its own
      transparent background, so it needs no disc and no border. The shadow is
@@ -388,6 +368,19 @@
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   html:not([data-band="kids"]) .boot-in > *:not(.boot-adult) { display: none; }
+  /* Adults get one field layer only. The legacy card rules above still
+     paint .boot-in::before (a full-screen sheen) and, once boot-lit lands,
+     ::after (a full-screen animated sweep) behind .boot-adult; on phone
+     WebViews those layers clipped the screen and showed as a wrong
+     second background. Suppress both paint layers for the adult band.
+     The shadow rule is already neutralised by the reset above. */
+  html:not([data-band="kids"]) .boot-in::before,
+  html:not([data-band="kids"]) .boot-in::after { content: none; }
+  /* The .boot backdrop wash is the kids' field now; for adults it painted
+     a second gradient behind .boot-adult's own --grad-page field. */
+  html:not([data-band="kids"]) .boot {
+    background-color: transparent; background-image: none;
+  }
 
   /* the field covers the screen, so the overlay is the page itself. Light
      uses the app page gradient so the first frame and the opened app share
@@ -788,11 +781,24 @@
     .bm-msg { font-size: 11.5px; }
     .bm-row { gap: 6px; }
   }
-  /* A landscape phone has no room for a book at full size. The card is
-     scaled as one piece, so the proportions hold and no line is cut - a
-     loading page that asks to be scrolled is a loading page that has failed. */
-  @media (max-height: 600px) { .bm-glass { zoom: .82; } }
-  @media (max-height: 470px) { .bm-glass { zoom: .66; } }
+  /* A short or landscape phone has no room for a book at full size.
+     No zoom property here: phone WebViews apply it late or not at all, which left
+     the card at full size and clipped. Standard shrinking instead:
+     narrower glass, less padding, a smaller book, no hover lift. */
+  @media (max-height: 600px) {
+    .bm-glass { width: min(560px, 96vw); padding: 14px 14px 12px; animation: none; }
+    .bm-bookwrap { margin: 6px 0 12px; }
+    .bm-book { width: min(420px, 100%); }
+    .bm-brand { font-size: 26px; }
+    .bm-prog { margin-top: 10px; }
+  }
+  @media (max-height: 470px) {
+    .bm-glass { width: min(480px, 96vw); padding: 10px 12px 10px; }
+    .bm-book { width: min(320px, 100%); }
+    .bm-brand { font-size: 22px; }
+    .bm-tag { display: none; }
+    .bm-div { margin-top: 8px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .bm-glass, .bm-fl, #bootfilladult::after, .bm-trail, .bm-globe svg, .bm-ripple .bm-cell { animation: none; }
     #bootpctadult.tick { animation: none; }
@@ -864,7 +870,6 @@
     background: radial-gradient(circle, rgba(255, 190, 80, .60), rgba(255, 190, 80, 0) 68%);
     animation: bkGlow 2.8s ease-in-out infinite;
   }
-  html[data-band="kids"] .boot-halo { display: none; }
   html[data-band="kids"] .boot-fox { width: 146px; height: 146px; }
   html[data-band="kids"] .boot-name { font-size: 34px; letter-spacing: -.4px; }
   .boot-burst { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
@@ -965,60 +970,6 @@
   .boot-loading {
     width: 100%; display: flex; align-items: center; gap: 12px;
   }
-  /* ---- the chronograph ------------------------------------------------
-     A luxury loader is an object, not a spinner. A minute track, a seconds
-     hand sweeping without a tick, a sub-dial counting in steps. It says the
-     same thing as the bar beside it - work is being measured - and it says
-     it in the app's own materials: gold, slate, warm glass. */
-  .chrono { width: 42px; height: 42px; flex: 0 0 42px; position: relative; }
-  .ch-face {
-    position: absolute; inset: 0; border-radius: 50%;
-    background: radial-gradient(circle at 34% 26%, var(--surf-1) 0%, var(--surf-3) 76%);
-    border: 1px solid var(--line2);
-    box-shadow: inset 0 1px 0 var(--edge-light), 0 6px 16px rgba(74,58,30,.20);
-  }
-  /* the minute track: sixty hairlines, one repeating conic at the rim */
-  .ch-face::before {
-    content: ''; position: absolute; inset: 3px; border-radius: 50%;
-    background: repeating-conic-gradient(from 0deg,
-      var(--ink-4) 0 1deg, transparent 1deg 6deg);
-    /* the minute track is cut out of the dial with a mask, and a mask reads
-       alpha, not colour: --mask is the token that stays black in both themes */
-    -webkit-mask: radial-gradient(circle, transparent 0 63%, var(--mask) 65%);
-    mask: radial-gradient(circle, transparent 0 63%, var(--mask) 65%);
-    opacity: .55;
-  }
-  .ch-face::after {
-    content: ''; position: absolute; inset: 8px; border-radius: 50%;
-    border: 1px solid var(--line);
-    opacity: .7;
-  }
-  .ch-hand {
-    position: absolute; left: 50%; bottom: 50%;
-    width: 1.5px; height: 40%; margin-left: -.75px; border-radius: 1px;
-    background: linear-gradient(180deg, var(--gold-ink), var(--gold-line));
-    transform-origin: 50% 100%;
-    animation: chSweep 6s linear infinite;
-  }
-  .ch-cap {
-    position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
-    margin: -3px 0 0 -3px; border-radius: 50%;
-    background: var(--gold-ink); box-shadow: 0 0 0 2px var(--surf-1);
-  }
-  .ch-sub {
-    position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px;
-    border-radius: 50%; overflow: hidden; background: var(--surf-1);
-    border: 1px solid var(--line2);
-  }
-  .ch-sub i {
-    position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(var(--gold-ink) 0 22%, transparent 22% 100%);
-    animation: chSub 6s steps(8, end) infinite;
-  }
-  @keyframes chSweep { to { transform: rotate(1turn); } }
-  @keyframes chSub { to { transform: rotate(1turn); } }
-  html[data-band="kids"] .chrono { display: none; }
-
   /* the counter changes softly, without a bounce: the class is re-applied
      only when the whole number changes, so the number stays calm while the
      bar does the moving */
@@ -1101,12 +1052,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ch-hand, .ch-sub i { animation: none; }
     .boot { transition: none; }
     .boot-in { animation: none; }
     .boot-in::after { animation: none; opacity: 0; }
     .boot-track i::after { animation: none; }
-    .boot-halo { animation: none; }
     .boot-fox-bob { animation: none; }
     .boot-track i { transition: none; }
     /* reduced motion still gets out, but by the shortest route: no curtain,

@@ -866,11 +866,14 @@ def main() -> int:
     # "the boot finishing" is Boot.ready(), not Boot.hide(): the ordinary path
     # is the sections landing plus the floor having passed, and the overlay is
     # not allowed to go the moment the last read finishes.
+    # A failure arms the exit at the floor instead of firing it: on a phone
+    # the first seconds carry stray errors, and a loader that vanishes the
+    # moment one lands reads as a flicker, not as six seconds.
     for label, pat in (
         ("the boot finishing", r"Boot\.ready\(\)"),
-        ("an uncaught error", r"window\.addEventListener\(['\"]error['\"], hide\)"),
-        ("a promise rejection", r"window\.addEventListener\(['\"]unhandledrejection['\"], hide\)"),
-        ("a deadline", r"setTimeout\(hide, CEILING_MS\)"),
+        ("an uncaught error", r"window\.addEventListener\(['\"]error['\"], onFail\)"),
+        ("a promise rejection", r"window\.addEventListener\(['\"]unhandledrejection['\"], onFail\)"),
+        ("a deadline", r"setTimeout\(hide, spanLeft\(CEILING_MS\)\)"),
     ):
         check(f"the boot screen always comes down on {label}",
               re.search(pat, boot_src) is not None,
@@ -904,9 +907,16 @@ def main() -> int:
           "early reads filled the bar to 100% long before the six seconds ended")
     check("the floor is a timer, not a promise",
           re.search(r"setTimeout\(\(\) => \{[\s\S]{0,80}?floorUp = true;"
-                    r"[\s\S]{0,40}?maybe\(\);[\s\S]{0,20}?\}, FLOOR_MS\)", boot_src)
+                    r"[\s\S]{0,40}?maybe\(\);[\s\S]{0,20}?\}, spanLeft\(FLOOR_MS\)\)", boot_src)
           is not None,
           "awaited instead, one slow section extends the boot by its own time")
+    check("the boot clock starts at the navigation, not at the script",
+          "navEntry" in boot_src and "navEntry.startTime" in boot_src
+          and "const CLOCK0 = performance.now()" not in boot_src
+          and "spanLeft" in boot_src,
+          "on a phone this script runs hundreds of milliseconds into the "
+          "load; a clock started here begins late and the card visibly "
+          "runs past the six seconds it promises")
     # Three conditions, and the third is the one the learner can see: the bar
     # has to have actually arrived at 100% before the overlay goes, or the
     # screen leaves mid-fill under a label that already said 100%.
@@ -931,43 +941,14 @@ def main() -> int:
           and 'content: url("brand/kids-fox.png");' in boot_css,
           "the loading screen shows tools/build_brand.py's own file, and the "
           "child's frame must never show the adults' animal")
-    # The loader is a chronograph: a seconds hand on a continuous sweep and a
-    # sub-dial that ticks. Both run on short cycles, so they are exempt from
-    # the 18s band - but they still have to be transform-only, or the one
-    # screen that must stay smooth repaints every frame.
-    def keyframes_body(name: str) -> str:
-        """The whole block, braces balanced.
-
-        A [^}]* capture stops at the first nested "}", which in a keyframe is
-        the end of the first step - so a check written that way never saw the
-        50% step, where the property it was looking for actually lived.
-        """
-        # The chronograph is part of the loading page and lives in its own
-        # stylesheet now, so the search runs over the page and the loader.
-        text = boot_src
-        start = text.find("@keyframes " + name)
-        if start < 0:
-            return ""
-        i = text.find("{", start)
-        depth, j = 0, i
-        while j < len(text):
-            if text[j] == "{":
-                depth += 1
-            elif text[j] == "}":
-                depth -= 1
-                if depth == 0:
-                    return text[i + 1:j]
-            j += 1
-        return ""
-
-    for name in ("chSweep", "chSub"):
-        body = keyframes_body(name)
-        bad = sorted({prop for prop in re.findall(
-            r"[;{]\s*([a-z-]+)\s*:", body)
-            if prop in ("width", "height", "top", "left", "bottom", "right",
-                        "background", "margin", "padding", "filter")})
-        check(f"@{name} animates transform only", bool(body) and not bad,
-              f"{', '.join(bad)} re-runs layout or paint on every frame")
+    # The chronograph was removed: it lived inside .boot-wait, which adults
+    # hide (> *:not(.boot-adult)) and kids hide by band, so it painted for
+    # nobody. Assert its absence instead of its transform-only keyframes.
+    check("no dead chronograph is shipped on the loading page",
+          "chSweep" not in boot_src and "chSub" not in boot_src
+          and 'class="chrono"' not in boot_html,
+          "a hidden dial that paints for nobody is dead weight on a cold "
+          "start, and its markup sat inside the card adults never see")
     # The mascot herself does not move: she is a still image inside the ring,
     # the way the screen has always shown her.
     # The only animation left on her is the reduced-motion switch-off.
@@ -978,7 +959,7 @@ def main() -> int:
           "the loading screen's fox must not walk, bob or drift")
     check("the boot animation collapses under prefers-reduced-motion",
           re.search(r"@media \(prefers-reduced-motion: reduce\)[\s\S]{0,1400}?"
-                    r"\.ch-hand, \.ch-sub i \{ animation: none", boot_css) is not None,
+                    r"\.boot-in::after \{ animation: none", boot_css) is not None,
           "an endless sweep is what that setting is for")
     # The loading page's own row is the loader: the bar the drawings show, the
     # bead that rides its filled end and the number under it - all three built
@@ -989,7 +970,7 @@ def main() -> int:
     check("the loader is the bar the drawings show, not a spinner",
           'class="progress-track"' in boot_html and 'id="bootfilladult"' in boot_html
           and 'class="boot-bead"' in boot_html and 'id="bootpctadult"' in boot_html
-          and boot_html.index('class="boot-adult"') < boot_html.index('class="chrono"'),
+          and "chrono" not in boot_html,
           "the loading page's bar, bead and number have to be the loader")
     # The exit is part of the loader: the whole sheet travels up and off the
     # screen, and the app opens behind it once it has cleared. Cancelled by

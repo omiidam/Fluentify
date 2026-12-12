@@ -517,7 +517,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
   function hero(s: HomeData): string {
     const lv = s.level;
-    const band = bandName(lv.overall) || 'هنوز مشخص نیست';
+    const band = bandName(lv.overall) || '';
+    const centre = lv.overall ? esc(band) : 'سنجیده نشده';
+    const centreLabel = lv.overall ? 'سطح سنجیده‌شده: ' + esc(band) : 'سنجیده نشده';
     const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
     const colour = lv.overall ? 'var(--band-' +
       (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
@@ -533,9 +535,10 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
       'title="برنامهٔ مطالعه" aria-label="برنامهٔ مطالعه">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
-        ';--band:' + colour + '" role="img" aria-label="سطح سنجیده‌شده: ' + esc(band) + '">' +
-      '<span><b>' + esc(band) + '</b><small>' + (lv.overall ? 'سنجیده‌شده' : 'سنجیده نشده') +
-      '</small></span></div>' +
+        ';--band:' + colour + '" role="img" aria-label="' + centreLabel + '">' +
+      '<span><b>' + centre + '</b>' +
+      (lv.overall ? '<small>سنجیده‌شده</small>' : '') +
+      '</span></div>' +
       (last ? '<span class="hlast">' + esc(last) + '</span>' : '') +
       '</div></section>';
   }

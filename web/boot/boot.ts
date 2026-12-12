@@ -57,9 +57,22 @@ const Boot: BootApi = (() => {
      reads behind it usually finish first; if one does not, the screen stays
      until the bar actually reaches 100%, which is what makes the number
      honest, and the ceiling below still bounds the wait. An error or a
-     rejection takes it down at once. */
+     rejection no longer takes it down at once: on a phone the first seconds
+     carry stray errors, and a loader that vanishes early reads as a flicker,
+     so a failure arms the exit and the card still leaves at six seconds. */
   const FLOOR_MS = 6000;     // the card's own time, and the bar's whole span
-  const CLOCK0 = performance.now();   // the bar's zero: painted from this
+  /* The bar's zero is the navigation start, not this script's start. On a
+     phone this script runs hundreds of milliseconds into the load, after
+     the markup and stylesheet are parsed, so a clock started here begins
+     late and the card visibly runs past six seconds. navigationStart is on
+     the same clock as performance.now(), so the two read together. */
+  const navEntry = (performance.getEntriesByType
+    ? performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    : undefined);
+  const CLOCK0 = navEntry ? navEntry.startTime : performance.now();
+  /* Milliseconds left on a span that began at CLOCK0, never negative. */
+  const spanLeft = (span: number): number =>
+    Math.max(0, span - (performance.now() - CLOCK0));
 
   const CEILING_MS = 8000;   // past this the user is watching a spinner, not a load
 
@@ -403,11 +416,20 @@ const Boot: BootApi = (() => {
      the data never lands (the bar then says so, by stopping short). */
   function maybe(): void { if (floorUp && dataIn && shown >= 1) hide(); }
 
-  setTimeout(() => { floorUp = true; maybe(); }, FLOOR_MS);
+  setTimeout(() => { floorUp = true; maybe(); }, spanLeft(FLOOR_MS));
 
-  deadline = setTimeout(hide, CEILING_MS);
-  window.addEventListener('error', hide);
-  window.addEventListener('unhandledrejection', hide);
+  deadline = setTimeout(hide, spanLeft(CEILING_MS));
+  /* A failure arms the exit instead of firing it: the card still runs its
+     six seconds, then comes down whether the reads landed or not. Past the
+     floor the wait is zero, so a late failure hides at once. */
+  let failed = false;
+  const onFail = (): void => {
+    if (gone || failed) return;
+    failed = true;
+    setTimeout(hide, spanLeft(FLOOR_MS));
+  };
+  window.addEventListener('error', onFail);
+  window.addEventListener('unhandledrejection', onFail);
 
   return {
     /* Kept for callers that want to explain the wait; the card itself now
