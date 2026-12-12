@@ -17619,6 +17619,13 @@ const loadJSON = (name) => (_json[name] ||= (async () => {
    of identical JSON. Only a request that is still in progress is shared: the
    entry is dropped as soon as it settles, so a panel opened later still
    re-reads its data the way it always did. */
+/* The word files are per-tier: a guest copy must never serve a signed-in
+   reader, or the other way round. Sign-in and sign-out drop these entries
+   so the next read asks the server again under the new entitlement. */
+const clearJsonCache = (names) => {
+  (names || []).forEach((name) => { delete _json[name]; delete _pendingJSON[name]; });
+};
+
 const _pendingJSON = {};
 const loadJSONOnce = (name) => {
   const hit = _pendingJSON[name];
@@ -33367,6 +33374,7 @@ window.FluentifyPorts = {
     json: (name) => (String(name) === 'vocabulary' && window.FluentifyOfflineVocab)
       ? Promise.resolve(window.FluentifyOfflineVocab)
       : loadJSON(String(name)),
+    clearJsonCache: (names) => clearJsonCache(names),
     senses: (word) => sensesFor(word),
     /* mastery: handed over by the TypeScript app (window.Mastery) in main.tsx,
        so Vocab grades into the one ledger Review owns. */
@@ -39214,14 +39222,16 @@ const Premium = (() => {
     }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
-    document.addEventListener('fluentify:cloud-signed-in',()=>{load();try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
-    document.addEventListener('fluentify:cloud-signed-out',()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
+    const reloadPanels=()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
+    document.addEventListener('fluentify:cloud-signed-in',()=>{load();reloadPanels()});
+    document.addEventListener('fluentify:cloud-signed-out',()=>{reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }
   return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks};
 })();
 window.Premium = Premium;
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}
 </script>
@@ -39267,13 +39277,132 @@ def merge_quest_events(stored, incoming):
 # token is checked against the users table, and no token means free.
 #
 # Vocabulary and Grammar use one rule: first two blocks open for free.
-# A Vocabulary block is a domain in a group. A Grammar block is a lesson in
-# a level. Every card stays in the list. Locked content is not sent.
+# A Vocabulary block is a domain in a Collection. A Grammar block is a
+# lesson in a level. Every card stays in the list. Locked content is not
+# sent. A domain in several Collections opens only when it is in the
+# first two of every Collection it belongs to (the overlap rule in
+# server/entitlement.py, vocabulary_open_with_overlap).
 def _preview_share(ent: dict) -> float:
     try:
         return max(0.0, min(1.0, float(ent.get("preview_fraction", 0.2))))
     except (TypeError, ValueError):
         return 0.2
+
+
+def _vocab_collections():
+    """The Collections list as the app shows it, from vocab_use.json."""
+    return json.loads((ROOT / "vocab_use.json").read_text(encoding="utf-8")).get("collections") or []
+
+
+def _vocab_open(tier):
+    return cloud_access.vocabulary_open_with_overlap(_vocab_collections(), tier)
+
+
+def _vocab_word_map():
+    """word -> set of domain ids it appears in, from glossary.json."""
+    doc = json.loads((ROOT / "glossary.json").read_text(encoding="utf-8"))
+    words_of = {}
+    for dom, data in (doc.get("domains") or {}).items():
+        if dom == "_groups":
+            continue
+        for pair in (data or {}).get("words") or []:
+            if pair and isinstance(pair[0], str):
+                words_of.setdefault(pair[0].lower(), set()).add(dom)
+    return words_of
+
+
+def _open_words(open_ids: set) -> set:
+    """Words that live in at least one open domain."""
+    return {w for w, doms in _vocab_word_map().items() if doms & open_ids}
+
+
+def _load_vocab_doc(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def gate_vocab_use(doc, ent: dict):
+    """vocab_use for a free reader: same Collections, open words only.
+
+    Dialogues of locked domains go. Passages that teach only locked
+    words go. Fail closed on any doubt.
+    """
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return doc
+    try:
+        open_ids = _vocab_open(ent.get("tier", "free"))
+        open_w = _open_words(open_ids)
+        out = dict(doc)
+        words = {}
+        for key, entry in (doc.get("words") or {}).items():
+            if str(key).lower() not in open_w:
+                continue
+            kept = dict(entry)
+            glosses = [g for g in (entry.get("glosses") or [])
+                       if isinstance(g, dict) and g.get("domain") in open_ids]
+            kept["glosses"] = glosses
+            words[key] = kept
+        out["words"] = words
+        out["dialogues"] = {d: v for d, v in (doc.get("dialogues") or {}).items() if d in open_ids}
+        wild = []
+        for passage in doc.get("wild") or []:
+            gives = passage.get("gives") or []
+            if gives and all(str(g).lower() in open_w for g in gives):
+                wild.append(passage)
+        out["wild"] = wild
+        return out
+    except Exception as exc:
+        print(f"[access] could not gate vocab_use: {exc}")
+        return None
+
+
+def gate_vocab_examples(doc, ent: dict):
+    """vocab_examples for a free reader: open words only.
+
+    The file nests its word map under `words`; the rest of the shape
+    (`_readme`, `v`) stays. Fail closed on any doubt.
+    """
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return doc
+    try:
+        open_w = _open_words(_vocab_open(ent.get("tier", "free")))
+        out = dict(doc)
+        out["words"] = {k: v for k, v in (doc.get("words") or {}).items()
+                        if str(k).lower() in open_w}
+        return out
+    except Exception as exc:
+        print(f"[access] could not gate vocab_examples: {exc}")
+        return None
+
+
+def gate_senses(doc, ent: dict):
+    """senses for a free reader: open words only. Fail closed."""
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return doc
+    try:
+        open_w = _open_words(_vocab_open(ent.get("tier", "free")))
+        out = dict(doc)
+        out["words"] = {k: v for k, v in (doc.get("words") or {}).items()
+                        if str(k).lower() in open_w}
+        return out
+    except Exception as exc:
+        print(f"[access] could not gate senses: {exc}")
+        return None
+
+
+
+def gate_collocations(doc, ent: dict):
+    """collocations for a free reader: locked answers go. Fail closed."""
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return doc
+    try:
+        open_w = _open_words(_vocab_open(ent.get("tier", "free")))
+        out = dict(doc)
+        out["entries"] = [e for e in (doc.get("entries") or [])
+                          if str(e.get("answer") or "").lower() in open_w]
+        return out
+    except Exception as exc:
+        print(f"[access] could not gate collocations: {exc}")
+        return None
 
 
 def gate_vocabulary(groups, ent: dict):
@@ -39287,7 +39416,8 @@ def gate_vocabulary(groups, ent: dict):
     if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
         return groups
     try:
-        open_ids = cloud_access.vocabulary_open_by_group(groups, ent.get("tier", "free"))
+        open_ids = cloud_access.vocabulary_open_with_overlap(
+            _vocab_collections(), ent.get("tier", "free"))
         out = []
         for group in groups:
             items = []
@@ -39695,10 +39825,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/api/senses"):
             # The meanings behind every taught word, built from the same
             # dictionary the chatbot reads. Read once on the client, the first
-            # time a learner asks a word for its other meanings.
-            body = json.dumps(
-                json.loads((ROOT / "senses.json").read_text(encoding="utf-8")),
-                ensure_ascii=False).encode("utf-8")
+            # time a learner asks a word for its other meanings. A free
+            # reader gets only the open words; a gating fault sends {}.
+            gated = gate_senses(_load_vocab_doc("senses.json"), self._entitlement())
+            body = json.dumps(gated if gated is not None else {},
+                              ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
             return
 
@@ -39717,8 +39848,14 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.startswith("/api/collocations"):
             # word partners for the practice sheet. Curated, not generated, so
             # it is served as it is written - and cached hard, because it only
-            # changes when a person edits the file.
-            body = (ROOT / "collocations.json").read_bytes()
+            # changes when a person edits the file. A free reader gets only
+            # the open words; a gating fault sends an empty list. The cache
+            # is short and no-store by tier below, never the premium copy.
+            gated = gate_collocations(_load_vocab_doc("collocations.json"),
+                                      self._entitlement())
+            if gated is None:
+                gated = {"entries": []}
+            body = json.dumps(gated, ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8", 3600)
         elif self.path.startswith("/api/register"):
             # the register bank the register drill reads. Same file the chat
@@ -39843,15 +39980,27 @@ class Handler(BaseHTTPRequestHandler):
             # register, mistakes, Persian Bridge traps and the wild passages,
             # merged with the IPA and gloss the other files hold by
             # tools/build_vocab_use.py. Read when the Vocabulary panel opens,
-            # and carried in the offline APK as data/vocab_use.json.
-            body = (ROOT / "vocab_use.json").read_bytes()
+            # and carried in the offline APK as data/vocab_use.json. A free
+            # reader gets the same Collections with only the open words and
+            # dialogues; a gating fault sends an empty word book, never the
+            # full file.
+            gated = gate_vocab_use(_load_vocab_doc("vocab_use.json"),
+                                   self._entitlement())
+            if gated is None:
+                gated = {"words": {}, "collections": _vocab_collections(),
+                         "dialogues": {}, "wild": [], "bridge": []}
+            body = json.dumps(gated, ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/vocab_examples"):
             # One page of examples per word: at least two sentences, each
             # tagged with the band it reads at. Content, so it is read off
             # disk like the library, and the offline APK carries the same file
-            # as data/vocab_examples.json.
-            body = (ROOT / "vocab_examples.json").read_bytes()
+            # as data/vocab_examples.json. A free reader gets only the open
+            # words; a gating fault sends {}, never the full file.
+            gated = gate_vocab_examples(_load_vocab_doc("vocab_examples.json"),
+                                        self._entitlement())
+            body = json.dumps(gated if gated is not None else {},
+                              ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/travel"):
             # Travel English: the whole curriculum, one file, served as it is

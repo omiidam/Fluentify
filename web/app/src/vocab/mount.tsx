@@ -17,6 +17,8 @@ export interface VocabApi {
   mount(): void;
   /** The page has new data (a level check, a new day): repaint counts. */
   refresh(): void;
+  /** The tier changed: forget the shelf and read it again. */
+  reload(): void;
   /** The header search; true when this panel consumed the keystrokes. */
   onSearch(value: string): boolean;
   /** A word by name, from the chat card or the mistake bank. */
@@ -85,6 +87,9 @@ export function mountVocab(doc: Document, win: Window): VocabApi {
     },
     refresh() {
       book.refresh();
+    },
+    reload() {
+      book.reload();
     },
     onSearch(value: string) {
       const used = book.onSearch(value);

@@ -2174,7 +2174,7 @@ def main() -> int:
     # their own inside the entry, drawn from vocab_examples.json - and the
     # page is TypeScript, so these checks read the component, not the template.
     check("the vocabulary examples are read from their own file",
-          "once<ExamplesDoc>('vocab_examples')" in vocab_ports
+          "once<ExamplesDoc>('vocab_examples', () => examplesOnceGen)" in vocab_ports
           and "readExamples()" in vocab_reader,
           "two megabytes of sentences are read when a word's page opens, not "
           "at boot, and the APK carries the same file as data/vocab_examples.json")

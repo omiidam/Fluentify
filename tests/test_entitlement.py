@@ -190,6 +190,32 @@ class VocabularyLocks(unittest.TestCase):
         self.assertTrue(entitlement.is_first_two_locked(topics[2], topics, "free"))
         self.assertFalse(entitlement.is_first_two_locked(topics[2], topics, "premium"))
 
+    def test_overlap_domain_must_be_first_two_everywhere(self):
+        # `food` is first in its own Collection but seventh in another:
+        # it must stay locked in both, so neither Collection shows more
+        # than two open domains.
+        cols = [
+            {"id": "food-shop", "domains": ["food", "fruits", "veg"]},
+            {"id": "shopping", "domains": ["clothes", "shoes", "hats", "bags", "toys", "books", "food"]},
+            {"id": "daily", "domains": ["home", "family", "time"]},
+        ]
+        opened = entitlement.vocabulary_open_with_overlap(cols, "free")
+        self.assertNotIn("food", opened)
+        self.assertEqual(opened, {"fruits", "clothes", "shoes", "home", "family"})
+        for col in cols:
+            self.assertLessEqual(len([d for d in col["domains"] if d in opened]), 2)
+
+    def test_overlap_domain_in_no_collection_never_opens(self):
+        cols = [{"id": "c", "domains": ["a", "b", "c"]}]
+        self.assertNotIn("orphan", entitlement.vocabulary_open_with_overlap(cols, "free"))
+
+    def test_overlap_premium_opens_everything(self):
+        cols = [{"id": "c1", "domains": ["a", "b", "c"]},
+                {"id": "c2", "domains": ["c", "d"]}]
+        for tier in ("premium", "developer"):
+            self.assertEqual(entitlement.vocabulary_open_with_overlap(cols, tier),
+                             {"a", "b", "c", "d"}, tier)
+
 
 class Previews(unittest.TestCase):
     def test_the_preview_is_one_fifth(self):

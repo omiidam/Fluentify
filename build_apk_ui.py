@@ -429,7 +429,54 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
     }));
 
     /* The Vocabulary panel reads this grouped list instead of /api/vocabulary:
-       the APK has the glossary, not the server route. */
+       the APK has the glossary, not the server route. A free reader keeps
+       every card and opens only the first two domains of every Collection
+       the domain sits in (same overlap rule as the server). */
+    (() => {
+      try {
+        var cols = (window.FluentifyOfflineUse || {}).collections || [];
+        var hits = {};
+        for (var ci = 0; ci < cols.length; ci++) {
+          var doms = cols[ci].domains || [];
+          for (var di = 0; di < doms.length; di++) {
+            var ok = di < 2;
+            hits[doms[di]] = (hits[doms[di]] === undefined ? ok : (hits[doms[di]] && ok));
+          }
+        }
+        var openDom = {};
+        Object.keys(hits).forEach(function(k) { if (hits[k]) openDom[k] = true; });
+        var openWords = {};
+        for (var gi = 0; gi < vocabGroups.length; gi++) {
+          var items = (vocabGroups[gi] || {}).items || [];
+          for (var ii = 0; ii < items.length; ii++) {
+            var item = items[ii];
+            if (openDom[item.id]) {
+              for (var wi = 0; wi < (item.words || []).length; wi++) {
+                openWords[String(item.words[wi][0] || "").toLowerCase()] = true;
+              }
+            } else {
+              item.locked = true;
+              item.words = [];
+            }
+          }
+        }
+        var use = window.FluentifyOfflineUse;
+        if (use && use.words) {
+          var keptWords = {};
+          Object.keys(use.words).forEach(function(k) {
+            if (openWords[String(k).toLowerCase()]) keptWords[k] = use.words[k];
+          });
+          use.words = keptWords;
+        }
+        if (use && use.dialogues) {
+          var keptDialogues = {};
+          Object.keys(use.dialogues).forEach(function(k) {
+            if (openDom[k]) keptDialogues[k] = use.dialogues[k];
+          });
+          use.dialogues = keptDialogues;
+        }
+      } catch (e) { /* the offline shelf keeps its cards and loses its words */ }
+    })();
     window.FluentifyOfflineVocab = vocabGroups;
 
     // speech-to-text settings, straight from the same stt.json the CLI reads.

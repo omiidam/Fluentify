@@ -10,8 +10,11 @@ Sections are named, not inferred from routes:
     limited  - free accounts see a fixed preview share of the real content
     locked   - premium-only destinations
 
-Vocabulary and Grammar are limited. Free users open only the first two
-blocks in each group. Every other section is open.
+    Vocabulary and Grammar are limited. Free users open only the first two
+blocks in each group. For Vocabulary the group is a Collection, so a
+
+domain in several Collections opens only when it is in the first two
+of all of them. Every other section is open.
 
 The policy lives in the `settings` table (`access.policy`) so the preview share
 and the locked set can be changed without a deployment, and the defaults here
@@ -32,7 +35,11 @@ FREE_SECTIONS = ("home", "review", "today", "account", "analyze", "chat",
                  "level", "books")
 # Vocabulary and Grammar use the same first-two rule. A free account keeps
 # every card in the list. Only the first two blocks open. Group means a
-# Vocabulary group and a Grammar level.
+# Vocabulary Collection (server/appdata.py reads the list from
+# vocab_use.json) and a Grammar level. A domain that sits in more than
+# one Collection opens only when it is in the first two of every
+# Collection it belongs to, so no Collection ever shows more than two
+# open domains.
 LIMITED_SECTIONS = ("vocabulary", "grammar")
 LOCKED_SECTIONS = ()
 
@@ -40,7 +47,9 @@ PREVIEW_FRACTION = 0.2
 FREE_CHAT_TOKENS = 5
 PREMIUM_CHAT_TOKENS = 25
 # Free users get the first two blocks in each group. Group means a
-# Vocabulary group or a Grammar level. The count is fixed by rule.
+# Vocabulary Collection or a Grammar level. The count is fixed by rule.
+# A Vocabulary domain in several Collections must be in the first two
+# of all of them to open (see vocabulary_open_ids below).
 FREE_OPEN_PER_GROUP = 2
 # Market token packs. Price is in Toman. The server is the only source
 # for these numbers. A pack adds tokens to the bought balance.
@@ -259,6 +268,31 @@ def first_two_open_ids(grouped_ids, tier: str) -> set:
 def vocabulary_open_ids(domain_ids, tier: str) -> set:
     """Kept for old calls. domain_ids is one flat list; first two open."""
     return first_two_open_ids([list(domain_ids)], tier)
+
+
+def vocabulary_open_with_overlap(collections, tier: str) -> set:
+    """Open ids under the Collections rule, overlap included.
+
+    collections is the Vocabulary Collections list as the app shows it
+    (each entry carries a `domains` list of ids). Premium and developer
+    open everything. A free account opens a domain only when that domain
+    is in the first two of every Collection that contains it. A domain
+    in no Collection never opens for free.
+    """
+    grouped = []
+    for col in collections or []:
+        if isinstance(col, dict):
+            grouped.append([d for d in (col.get("domains") or []) if d])
+        elif col:
+            grouped.append([d for d in col if d])
+    if is_paid(tier):
+        return {item for g in grouped for item in g}
+    hits: dict = {}
+    for g in grouped:
+        first_two = set(g[:FREE_OPEN_PER_GROUP])
+        for item in g:
+            hits[item] = hits.get(item, True) and item in first_two
+    return {item for item, ok in hits.items() if ok}
 
 
 def vocabulary_open_by_group(groups, tier: str) -> set:

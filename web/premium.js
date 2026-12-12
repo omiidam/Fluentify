@@ -270,8 +270,9 @@ const Premium = (() => {
     }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
-    document.addEventListener('fluentify:cloud-signed-in',()=>{load();try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
-    document.addEventListener('fluentify:cloud-signed-out',()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
+    const reloadPanels=()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}};
+    document.addEventListener('fluentify:cloud-signed-in',()=>{load();reloadPanels()});
+    document.addEventListener('fluentify:cloud-signed-out',()=>{reloadPanels()});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }

@@ -7,7 +7,7 @@
  * second copy of the domains is fetched.
  */
 import { useSyncExternalStore } from 'react';
-import { fold, isKids, ports, readUse, speak, todayKey } from './ports';
+import { fold, isKids, ports, readUse, resetReads, speak, todayKey } from './ports';
 import { VocabProgress } from './progress';
 import type {
   Collection,
@@ -153,6 +153,26 @@ export class VocabBook {
   refresh(): void {
     this.set({ band: levelBand() });
     this.ensureUse();
+  }
+
+  /** The tier changed (sign-in or sign-out): forget the shelf and the word
+   *  book, and read them again under the new entitlement. Without this a
+   *  shelf read as a guest would keep its locks (or its words) after the
+   *  account changed. Route home so no stale domain object is on screen. */
+  reload(): void {
+    resetReads();
+    this.set({
+      domains: [],
+      domainsReady: false,
+      use: null,
+      useError: false,
+      route: { kind: 'home' },
+      search: '',
+      review: null,
+      band: levelBand(),
+    });
+    this.loading = null;
+    this.mount();
   }
 
   entry(word: string): UseEntry | null {

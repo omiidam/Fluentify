@@ -73,12 +73,38 @@ let useRead: Promise<UseDoc> | null = null;
 let examplesRead: Promise<ExamplesDoc> | null = null;
 let collocationsRead: Promise<CollocationDoc> | null = null;
 
-function once<T>(name: string): () => Promise<T> {
+/* The reads are per-tier: a guest's word book is a locked subset and a
+   premium reader's is the whole file. On sign-in or sign-out the panel
+   drops these and reads again, so a tier can never be served the other
+   tier's copy. The page's own JSON cache is cleared beside them. */
+let useOnceGen = 0;
+let examplesOnceGen = 0;
+let collocationsOnceGen = 0;
+
+export function resetReads(): void {
+  useRead = null;
+  examplesRead = null;
+  collocationsRead = null;
+  useOnceGen++;
+  examplesOnceGen++;
+  collocationsOnceGen++;
+  try {
+    const w = globalThis as unknown as { FluentifyPorts?: { clearJsonCache?(names: string[]): void } };
+    w.FluentifyPorts?.clearJsonCache?.(['vocabulary', 'vocab_use', 'vocab_examples', 'senses', 'collocations']);
+  } catch {
+    /* the page cache is still behind the next read on the server side */
+  }
+}
+
+function once<T>(name: string, gen: () => number): () => Promise<T> {
   let pending: Promise<T> | null = null;
+  let pendingGen = -1;
   return () => {
-    if (!pending) {
+    const now = gen();
+    if (!pending || pendingGen !== now) {
+      pendingGen = now;
       pending = ports().json<T>(name).catch((error: unknown) => {
-        pending = null;
+        if (pendingGen === now) pending = null;
         throw error;
       });
     }
@@ -86,9 +112,9 @@ function once<T>(name: string): () => Promise<T> {
   };
 }
 
-const useOnce = once<UseDoc>('vocab_use');
-const examplesOnce = once<ExamplesDoc>('vocab_examples');
-const collocationsOnce = once<CollocationDoc>('collocations');
+const useOnce = once<UseDoc>('vocab_use', () => useOnceGen);
+const examplesOnce = once<ExamplesDoc>('vocab_examples', () => examplesOnceGen);
+const collocationsOnce = once<CollocationDoc>('collocations', () => collocationsOnceGen);
 
 export function readUse(): Promise<UseDoc> {
   useRead = useRead ?? useOnce();
