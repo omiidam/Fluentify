@@ -44,10 +44,19 @@ PREMIUM_CHAT_TOKENS = 25
 FREE_OPEN_PER_GROUP = 2
 # Market token packs. Price is in Toman. The server is the only source
 # for these numbers. A pack adds tokens to the bought balance.
-# One month of Premium, in Toman. The server is the only source.
-SUBSCRIPTION_PRICE_TOMAN = 199000
+# Subscription plans. Price is in Toman. The server is the only source.
+# A verified order adds the plan days to the current period. The order
+# stores the days so the payment record stays exact.
 SUBSCRIPTION_PLAN = "premium"
-SUBSCRIPTION_DAYS = 30
+SUBSCRIPTION_PLANS = (
+    {"days": 30, "months": 1, "price_toman": 250000},
+    {"days": 90, "months": 3, "price_toman": 730000},
+    {"days": 180, "months": 6, "price_toman": 1400000},
+    {"days": 365, "months": 12, "price_toman": 2400000},
+)
+# Kept for old code and old tests: the shortest plan.
+SUBSCRIPTION_PRICE_TOMAN = SUBSCRIPTION_PLANS[0]["price_toman"]
+SUBSCRIPTION_DAYS = SUBSCRIPTION_PLANS[0]["days"]
 TOKEN_PACKS = (
     {"tokens": 25, "price_toman": 20000},
     {"tokens": 50, "price_toman": 38000},
@@ -429,24 +438,36 @@ def refund_chat(owner: str, bought_used: bool = False, grant=None) -> None:
             "WHERE owner=? AND day=?", (iso(), owner, reset_day()))
 
 
-def create_purchase_order(conn, user, kind: str, pack_tokens: int = 0) -> dict:
+def subscription_plan(days: int = 0) -> dict:
+    """The plan for a day count, or the shortest plan for 0/unknown."""
+    wanted = int(days or 0)
+    for plan in SUBSCRIPTION_PLANS:
+        if plan["days"] == wanted:
+            return dict(plan)
+    return dict(SUBSCRIPTION_PLANS[0])
+
+
+def create_purchase_order(conn, user, kind: str, pack_tokens: int = 0,
+                          subscription_days: int = 0) -> dict:
     """Create a pending order at the server price. Never trusts client price."""
     from . import security
     if kind == "token_pack":
         pack = next((x for x in TOKEN_PACKS if x["tokens"] == int(pack_tokens or 0)), None)
         if not pack:
             raise ApiError(400, "bad_pack", "Choose a token pack from the market list.")
-        price = pack["price_toman"]; tokens = pack["tokens"]
+        price = pack["price_toman"]; tokens = pack["tokens"]; days = 0
     elif kind == "subscription":
-        pack = None; price = SUBSCRIPTION_PRICE_TOMAN; tokens = 0
+        plan = subscription_plan(subscription_days)
+        price = plan["price_toman"]; tokens = 0; days = plan["days"]
     else:
         raise ApiError(400, "bad_kind", "Choose subscription or a token pack.")
     now = iso(); oid = security.new_id("ord")
     conn.execute(
-        "INSERT INTO purchase_orders(id,user_id,kind,pack_tokens,price_toman,currency,status,created_at,updated_at) "
-        "VALUES (?,?,?,?,?,'TOMAN','pending_payment',?,?)",
-        (oid, user["id"], kind, tokens, price, now, now))
-    return {"id": oid, "kind": kind, "pack_tokens": tokens, "price_toman": price,
+        "INSERT INTO purchase_orders(id,user_id,kind,pack_tokens,subscription_days,price_toman,currency,status,created_at,updated_at) "
+        "VALUES (?,?,?,?,?,?,'TOMAN','pending_payment',?,?)",
+        (oid, user["id"], kind, tokens, days, price, now, now))
+    return {"id": oid, "kind": kind, "pack_tokens": tokens,
+            "subscription_days": days, "price_toman": price,
             "currency": "TOMAN", "status": "pending_payment"}
 
 
@@ -466,6 +487,7 @@ def grant_tokens(owner: str, tokens: int, source: str = "pack") -> int:
 def market_catalog() -> dict:
     from . import payments
     return {"token_packs": [dict(p) for p in TOKEN_PACKS],
+            "subscriptions": [dict(p) for p in SUBSCRIPTION_PLANS],
             "subscription": {"price_toman": SUBSCRIPTION_PRICE_TOMAN,
                              "days": SUBSCRIPTION_DAYS, "plan": SUBSCRIPTION_PLAN},
             "currency": "TOMAN",
@@ -523,7 +545,15 @@ def complete_paid_order(conn, order_id: str, provider_ref: str,
             if end and end.tzinfo is None:
                 end = end.replace(tzinfo=timezone.utc)
         base = end if (end and end > now) else now
-        new_end = (base + timedelta(days=SUBSCRIPTION_DAYS)).isoformat().replace("+00:00", "Z")
+        try:
+            days = int(order.get("subscription_days") or 0)
+        except Exception:
+            days = 0
+        if days <= 0:
+            # Orders made before plans had days keep the old 30-day rule.
+            # The paid amount is already checked against the order price.
+            days = SUBSCRIPTION_DAYS
+        new_end = (base + timedelta(days=days)).isoformat().replace("+00:00", "Z")
         conn.execute(
             "INSERT INTO subscriptions(user_id, plan, status, current_period_end, updated_at) "
             "VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "

@@ -296,16 +296,48 @@ class Market(unittest.TestCase):
         entitlement.refund_chat(owner, True, r.get("_bought_grant"))
         self.assertEqual(entitlement.chat_quota(owner, 5)["bought"], 3)
 
+    def test_subscription_plans_are_the_published_ones(self):
+        plans = {p["days"]: p["price_toman"] for p in entitlement.SUBSCRIPTION_PLANS}
+        self.assertEqual(plans, {30: 250000, 90: 730000, 180: 1400000, 365: 2400000})
+        catalog = entitlement.market_catalog()
+        self.assertEqual([p["days"] for p in catalog["subscriptions"]], [30, 90, 180, 365])
+
     def test_subscription_order_uses_the_server_price(self):
         user = make_user("market-sub-order")
         with db.db() as conn:
             o = entitlement.create_purchase_order(conn, user, "subscription", 0)
         self.assertEqual(o["price_toman"], entitlement.SUBSCRIPTION_PRICE_TOMAN)
-        self.assertEqual(o["price_toman"], 199000)
+        self.assertEqual(o["price_toman"], 250000)
+        self.assertEqual(o["subscription_days"], 30)
         self.assertEqual(o["status"], "pending_payment")
         # an order by itself never grants: still free, no bought tokens
         self.assertEqual(entitlement.snapshot(user)["tier"], "free")
         self.assertEqual(entitlement.snapshot(user)["chat"]["bought"], 0)
+
+    def test_each_subscription_plan_order_stores_its_days(self):
+        user = make_user("market-sub-plans")
+        for days, price in ((30, 250000), (90, 730000), (180, 1400000), (365, 2400000)):
+            with db.db() as conn:
+                o = entitlement.create_purchase_order(conn, user, "subscription", 0, days)
+            self.assertEqual((o["subscription_days"], o["price_toman"]), (days, price), days)
+            self.assertEqual(entitlement.snapshot(user)["tier"], "free", days)
+
+    def test_a_verified_one_year_plan_gives_one_year(self):
+        user = make_user("market-sub-year")
+        with db.db() as conn:
+            o = entitlement.create_purchase_order(conn, user, "subscription", 0, 365)
+            entitlement.set_order_provider(conn, o["id"], "track-year")
+        with self.assertRaises(Exception):
+            with db.db() as conn:
+                entitlement.complete_paid_order(conn, o["id"], "track-year", 2500000)
+        self.assertEqual(entitlement.snapshot(user)["tier"], "free")
+        with db.db() as conn:
+            done = entitlement.complete_paid_order(conn, o["id"], "track-year", 2400000 * 10)
+        self.assertEqual(done["status"], "paid")
+        snap = entitlement.snapshot(user)
+        self.assertEqual(snap["tier"], "premium")
+        end = entitlement.parse_iso(snap["expires_at"])
+        self.assertTrue(end and end.year >= 2027, snap["expires_at"])
 
     def test_only_a_verified_completion_grants(self):
         user = make_user("market-paid")

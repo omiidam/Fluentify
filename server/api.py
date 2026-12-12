@@ -307,8 +307,10 @@ class Router:
             payload = self.body()
             kind = str(payload.get("kind") or "")
             tokens = payload.get("tokens") or payload.get("pack_tokens") or 0
+            days = payload.get("subscription_days") or payload.get("days") or 0
             with db.db() as conn:
-                order = access.create_purchase_order(conn, user, kind, int(tokens or 0))
+                order = access.create_purchase_order(
+                    conn, user, kind, int(tokens or 0), int(days or 0))
             # A real gateway session next. This only stores the trackId on
             # the pending order; it grants nothing. The buyer pays at the
             # gateway, and the callback verifies before anything is given.

@@ -17,11 +17,21 @@ const Premium = (() => {
     100:'۷۵ هزار تومان',
     500:'۳۵۰ هزار تومان',
     1000:'۶۷۰ هزار تومان'};
+  const SUB_FA_PRICE = {
+    30:'۲۵۰٬۰۰۰ تومان',
+    90:'۷۳۰ هزار تومان',
+    180:'۱٬۴۰۰٬۰۰۰ تومان',
+    365:'۲٬۴۰۰٬۰۰۰ تومان'};
+  const SUB_FA_LABEL = {
+    30:'ماهیانه',
+    90:'۳ ماهه',
+    180:'۶ ماهه',
+    365:'۱ ساله'};
   let ent = null;
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscription:{price_toman:199000,days:30},payment_open:false,payment_provider:'zibal'}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscriptions:[{days:30,months:1,price_toman:250000},{days:90,months:3,price_toman:730000},{days:180,months:6,price_toman:1400000},{days:365,months:12,price_toman:2400000}],subscription:{price_toman:250000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
@@ -135,11 +145,19 @@ const Premium = (() => {
   }
 
   function subscriptionMarkup(){
-    const sub=(ent&&ent.market&&ent.market.subscription)||{price_toman:199000};
-    const priceFa=PACK_FA_PRICE.subscription||faNum(sub.price_toman)+' تومان';
+    const m=(ent&&ent.market)||{};
+    const list=(m.subscriptions&&m.subscriptions.length?m.subscriptions:freeShape().market.subscriptions).slice().sort((a,b)=>a.days-b.days);
+    let bestSub=365,bp=Infinity;
+    list.forEach(p=>{const per=p.price_toman/(p.days||30);if(per<bp){bp=per;bestSub=p.days}});
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
     h+='<img class="mkt-sub-img" src="brand/market-subscription.jpg" alt="">';
-    h+='<div class="mkt-list"><button type="button" class="mkt-row" data-kind="subscription"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک پریمیوم</span></span><span class="mkt-p"><b>'+priceFa+'</b></span></button></div>';
+    h+='<div class="mkt-list">';
+    list.forEach(p=>{
+      const label=SUB_FA_LABEL[p.days]||faNum(p.months||1)+' ماهه';
+      const price=SUB_FA_PRICE[p.days]||faNum(p.price_toman)+' تومان';
+      h+='<button type="button" class="mkt-row" data-kind="subscription" data-days="'+p.days+'"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک '+label+(p.days===bestSub?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+price+'</b></span></button>';
+    });
+    h+='</div>';
     h+='</div>';
     return h;
   }
@@ -168,7 +186,7 @@ const Premium = (() => {
       btn.addEventListener('click',()=>goStore(btn.dataset.mktView));
     });
     root.querySelectorAll('.mkt-row').forEach(btn=>{
-      btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn,root));
+      btn.addEventListener('click',()=>buy(btn.dataset.kind,btn.dataset.tokens?Number(btn.dataset.tokens):0,btn,root,btn.dataset.days?Number(btn.dataset.days):0));
     });
     const back=document.createElement('button');
     back.type='button';back.className='mkt-back';back.textContent='بازگشت به بازارچه';
@@ -201,7 +219,7 @@ const Premium = (() => {
     else openMarket(reason||'market','subscription');
   }
 
-  async function buy(kind,tokens,btn,root){
+  async function buy(kind,tokens,btn,root,days){
     if(!root)return;
     let line=root.querySelector('[data-role="status"]');
     if(!line){
@@ -218,7 +236,7 @@ const Premium = (() => {
     if(btn)btn.setAttribute('aria-disabled','true');
     line.dataset.tone='';line.textContent='در حال آماده‌سازی پرداخت…';
     try{
-      const body=kind==='subscription'?{kind:'subscription'}:{kind:'token_pack',tokens:tokens};
+      const body=kind==='subscription'?{kind:'subscription',subscription_days:days||30}:{kind:'token_pack',tokens:tokens};
       const data=await Cloud.request('/me/market/order',{method:'POST',body:body});
       const o=data&&data.order;
       const payUrl=data&&data.pay_url;
