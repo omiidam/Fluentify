@@ -32056,6 +32056,7 @@ const Path = (() => {
   }
 
   function paintLevels() {
+    faFirst = false;
     const host = body();
     const here = start();
     const asked = placement();
@@ -32104,8 +32105,11 @@ const Path = (() => {
           '</div>' +
           '<h4 class="plv-name" dir="ltr">' + esc(lv.name.en) +
             '<span class="plv-fa">' + esc(lv.name.fa) + '</span></h4>' +
-          '<p class="plv-can" dir="ltr">' + esc(lv.can.en) + '</p>' +
-          '<p class="plv-can fa" dir="rtl" lang="fa">' + esc(lv.can.fa) + '</p>' +
+          (earlyFa(lv.id, null)
+            ? '<p class="plv-can fa" dir="rtl" lang="fa">' + esc(lv.can.fa) + '</p>' +
+              '<p class="plv-can" dir="ltr">' + esc(lv.can.en) + '</p>'
+            : '<p class="plv-can" dir="ltr">' + esc(lv.can.en) + '</p>' +
+              '<p class="plv-can fa" dir="rtl" lang="fa">' + esc(lv.can.fa) + '</p>') +
           note +
           (c ? '<div class="plv-prog">' + bar(st.share) + '</div>' +
             '<p class="plv-foot" dir="ltr">' + (c.units || []).length + ' units · ' +
@@ -32197,6 +32201,25 @@ const Path = (() => {
     '</div>';
   }
 
+  /* Persian first for the first steps: a Pre-A1 learner knows no English
+     yet, and about the first third of A1 is still that learner. Persian
+     leads and English follows as the small learning line - not the other
+     way round, and never Persian only: the English is the lesson. */
+  function earlyFa(lid, idx) {
+    if (lid === 'PRE') return true;
+    if (lid !== 'A1') return false;
+    const c = course('A1');
+    const flat = c ? PathModel.lessons(c) : [];
+    return idx == null || idx < Math.ceil(flat.length * 0.3);
+  }
+
+  /* One en/fa pair, ordered for the learner: faFirst puts the Persian line
+     first and the English second. */
+  function pairHtml(enHtml, faHtml) {
+    return faFirst ? faHtml + enHtml : enHtml + faHtml;
+  }
+  let faFirst = false;
+
   function paintLevel() {
     const host = body();
     const lv = levelRow(levelId);
@@ -32216,15 +32239,17 @@ const Path = (() => {
         bar(share) + '</div>';
     }).join('');
 
+    const flatAll = PathModel.lessons(c);
     const units = (c.units || []).map((u, ui) => {
       const rows = (u.lessons || []).map((l, li) => {
+        faFirst = earlyFa(levelId, flatAll.findIndex((r) => r.lesson.id === l.id));
         const done = PathModel.done(p, l.id);
         const rec = p.lessons[l.id];
         return '<li class="plesson' + (done ? ' done' : '') + '">' +
           '<span class="pdot" aria-hidden="true">' + (done ? '✓' : (ui * 3 + li + 1)) + '</span>' +
           '<button type="button" class="plesson-main" data-path="lesson" data-id="' + l.id + '">' +
-            '<span class="plesson-title" dir="ltr">' + esc(l.title.en) + '</span>' +
-            '<span class="plesson-fa">' + esc(l.title.fa) + '</span>' +
+            pairHtml('<span class="plesson-title" dir="ltr">' + esc(l.title.en) + '</span>',
+              '<span class="plesson-fa">' + esc(l.title.fa) + '</span>') +
           '</button>' +
           '<span class="pskill pskill-' + l.skill + '">' + esc(SKILL[l.skill][0]) + '</span>' +
           '<span class="plesson-score" dir="ltr">' +
@@ -32241,8 +32266,11 @@ const Path = (() => {
             '<span class="punit-n">Unit ' + (ui + 1) + '</span>' +
             '<h4 class="punit-title" dir="ltr">' + esc(u.title.en) +
             '<span class="punit-fa">' + esc(u.title.fa) + '</span></h4>' +
-            '<p class="punit-goal" dir="ltr">' + esc(u.goal.en) + '</p>' +
-            '<p class="punit-goal fa" dir="rtl" lang="fa">' + esc(u.goal.fa) + '</p>' +
+            (earlyFa(levelId, flatAll.findIndex((r) => r.lesson.id === (u.lessons[0] || {}).id))
+              ? '<p class="punit-goal fa" dir="rtl" lang="fa">' + esc(u.goal.fa) + '</p>' +
+                '<p class="punit-goal" dir="ltr">' + esc(u.goal.en) + '</p>'
+              : '<p class="punit-goal" dir="ltr">' + esc(u.goal.en) + '</p>' +
+                '<p class="punit-goal fa" dir="rtl" lang="fa">' + esc(u.goal.fa) + '</p>') +
           '</div>' +
           '<span class="punit-count" dir="ltr">' + unitDone + '/' + unitAll + ' done</span>' +
         '</header>' +
@@ -32324,8 +32352,11 @@ const Path = (() => {
       '<div class="path-head">' +
         '<p class="path-kicker">' + esc(lv.label) + ' · ' + esc(lv.name.en) + '</p>' +
         '<h2 class="path-h">' + esc(c.title.en) + ' <span class="path-h-fa">' + esc(c.title.fa) + '</span></h2>' +
-        '<p class="path-sub" dir="ltr">' + esc(c.blurb.en) + '</p>' +
-        '<p class="path-sub fa" dir="rtl" lang="fa">' + esc(c.blurb.fa) + '</p>' +
+        (earlyFa(levelId, null)
+          ? '<p class="path-sub fa" dir="rtl" lang="fa">' + esc(c.blurb.fa) + '</p>' +
+            '<p class="path-sub" dir="ltr">' + esc(c.blurb.en) + '</p>'
+          : '<p class="path-sub" dir="ltr">' + esc(c.blurb.en) + '</p>' +
+            '<p class="path-sub fa" dir="rtl" lang="fa">' + esc(c.blurb.fa) + '</p>') +
         '<div class="path-total"><div class="path-total-top"><span dir="ltr">Course progress</span>' +
           '<b dir="ltr">' + st.done + '/' + st.total + ' lessons · ' + pct(st.share) + '</b></div>' +
           bar(st.share, 'big') + '</div>' +
@@ -32449,9 +32480,10 @@ const Path = (() => {
     const idx = PathModel.lessons(c).findIndex((r) => r.lesson.id === lessonId);
     const rec = prog(levelId).lessons[lessonId];
 
+    faFirst = earlyFa(levelId, PathModel.lessons(course(levelId)).findIndex((r) => r.lesson.id === lessonId));
     const explain = (l.explain || []).map((p) =>
-      '<p class="plx-en" dir="ltr">' + esc(p.en) + '</p>' +
-      '<p class="plx-fa fa" dir="rtl" lang="fa">' + esc(p.fa) + '</p>').join('');
+      pairHtml('<p class="plx-en" dir="ltr">' + esc(p.en) + '</p>',
+        '<p class="plx-fa fa" dir="rtl" lang="fa">' + esc(p.fa) + '</p>')).join('');
 
     const examples = (l.examples || []).map((e, i) =>
       '<li class="plex"><span class="plex-en" dir="ltr">' + esc(e.en) + '</span>' +
@@ -32523,8 +32555,8 @@ const Path = (() => {
           ' · ' + esc(SKILL[l.skill][0]) + '</p>' +
         '<h2 class="path-h" dir="ltr">' + esc(l.title.en) + '</h2>' +
         '<p class="path-h-fa">' + esc(l.title.fa) + '</p>' +
-        '<p class="path-sub" dir="ltr"><b>Goal:</b> ' + esc(l.goal.en) + '</p>' +
-        '<p class="path-sub fa" dir="rtl" lang="fa">' + esc(l.goal.fa) + '</p>' +
+        pairHtml('<p class="path-sub" dir="ltr"><b>Goal:</b> ' + esc(l.goal.en) + '</p>',
+          '<p class="path-sub fa" dir="rtl" lang="fa">' + esc(l.goal.fa) + '</p>') +
       '</div>' +
       '<div class="plesson-cols">' +
         '<div class="plesson-main">' +
