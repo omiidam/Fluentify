@@ -413,6 +413,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --pink-ink: #a8456a; --purple-ink: #6b6386; --blue-ink: #235c76;
     --navy-ink: #22375e; --indigo-ink: #4a4fa0; --rose-ink: #a03a63;
     --violet-ink: #6b5bd2;
+    /* the daily terrarium's earth: dark in every theme, so it reads as soil */
+    --soil-1: #63492f; --soil-2: #8a6a44;
     /* Four inks for the four book sections. The rest of the app is navy, gold
        and cream; these are the hues that keep a shelf from reading like a
        form - plum for sounds, berry for stories, jade for reading and burnt
@@ -727,6 +729,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --pink-ink: #f7b0cf; --purple-ink: #cbbcf2; --blue-ink: #9fb6ff;
     --navy-ink: #bcc7ff; --indigo-ink: #b6b2ff; --rose-ink: #f4a6c6;
     --violet-ink: #c4a6ff;
+    --soil-1: #3d2f21; --soil-2: #5e4830;
     --book-berry: #f4a6c6; --book-berry-wash: #2c1e33;
     --book-jade: #8fe0c0; --book-jade-wash: #172a2c;
     --book-coral: #ffb08a; --book-coral-wash: #2e2130;
@@ -14428,17 +14431,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      the panel has always drawn. */
   #acpanel .ac-sub { display: grid; gap: 10px; }
   #acpanel .ac-subhead { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
-  #acpanel .ac-subhead-end { margin-inline-start: auto; flex: none; line-height: 0; }
-  /* The little potted sprout at the left end of the daily page title: a stem
-     that twines upward from a small vase, in the plant's own palette colours
-     (green stem and leaves, gold vase) so it belongs with the big plant at
-     the foot of the page. */
-  #acpanel .ac-sprout { width: 44px; height: 44px; display: block; }
-  #acpanel .ac-sprout-stem { stroke: var(--green-ink); }
-  #acpanel .ac-sprout-leaf { fill: color-mix(in srgb, var(--leaf) 62%, var(--surf-1)); stroke: var(--green-ink); stroke-width: 1.6; stroke-linejoin: round; }
-  #acpanel .ac-sprout-vase { fill: var(--gold-soft); stroke: var(--gold-ink); }
-  #acpanel .ac-sprout-rim { stroke: var(--gold-ink); }
-  #acpanel .ac-sprout-soil { fill: var(--ink-4); opacity: .55; }
   #acpanel .ac-subhead b {
     display: block; font-family: var(--font-display); font-size: 15.5px;
     letter-spacing: -.2px; color: var(--ink);
@@ -14475,35 +14467,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--leaf);
     text-align: right;
   }
-  /* The terrarium at the left of the daily page, at half its drawn size,
-     with a clear gap above it: the cards end, then empty space, then the
-     glass vase. In this Persian right-to-left page flex-start packs to the
-     right, so flex-end is what puts the vase at the visual left edge, with
-     the empty shelf running to its right. It is not tied to today's
-     progress: it grows up fresh every time the page opens. The drawing
-     colours are the user's natural ones, mapped onto palette tokens and
-     tints so the vase follows the theme like everything else. */
+  /* The terrarium sits on the page's bottom edge: it is the last thing on the
+     daily page and is pushed down to it, so no empty band shows under the
+     vase. It is small, and drawn inside the vase's own clip, so every leaf
+     stays behind the glass. In this Persian right-to-left page flex-start
+     packs to the right, so flex-end is what puts the vase at the visual left
+     edge, with the empty shelf running to its right. It is not tied to
+     today's progress: it grows up fresh every time the page opens. The
+     drawing colours are the user's natural ones, mapped onto palette tokens
+     and tints so the vase follows the theme like everything else. */
   #acpanel .goal-terrarium {
-    margin-top: 18px; width: 100%; height: 165px;
+    margin-top: auto; padding-top: 10px; width: 100%; height: 132px;
     overflow: hidden; position: relative;
-    display: flex; justify-content: flex-end; align-items: center;
+    display: flex; justify-content: flex-end; align-items: flex-end;
     user-select: none;
   }
-  #acpanel .terrarium-svg { width: 210px; max-width: 210px; height: 165px; overflow: visible; flex: none; }
+  #acpanel .terrarium-svg { width: 176px; max-width: 176px; height: 112px; overflow: visible; flex: none; }
   #acpanel .growth-plant { cursor: grab; touch-action: pan-y; transform-origin: 210px 180px; }
   #acpanel .growth-plant.dragging { cursor: grabbing; }
   #acpanel .growth-footer .terr-leaf, #acpanel .growth-footer .terr-bud {
     transform-box: fill-box; transform-origin: bottom center;
   }
-  #acpanel .terr-glass-a { stop-color: var(--surf-1); stop-opacity: .08; }
-  #acpanel .terr-glass-b { stop-color: var(--surf-1); stop-opacity: .35; }
-  #acpanel .terr-glass-c { stop-color: var(--leaf); stop-opacity: .06; }
-  #acpanel .terr-glass-d { stop-color: var(--surf-1); stop-opacity: .24; }
-  #acpanel .terr-soil-a { stop-color: color-mix(in srgb, var(--gold-ink) 55%, var(--ink-3)); }
-  #acpanel .terr-soil-b { stop-color: color-mix(in srgb, var(--gold-ink) 38%, var(--ink-3)); }
-  #acpanel .terr-soil-c { stop-color: var(--ink-3); }
-  #acpanel .terr-soiltop-a { stop-color: color-mix(in srgb, var(--gold-ink) 68%, var(--ink-3)); }
-  #acpanel .terr-soiltop-b { stop-color: color-mix(in srgb, var(--gold-ink) 48%, var(--ink-3)); }
+  /* Real glass is nearly clear: the body keeps only a thin sheen, so the
+     earth and the roots stay readable behind it. */
+  #acpanel .terr-glass-a { stop-color: var(--surf-1); stop-opacity: .05; }
+  #acpanel .terr-glass-b { stop-color: var(--surf-1); stop-opacity: .16; }
+  #acpanel .terr-glass-c { stop-color: var(--leaf); stop-opacity: .04; }
+  #acpanel .terr-glass-d { stop-color: var(--surf-1); stop-opacity: .1; }
+  /* Earth is dark in every theme: the soil reads from its own two tokens,
+     which the palettes above set for the light and the dark reader alike. */
+  #acpanel .terr-soil-a { stop-color: var(--soil-2); }
+  #acpanel .terr-soil-b { stop-color: var(--soil-1); }
+  #acpanel .terr-soil-c { stop-color: var(--soil-1); }
+  #acpanel .terr-soiltop-a { stop-color: color-mix(in srgb, var(--soil-2) 72%, var(--gold-soft)); }
+  #acpanel .terr-soiltop-b { stop-color: var(--soil-2); }
   #acpanel .terr-stem-a { stop-color: var(--green-ink); }
   #acpanel .terr-stem-b { stop-color: color-mix(in srgb, var(--leaf) 70%, var(--surf-1)); }
   #acpanel .terr-leaf-a { stop-color: var(--green-ink); }
@@ -14511,15 +14508,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #acpanel .terr-leaf-c { stop-color: color-mix(in srgb, var(--leaf) 55%, var(--surf-1)); }
   #acpanel .terr-leaflight-a { stop-color: color-mix(in srgb, var(--leaf) 45%, var(--surf-1)); }
   #acpanel .terr-leaflight-b { stop-color: var(--leaf); }
-  #acpanel .terr-root-a { stop-color: color-mix(in srgb, var(--gold-ink) 72%, var(--ink-4)); }
-  #acpanel .terr-root-b { stop-color: color-mix(in srgb, var(--gold-ink) 85%, var(--surf-1)); }
+  #acpanel .terr-root-a { stop-color: color-mix(in srgb, var(--soil-2) 55%, var(--gold-soft)); }
+  #acpanel .terr-root-b { stop-color: color-mix(in srgb, var(--soil-2) 78%, var(--gold-soft)); }
   #acpanel .terr-shadow { fill: var(--green-ink); opacity: .12; }
-  #acpanel .terr-inside { fill: var(--leaf); opacity: .07; }
+  #acpanel .terr-inside { fill: var(--leaf); opacity: .04; }
   #acpanel .terr-layer { stroke: color-mix(in srgb, var(--gold-ink) 62%, var(--ink-3)); opacity: .45; }
   #acpanel .terr-layer-dark { stroke: var(--ink-3); opacity: .3; }
   #acpanel .terr-stones { fill: color-mix(in srgb, var(--gold-ink) 75%, var(--surf-1)); opacity: .75; }
   #acpanel .terr-grains { fill: var(--ink-3); opacity: .7; }
   #acpanel .terr-branch { stroke: color-mix(in srgb, var(--leaf) 62%, var(--green-ink)); }
+  #acpanel .growth-footer .terr-roots { opacity: .62; }
+  #acpanel .growth-footer .plantLeaf path:not(.terr-vein-light) {
+    stroke: var(--green-ink); stroke-width: .7; stroke-opacity: .5;
+  }
   #acpanel .terr-vein-light { stroke: color-mix(in srgb, var(--leaf) 35%, var(--surf-1)); opacity: .7; }
   #acpanel .terr-vein-light2 { stroke: color-mix(in srgb, var(--leaf) 35%, var(--surf-1)); opacity: .55; }
   #acpanel .terr-bud path { fill: color-mix(in srgb, var(--leaf) 52%, var(--surf-1)); }

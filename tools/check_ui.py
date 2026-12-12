@@ -1413,17 +1413,19 @@ def main() -> int:
           and 'data-ac="goal-min"' in auth_ts and "ac-goalopt" in auth_ts
           and "کارنامهٔ مطالعه" not in auth_ts,
           "a daily-goal choice is missing, or the study report came back")
-    check("the terrarium grows on every open, at the left, at half size",
+    check("the terrarium grows on every open, small, at the left, on the bottom edge",
           "growthBlock()" in auth_ts and "goalProgress" not in auth_ts
           and "goal-terrarium" in auth_ts and "terrarium-svg" in auth_ts
-          and "growth-footer" in src and "margin-top: 18px" in src
-          and "justify-content: flex-end" in src and "height: 165px" in src
-          and "max-width: 210px" in src,
-          "the terrarium does not grow on open, is not at the visual left in this RTL page, or is not half size")
-    check("the daily page title carries a small potted sprout at its left end",
-          "sproutBlock()" in auth_ts and "ac-sprout" in auth_ts
-          and "ac-sprout" in src and "ac-subhead-end" in src,
-          "the potted sprout at the left of the daily title is gone")
+          and "growth-footer" in src and "margin-top: auto" in src
+          and "justify-content: flex-end" in src and "align-items: flex-end" in src
+          and "max-width: 176px" in src
+          and "clip-path=\"url(#acInsideVase)\"" in auth_ts,
+          "the terrarium does not grow on open, is not at the visual left in this RTL page, is not small, is not seated on the bottom edge, or its plant is not clipped by the vase")
+    check("the daily page grows one plant, the terrarium, not two",
+          "sproutBlock" not in auth_ts and "ac-sprout" not in auth_ts
+          and "ac-sprout" not in src and "ac-subhead-end" not in src
+          and "goal: acSub(AC_TITLE.goal, goalPage)," in auth_ts,
+          "the title sprout came back, so the daily page carries two plants")
     check("the redundant weekly-review count note stays gone",
           "learned items. It needs five" not in (ROOT / "web" / "app" / "src" / "home" / "Home.ts").read_text(encoding="utf-8")
           and "'note.weekly':" not in (ROOT / "web" / "app" / "src" / "home" / "terms.ts").read_text(encoding="utf-8"),

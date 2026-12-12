@@ -994,9 +994,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
   }
 
   /* A destination opens with its own name and the one control every page
-     under the settings root needs: the way back. `trailing` is an optional
-     ornament for the far (left) end of the row, used only by the daily page. */
-  function acSub(title: string, inner: string, trailing?: string): string {
+     under the settings root needs: the way back. */
+  function acSub(title: string, inner: string): string {
     return '<div class="ac-sub">' +
       '<div class="ac-subhead">' +
       '<button type="button" class="ac-back" data-ac="back" aria-label="بازگشت به تنظیمات">' +
@@ -1004,23 +1003,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></svg></button>' +
       '<div><b>' + title + '</b></div>' +
-      (trailing ? '<span class="ac-subhead-end">' + trailing + '</span>' : '') +
       '</div>' + inner + '</div>';
-  }
-
-  /* The small potted sprout at the left end of the daily page's title row:
-     a winding stem that twines upward out of a little vase, in the plant's
-     own colours. Decorative only, drawn with the same palette tokens as the
-     big plant at the foot of the page. */
-  function sproutBlock(): string {
-    return '<svg class="ac-sprout" viewBox="0 0 56 56" fill="none" aria-hidden="true" focusable="false">' +
-      '<path class="ac-sprout-stem" d="M28 38 C20 32 36 28 28 22 C21 17 33 13 27 6" stroke-width="2.4" ' +
-      'stroke-linecap="round"/>' +
-      '<path class="ac-sprout-leaf" d="M30.5 27 C36 26.5 39 23.5 39.5 18.5 C34.8 19 31.5 22 30.5 27 Z"/>' +
-      '<path class="ac-sprout-leaf" d="M25.5 21.5 C20 21 17 18 16.5 13 C21.2 13.6 24.5 16.5 25.5 21.5 Z"/>' +
-      '<path class="ac-sprout-vase" d="M21 40h14l-1.8 10.5a2.5 2.5 0 0 1-2.5 2H25.3a2.5 2.5 0 0 1-2.5-2Z" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<path class="ac-sprout-rim" d="M20 40h16" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<ellipse class="ac-sprout-soil" cx="28" cy="40" rx="7" ry="1.9"/></svg>';
   }
 
   function acEmpty(text: string): string {
@@ -1054,18 +1037,23 @@ export function createAuth(ports: AuthPorts): AuthApi {
     return Number(n).toLocaleString('fa-IR');
   }
 
-  /* The terrarium at the left of the daily page: a plant growing inside a
-     glass vase, with soil, stones and roots under the glass and leaves above
-     it. It is not tied to today's progress: it grows up fresh every time this
+  /* The terrarium at the left foot of the daily page: a small plant that
+     grows inside a glass vase, with soil, a few stones and roots under the
+     soil. The glass is painted in two parts - a faint body behind the plant,
+     then only its rim and reflections in front - so the plant is never
+     hidden behind the glass fill. Every part of the plant - stem, branches, leaves and bud - is
+     drawn inside the vase's own clip, so no leaf can poke through the glass.
+     The drawing is tighter than the vase box: the viewBox starts at the rim
+     and ends at the shadow, so the vase sits on the page's bottom edge. It is not tied to today's progress: it grows up fresh every time this
      page opens, so the animation always runs from the soil to the leaves.
      The drawing itself is the user's, with its own natural colours mapped
      onto palette tokens where the checker allows only tokens, and unique
-     gradient ids so it cannot clash with the title sprout. The whole vase
+     gradient ids so it cannot clash with the older soil plant. The whole vase
      can be dragged a little along the shelf, as drawn. */
   function growthBlock(): string {
     const rootOff = (_i: number) => 0;
     return '<div class="goal-terrarium growth-footer done">' +
-      '<svg class="terrarium-svg growth-scene" viewBox="0 0 420 330" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
+      '<svg class="terrarium-svg growth-scene" viewBox="0 55 420 265" role="img" aria-label="گیاهی در حال رشد در یک گلدان شیشه‌ای">' +
       '<defs>' +
       '<linearGradient id="acGlass" x1="0" y1="0" x2="1" y2="0">' +
       '<stop class="terr-glass-a" offset="0"/><stop class="terr-glass-b" offset=".18"/><stop class="terr-glass-c" offset=".48"/><stop class="terr-glass-d" offset=".82"/><stop class="terr-glass-a" offset="1"/></linearGradient>' +
@@ -1084,7 +1072,8 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<clipPath id="acInsideVase"><path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65Z"/></clipPath>' +
       '<filter id="acSoftShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
       '<ellipse class="terr-shadow" cx="210" cy="309" rx="105" ry="9" filter="url(#acSoftShadow)"/>' +
-      '<g id="movingPlant" class="growth-plant">' +
+      '<g id="movingPlant" class="growth-plant">' +      '<path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65" fill="url(#acGlass)" stroke-width="1.8" class="terr-glass-body"/>' +
+
       '<g clip-path="url(#acInsideVase)">' +
       '<rect class="terr-inside" x="105" y="60" width="210" height="250"/>' +
       '<path d="M105 181 Q150 176 190 181 Q255 176 315 182 L315 310 L105 310Z" fill="url(#acSoil)"/>' +
@@ -1092,7 +1081,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<path class="terr-layer" d="M105 216 Q170 205 215 215 Q270 207 315 218" fill="none" stroke-width="2"/>' +
       '<path class="terr-layer-dark" d="M105 252 Q170 244 215 252 Q270 245 315 253" fill="none" stroke-width="2"/>' +
       '<g class="terr-stones"><ellipse cx="145" cy="188" rx="4" ry="2"/><ellipse cx="175" cy="184" rx="2.5" ry="1.5"/><ellipse cx="255" cy="190" rx="4" ry="2"/><ellipse cx="278" cy="185" rx="2" ry="1.5"/></g>' +
-      '<g class="terr-grains"><circle cx="155" cy="220" r="2"/><circle cx="260" cy="239" r="2.5"/><circle cx="190" cy="270" r="2"/><circle cx="235" cy="286" r="1.5"/></g>' +
+      '<g class="terr-grains"><circle cx="155" cy="220" r="1.8"/><circle cx="262" cy="241" r="2.2"/><circle cx="196" cy="272" r="1.6"/></g>' +
       '<g class="roots terr-roots" fill="none" stroke-linecap="round" stroke="url(#acRoot)">' +
       '<path class="root terr-root r1" d="M210 180 C208 205 208 226 210 254 C212 271 205 285 201 296" stroke-width="4" stroke-dasharray="100" stroke-dashoffset="' + rootOff(0) + '"/>' +
       '<path class="root terr-root r2" d="M209 213 C191 223 180 240 174 259 C169 271 158 280 151 286" stroke-width="2.7" stroke-dasharray="100" stroke-dashoffset="' + rootOff(1) + '"/>' +
@@ -1100,31 +1089,27 @@ export function createAuth(ports: AuthPorts): AuthApi {
       '<path class="root terr-root r4" d="M176 258 C164 255 153 258 145 268" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(3) + '"/>' +
       '<path class="root terr-root r5" d="M244 270 C258 260 270 260 281 266" stroke-width="1.8" stroke-dasharray="100" stroke-dashoffset="' + rootOff(4) + '"/>' +
       '<path class="root terr-root r6" d="M205 258 C193 267 191 279 188 289" stroke-width="1.6" stroke-dasharray="100" stroke-dashoffset="' + rootOff(5) + '"/>' +
-      '</g>' +
-      '<path class="mainStem terr-stem-path" d="M210 182 C207 158 218 138 211 116 C205 96 210 77 218 59" fill="none" stroke="url(#acStem)" stroke-width="5" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M211 132 Q190 116 177 111" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
-      '<path class="branch terr-branch" d="M213 108 Q232 92 246 91" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="mainStem terr-stem-path" d="M210 181 C207 163 214 148 210 133 C206 120 212 110 214 101" fill="none" stroke="url(#acStem)" stroke-width="4" stroke-linecap="round" stroke-dasharray="140" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M210 146 Q197 138 191 137" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
+      '<path class="branch terr-branch" d="M211 127 Q224 118 233 117" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="0"/>' +
       '<g class="plantLeaf terr-leaf leafOne leaf-left">' +
-      '<path d="M178 112 C154 109 143 89 150 79 C160 67 184 82 190 105 Q185 110 178 112Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M152 81 Q168 94 185 108" fill="none" stroke-width="1.2"/>' +
-      '<path class="terr-vein-light2" d="M163 91 L160 83 M173 100 L175 91" stroke-width=".8"/></g>' +
+      '<path d="M190 137 C171 141 158 131 161 119 C166 107 186 116 190 131 Q192 135 190 137Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M164 122 Q176 130 188 135" fill="none" stroke-width="1"/></g>' +
       '<g class="plantLeaf terr-leaf leafTwo leaf-right">' +
-      '<path d="M243 92 C256 68 281 67 286 79 C291 93 270 108 246 103 Q242 98 243 92Z" fill="url(#acLeafLight)"/>' +
-      '<path class="terr-vein-light" d="M247 99 Q267 83 284 80" fill="none" stroke-width="1.2"/>' +
-      '<path class="terr-vein-light2" d="M260 91 L263 80 M271 86 L278 89" stroke-width=".8"/></g>' +
+      '<path d="M233 117 C245 100 266 100 270 110 C273 121 253 133 234 126 Q231 121 233 117Z" fill="url(#acLeafLight)"/>' +
+      '<path class="terr-vein-light" d="M235 123 Q252 112 268 109" fill="none" stroke-width="1"/></g>' +
       '<g class="plantLeaf terr-leaf leafThree leaf-top">' +
-      '<path d="M218 61 C197 47 199 27 211 24 C225 25 231 45 218 61Z" fill="url(#acLeaf)"/>' +
-      '<path class="terr-vein-light" d="M215 57 Q214 39 211 27" fill="none" stroke-width="1.2"/></g>' +
+      '<path d="M215 103 C202 94 205 78 214 76 C224 78 227 92 217 103Z" fill="url(#acLeaf)"/>' +
+      '<path class="terr-vein-light" d="M214 101 Q213 87 214 78" fill="none" stroke-width="1"/></g>' +
       '<g class="bud terr-bud">' +
-      '<path d="M219 60 Q231 46 239 53 Q237 65 219 60Z"/></g>' +
+      '<path d="M218 80 Q226 72 232 76 Q230 85 218 80Z"/></g>' +
       '</g>' +
-      '<path d="M113 65 Q108 78 110 110 L119 264 Q121 289 145 295 Q210 306 275 295 Q299 289 301 264 L310 110 Q312 78 307 65" fill="url(#acGlass)" stroke-width="2.2" class="terr-glass-body"/>' +
-      '<path class="terr-refl-strong" d="M124 82 Q119 110 126 170 L132 260" fill="none" stroke-width="3" stroke-linecap="round"/>' +
+      '<path class="terr-refl-strong" d="M125 84 Q120 112 127 172 L132 262" fill="none" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path class="terr-refl" d="M296 92 Q301 130 291 190" fill="none" stroke-width="2" stroke-linecap="round"/>' +
       '<path class="terr-refl-strong terr-refl-low" d="M140 290 Q210 307 280 290" fill="none" stroke-width="1.5"/>' +
-      '<ellipse class="terr-rim" cx="210" cy="65" rx="98" ry="10" stroke-width="2"/>' +
+      '<ellipse class="terr-rim" cx="210" cy="65" rx="98" ry="9" stroke-width="1.8"/>' +
       '<ellipse class="terr-rim-line" cx="210" cy="65" rx="90" ry="6" fill="none" stroke-width="1"/>' +
-      '<path class="terr-bottom" d="M137 297 Q210 316 283 297" fill="none" stroke-width="2.5"/>' +
+      '<path class="terr-bottom" d="M139 297 Q210 315 281 297" fill="none" stroke-width="2"/>' +
       '</g></svg></div>';
   }
 
@@ -1375,7 +1360,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
       </div>`;
 
     const pages: Record<AcDest, string> = {
-      goal: acSub(AC_TITLE.goal, goalPage, sproutBlock()),
+      goal: acSub(AC_TITLE.goal, goalPage),
       store: acSub(AC_TITLE.store, acEmpty('در این نسخه فروشگاهی نیست: هیچ کالا، اشتراک یا پرداختی داخل برنامه نیست.')),
       general: acSub(AC_TITLE.general, generalPage),
       appearance: acSub(AC_TITLE.appearance, appearancePage),
