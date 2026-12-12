@@ -72,35 +72,35 @@
        and the gold that draws every line. The dark block below answers each
        one of them, so no colour is written once and hoped to fit both
        themes. */
-    --bm-sky: #fbf6e8;
-    --bm-sky-2: #f6eedb;
-    --bm-sky-3: #f2e7cf;
-    --bm-wash-1: rgba(255, 208, 141, .55);
-    --bm-wash-2: rgba(150, 200, 130, .40);
-    --bm-wash-3: rgba(226, 196, 128, .28);
-    --bm-orb-1: rgba(214, 176, 104, .30);
-    --bm-orb-2: rgba(150, 196, 128, .26);
-    --bm-orb-3: rgba(120, 160, 210, .18);
-    --bm-orb-4: rgba(217, 191, 140, .16);
-    --bm-geo-line: rgba(34, 55, 94, .10);
-    --bm-ink: #22375e;
+    --bm-sky: var(--bg1);
+    --bm-sky-2: var(--bg2);
+    --bm-sky-3: var(--bg3);
+    --bm-wash-1: rgba(232, 191, 95, .32);
+    --bm-wash-2: rgba(180, 198, 176, .34);
+    --bm-wash-3: rgba(212, 225, 237, .42);
+    --bm-orb-1: rgba(232, 191, 95, .28);
+    --bm-orb-2: rgba(150, 185, 165, .24);
+    --bm-orb-3: rgba(150, 175, 200, .20);
+    --bm-orb-4: rgba(235, 226, 183, .32);
+    --bm-geo-line: rgba(43, 48, 73, .09);
+    --bm-ink: var(--ink-1);
     --bm-glass: rgba(255, 255, 255, .58);
     --bm-glass-2: rgba(255, 255, 255, .30);
     --bm-glass-line: rgba(255, 255, 255, .90);
-    --bm-glass-inner: rgba(34, 55, 94, .06);
+    --bm-glass-inner: rgba(43, 48, 73, .06);
     --bm-glass-edge: rgba(255, 255, 255, .75);
     --bm-glass-shadow: rgba(90, 70, 30, .35);
-    --bm-brand-a: #22375e;
-    --bm-brand-b: #6f5a26;
-    --bm-brand-c: #a3803c;
-    --bm-tag: #4b5570;
-    --bm-gold-line-strong: rgba(160, 126, 62, .65);
-    --bm-gold-bright: #fdf4dc;
+    --bm-brand-a: var(--ink-1);
+    --bm-brand-b: var(--gold-ink);
+    --bm-brand-c: var(--gold2);
+    --bm-tag: var(--ink-3);
+    --bm-gold-line-strong: rgba(138, 90, 0, .55);
+    --bm-gold-bright: #f7e6bd;
     --bm-paper: #f7f1e1;
     --bm-deep: #1f2a44;
     --bm-soft: #55525e;
-    --bm-label: #8a6d3b;
-    --bm-phon: #4a4666;
+    --bm-label: var(--gold-ink);
+    --bm-phon: var(--ink-3);
     --bm-quote: #1e2140;
     --bm-accent: #8a2f4a;
     --bm-page-rule: rgba(185, 155, 100, .60);
@@ -118,24 +118,26 @@
     --bm-tile: rgba(255, 255, 255, .50);
     --bm-tile-line: rgba(255, 255, 255, .85);
     --bm-tile-edge: rgba(255, 255, 255, .80);
-    --bm-tile-ink: #2d3b58;
-    --bm-tile-gold: #8a6d3b;
-    --bm-tile-blue: #2f6b8f;
+    --bm-tile-ink: var(--ink-2);
+    --bm-tile-gold: var(--gold-ink);
+    --bm-tile-blue: var(--ice-ink);
     --bm-globe-a: #d8eefc;
     --bm-globe-b: #4d8ec4;
     --bm-globe-c: #12324f;
     --bm-globe-glow: rgba(90, 150, 200, .40);
     --bm-globe-land: rgba(60, 120, 100, .55);
     --bm-globe-line: rgba(255, 255, 255, .45);
-    --bm-msg: #3d4763;
-    --bm-count: #22375e;
-    --bm-track: rgba(34, 55, 94, .12);
-    --bm-track-shade: rgba(34, 55, 94, .10);
+    --bm-msg: var(--ink-3);
+    --bm-count: var(--ink-1);
+    --bm-count-bg: rgba(255, 252, 239, .72);
+    --bm-count-line: rgba(43, 48, 73, .14);
+    --bm-track: rgba(43, 48, 73, .12);
+    --bm-track-shade: rgba(43, 48, 73, .10);
     --bm-sheen: rgba(255, 255, 255, .75);
-    --bm-fill-a: #2f6b4f;
-    --bm-fill-b: #7f9e3a;
-    --bm-fill-c: #cfa545;
-    --bm-fill-glow: rgba(120, 160, 70, .45);
+    --bm-fill-a: var(--green-ink);
+    --bm-fill-b: var(--gold-ink);
+    --bm-fill-c: var(--gold2);
+    --bm-fill-glow: color-mix(in srgb, var(--gold-line) 45%, transparent);
     --bm-trail: rgba(160, 126, 62, .55);
     --bm-dust-a: rgba(60, 90, 140, .35);
     --bm-dust-b: rgba(150, 118, 50, .45);
@@ -201,6 +203,8 @@
     --bm-gold-bright: #ffffff;
     --bm-msg: #dbe6f5;
     --bm-count: #ffffff;
+    --bm-count-bg: rgba(255, 255, 255, .10);
+    --bm-count-line: rgba(255, 255, 255, .16);
     --bm-track: rgba(255, 255, 255, .10);
     --bm-track-shade: rgba(0, 0, 0, .50);
     --bm-tile: rgba(255, 255, 255, .16);
@@ -608,13 +612,16 @@
     min-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .bm-count {
-    flex: none; display: flex; align-items: baseline; gap: 2px;
-    font-family: ui-serif, Georgia, "Times New Roman", serif;
-    font-size: clamp(24px, 3.4vw, 30px); font-weight: 600; color: var(--bm-count);
+    flex: none; display: inline-flex; align-items: baseline; gap: 3px;
+    padding: 3px 10px 5px; border-radius: 999px;
+    background: var(--bm-count-bg); border: 1px solid var(--bm-count-line);
+    font-family: var(--font-body);
+    font-size: 13px; font-weight: 600; letter-spacing: .02em;
+    color: var(--bm-count);
   }
-  #bootpctadult { font-variant-numeric: tabular-nums; }
-  #bootpctadult.tick { animation: bootTick .22s cubic-bezier(.2, 1.7, .5, 1); }
-  .bm-count sup { font-size: 13px; color: var(--bm-label); }
+  #bootpctadult { font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+  #bootpctadult.tick { animation: bootTick .18s ease-out; }
+  .bm-count sup { font-size: 10px; font-weight: 600; color: var(--bm-label); }
   .bm-foot .progress-track,
   .bm-prog .progress-track {
     position: relative; height: 5px; border-radius: 5px;
@@ -963,12 +970,12 @@
   @keyframes chSub { to { transform: rotate(1turn); } }
   html[data-band="kids"] .chrono { display: none; }
 
-  /* the counter lands with a small overshoot, the way a chronograph counter
-     does; the class is re-applied only when the whole number changes */
+  /* the counter changes softly, without a bounce: the class is re-applied
+     only when the whole number changes, so the number stays calm while the
+     bar does the moving */
   @keyframes bootTick {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.16); }
-    100% { transform: scale(1); }
+    0% { opacity: .55; }
+    100% { opacity: 1; }
   }
 
   /* ---- the curtain ----------------------------------------------------
