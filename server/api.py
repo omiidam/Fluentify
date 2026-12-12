@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import admin as admin_service
-from . import appdata, auth, config, db, entitlement as access, security, sync
+from . import appdata, auth, config, db, entitlement as access, payments, security, sync
 from .auth import ApiError, iso, utc_now
 from .intelligence import actions as ai_actions
 from .intelligence import assessment as ai_assessment
@@ -309,7 +309,71 @@ class Router:
             tokens = payload.get("tokens") or payload.get("pack_tokens") or 0
             with db.db() as conn:
                 order = access.create_purchase_order(conn, user, kind, int(tokens or 0))
-            return self.ok({"order": order, "market": access.market_catalog()}, 201)
+            # A real gateway session next. This only stores the trackId on
+            # the pending order; it grants nothing. The buyer pays at the
+            # gateway, and the callback verifies before anything is given.
+            pay_url = ""
+            if payments.configured() and int(order.get("price_toman") or 0) > 0:
+                session = payments.start_session(
+                    order, "Fluentify " + str(order["kind"]) + " " + str(order["id"]))
+                with db.db() as conn:
+                    saved = access.set_order_provider(conn, order["id"], session["track_id"])
+                order = saved
+                pay_url = session["pay_url"]
+            return self.ok({"order": order, "pay_url": pay_url,
+                            "market": access.market_catalog()}, 201)
+        if path == f"{API_PREFIX}/me/market/order/status" and method == "GET":
+            user = self.user()
+            oid = str((self.query.get("order") or [""])[0])[:128]
+            with db.db() as conn:
+                row = conn.execute(
+                    "SELECT * FROM purchase_orders WHERE id=? AND user_id=?",
+                    (oid, user["id"])).fetchone()
+            if not row:
+                raise ApiError(404, "order_not_found", "No such order.")
+            return self.ok({"order": dict(row)})
+        if path == f"{API_PREFIX}/market/callback" and method in ("GET", "POST"):
+            # Zibal sends the payer back here with trackId and success.
+            # The browser claim is never trusted: the server verifies with
+            # Zibal first, checks the amount and the trackId, and only then
+            # completes the order. A failed or unverified payment grants
+            # nothing and leaves the order pending for a correct retry.
+            params = {}
+            if method == "GET":
+                params = {k: (v or [""])[0] for k, v in self.query.items()}
+            else:
+                try:
+                    params = self.body()
+                except Exception:
+                    params = {}
+                if self.query:
+                    merged = {k: (v or [""])[0] for k, v in self.query.items()}
+                    merged.update(params or {})
+                    params = merged
+            oid = str(params.get("order") or params.get("orderId") or "")[:128]
+            track_id = str(params.get("trackId") or params.get("track_id") or "")[:256]
+            success = str(params.get("success") or "").strip()
+            status_word = "pending"
+            note = ""
+            if success == "1" and track_id and oid:
+                try:
+                    verified = payments.verify(track_id)
+                    amount_rial = int(verified.get("amount") or 0)
+                    with db.db() as conn:
+                        done = access.complete_paid_order(conn, oid, track_id, amount_rial)
+                    status_word = "paid"
+                    note = str(done.get("id") or oid)
+                except ApiError as exc:
+                    status_word = "failed"
+                    note = exc.code
+                except Exception:
+                    status_word = "failed"
+                    note = "payment_error"
+            elif success == "0":
+                status_word = "failed"
+                note = "cancelled"
+            self._market_return(status_word, oid, note)
+            return
         if path == f"{API_PREFIX}/me/upgrade-request" and method == "POST":
             user = self.user()
             with db.db() as conn:
@@ -777,6 +841,35 @@ class Router:
         value = (self.headers.get("X-Fluentify-Version") or
                  (self.query.get("version") or ["1.0.0"])[0])
         return value if re.fullmatch(r"\d+\.\d+\.\d+", value or "") else "1.0.0"
+
+    def _market_return(self, status_word: str, order_id: str, note: str) -> None:
+        """The page a payer lands on after Zibal. Small, Persian, no secrets."""
+        if status_word == "paid":
+            title = "پرداخت انجام شد"
+            body = "خریدت کامل شد. بازارچه را باز کن تا توکن‌ها یا اشتراکت را ببینی."
+        elif status_word == "failed":
+            title = "پرداخت کامل نشد"
+            body = "این پرداخت تأیید نشد و چیزی اضافه نشد. می‌توانی از بازارچه دوباره تلاش کنی."
+        else:
+            title = "بازارچه"
+            body = "وضعیت پرداخت معلوم نیست. بازارچه را باز کن و سفارش را ببین."
+        html = ("<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\">"
+                "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+                "<title>" + title + "</title></head><body style=\"font-family:system-ui,sans-serif;"
+                "text-align:center;padding:48px 20px;color:#1d2433\">"
+                "<h1 style=\"font-size:22px\">" + title + "</h1>"
+                "<p style=\"font-size:15px;line-height:1.8\">" + body + "</p>"
+                "<p><a href=\"/\" style=\"color:#7a5a12;font-weight:700\">بازگشت به فلوئنتیفای</a></p>"
+                "</body></html>")
+        raw = html.encode("utf-8")
+        h = self.h
+        h.send_response(200)
+        h.send_header("Content-Type", "text/html; charset=utf-8")
+        h.send_header("Cache-Control", "no-store")
+        h.send_header("X-Content-Type-Options", "nosniff")
+        h.send_header("Content-Length", str(len(raw)))
+        h.end_headers()
+        h.wfile.write(raw)
 
     def _channel(self) -> str:
         value = (self.query.get("channel") or ["stable"])[0]

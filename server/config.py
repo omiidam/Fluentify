@@ -139,6 +139,11 @@ ARVAN_AI_API_KEY = os.environ.get("ARVAN_AI_API_KEY", "").strip()
 ARVAN_AI_ENDPOINT = os.environ.get(
     "ARVAN_AI_ENDPOINT", "https://api.arvancloudai.ir/v1").strip().rstrip("/")
 ARVAN_AI_MODEL = os.environ.get("ARVAN_AI_MODEL", "DeepSeek-V4-Flash").strip()
+# بازارچه payment (Zibal). The merchant id stays on the server.
+# PAYMENT_CALLBACK_BASE is the public base the gateway calls back to.
+# Both unset means payment sessions stay closed; orders grant nothing.
+PAYMENT_MERCHANT = os.environ.get("FLUENTIFY_PAYMENT_MERCHANT", "").strip()
+PAYMENT_CALLBACK_BASE = os.environ.get("FLUENTIFY_PAYMENT_CALLBACK_BASE", "").strip().rstrip("/")
 AI_TIMEOUT = int(os.environ.get("FLUENTIFY_AI_TIMEOUT", "45"))
 AI_DAILY_TOKENS = int(os.environ.get("FLUENTIFY_AI_DAILY_TOKENS", "200000"))
 AI_CONTEXT_CHARS = int(os.environ.get("FLUENTIFY_AI_CONTEXT_CHARS", "6000"))

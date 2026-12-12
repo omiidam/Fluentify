@@ -21,7 +21,7 @@ const Premium = (() => {
 
   function readCache(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
   function writeCache(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
-  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],payment_open:false}}}
+  function freeShape(){return{tier:'free',premium:false,developer:false,sections:{vocabulary:'limited',grammar:'limited'},free_open_per_group:2,chat:{allowance:5,daily_allowance:5,bought:0,used:0,remaining:5,daily_remaining:5,exhausted:false},market:{token_packs:[{tokens:25,price_toman:20000},{tokens:50,price_toman:38000},{tokens:100,price_toman:75000},{tokens:500,price_toman:350000},{tokens:1000,price_toman:670000}],subscription:{price_toman:199000,days:30},payment_open:false,payment_provider:'zibal'}}}
   async function fetchEntitlement(){
     try{if(window.Cloud&&Cloud.enabled&&Cloud.request){const d=await Cloud.request('/me/entitlement',{});if(d&&d.entitlement)return d.entitlement}}catch(e){}
     try{const r=await fetch(API,{credentials:'include',headers:{'Accept':'application/json'}});if(!r.ok)return null;const d=await r.json();return(d&&d.data&&d.data.entitlement)||null}catch(e){return null}
@@ -33,8 +33,15 @@ const Premium = (() => {
 
   function paintVocabLocks(){
     if(isKids())return;
+    if(isPremium()){
+      document.querySelectorAll('#vpanel .vldom.is-locked').forEach((card)=>{
+        card.classList.remove('is-locked');card.removeAttribute('data-locked');
+        card.querySelectorAll('.vldomlock').forEach(n=>n.remove());
+        const l=card.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 پریمیوم'))card.setAttribute('aria-label',l.slice(0,-8));
+      });
+      return;
+    }
     document.querySelectorAll('#vpanel .vldom[data-locked="true"]').forEach((card)=>{
-      if(isPremium()){card.removeAttribute('data-locked');return}
       if(card.querySelector('.vldomlock'))return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)card.appendChild(n);
       card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — پریمیوم');
@@ -42,8 +49,17 @@ const Premium = (() => {
   }
   function paintGrammarLocks(){
     if(isKids())return;
+    if(isPremium()){
+      document.querySelectorAll('#gpanel .gbtn.is-locked').forEach((card)=>{
+        card.classList.remove('is-locked');card.removeAttribute('data-locked');
+        card.querySelectorAll('[aria-label]').forEach(a=>{const l=a.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 Premium'))a.setAttribute('aria-label',l.slice(0,-10))});
+        const top=card.querySelector('.gb-top');
+        if(top){top.querySelectorAll('.vldomlock').forEach(n=>n.remove());if(!top.querySelector('.gb-open')){const s=document.createElement('span');s.className='gb-open';s.setAttribute('aria-hidden','true');s.textContent='\u203a';top.appendChild(s)}}
+        card.querySelectorAll('.gmain .fa').forEach(f=>{if((f.textContent||'').includes('قفل است'))f.remove()});
+      });
+      return;
+    }
     document.querySelectorAll('#gpanel [data-locked="true"]').forEach((card)=>{
-      if(isPremium()){card.removeAttribute('data-locked');return}
       if(card.querySelector('.vldomlock'))return;
       const main=card.querySelector('.gmain');if(!main)return;
       const top=main.querySelector('.gb-top');if(!top)return;
@@ -119,10 +135,11 @@ const Premium = (() => {
   }
 
   function subscriptionMarkup(){
+    const sub=(ent&&ent.market&&ent.market.subscription)||{price_toman:199000};
+    const priceFa=PACK_FA_PRICE.subscription||faNum(sub.price_toman)+' تومان';
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
     h+='<img class="mkt-sub-img" src="brand/market-subscription.jpg" alt="">';
-    h+='<p class="prem-why">با خرید اشتراک، همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</p>';
-    h+='<div class="mkt-list"><button type="button" class="mkt-row" data-kind="subscription"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک پریمیوم</span><span class="mkt-d" style="display:block">دسترسی کامل به واژگان و گرامر، با ۲۵ توکن گفتگو در روز.</span></span><span class="mkt-p"><b>خرید اشتراک</b></span></button></div>';
+    h+='<div class="mkt-list"><button type="button" class="mkt-row" data-kind="subscription"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک پریمیوم</span></span><span class="mkt-p"><b>'+priceFa+'</b></span></button></div>';
     h+='</div>';
     return h;
   }
@@ -134,8 +151,7 @@ const Premium = (() => {
     const best=bestTokens();
     packs().forEach(p=>{
       const img=PACK_IMG[p.tokens]||'brand/market-100.jpg';
-      const per=faNum(Math.round(p.price_toman/p.tokens));
-      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'"><img src="'+img+'" alt=""><span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">بهترین ارزش</span>':'')+'</span><span class="mkt-d" style="display:block">'+faNum(p.tokens)+' پیام گفتگوی اضافه. هیچ‌وقت تمام نمی‌شود. · هر توکن '+per+' تومان</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
+      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'"><img src="'+img+'" alt=""><span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
     });
     h+='</div></div>';
     return h;
@@ -200,17 +216,22 @@ const Premium = (() => {
       return;
     }
     if(btn)btn.setAttribute('aria-disabled','true');
-    line.dataset.tone='';line.textContent='سفارش دارد ذخیره می‌شود…';
+    line.dataset.tone='';line.textContent='در حال آماده‌سازی پرداخت…';
     try{
       const body=kind==='subscription'?{kind:'subscription'}:{kind:'token_pack',tokens:tokens};
       const data=await Cloud.request('/me/market/order',{method:'POST',body:body});
       const o=data&&data.order;
-      line.dataset.tone='ok';
-      if(o&&o.id)line.textContent='سفارش ذخیره شد ('+o.id+'). برای پایان خرید با پشتیبانی تماس می‌گیریم. اینجا هیچ مبلغی کم نمی‌شود.';
-      else line.textContent='سفارش ذخیره شد. برای پایان خرید با پشتیبانی تماس می‌گیریم. اینجا هیچ مبلغی کم نمی‌شود.';
-      if(kind==='subscription'){
-        try{await Cloud.request('/me/upgrade-request',{method:'POST',body:{note:'سفارش اشتراک از بازارچه'}})}catch(e){}
+      const payUrl=data&&data.pay_url;
+      if(payUrl){
+        line.dataset.tone='ok';
+        line.textContent='دارى به صفحهٔ پرداخت می‌روی. بعد از پرداخت، توکن یا اشتراکت خودکار اضافه می‌شود.';
+        window.location.href=payUrl;
+        return;
       }
+      // No gateway session (payment not configured on this server): the
+      // order stays pending and nothing is granted. Say so plainly.
+      line.dataset.tone='';
+      line.textContent='سفارش ثبت شد، ولی پرداخت آنلاین روی این سرور هنوز فعال نیست. هیچ مبلغی کم نشد و چیزی اضافه نمی‌شود.';
       load();
     }catch(e){
       line.dataset.tone='';line.textContent='سفارش ذخیره نشد. وقتی به اینترنت وصل شدی، دوباره تلاش کن.';
@@ -231,7 +252,8 @@ const Premium = (() => {
     }).observe(ac,{childList:true,subtree:true});
     await load();
     paintPlus();paintVocabLocks();paintGrammarLocks();
-    document.addEventListener('fluentify:cloud-signed-in',()=>{load()});
+    document.addEventListener('fluentify:cloud-signed-in',()=>{load();try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
+    document.addEventListener('fluentify:cloud-signed-out',()=>{try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}});
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }

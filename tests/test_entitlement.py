@@ -296,6 +296,63 @@ class Market(unittest.TestCase):
         entitlement.refund_chat(owner, True, r.get("_bought_grant"))
         self.assertEqual(entitlement.chat_quota(owner, 5)["bought"], 3)
 
+    def test_subscription_order_uses_the_server_price(self):
+        user = make_user("market-sub-order")
+        with db.db() as conn:
+            o = entitlement.create_purchase_order(conn, user, "subscription", 0)
+        self.assertEqual(o["price_toman"], entitlement.SUBSCRIPTION_PRICE_TOMAN)
+        self.assertEqual(o["price_toman"], 199000)
+        self.assertEqual(o["status"], "pending_payment")
+        # an order by itself never grants: still free, no bought tokens
+        self.assertEqual(entitlement.snapshot(user)["tier"], "free")
+        self.assertEqual(entitlement.snapshot(user)["chat"]["bought"], 0)
+
+    def test_only_a_verified_completion_grants(self):
+        user = make_user("market-paid")
+        owner = "user:" + user["id"]
+        with db.db() as conn:
+            o = entitlement.create_purchase_order(conn, user, "token_pack", 50)
+        with db.db() as conn:
+            saved = entitlement.set_order_provider(conn, o["id"], "track-123")
+        self.assertEqual(saved["status"], "pending_payment")
+        self.assertEqual(saved["price_toman"], 38000)
+        # wrong trackId: no grant
+        with self.assertRaises(Exception):
+            with db.db() as conn:
+                entitlement.complete_paid_order(conn, o["id"], "other-track", 380000)
+        # wrong amount: no grant
+        with self.assertRaises(Exception):
+            with db.db() as conn:
+                entitlement.complete_paid_order(conn, o["id"], "track-123", 1)
+        with db.db() as conn:
+            self.assertEqual(entitlement.bought_balance(conn, owner), 0)
+        # verified amount + trackId: grants once
+        with db.db() as conn:
+            done = entitlement.complete_paid_order(conn, o["id"], "track-123", 380000)
+        self.assertEqual(done["status"], "paid")
+        with db.db() as conn:
+            self.assertEqual(entitlement.bought_balance(conn, owner), 50)
+        # repeat: returns paid, grants nothing more
+        with db.db() as conn:
+            again = entitlement.complete_paid_order(conn, o["id"], "track-123", 380000)
+        self.assertEqual(again["status"], "paid")
+        with db.db() as conn:
+            self.assertEqual(entitlement.bought_balance(conn, owner), 50)
+
+    def test_paid_subscription_opens_premium(self):
+        user = make_user("market-sub-paid")
+        with db.db() as conn:
+            o = entitlement.create_purchase_order(conn, user, "subscription", 0)
+            entitlement.set_order_provider(conn, o["id"], "track-sub")
+        self.assertEqual(entitlement.snapshot(user)["tier"], "free")
+        with db.db() as conn:
+            done = entitlement.complete_paid_order(
+                conn, o["id"], "track-sub", entitlement.SUBSCRIPTION_PRICE_TOMAN * 10)
+        self.assertEqual(done["status"], "paid")
+        snap = entitlement.snapshot(user)
+        self.assertEqual(snap["tier"], "premium")
+        self.assertEqual(snap["chat"]["daily_allowance"], 25)
+
     def test_order_uses_server_price_not_client(self):
         user = make_user("market-order")
         with db.db() as conn:

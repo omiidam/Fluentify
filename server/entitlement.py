@@ -44,6 +44,10 @@ PREMIUM_CHAT_TOKENS = 25
 FREE_OPEN_PER_GROUP = 2
 # Market token packs. Price is in Toman. The server is the only source
 # for these numbers. A pack adds tokens to the bought balance.
+# One month of Premium, in Toman. The server is the only source.
+SUBSCRIPTION_PRICE_TOMAN = 199000
+SUBSCRIPTION_PLAN = "premium"
+SUBSCRIPTION_DAYS = 30
 TOKEN_PACKS = (
     {"tokens": 25, "price_toman": 20000},
     {"tokens": 50, "price_toman": 38000},
@@ -434,7 +438,7 @@ def create_purchase_order(conn, user, kind: str, pack_tokens: int = 0) -> dict:
             raise ApiError(400, "bad_pack", "Choose a token pack from the market list.")
         price = pack["price_toman"]; tokens = pack["tokens"]
     elif kind == "subscription":
-        pack = None; price = 0; tokens = 0
+        pack = None; price = SUBSCRIPTION_PRICE_TOMAN; tokens = 0
     else:
         raise ApiError(400, "bad_kind", "Choose subscription or a token pack.")
     now = iso(); oid = security.new_id("ord")
@@ -460,12 +464,82 @@ def grant_tokens(owner: str, tokens: int, source: str = "pack") -> int:
 
 
 def market_catalog() -> dict:
+    from . import payments
     return {"token_packs": [dict(p) for p in TOKEN_PACKS],
+            "subscription": {"price_toman": SUBSCRIPTION_PRICE_TOMAN,
+                             "days": SUBSCRIPTION_DAYS, "plan": SUBSCRIPTION_PLAN},
             "currency": "TOMAN",
             "free_daily_tokens": FREE_CHAT_TOKENS,
             "premium_daily_tokens": PREMIUM_CHAT_TOKENS,
             "payment_open": False,
-            "payment_note": "Online payment is not open yet. Talk to support to buy."}
+            "payment_provider": "zibal", "payment_open": payments.configured()}
+
+
+def set_order_provider(conn, order_id: str, provider_ref: str) -> dict:
+    """Store the gateway session reference on a pending order. Grants nothing."""
+    row = conn.execute("SELECT * FROM purchase_orders WHERE id=?",
+                       (str(order_id),)).fetchone()
+    if not row:
+        raise ApiError(404, "order_not_found", "No such order.")
+    if row["status"] != "pending_payment":
+        return dict(row)
+    conn.execute(
+        "UPDATE purchase_orders SET provider='zibal', provider_ref=?, updated_at=? WHERE id=?",
+        (str(provider_ref)[:256], iso(), str(order_id)))
+    row = conn.execute("SELECT * FROM purchase_orders WHERE id=?",
+                       (str(order_id),)).fetchone()
+    return dict(row)
+
+
+def complete_paid_order(conn, order_id: str, provider_ref: str,
+                        paid_amount_rial: int) -> dict:
+    """The only door that grants. Runs after a verified gateway answer."""
+    from . import security
+    row = conn.execute("SELECT * FROM purchase_orders WHERE id=?",
+                       (str(order_id),)).fetchone()
+    if not row:
+        raise ApiError(404, "order_not_found", "No such order.")
+    order = dict(row)
+    if order["status"] == "paid":
+        return order
+    if order["status"] != "pending_payment":
+        raise ApiError(409, "order_not_pending", "This order is not waiting for payment.")
+    if str(provider_ref or "") != str(order.get("provider_ref") or ""):
+        raise ApiError(400, "bad_callback", "The payment reference does not match this order.")
+    if int(paid_amount_rial or 0) != int(order["price_toman"]) * 10:
+        raise ApiError(400, "amount_mismatch", "The paid amount does not match this order.")
+    user_id = order["user_id"]
+    if order["kind"] == "token_pack":
+        conn.execute(
+            "INSERT INTO token_grants(id, owner, tokens, granted_at) VALUES (?,?,?,?)",
+            (security.new_id("tok"), "user:" + user_id,
+             int(order["pack_tokens"]), iso()))
+    elif order["kind"] == "subscription":
+        now = utc_now()
+        sub = subscription_row(conn, user_id)
+        end = None
+        if sub and sub["current_period_end"]:
+            end = parse_iso(sub["current_period_end"])
+            if end and end.tzinfo is None:
+                end = end.replace(tzinfo=timezone.utc)
+        base = end if (end and end > now) else now
+        new_end = (base + timedelta(days=SUBSCRIPTION_DAYS)).isoformat().replace("+00:00", "Z")
+        conn.execute(
+            "INSERT INTO subscriptions(user_id, plan, status, current_period_end, updated_at) "
+            "VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "
+            "plan=excluded.plan, status='active', "
+            "current_period_end=excluded.current_period_end, updated_at=excluded.updated_at",
+            (user_id, SUBSCRIPTION_PLAN, "active", new_end, iso()))
+    else:
+        raise ApiError(400, "bad_kind", "This order has no known kind.")
+    conn.execute(
+        "UPDATE purchase_orders SET status='paid', updated_at=? WHERE id=? AND status='pending_payment'",
+        (iso(), str(order_id)))
+    if conn.execute("SELECT changes()").fetchone()[0] != 1:
+        raise ApiError(409, "order_not_pending", "This order was already settled.")
+    row = conn.execute("SELECT * FROM purchase_orders WHERE id=?",
+                       (str(order_id),)).fetchone()
+    return dict(row)
 
 
 # ------------------------------------------------------------- snapshot
