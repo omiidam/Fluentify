@@ -585,6 +585,9 @@ BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png"
                "journey-money.jpg",
                # The signatory's own hand, re-inked from the scan so the
                # certificate prints the strokes, not a script font.
+               # Market pack photos: one per token pack + subscription hero.
+               "market-subscription.jpg", "market-25.jpg", "market-50.jpg",
+               "market-100.jpg", "market-500.jpg", "market-1000.jpg",
                "signature.png"]
 missing_brand = [f for f in BRAND_FILES if not (BRAND_DIR / f).exists()]
 if missing_brand:

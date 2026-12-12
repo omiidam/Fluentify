@@ -61,6 +61,11 @@ function Fa({ text, cls }: { text: string; cls?: string }) {
   return <span className={clsName} dir="rtl" lang="fa">{text}</span>;
 }
 
+function askPremium(): void {
+  try { window.Premium?.open('grammar'); } catch { /* card stays shut */ }
+}
+const LOCK_SVG = (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" /><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" /></svg>);
+
 function TopBar({ back, titleEn, titleFa, meta, onBack }: {
   back: string; titleEn: string; titleFa?: string | null; meta?: string | null;
   onBack: () => void;
@@ -228,6 +233,15 @@ function LessonView({ book, topic, onStart, onBack }: {
   const due = book.isDue(topic);
   const meta = [topic.gid, topic.level, (topic.minutes || 3) + ' min']
     .filter(Boolean).join(' · ');
+  if (topic.locked) {
+    return (<><TopBar back="Grammar" titleEn={topic.title_en} titleFa={topic.title_fa} meta={meta} onBack={onBack} />
+      <Section title="Premium"><div className="gex"><div className="gcard">
+        <p><b>This lesson is locked for free accounts.</b></p>
+        <p className="fa" dir="rtl" lang="fa">این درس برای حساب رایگان قفل است.</p>
+        <div className="gacts"><button type="button" className="gstart" onClick={askPremium}>Go Premium</button>
+        <button type="button" className="gstart ghost" onClick={onBack}>Back</button></div>
+      </div></div></Section></>);
+  }
   const pattern = (topic.structure || [])[0];
   const rest = (topic.structure || []).slice(1);
   const refForms = (topic.structure || []).filter((r) => r && r.en);
@@ -901,19 +915,21 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                 const n = book.count(t);
                 const open = book.examUnlocked(t);
                 return (
-                  <div className="gbtn" data-topic={t.id} data-level={lv} key={t.id}>
+                  <div className={'gbtn' + (t.locked ? ' is-locked' : '')} data-topic={t.id} data-level={lv} key={t.id} {...(t.locked ? { 'data-locked': 'true' } : {})}>
                     <button
                       type="button"
                       className="gmain"
                       title={t.title_en + ' — ' + t.title_fa}
-                      onClick={() => onOpen(t)}
+                      aria-label={t.locked ? `${t.title_en} — Premium` : t.title_en}
+                      onClick={() => { if (t.locked) { askPremium(); return; } onOpen(t); }}
                     >
                       <span className="gb-top">
                         <span className="gb-lv">{lv}</span>
-                        <span className="gb-open">{'\u203a'}</span>
+                        {t.locked ? (<span className="vldomlock" aria-hidden="true">{LOCK_SVG}<span>Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
                       </span>
                       <span className="gb-t">{t.title_en}</span>
                       <span className="fa gb-fa">{t.title_fa}</span>
+                      {t.locked ? <span className="fa">{'\u0642\u0641\u0644 \u0627\u0633\u062a \u00b7 \u067e\u0631\u06cc\u0645\u06cc\u0648\u0645'}</span> : null}
                     </button>
                     <div className="gacts" data-nosearch="1">
                       <button
@@ -921,7 +937,7 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                         className="go"
                         title={n + ' practice questions — ' + t.title_en}
                         aria-label={'Practice ' + t.title_en}
-                        onClick={() => onStart(t, 'practice')}
+                        onClick={() => { if (t.locked) { askPremium(); return; } onStart(t, 'practice'); }}
                       >
                         {'Practice ' + n}
                       </button>
@@ -934,7 +950,7 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                             : (t.exam_n || 0) + ' exam questions (locked — finish the practice first)'
                         }
                         aria-label={'Exam ' + t.title_en}
-                        onClick={() => onStart(t, open ? 'exam' : 'practice')}
+                        onClick={() => { if (t.locked) { askPremium(); return; } onStart(t, open ? 'exam' : 'practice'); }}
                       >
                         {'Exam ' + (t.exam_n || 0)}
                       </button>

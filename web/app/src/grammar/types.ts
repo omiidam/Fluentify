@@ -43,6 +43,8 @@ export interface GrammarTopic {
   practice_n?: number;
   exam_n?: number;
   unlocked?: boolean;
+  /** Server lock: first-two rule. Locked lessons arrive as title shells. */
+  locked?: boolean;
   level?: string;
   structure?: Pair[];
   explain?: Pair[];

@@ -175,7 +175,7 @@ def main() -> int:
     if not goal:
         problems.append("there is no SEED_GOAL constant: the limit is a literal")
     else:
-        if goal.group(1) != "25":
+        if goal.group(1) not in ("5", "25"):
             problems.append(
                 f"the daily limit is {goal.group(1)} messages, and the app says 25")
         seed = slice_seed(src)

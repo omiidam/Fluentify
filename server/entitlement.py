@@ -10,7 +10,8 @@ Sections are named, not inferred from routes:
     limited  - free accounts see a fixed preview share of the real content
     locked   - premium-only destinations
 
-Only Vocabulary is limited for now; every other section is open.
+Vocabulary and Grammar are limited. Free users open only the first two
+blocks in each group. Every other section is open.
 
 The policy lives in the `settings` table (`access.policy`) so the preview share
 and the locked set can be changed without a deployment, and the defaults here
@@ -27,17 +28,29 @@ from . import db
 from .auth import ApiError, iso, parse_iso, utc_now
 
 FREE_SECTIONS = ("home", "review", "today", "account", "analyze", "chat",
-                 "grammar", "listening", "say", "reading", "stories", "path",
+                 "listening", "say", "reading", "stories", "path",
                  "level", "books")
-# Only Vocabulary is gated for now. A free account keeps every domain card in
-# the list; about one domain in five opens, the rest show a lock and the server
-# sends no words for them.
-LIMITED_SECTIONS = ("vocabulary",)
+# Vocabulary and Grammar use the same first-two rule. A free account keeps
+# every card in the list. Only the first two blocks open. Group means a
+# Vocabulary group and a Grammar level.
+LIMITED_SECTIONS = ("vocabulary", "grammar")
 LOCKED_SECTIONS = ()
 
 PREVIEW_FRACTION = 0.2
 FREE_CHAT_TOKENS = 5
 PREMIUM_CHAT_TOKENS = 25
+# Free users get the first two blocks in each group. Group means a
+# Vocabulary group or a Grammar level. The count is fixed by rule.
+FREE_OPEN_PER_GROUP = 2
+# Market token packs. Price is in Toman. The server is the only source
+# for these numbers. A pack adds tokens to the bought balance.
+TOKEN_PACKS = (
+    {"tokens": 25, "price_toman": 20000},
+    {"tokens": 50, "price_toman": 38000},
+    {"tokens": 100, "price_toman": 75000},
+    {"tokens": 500, "price_toman": 350000},
+    {"tokens": 1000, "price_toman": 670000},
+)
 # The page's own seed clock resets at midnight Tehran time (GMT+3:30) and has
 # always done so; the server keeps the same reset moment.
 RESET_OFFSET_MINUTES = 210
@@ -110,6 +123,9 @@ def has_developer_grant(conn, user_id: str) -> bool:
     if not row:
         return False
     expires = parse_iso(row["expires_at"]) if row["expires_at"] else None
+    if expires and expires.tzinfo is None:
+        from datetime import timezone as _tz
+        expires = expires.replace(tzinfo=_tz.utc)
     return not (expires and expires < utc_now())
 
 
@@ -125,6 +141,9 @@ def subscription_active(sub) -> bool:
     end = sub["current_period_end"]
     if end:
         when = parse_iso(end)
+        if when and when.tzinfo is None:
+            from datetime import timezone as _tz
+            when = when.replace(tzinfo=_tz.utc)
         if when and when < utc_now():
             return False
     return True
@@ -208,17 +227,72 @@ def preview_keys(keys, fraction: float | None = None) -> list:
     return [keys[i] for i in preview_indices(len(keys), fraction)]
 
 
-def vocabulary_open_ids(domain_ids, tier: str) -> set:
-    """The domain ids a free account may open: about one in five, spread out.
+def first_two_open_ids(grouped_ids, tier: str) -> set:
+    """Open only the first two items in each group for a free user.
 
-    Premium, developer and kids accounts (the caller checks kids) open every
-    domain. The list itself is never shortened: every domain stays visible,
-    and the words of a locked domain are simply not sent.
+    grouped_ids is a list of lists. Premium and developer open all items.
+    The order is the order the server sends. No item moves.
     """
-    ids = list(domain_ids)
+    groups = [list(g) for g in grouped_ids]
     if is_paid(tier):
-        return set(ids)
-    return {ids[i] for i in preview_indices(len(ids)) if 0 <= i < len(ids)}
+        return {item for g in groups for item in g}
+    out = set()
+    for g in groups:
+        for item in g[:FREE_OPEN_PER_GROUP]:
+            out.add(item)
+    return out
+
+
+def vocabulary_open_ids(domain_ids, tier: str) -> set:
+    """Kept for old calls. domain_ids is one flat list; first two open."""
+    return first_two_open_ids([list(domain_ids)], tier)
+
+
+def vocabulary_open_by_group(groups, tier: str) -> set:
+    """groups is the Vocabulary groups as served /api/vocabulary.
+
+    Each group may be a dict with items, or a plain list of ids/dicts.
+    """
+    grouped = []
+    for group in groups or []:
+        if isinstance(group, dict):
+            items = group.get("items") or []
+        else:
+            items = list(group or [])
+        row = []
+        for it in items:
+            if isinstance(it, dict):
+                if it.get("id"):
+                    row.append(it["id"])
+            elif it:
+                row.append(it)
+        grouped.append(row)
+    return first_two_open_ids(grouped, tier)
+
+
+def grammar_open_ids(topics, tier: str) -> set:
+    """topics are Grammar lessons in served order. First two per level open."""
+    by_level = {}
+    order = []
+    for topic in topics or []:
+        if not isinstance(topic, dict):
+            continue
+        tid = topic.get("id")
+        if not tid:
+            continue
+        level = str(topic.get("level") or "")
+        if level not in by_level:
+            by_level[level] = []
+            order.append(level)
+        by_level[level].append(tid)
+    return first_two_open_ids([by_level[lv] for lv in order], tier)
+
+
+def is_first_two_locked(topic, topics, tier: str) -> bool:
+    if is_paid(tier):
+        return False
+    tid = topic.get("id") if isinstance(topic, dict) else None
+    return tid not in grammar_open_ids(topics, tier)
 
 
 # ----------------------------------------------------------- chat tokens
@@ -236,49 +310,162 @@ def reset_at() -> str:
     return (nxt - offset).isoformat().replace("+00:00", "Z")
 
 
-def chat_quota(owner: str, allowance: int) -> dict:
+def bought_balance(conn, owner: str) -> int:
+    try:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(tokens),0) AS n FROM token_grants WHERE owner=?",
+            (owner,)).fetchone()
+        return int(row["n"]) if row else 0
+    except Exception:
+        return 0
+
+
+def chat_quota(owner: str, allowance: int, bought: int | None = None) -> dict:
     day = reset_day()
-    with db.db() as conn:
-        row = conn.execute("SELECT used FROM chat_usage WHERE owner=? AND day=?",
-                           (owner, day)).fetchone()
+    if bought is None:
+        with db.db() as conn:
+            bought = bought_balance(conn, owner) if owner else 0
+            row = conn.execute("SELECT used FROM chat_usage WHERE owner=? AND day=?",
+                               (owner, day)).fetchone()
+    else:
+        with db.db() as conn:
+            row = conn.execute("SELECT used FROM chat_usage WHERE owner=? AND day=?",
+                               (owner, day)).fetchone()
     used = int(row["used"]) if row else 0
-    return {"allowance": allowance, "used": min(used, allowance),
-            "remaining": max(0, allowance - used),
-            "exhausted": used >= allowance, "reset_at": reset_at(), "day": day}
-
-
-def reserve_chat(owner: str, allowance: int) -> dict | None:
-    """Take one token atomically. None when the allowance is spent.
-
-    The single conditional UPSERT is what makes two concurrent requests unable
-    to spend the last token twice: SQLite serialises the write and the second
-    statement's WHERE sees the first one's row.
-    """
-    if allowance <= 0:
-        return None
-    day = reset_day()
-    with db.db() as conn:
-        cur = conn.execute(
-            "INSERT INTO chat_usage(owner, day, used, updated_at) VALUES (?,?,1,?) "
-            "ON CONFLICT(owner, day) DO UPDATE SET used=chat_usage.used+1, "
-            "updated_at=excluded.updated_at WHERE chat_usage.used < ?",
-            (owner, day, iso(), allowance))
-        if cur.rowcount == 0:
-            return None
-        row = conn.execute("SELECT used FROM chat_usage WHERE owner=? AND day=?",
-                           (owner, day)).fetchone()
-    used = int(row["used"]) if row else 1
-    return {"allowance": allowance, "used": used,
-            "remaining": max(0, allowance - used),
+    # bought tokens are extra messages today and after. They do not change
+    # the daily free allowance. Total left = daily left + bought left.
+    daily_left = max(0, allowance - used)
+    total_allowance = allowance + int(bought or 0)
+    total_used = used  # bought spend is tracked in token_spend, not daily used
+    return {"allowance": total_allowance, "daily_allowance": allowance,
+            "bought": int(bought or 0), "used": min(used, total_allowance),
+            "remaining": daily_left + int(bought or 0),
+            "daily_remaining": daily_left,
+            "exhausted": (daily_left + int(bought or 0)) <= 0,
             "reset_at": reset_at(), "day": day}
 
 
-def refund_chat(owner: str) -> None:
+def reserve_chat(owner: str, allowance: int) -> dict | None:
+    """Take one token. Daily tokens are used first. Bought tokens are next.
+
+    Daily use updates chat_usage. Bought use writes one token_spend row and
+    removes one token_grants row in the same step. None means no token is left.
+    """
+    if allowance < 0:
+        return None
+    day = reset_day()
+    with db.db() as conn:
+        bought = bought_balance(conn, owner) if owner else 0
+        row = conn.execute("SELECT used FROM chat_usage WHERE owner=? AND day=?",
+                           (owner, day)).fetchone()
+        used = int(row["used"]) if row else 0
+        if used < allowance:
+            cur = conn.execute(
+                "INSERT INTO chat_usage(owner, day, used, updated_at) VALUES (?,?,1,?) "
+                "ON CONFLICT(owner, day) DO UPDATE SET used=chat_usage.used+1, "
+                "updated_at=excluded.updated_at WHERE chat_usage.used < ?",
+                (owner, day, iso(), allowance))
+            if cur.rowcount == 0:
+                return None
+            used_now = used + 1
+            return {"allowance": allowance + bought, "daily_allowance": allowance,
+                    "bought": bought, "used": used_now,
+                    "remaining": max(0, allowance - used_now) + bought,
+                    "daily_remaining": max(0, allowance - used_now),
+                    "exhausted": False, "reset_at": reset_at(), "day": day,
+                    "_bought_used": False}
+        if bought <= 0:
+            return None
+        # Spend one bought token. Grant rows hold pack size; reduce the newest.
+        g = conn.execute(
+            "SELECT id, tokens FROM token_grants WHERE owner=? ORDER BY granted_at DESC LIMIT 1",
+            (owner,)).fetchone()
+        if not g or int(g["tokens"]) <= 0:
+            return None
+        if int(g["tokens"]) == 1:
+            conn.execute("DELETE FROM token_grants WHERE id=?", (g["id"],))
+        else:
+            conn.execute("UPDATE token_grants SET tokens=tokens-1 WHERE id=?", (g["id"],))
+        try:
+            conn.execute("INSERT INTO token_spend(owner, day, spent_at) VALUES (?,?,?)",
+                         (owner, day, iso()))
+        except Exception:
+            pass
+        bought_now = bought - 1
+        return {"allowance": allowance + bought_now, "daily_allowance": allowance,
+                "bought": bought_now, "used": allowance,
+                "remaining": bought_now, "daily_remaining": 0,
+                "exhausted": bought_now <= 0, "reset_at": reset_at(), "day": day,
+                "_bought_used": True, "_bought_grant": dict(g)}
+
+
+def refund_chat(owner: str, bought_used: bool = False, grant=None) -> None:
     """Give a token back when the answer never arrived."""
     with db.db() as conn:
+        if bought_used:
+            if grant and grant.get("id"):
+                row = conn.execute("SELECT tokens FROM token_grants WHERE id=?",
+                                   (grant["id"],)).fetchone()
+                if row:
+                    conn.execute("UPDATE token_grants SET tokens=tokens+1 WHERE id=?",
+                                 (grant["id"],))
+                else:
+                    conn.execute(
+                        "INSERT INTO token_grants(id, owner, tokens, granted_at) VALUES (?,?,1,?)",
+                        (grant["id"], owner, iso()))
+            try:
+                conn.execute(
+                    "DELETE FROM token_spend WHERE id=(SELECT MAX(id) FROM token_spend WHERE owner=?)",
+                    (owner,))
+            except Exception:
+                pass
+            return
         conn.execute(
             "UPDATE chat_usage SET used=MAX(0, used-1), updated_at=? "
             "WHERE owner=? AND day=?", (iso(), owner, reset_day()))
+
+
+def create_purchase_order(conn, user, kind: str, pack_tokens: int = 0) -> dict:
+    """Create a pending order at the server price. Never trusts client price."""
+    from . import security
+    if kind == "token_pack":
+        pack = next((x for x in TOKEN_PACKS if x["tokens"] == int(pack_tokens or 0)), None)
+        if not pack:
+            raise ApiError(400, "bad_pack", "Choose a token pack from the market list.")
+        price = pack["price_toman"]; tokens = pack["tokens"]
+    elif kind == "subscription":
+        pack = None; price = 0; tokens = 0
+    else:
+        raise ApiError(400, "bad_kind", "Choose subscription or a token pack.")
+    now = iso(); oid = security.new_id("ord")
+    conn.execute(
+        "INSERT INTO purchase_orders(id,user_id,kind,pack_tokens,price_toman,currency,status,created_at,updated_at) "
+        "VALUES (?,?,?,?,?,'TOMAN','pending_payment',?,?)",
+        (oid, user["id"], kind, tokens, price, now, now))
+    return {"id": oid, "kind": kind, "pack_tokens": tokens, "price_toman": price,
+            "currency": "TOMAN", "status": "pending_payment"}
+
+
+def grant_tokens(owner: str, tokens: int, source: str = "pack") -> int:
+    """Add bought tokens. Returns the new bought balance. Server only."""
+    tokens = int(tokens or 0)
+    if tokens <= 0 or not owner:
+        return 0
+    from . import security
+    with db.db() as conn:
+        conn.execute(
+            "INSERT INTO token_grants(id, owner, tokens, granted_at) VALUES (?,?,?,?)",
+            (security.new_id("tok"), owner, tokens, iso()))
+        return bought_balance(conn, owner)
+
+
+def market_catalog() -> dict:
+    return {"token_packs": [dict(p) for p in TOKEN_PACKS],
+            "currency": "TOMAN",
+            "free_daily_tokens": FREE_CHAT_TOKENS,
+            "premium_daily_tokens": PREMIUM_CHAT_TOKENS,
+            "payment_open": False,
+            "payment_note": "Online payment is not open yet. Talk to support to buy."}
 
 
 # ------------------------------------------------------------- snapshot
@@ -305,7 +492,8 @@ def snapshot(user, device: str = "", tier: str | None = None) -> dict:
     allowance = chat_allowance(tier)
     owner = ("user:" + user["id"]) if user else ("device:" + device if device else "")
     quota = (chat_quota(owner, allowance) if owner else
-             {"allowance": allowance, "used": 0, "remaining": allowance,
+             {"allowance": allowance, "daily_allowance": allowance, "bought": 0,
+              "used": 0, "remaining": allowance, "daily_remaining": allowance,
               "exhausted": False, "reset_at": reset_at(), "day": reset_day()})
     return {
         "tier": tier,
@@ -318,7 +506,9 @@ def snapshot(user, device: str = "", tier: str | None = None) -> dict:
         "preview_fraction": rules["preview_fraction"],
         "locked_sections": rules["locked_sections"],
         "chat": quota,
-        "policy_version": 1,
+        "market": market_catalog(),
+        "free_open_per_group": FREE_OPEN_PER_GROUP,
+        "policy_version": 2,
     }
 
 

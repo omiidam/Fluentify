@@ -298,6 +298,18 @@ class Router:
             user = self.user(optional=True)
             return self.ok({"entitlement": access.snapshot(
                 user, device=self._device())})
+        if path == f"{API_PREFIX}/me/market" and method == "GET":
+            user = self.user(optional=True)
+            return self.ok({"entitlement": access.snapshot(user, device=self._device()),
+                            "market": access.market_catalog()})
+        if path == f"{API_PREFIX}/me/market/order" and method == "POST":
+            user = self.user()
+            payload = self.body()
+            kind = str(payload.get("kind") or "")
+            tokens = payload.get("tokens") or payload.get("pack_tokens") or 0
+            with db.db() as conn:
+                order = access.create_purchase_order(conn, user, kind, int(tokens or 0))
+            return self.ok({"order": order, "market": access.market_catalog()}, 201)
         if path == f"{API_PREFIX}/me/upgrade-request" and method == "POST":
             user = self.user()
             with db.db() as conn:

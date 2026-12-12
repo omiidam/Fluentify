@@ -137,10 +137,10 @@ class Sections(unittest.TestCase):
         self.assertEqual(entitlement.section_access("free", "level"), "open")
         self.assertEqual(entitlement.section_access("free", "books"), "open")
 
-    def test_only_vocabulary_is_limited_for_free_accounts(self):
+    def test_vocabulary_and_grammar_are_limited_for_free_accounts(self):
         self.assertEqual(entitlement.section_access("free", "vocabulary"), "limited")
-        for section in ("grammar", "listening", "say", "reading",
-                        "stories", "path"):
+        self.assertEqual(entitlement.section_access("free", "grammar"), "limited")
+        for section in ("listening", "say", "reading", "stories", "path"):
             self.assertEqual(entitlement.section_access("free", section), "open", section)
 
     def test_premium_opens_every_section(self):
@@ -162,21 +162,33 @@ class Sections(unittest.TestCase):
 
 
 class VocabularyLocks(unittest.TestCase):
-    def test_a_free_account_opens_about_one_domain_in_five(self):
-        ids = [f"dom-{i}" for i in range(70)]
-        opened = entitlement.vocabulary_open_ids(ids, "free")
-        self.assertEqual(len(opened), 14, opened)
-        self.assertIn(ids[0], opened)
+    def test_free_opens_first_two_in_each_group(self):
+        groups = [[
+            {"id": "a"}, {"id": "b"}, {"id": "c"},
+        ], [
+            {"id": "d"}, {"id": "e"}, {"id": "f"}, {"id": "g"},
+        ], [{"id": "h"}]]
+        opened = entitlement.vocabulary_open_by_group(groups, "free")
+        self.assertEqual(opened, {"a", "b", "d", "e", "h"})
 
-    def test_the_open_domains_are_the_same_every_time(self):
-        ids = [f"dom-{i}" for i in range(70)]
-        self.assertEqual(entitlement.vocabulary_open_ids(ids, "free"),
-                         entitlement.vocabulary_open_ids(ids, "free"))
+    def test_flat_old_call_opens_first_two_only(self):
+        opened = entitlement.vocabulary_open_ids(["a", "b", "c", "d"], "free")
+        self.assertEqual(opened, {"a", "b"})
 
-    def test_premium_and_developer_open_every_domain(self):
-        ids = [f"dom-{i}" for i in range(70)]
+    def test_premium_and_developer_open_everything(self):
+        groups = [[{"id": "a"}, {"id": "b"}, {"id": "c"}]]
         for tier in ("premium", "developer"):
-            self.assertEqual(entitlement.vocabulary_open_ids(ids, tier), set(ids), tier)
+            self.assertEqual(entitlement.vocabulary_open_by_group(groups, tier), {"a", "b", "c"}, tier)
+
+    def test_grammar_first_two_per_level(self):
+        topics = [
+            {"id": "a1", "level": "A1"}, {"id": "a2", "level": "A1"},
+            {"id": "a3", "level": "A1"}, {"id": "b1", "level": "B1"},
+            {"id": "b2", "level": "B1"}, {"id": "b3", "level": "B1"},
+        ]
+        self.assertEqual(entitlement.grammar_open_ids(topics, "free"), {"a1", "a2", "b1", "b2"})
+        self.assertTrue(entitlement.is_first_two_locked(topics[2], topics, "free"))
+        self.assertFalse(entitlement.is_first_two_locked(topics[2], topics, "premium"))
 
 
 class Previews(unittest.TestCase):
@@ -260,6 +272,39 @@ class ChatTokens(unittest.TestCase):
             thread.join()
         self.assertEqual(sum(1 for ok in outcomes if ok), 5, outcomes)
         self.assertEqual(entitlement.chat_quota(owner, 5)["used"], 5)
+
+
+class Market(unittest.TestCase):
+    def setUp(self):
+        dbutil.isolate("entitlement-market")
+        db.migrate()
+
+    def test_pack_prices_are_the_published_ones(self):
+        packs = {p["tokens"]: p["price_toman"] for p in entitlement.TOKEN_PACKS}
+        self.assertEqual(packs, {25: 20000, 50: 38000, 100: 75000, 500: 350000, 1000: 670000})
+
+    def test_bought_tokens_extend_chat_after_daily(self):
+        owner = "user:market-test"
+        self.assertEqual(entitlement.grant_tokens(owner, 3), 3)
+        for _ in range(5):
+            self.assertIsNotNone(entitlement.reserve_chat(owner, 5))
+        # daily 5 spent; bought tokens now serve
+        r = entitlement.reserve_chat(owner, 5)
+        self.assertIsNotNone(r)
+        self.assertTrue(r.get("_bought_used"))
+        self.assertEqual(entitlement.chat_quota(owner, 5)["bought"], 2)
+        entitlement.refund_chat(owner, True, r.get("_bought_grant"))
+        self.assertEqual(entitlement.chat_quota(owner, 5)["bought"], 3)
+
+    def test_order_uses_server_price_not_client(self):
+        user = make_user("market-order")
+        with db.db() as conn:
+            o = entitlement.create_purchase_order(conn, user, "token_pack", 100)
+        self.assertEqual(o["price_toman"], 75000)
+        self.assertEqual(o["status"], "pending_payment")
+        with self.assertRaises(Exception):
+            with db.db() as conn:
+                entitlement.create_purchase_order(conn, user, "token_pack", 999)
 
 
 class SubscriptionChanges(unittest.TestCase):

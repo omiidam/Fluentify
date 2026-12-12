@@ -134,6 +134,7 @@ export function mountGrammar(
   const api: GrammarApi = {
     open(topic) {
       if (!topic) return false;
+      if (topic.locked && !book.isKids()) { try { window.Premium?.open('grammar'); } catch { /* stays shut */ } return false; }
       if (book.isKids()) {
         ports.sendToChat(topic.query_en || topic.title_en);
         return true;
@@ -147,6 +148,7 @@ export function mountGrammar(
       if (book.isKids()) return false;
       const topic = book.forStructure(id, phrase);
       if (!topic) return false;
+      if (topic.locked) { try { window.Premium?.open('grammar'); } catch { /* stays shut */ } return false; }
       route = { kind: 'lesson', topic };
       ports.openPanel();
       paint();
