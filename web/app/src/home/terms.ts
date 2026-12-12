@@ -30,10 +30,6 @@ export const T: HomeTermsTable = {
     en: 'Review queue', fa: 'صف مرور',
     hint: 'واژه‌هایی که ذخیره کرده‌اید. وقتی موعد مرورشان برسد، اینجا می‌آیند.',
   },
-  continue: {
-    en: 'Continue learning', fa: 'ادامهٔ یادگیری',
-    hint: 'درس بعدی مسیر یادگیری شما، از همان‌جایی که مانده‌اید.',
-  },
   milestones: {
     en: 'Milestones', fa: 'دستاوردها',
     hint: 'از کارهای واقعی که کامل کرده‌اید ساخته می‌شود، نه از زمان سپری‌شده.',
@@ -51,16 +47,6 @@ export const T: HomeTermsTable = {
   streak: {
     en: 'Streak', fa: 'روزهای پیاپی', always: true,
     hint: 'روزهایی که پشت سر هم کاری انجام داده‌اید. امروز بدون فعالیت، زنجیره را نمی‌شکند.',
-  },
-
-  /* ---- the two insights -------------------------------------------------- */
-  'insight.balance': {
-    en: 'Balance', fa: 'توازن مهارت‌ها',
-    hint: 'آیا این هفته به همهٔ مهارت‌ها پرداخته‌اید یا نه.',
-  },
-  'insight.evidence': {
-    en: 'Evidence', fa: 'شواهد',
-    hint: 'آنچه سنجش‌ها و تمرین‌های واقعی دربارهٔ سطح شما نشان می‌دهند.',
   },
 
   /* ---- the six skills ------------------------------------------------ */
@@ -110,15 +96,6 @@ export const T: HomeTermsTable = {
   'note.skillNoWritten': { en: 'No written task', fa: 'در آخرین سنجش تکلیف نوشتاری نبود.', always: true },
   'note.skillSpoken': { en: 'Spoken tasks', fa: '{n} تکلیف گفتاری با خودارزیابی انجام شد.', always: true },
   'note.skillNoSpoken': { en: 'Not assessed', fa: 'سنجیده نشد · فقط خودارزیابی.', always: true },
-  'note.balanceMissing': {
-    en: 'Skills untouched', fa: 'این هفته در {list} درسِ با تاریخ ثبت نشد.', always: true,
-  },
-  'note.balanceAll': {
-    en: 'All skills touched', fa: 'هر پنج مهارت اصلی این هفته دست‌کم یک درس با تاریخ دارد.', always: true,
-  },
-  'note.evidence': {
-    en: 'Assessed points', fa: '{n} مهارت سنجیده شد · {r} پاسخ درست از {t} پاسخِ ماشینی.', always: true,
-  },
   'note.recGrammar': {
     en: 'Grammar next', fa: 'در آخرین سنجش، گرامر در سطح {band} بود ({share}% از بانک). این درس هم‌سطح یا پایین‌تر از سطح شماست؛ قدم بعدی است، نه پرش.', always: true,
   },
@@ -144,9 +121,6 @@ export const T: HomeTermsTable = {
     en: 'Ready', fa: 'هنوز درسِ دامنه‌ای آماده نیست. سنجش سطح، شما را در جای درست می‌گذارد و مسیر را باز می‌کند.', always: true,
   },
 
-  /* ---- the hero ------------------------------------------------------- */
-  'hero.assessed': { en: 'assessed', fa: 'سنجیده‌شده' },
-  'hero.level': { en: 'assessed level', fa: 'سطح سنجیده‌شده' },
 };
 export const SECTION_FA: Record<string, string> = {
   gpanel: 'گرامر',

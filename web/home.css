@@ -6,24 +6,17 @@
 body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 #hpanel { --home-ink: var(--ink-1); --home-soft: var(--surf-2); }
 #hpanel .phead h3 { font-size: 20px; }
-#hbody { max-width: 1120px; margin: 0 auto; padding-bottom: 8px; }
+#hbody { max-width: 880px; margin: 0 auto; padding-bottom: 8px; }
 .hwrap { display: flex; flex-direction: column; gap: 14px; }
 
 /* ---- hero: who you are, where you are, and the next sensible move ---- */
 .hhero {
-  position: relative; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, .75fr);
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
   gap: 20px; align-items: center;
-  padding: clamp(18px, 3vw, 28px);
-  border: 1px solid var(--line); border-radius: 22px;
-  background:
-    radial-gradient(90% 140% at 100% 0%, var(--gold-soft), transparent 62%),
-    linear-gradient(135deg, var(--surf-1), var(--surf-2));
-}
-.hhero::after {
-  content: ''; position: absolute; width: 280px; height: 280px; right: -120px;
-  bottom: -180px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, var(--ice2), transparent 70%); opacity: .55;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(135deg, var(--gold-soft), var(--surf-1) 62%);
 }
 /* ---- the Persian hint ----------------------------------------------------
    The dashboard speaks English on purpose and the learner is Iranian, so the
@@ -65,7 +58,8 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hbtn.hicon svg { width: 19px; height: 19px; display: block; }
 .hbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .hbtn[disabled] { opacity: .55; cursor: default; }
-.hhero-side { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+.hhero-side { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.hhero-side .hlast { font-size: 10.5px; color: var(--ink-4); }
 .hlevelring {
   --band: var(--band-b1);
   position: relative; flex: 0 0 112px; width: 112px; height: 112px; border-radius: 50%;
@@ -79,14 +73,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hlevelring > span { position: relative; display: flex; flex-direction: column; gap: 1px; }
 .hlevelring b { font-family: var(--font-display); font-size: 24px; color: var(--ink-1); line-height: 1; }
 .hlevelring small { font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-4); }
-.hhero-side .hleveltxt { max-width: 14ch; }
-.hhero-side .hleveltxt b { display: block; font-size: 12px; color: var(--ink-2); }
-.hhero-side .hleveltxt span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
-
-/* ---- the two-column body: work first, evidence second ---- */
-.hgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .85fr); gap: 14px; align-items: start; }
-.hstack { display: grid; gap: 14px; }
-.hgrid-first { grid-template-columns: minmax(0,1fr) minmax(280px,.85fr); }
+/* ---- one column, cards in reading order; nothing to overlap ---- */
 .hgoalnote { margin-top: 4px; font-size: 11px; line-height: 1.8; color: var(--ink-3); }
 .hcard {
   background: var(--surf-1); border: 1px solid var(--line); border-radius: 18px;
@@ -159,13 +146,8 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hgoalopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---- badges: the record of work, under the milestones that name it ----- */
-.hbadgehead {
-  display: flex; justify-content: space-between; align-items: baseline;
-  gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line2);
-}
-.hbadgehead b { font-size: 12px; color: var(--ink-1); }
-.hbadgehead span { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
-.hbadges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.hbadges { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-top: 4px; }
+@media (max-width: 620px) { .hbadges { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .hbadge {
   display: grid; grid-template-columns: 22px 1fr; gap: 7px; align-items: start;
   padding: 8px 9px; border-radius: 12px;
@@ -209,18 +191,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hrec .hmeta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: 10px; color: var(--ink-4); }
 .hrec .hbtn { margin-top: 13px; width: 100%; }
 
-/* ---- continue / mission / insights ---- */
-.hcontinue { display: flex; align-items: center; gap: 12px; }
-.hcontinue .hcont-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--ice); color: var(--navy-ink); }
-.hcontinue .hcont-body { min-width: 0; flex: 1 1 auto; }
-.hcontinue b { display: block; font-size: 12.5px; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hcontinue span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
-.hinsights { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
-.hinsight { background: var(--surf-1); border: 1px solid var(--line); border-radius: 15px; padding: 13px 14px; min-width: 0; }
-.hinsight .hik { font-size: 9px; letter-spacing: .11em; text-transform: uppercase; font-weight: 800; color: var(--gold-ink); }
-.hinsight b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 15px; color: var(--ink-1); }
-.hinsight p { margin: 4px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-4); }
-.hquick { display: flex; flex-wrap: wrap; gap: 7px; }
+.hcount { font-size: 11px; font-weight: 700; color: var(--ink-4); font-variant-numeric: tabular-nums; }
 .hempty { padding: 16px; text-align: center; border: 1px dashed var(--line2); border-radius: 12px; color: var(--ink-4); font-size: 11.5px; line-height: 1.6; background: var(--surf-2); }
 .hskel { border-radius: 14px; background: linear-gradient(90deg, var(--surf-2), var(--surf-1), var(--surf-2)); background-size: 200% 100%; animation: hshimmer 1.1s linear infinite; min-height: 86px; }
 @keyframes hshimmer { to { background-position: -200% 0; } }
@@ -261,9 +232,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hplan-lvfa { font-size: 11px; color: var(--ink-4); }
 @media (max-width: 920px) {
   .hhero { grid-template-columns: minmax(0,1fr); }
-  .hhero-side { justify-content: flex-start; }
-  .hgrid { grid-template-columns: minmax(0,1fr); }
-  .hinsights { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .hhero-side { align-items: flex-start; text-align: start; }
 }
 @media (max-width: 620px) {
   #hpanel { padding-inline: 14px; --secpad: 14px; }
@@ -274,75 +243,37 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   .hcard { padding: 14px; border-radius: 15px; }
   .hskills { grid-template-columns: minmax(0,1fr); }
   .hskill:nth-last-child(2) { border-bottom: 1px solid var(--line); }
-  .hinsights { grid-template-columns: minmax(0,1fr); }
-  .hcontinue { align-items: flex-start; }
 }
 
-/* ---- dense, glassy pass ------------------------------------------------
-   The dashboard was a column of tall white cards. The same information now
-   sits in tighter rows: the today set is three across, the week and the review
-   line lost their empty air, milestones and the mission share a bottom row.
-   Each card carries one tint from the palette through a translucent surface,
-   so a page of cards reads as a colour map instead of a stack of paper. */
+/* ---- flat, calm pass -----------------------------------------------------
+   One surface for every card: solid surf-1, one line border, no blur and no
+   tint per card, so nothing blooms over (or through) its neighbour and the
+   page reads as one column of blocks in reading order. The recommendation
+   card is the single accent: it is the one thing to start. */
 .hwrap { gap: 12px; }
-.hgrid { gap: 12px; }
-.hstack { gap: 12px; }
 .hhero {
-  padding: clamp(15px, 2.4vw, 22px); border-radius: 20px;
+  padding: clamp(16px, 2.4vw, 24px); border-radius: 20px;
   border-color: color-mix(in srgb, var(--gold2) 30%, var(--line));
-  background:
-    radial-gradient(80% 130% at 100% 0%, var(--gold-soft), transparent 58%),
-    radial-gradient(60% 120% at 0% 100%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 68%),
-    linear-gradient(135deg, var(--surf-1), var(--surf-2));
-  box-shadow: inset 0 1px 0 var(--edge-light), 0 18px 40px -38px rgba(34,55,94,.6);
-}
-.hhero::before {
-  content: ''; position: absolute; width: 220px; height: 220px; left: -70px;
-  bottom: -120px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, color-mix(in srgb, var(--rose) 22%, transparent), transparent 70%);
+  background: linear-gradient(135deg, var(--gold-soft), var(--surf-1) 62%);
+  box-shadow: none;
 }
 .hhero h2 { font-size: clamp(23px, 3vw, 30px); }
-.hhero-side { gap: 12px; }
+.hhero-side { gap: 8px; }
 .hlevelring { flex-basis: 96px; width: 96px; height: 96px; }
-.hlevelring::before { background: color-mix(in srgb, var(--surf-1) 90%, transparent); }
 .hlevelring b { font-size: 21px; }
 
 .hcard {
-  --tint: var(--ice2, var(--teal));
-  padding: 14px 15px; border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--tint) 22%, var(--line));
-  background: linear-gradient(155deg,
-    color-mix(in srgb, var(--tint) 13%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 88%, transparent) 66%);
-  -webkit-backdrop-filter: blur(14px) saturate(1.12);
-  backdrop-filter: blur(14px) saturate(1.12);
-  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 32px -30px rgba(34,55,94,.55);
+  padding: 15px 16px; border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surf-1);
+  box-shadow: none;
 }
-.hweek { --tint: var(--teal); }
-.hskills-card { --tint: var(--violet); }
-.hcont { --tint: var(--cyan); }
-.hach { --tint: var(--indigo); }
 .hrec {
-  --tint: var(--gold2); border-color: color-mix(in srgb, var(--gold2) 42%, var(--line));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--gold2) 22%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 84%, transparent) 62%);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: inset 0 1px 0 var(--edge-light), 0 16px 34px -30px rgba(138,90,0,.5);
+  border-color: color-mix(in srgb, var(--gold2) 42%, var(--line));
+  background: linear-gradient(145deg, var(--gold-soft), var(--surf-1) 62%);
 }
 .hhead { margin-bottom: 9px; }
-.hhead .hicon { background: color-mix(in srgb, var(--tint) 16%, var(--surf-1)); color: var(--tint); }
-.hweek .hicon { color: var(--teal); }
-.hrec .hicon { color: var(--gold-ink); }
-
-  display: flex; flex-direction: column; align-items: flex-start; position: relative;
-  min-height: 70px; padding: 9px 31px 8px 10px; border-radius: 11px;
-  background: color-mix(in srgb, var(--surf-1) 72%, transparent);
-  border-color: color-mix(in srgb, var(--leaf) 20%, var(--line));
-}
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; }
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hhead .hicon { background: var(--ice); color: var(--navy-ink); }
 
 /* Week keeps its evidence but loses the vertical padding around it. */
 .hweeknum { margin-top: 0; }
@@ -354,39 +285,14 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hgoalform {
   margin-top: 8px; padding: 10px; border-radius: 12px;
   border: 1px dashed color-mix(in srgb, var(--gold2) 40%, var(--line2));
-  background: color-mix(in srgb, var(--surf-1) 65%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
-  backdrop-filter: blur(10px) saturate(1.1);
+  background: var(--surf-2);
 }
-.hgoalform input {
-  background: color-mix(in srgb, var(--surf-1) 70%, transparent);
-  border-color: color-mix(in srgb, var(--gold2) 30%, var(--line2));
-}
-
-.hinsights { gap: 10px; }
-.hinsight {
-  border-color: color-mix(in srgb, var(--indigo) 20%, var(--line));
-  background: linear-gradient(155deg, color-mix(in srgb, var(--indigo) 9%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 88%, transparent));
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
-  backdrop-filter: blur(12px) saturate(1.1);
-  padding: 11px 12px; border-radius: 14px;
-}
-.hinsight:nth-child(2) { border-color: color-mix(in srgb, var(--teal) 24%, var(--line));
-  background: linear-gradient(155deg, color-mix(in srgb, var(--teal) 10%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
-.hinsight:nth-child(3) { border-color: color-mix(in srgb, var(--gold2) 28%, var(--line));
-  background: linear-gradient(155deg, color-mix(in srgb, var(--gold2) 12%, var(--surf-1)),
-    color-mix(in srgb, var(--surf-1) 88%, transparent)); }
 
 @media (max-width: 620px) {
   .hhero { padding: 14px; border-radius: 16px; }
   .hlevelring { flex-basis: 78px; width: 78px; height: 78px; }
   .hlevelring b { font-size: 18px; }
   .hcard { padding: 12px; border-radius: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hcard, .hinsight, .hgoalform { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---- Chat is a destination of its own ----
