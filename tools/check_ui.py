@@ -890,14 +890,18 @@ def main() -> int:
           "behind a loader that is still half over the chatroom")
     # The floor is the card's own time. It was cut to 0.9s when the measured
     # paint moved and the card held a finished app; the owner has since asked
-    # for the five seconds back, so the screen is the opening the app intends
+    # for the six seconds back, so the screen is the opening the app intends
     # rather than a guard over a load. What must stay true is that it is a
     # floor and not a duration: the ceiling, the error paths and the readiness
     # check below still decide when the overlay may actually come down.
     floor = re.search(r"FLOOR_MS\s*=\s*(\d+)", boot_src)
-    check("the boot card runs for the five seconds the owner asked for",
-          floor is not None and int(floor.group(1)) == 5000,
+    check("the boot card runs for the six seconds the owner asked for",
+          floor is not None and int(floor.group(1)) == 6000,
           "the opening screen was cut to under a second and a half")
+    check("the bar is synced to the six seconds, not to the reads alone",
+          "timeShare" in boot_src and "effective" in boot_src
+          and "Math.min(target, timeShare(now))" in boot_src,
+          "early reads filled the bar to 100% long before the six seconds ended")
     check("the floor is a timer, not a promise",
           re.search(r"setTimeout\(\(\) => \{[\s\S]{0,80}?floorUp = true;"
                     r"[\s\S]{0,40}?maybe\(\);[\s\S]{0,20}?\}, FLOOR_MS\)", boot_src)
@@ -974,7 +978,7 @@ def main() -> int:
           "the loading screen's fox must not walk, bob or drift")
     check("the boot animation collapses under prefers-reduced-motion",
           re.search(r"@media \(prefers-reduced-motion: reduce\)[\s\S]{0,1400}?"
-                    r"\.ch-hand, \.ch-sub i, \.boot-meta #bootpct\.tick \{ animation: none", boot_css) is not None,
+                    r"\.ch-hand, \.ch-sub i \{ animation: none", boot_css) is not None,
           "an endless sweep is what that setting is for")
     # The loading page's own row is the loader: the bar the drawings show, the
     # bead that rides its filled end and the number under it - all three built
@@ -1028,10 +1032,10 @@ def main() -> int:
           f"{len(stray)} orphan step(s) would swallow the rule that follows")
     # Centring has to be said for the Persian line as well as the block: rtl on
     # its own aligns it to the far edge, which reads as a second column.
-    check("the boot's brand block centres every line",
-          re.search(r"\.boot-brand \{[^}]*display:\s*grid[^}]*text-align:\s*center", boot_css) is not None
-          and re.search(r"\.boot-tag em \{[^}]*text-align:\s*center", boot_css) is not None,
-          "an rtl line left to its own edge splits the brand block in two")
+    check("the adults' title and sentence are centred on the card",
+          re.search(r"\.bm-glass \{[^}]*align-items:\s*center", boot_css) is not None
+          and re.search(r"\.bm-tag \{[^}]*text-align:\s*center", boot_css) is not None,
+          "a wide wordmark and a left sentence do not sit on the same axis")
 
     # ----------------------------------------------------------- stickers --
     # Content lives in foxes.json, not in code. That is the rule the whole

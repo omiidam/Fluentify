@@ -5,10 +5,10 @@ var Boot = (() => {
     return noop;
   const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add("boot-lit")));
-  const FLOOR_MS = 5000;
+  const FLOOR_MS = 6000;
+  const CLOCK0 = performance.now();
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
-  const pct = document.getElementById("bootpct");
   const adultFill = document.getElementById("bootfilladult");
   const adultPct = document.getElementById("bootpctadult");
   const bead = document.querySelector(".boot-bead");
@@ -21,6 +21,8 @@ var Boot = (() => {
   let deadline = 0;
   let target = 0;
   let shown = 0;
+  const timeShare = (now) => Math.max(0, Math.min(1, (now - CLOCK0) / FLOOR_MS));
+  const effective = (now) => Math.min(target, timeShare(now));
   let timer = 0;
   let last = 0;
   let lastPct = -1;
@@ -34,39 +36,38 @@ var Boot = (() => {
       bead.style.left = shown * 100 + "%";
     if (progressbar)
       progressbar.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
-    if (!pct)
+    if (!adultPct)
       return;
     const n = Math.round(shown * 100);
     if (n === lastPct)
       return;
     lastPct = n;
-    const label = n + "%";
-    if (adultPct) {
-      adultPct.textContent = label;
-      adultPct.classList.remove("tick");
-      adultPct.offsetWidth;
-      adultPct.classList.add("tick");
-    }
-    if (pct) {
-      pct.textContent = label;
-      pct.classList.remove("tick");
-      pct.offsetWidth;
-      pct.classList.add("tick");
-    }
+    adultPct.textContent = String(n);
+    adultPct.classList.remove("tick");
+    adultPct.offsetWidth;
+    adultPct.classList.add("tick");
   }
   function tick() {
     timer = 0;
+    if (gone)
+      return;
     const now = performance.now();
     const dt = last ? Math.min(400, now - last) : 16;
     last = now;
-    const gap = target - shown;
-    if (gap < 0.0006) {
-      shown = target;
+    const goal = effective(now);
+    const gap = goal - shown;
+    if (Math.abs(gap) < 0.0006) {
+      shown = goal;
       paint();
       maybe();
+      if (goal < target)
+        timer = setTimeout(tick, 16);
       return;
     }
-    shown += gap * (1 - Math.pow(0.5, dt / 90));
+    if (calm.matches)
+      shown = goal;
+    else
+      shown += gap * (1 - Math.pow(0.5, dt / 90));
     paint();
     timer = setTimeout(tick, 16);
   }
@@ -76,16 +77,154 @@ var Boot = (() => {
     if (gone)
       return;
     if (calm.matches) {
-      shown = target;
+      shown = effective(performance.now());
       paint();
       maybe();
-      return;
     }
     if (!timer && shown !== target) {
       last = 0;
       timer = setTimeout(tick, 0);
     }
   }
+  const spreads = [
+    {
+      l: '<div class="bm-k">Expression</div><div class="bm-wd">break the ice</div>' + '<div class="bm-ph">idiom</div><span class="bm-rule"></span>' + '<div class="bm-d">to start a conversation with strangers</div>' + '<div class="bm-d">He told a joke to break the ice.</div>' + '<div class="bm-pn">01</div>',
+      r: '<div class="bm-k">Vocabulary</div><div class="bm-wd">eloquent</div>' + '<div class="bm-ph">/ˈɛləkwənt/ · adjective · C1</div><span class="bm-rule"></span>' + '<div class="bm-d">expressing yourself readily, clearly, effectively</div>' + '<div class="bm-d">Her letter was short and eloquent.</div>' + '<div class="bm-pn">02</div>'
+    },
+    {
+      l: '<div class="bm-k">Vocabulary</div><div class="bm-wd">resilient</div>' + '<div class="bm-ph">adjective · C1</div><span class="bm-rule"></span>' + '<div class="bm-d">Children are often more resilient than adults.</div>' + '<div class="bm-pn">03</div>',
+      r: '<div class="bm-k">Grammar · Conditionals</div>' + '<div class="bm-g">If I <b>had known</b>, I <b>would have called</b> you.</div>' + '<span class="bm-rule"></span>' + '<div class="bm-d">Third: If + had + V3, would have + V3</div>' + '<div class="bm-pn">04</div>'
+    },
+    {
+      l: '<div class="bm-k">Story</div><div class="bm-pw">The Princess and the Pea</div>' + '<span class="bm-rule"></span>' + '<div class="bm-d">A prince wants a real princess. One rainy night, a girl knocks at the gate.</div>' + '<div class="bm-pn">05</div>',
+      r: '<div class="bm-k">Story · The Princess in the Storm</div>' + '<div class="bm-q">A prince wanted to marry a real princess.</div>' + '<span class="bm-rule"></span>' + '<div class="bm-d">One night, a storm came to the castle.</div>' + '<div class="bm-pn">06</div>'
+    },
+    {
+      l: '<div class="bm-k">Grammar · Present perfect continuous</div>' + '<div class="bm-g">Subject + have / has + been + <b>V-ing</b></div>' + '<span class="bm-rule"></span>' + '<div class="bm-d">She has been working since morning.</div>' + '<div class="bm-pn">07</div>',
+      r: '<div class="bm-k">Expression</div><div class="bm-wd">a blessing in disguise</div>' + '<div class="bm-ph">idiom</div><span class="bm-rule"></span>' + '<div class="bm-d">a bad event that turns out good</div>' + '<div class="bm-d">Losing that job was a blessing in disguise.</div>' + '<div class="bm-pn">08</div>'
+    }
+  ];
+  function turnPages() {
+    const left = document.getElementById("bmPageL");
+    const right = document.getElementById("bmPageR");
+    const leafEl = document.getElementById("bmLeaf");
+    const front = document.getElementById("bmFaceF");
+    const back = document.getElementById("bmFaceB");
+    const cast = document.getElementById("bmCast");
+    if (!left || !right || !leafEl || !front || !back || !cast)
+      return;
+    if (calm.matches)
+      return;
+    let at = 0;
+    const shade = '<span class="bm-sh"></span>';
+    const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const turn = () => {
+      if (!el.parentNode)
+        return;
+      const next = (at + 1) % spreads.length;
+      front.innerHTML = spreads[at].r + shade;
+      back.innerHTML = spreads[next].l + shade;
+      right.innerHTML = spreads[next].r;
+      leafEl.style.visibility = "visible";
+      const shades = leafEl.querySelectorAll(".bm-sh");
+      const started = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - started) / 1900);
+        const e = ease(t);
+        const a = -180 * e;
+        const bend = Math.sin(e * Math.PI);
+        leafEl.style.transform = "translateZ(" + bend * 26 + "px) rotateY(" + a + "deg) skewY(" + bend * -1.6 + "deg)";
+        shades.forEach((n) => {
+          n.style.opacity = String(bend * 0.9);
+        });
+        cast.style.opacity = String(bend * 0.8);
+        const c = Math.cos(a * Math.PI / 180);
+        if (a < -90) {
+          cast.style.left = "0";
+          cast.style.transformOrigin = "right";
+          cast.style.transform = "scaleX(" + -c + ")";
+        } else {
+          cast.style.left = "50%";
+          cast.style.transformOrigin = "left";
+          cast.style.transform = "scaleX(" + c + ")";
+        }
+        if (t < 1) {
+          requestAnimationFrame(step);
+          return;
+        }
+        left.innerHTML = spreads[next].l;
+        leafEl.style.visibility = "hidden";
+        leafEl.style.transform = "";
+        cast.style.opacity = "0";
+        at = next;
+      };
+      requestAnimationFrame(step);
+    };
+    setTimeout(turn, 1800);
+    const cycle = setInterval(turn, 4400);
+    const watch = setInterval(() => {
+      if (el.parentNode)
+        return;
+      clearInterval(cycle);
+      clearInterval(watch);
+    }, 2000);
+  }
+  function driftDust() {
+    const c = document.querySelector(".bm-sky");
+    if (!c || !c.getContext || calm.matches)
+      return;
+    const g = c.getContext("2d");
+    if (!g)
+      return;
+    const cs = getComputedStyle(c);
+    const pale = cs.getPropertyValue("--bm-dust-a").trim() || "transparent";
+    const gold = cs.getPropertyValue("--bm-dust-b").trim() || "transparent";
+    let w = 0, h = 0, dots = [];
+    const size = () => {
+      if (!c.isConnected)
+        return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = c.clientWidth || 1;
+      h = c.clientHeight || 1;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(w * h / 22000);
+      dots = Array.from({ length: Math.min(140, Math.max(18, count)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.3 + 0.3,
+        v: Math.random() * 0.15 + 0.03,
+        a: Math.random() * 0.5 + 0.15,
+        g: Math.random() < 0.25
+      }));
+    };
+    size();
+    window.addEventListener("resize", size);
+    const draw = () => {
+      if (!c.isConnected)
+        return;
+      g.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        d.y -= d.v;
+        d.x += Math.sin(d.y / 60) * 0.12;
+        if (d.y < -5) {
+          d.y = h + 5;
+          d.x = Math.random() * w;
+        }
+        g.globalAlpha = d.a;
+        g.fillStyle = d.g ? gold : pale;
+        g.beginPath();
+        g.arc(d.x, d.y, d.r, 0, 6.284);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+  turnPages();
+  driftDust();
   paint();
   function hide() {
     if (gone)

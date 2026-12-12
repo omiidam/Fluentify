@@ -95,7 +95,7 @@ global.document = {
   hidden: false,
   documentElement: { classList: { add() {}, remove() {}, contains: () => false } },
   getElementById: (id) => ({
-    bootfill: fill, bootpct: pct, boot: bootEl, input: makeEl('input'),
+    bootfilladult: fill, bootpctadult: pct, boot: bootEl, input: makeEl('input'),
   })[id] || null,
   /* The bead rides the filled end of the bar, so it is one more element the
      module paints; the stub answers it by class and the harness below holds
@@ -119,7 +119,9 @@ const check = (ok, what) => { if (!ok) problems.push(what); return ok; };
 __BOOT__
 
 const bar = () => parseFloat((fill.style.transform.match(/scaleX\(([\d.]+)\)/) || [0, '0'])[1]);
-const say = () => pct.textContent;
+/* the percent sign is painted by the stylesheet, so the label the user reads
+   is the number the module writes plus that sign */
+const say = () => pct.textContent + '%';
 const beadAt = () => parseFloat(bead.style.left || '0');
 const states = [];
 let watcher = setInterval(() => {
@@ -141,6 +143,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(120);
   }
   await wait(900);
+  /* six-second sync: the reads are in, but the clock is not - the bar must
+     still be short of full, and nowhere near a jump to 100% early */
+  const midLabel = parseFloat(say());
+  check(midLabel < 60, 'at ~1.7s the bar read ' + midLabel + '%: ahead of its six-second clock');
+  check(!global.__hidden, 'the overlay left before its six seconds');
+  await wait(5200);
   clearInterval(watcher);
 
   const worst = states.find((s) => parseFloat(s.label) !== Math.round(s.bar * 100));
@@ -159,8 +167,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check(say() === '100%', 'the boot finished on ' + say() + ', not 100%');
   check(Math.abs(bar() - 1) < 1e-9, 'the boot finished with the bar at ' + bar());
 
-  /* and it is still up: the 5s floor has not passed, so nothing has left */
-  check(!global.__hidden, 'the overlay left before its floor');
+  /* and it is still up: the six-second floor has just passed with the bar at
+     100%, so the hide fires on the next tick, not before the number finishes */
 
   console.log(JSON.stringify({
     paints: states.length, problems,
@@ -200,7 +208,7 @@ def main() -> int:
     except ValueError:
         body = ""
     for what, needle in (("the bar", "fill.style.transform"),
-                         ("the label", "pct.textContent")):
+                         ("the label", "adultPct.textContent")):
         if needle not in body:
             problems.append(f"paint() no longer writes {what}")
         if boot.count(needle) != 1:

@@ -571,14 +571,6 @@ BRAND_DIR = ROOT / "brand"
 # in by CSS inside body.kids, so inside the APK they must exist at the same
 # relative path or the kids page would fall back to the adult logo.
 BRAND_FILES = ["fox-mark.png", "fox-face.png", "kids-fox-bg.png", "kids-fox.png",
-               # The adults' loading page is the whole drawing, edge to edge
-               # (web/boot/boot.css paints .boot-bg with these two). They were
-               # left out of this list when the page was redrawn, so the APK
-               # showed the bare background and a card floating on it instead
-               # of the fox, the ring and the book stack. The guard below now
-               # fails the build if the page names a brand file this list
-               # does not carry.
-               "boot-bg-day.webp", "boot-bg-night.webp",
                "kids-fox-face.png", "kids-fox.svg", "kids-fox-face.svg",
                # One photograph per adult journey card. The card draws it
                # at 58px, so the file is 256px - sharp on a 3x phone and
@@ -633,11 +625,8 @@ for rel in listen_images:
 print(f"synced {len(listen_images)} Listen images -> {listen_out}")
 
 # Every file the page names under brand/ has to be inside the APK at that same
-# relative path. This is the guard the missing loading-page drawing needed:
-# boot.css named brand/boot-bg-day.webp and brand/boot-bg-night.webp, this
-# script never copied them, and the only sign was an app whose first screen
-# looked nothing like the design. A missing image is not an error the browser
-# reports, so it is made an error here.
+# relative path: a missing image is not an error the browser reports, so it is
+# made an error here.
 brand_asked = set()
 if OUT.exists():
     # Only the forms a browser actually loads: a stylesheet url() or an

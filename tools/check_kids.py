@@ -1353,9 +1353,9 @@ def check_paper_and_quest(src):
     check("dataset.band = 'kids'" in src,
           "the head never tells the boot screen that this is a child's device")
     check('class="boot-kid"' in src, "the kids boot screen has no picture")
-    for gone in (".boot-tag", ".boot-trio", ".boot-facts", ".boot-foot", ".boot-meta"):
-        check('html[data-band="kids"] ' + gone in src,
-              f"the adult {gone} is still shown on a child's loading page")
+    for gone in ("boot-tag", "boot-trio", "boot-facts", "boot-foot", "boot-meta"):
+        check("." + gone not in src,
+              f"the retired adult .{gone} is still in the loading page")
 
 
 def check_boot_tokens(src):

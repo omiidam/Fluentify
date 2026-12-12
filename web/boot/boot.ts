@@ -51,20 +51,22 @@ const Boot: BootApi = (() => {
     ? requestAnimationFrame : (fn: FrameRequestCallback) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add('boot-lit')));
 
-  /* The card is the app's opening screen and it runs for five seconds, by the
-     owner's decision. The reads behind it usually finish first; if one does
-     not, the screen stays until the bar actually reaches 100%, which is what
-     makes the number honest, and the ceiling below still bounds the wait. An
-     error or a rejection takes it down at once. */
-  const FLOOR_MS = 5000;     // the card's own time, not the load's
+  /* The card is the app's opening screen and it runs for six seconds, by the
+     owner's decision, and the bar is synced to those six seconds: 0% at the
+     first frame, 100% at six seconds when the reads finished earlier. The
+     reads behind it usually finish first; if one does not, the screen stays
+     until the bar actually reaches 100%, which is what makes the number
+     honest, and the ceiling below still bounds the wait. An error or a
+     rejection takes it down at once. */
+  const FLOOR_MS = 6000;     // the card's own time, and the bar's whole span
+  const CLOCK0 = performance.now();   // the bar's zero: painted from this
+
   const CEILING_MS = 8000;   // past this the user is watching a spinner, not a load
 
+  /* The adults' bar, the bead that rides its filled end and the number. The
+     child's card keeps its own plain bar, which is the only part of the old
+     card's row that is still drawn; both are painted from the one ratio. */
   const fill = document.getElementById('bootfill') as HTMLElement | null;
-  const pct = document.getElementById('bootpct') as HTMLElement | null;
-  /* The adults' bar is markup now, not a picture: the fill, the bead that
-     rides its filled end, and the number. A child's screen keeps the card's
-     own bar, element for element as it always was; the two never show at
-     once, and both are painted from the one ratio below. */
   const adultFill = document.getElementById('bootfilladult') as HTMLElement | null;
   const adultPct = document.getElementById('bootpctadult') as HTMLElement | null;
   const bead = document.querySelector('.boot-bead') as HTMLElement | null;
@@ -90,6 +92,14 @@ const Boot: BootApi = (() => {
      every frame between is the same number in both places. */
   let target = 0;      // what the sections that have landed have earned
   let shown = 0;       // what the screen is showing
+  /* The bar never runs ahead of the clock: the share of the six seconds that
+     has passed caps what the sections may show. Reads that land early fill
+     nothing extra - the bar reaches 100% at six seconds, never sooner - and
+     reads that land late are the cap, so a slow section still holds the bar
+     short of full rather than the clock inventing progress. */
+  const timeShare = (now: number): number =>
+    Math.max(0, Math.min(1, (now - CLOCK0) / FLOOR_MS));
+  const effective = (now: number): number => Math.min(target, timeShare(now));
   let timer = 0;       // the tick that closes the gap between the two
   let last = 0;        // when that tick last ran, for the time-based ease
 
@@ -103,28 +113,17 @@ const Boot: BootApi = (() => {
        the same number as the bar it rides and the label under it */
     if (bead) bead.style.left = (shown * 100) + '%';
     if (progressbar) progressbar.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
-    if (!pct) return;
+    if (!adultPct) return;
     const n = Math.round(shown * 100);
     if (n === lastPct) return;
     lastPct = n;
-    const label = n + '%';
-    /* the same landing as the card's number: the class is re-applied only
-       when the whole number changes, so the overshoot fires once a percent */
-    if (adultPct) {
-      adultPct.textContent = label;
-      adultPct.classList.remove('tick');
-      void adultPct.offsetWidth;
-      adultPct.classList.add('tick');
-    }
-    if (pct) {
-      pct.textContent = label;
-      /* the counter lands, it does not slide: the class is re-applied only
-         when the whole number changes, so the overshoot fires once per percent
-         instead of once per frame */
-      pct.classList.remove('tick');
-      void pct.offsetWidth;
-      pct.classList.add('tick');
-    }
+    /* the counter lands, it does not slide: the class is re-applied only when
+       the whole number changes, so the overshoot fires once per percent
+       instead of once per frame */
+    adultPct.textContent = String(n);
+    adultPct.classList.remove('tick');
+    void adultPct.offsetWidth;
+    adultPct.classList.add('tick');
   }
 
   /* Timed, not frame-based. A rAF loop stops dead whenever the page is hidden —
@@ -135,17 +134,23 @@ const Boot: BootApi = (() => {
      janky frame) closes the same share of the gap a smooth one would. */
   function tick(): void {
     timer = 0;
+    if (gone) return;
     const now = performance.now();
     const dt = last ? Math.min(400, now - last) : 16;
     last = now;
-    const gap = target - shown;
-    if (gap < 0.0006) {          // close enough to land exactly on it
-      shown = target;
+    const goal = effective(now);
+    const gap = goal - shown;
+    if (Math.abs(gap) < 0.0006) {          // close enough to land exactly on it
+      shown = goal;
       paint();
       maybe();                   // 100% is one of the ways the screen comes down
+      /* Landed on the sections, but the six seconds have not passed: keep the
+         tick alive so the bar keeps counting to 100% on the clock. */
+      if (goal < target) timer = setTimeout(tick, 16);
       return;
     }
-    shown += gap * (1 - Math.pow(0.5, dt / 90));
+    if (calm.matches) shown = goal;        // no glide: the number itself moves
+    else shown += gap * (1 - Math.pow(0.5, dt / 90));
     paint();
     timer = setTimeout(tick, 16);
   }
@@ -156,9 +161,184 @@ const Boot: BootApi = (() => {
        sections than it announced still cannot paint 107% */
     target = Math.max(target, Math.min(1, Math.max(0, want)));
     if (gone) return;                               // nothing left to paint on
-    if (calm.matches) { shown = target; paint(); maybe(); return; }
+    if (calm.matches) { shown = effective(performance.now()); paint(); maybe(); }
     if (!timer && shown !== target) { last = 0; timer = setTimeout(tick, 0); }
   }
+
+
+  /* ---- the adults' book -------------------------------------------------
+     The page turns its leaf every few seconds, the way a reader would: the
+     right page lifts from the spine, shows its back, and lands as the new
+     left page while the next spread waits on the right. The first spread is
+     already in the markup, so a page that never runs this shows one whole
+     book rather than two blank pages - and every lookup below is allowed to
+     miss, which is what keeps the child's card and the build's stub away
+     from it.
+  */
+  const spreads: { l: string; r: string }[] = [
+    {
+      l: '<div class="bm-k">Expression</div><div class="bm-wd">break the ice</div>' +
+         '<div class="bm-ph">idiom</div><span class="bm-rule"></span>' +
+         '<div class="bm-d">to start a conversation with strangers</div>' +
+         '<div class="bm-d">He told a joke to break the ice.</div>' +
+         '<div class="bm-pn">01</div>',
+      r: '<div class="bm-k">Vocabulary</div><div class="bm-wd">eloquent</div>' +
+         '<div class="bm-ph">/ˈɛləkwənt/ · adjective · C1</div><span class="bm-rule"></span>' +
+         '<div class="bm-d">expressing yourself readily, clearly, effectively</div>' +
+         '<div class="bm-d">Her letter was short and eloquent.</div>' +
+         '<div class="bm-pn">02</div>',
+    },
+    {
+      l: '<div class="bm-k">Vocabulary</div><div class="bm-wd">resilient</div>' +
+         '<div class="bm-ph">adjective · C1</div><span class="bm-rule"></span>' +
+         '<div class="bm-d">Children are often more resilient than adults.</div>' +
+         '<div class="bm-pn">03</div>',
+      r: '<div class="bm-k">Grammar · Conditionals</div>' +
+         '<div class="bm-g">If I <b>had known</b>, I <b>would have called</b> you.</div>' +
+         '<span class="bm-rule"></span>' +
+         '<div class="bm-d">Third: If + had + V3, would have + V3</div>' +
+         '<div class="bm-pn">04</div>',
+    },
+    {
+      l: '<div class="bm-k">Story</div><div class="bm-pw">The Princess and the Pea</div>' +
+         '<span class="bm-rule"></span>' +
+         '<div class="bm-d">A prince wants a real princess. One rainy night, a girl knocks at the gate.</div>' +
+         '<div class="bm-pn">05</div>',
+      r: '<div class="bm-k">Story · The Princess in the Storm</div>' +
+         '<div class="bm-q">A prince wanted to marry a real princess.</div>' +
+         '<span class="bm-rule"></span>' +
+         '<div class="bm-d">One night, a storm came to the castle.</div>' +
+         '<div class="bm-pn">06</div>',
+    },
+    {
+      l: '<div class="bm-k">Grammar · Present perfect continuous</div>' +
+         '<div class="bm-g">Subject + have / has + been + <b>V-ing</b></div>' +
+         '<span class="bm-rule"></span>' +
+         '<div class="bm-d">She has been working since morning.</div>' +
+         '<div class="bm-pn">07</div>',
+      r: '<div class="bm-k">Expression</div><div class="bm-wd">a blessing in disguise</div>' +
+         '<div class="bm-ph">idiom</div><span class="bm-rule"></span>' +
+         '<div class="bm-d">a bad event that turns out good</div>' +
+         '<div class="bm-d">Losing that job was a blessing in disguise.</div>' +
+         '<div class="bm-pn">08</div>',
+    },
+  ];
+
+  function turnPages(): void {
+    const left = document.getElementById('bmPageL');
+    const right = document.getElementById('bmPageR');
+    const leafEl = document.getElementById('bmLeaf');
+    const front = document.getElementById('bmFaceF');
+    const back = document.getElementById('bmFaceB');
+    const cast = document.getElementById('bmCast');
+    if (!left || !right || !leafEl || !front || !back || !cast) return;
+    if (calm.matches) return;
+    let at = 0;
+    const shade = '<span class="bm-sh"></span>';
+    const ease = (t: number): number =>
+      t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const turn = (): void => {
+      if (!el.parentNode) return;                    // the screen is gone
+      const next = (at + 1) % spreads.length;
+      front.innerHTML = spreads[at].r + shade;
+      back.innerHTML = spreads[next].l + shade;
+      right.innerHTML = spreads[next].r;
+      leafEl.style.visibility = 'visible';
+      const shades = leafEl.querySelectorAll('.bm-sh');
+      const started = performance.now();
+      const step = (now: number): void => {
+        const t = Math.min(1, (now - started) / 1900);
+        const e = ease(t);
+        const a = -180 * e;
+        const bend = Math.sin(e * Math.PI);
+        leafEl.style.transform = 'translateZ(' + (bend * 26) + 'px) rotateY(' +
+          a + 'deg) skewY(' + (bend * -1.6) + 'deg)';
+        shades.forEach((n) => { (n as HTMLElement).style.opacity = String(bend * .9); });
+        cast.style.opacity = String(bend * .8);
+        const c = Math.cos(a * Math.PI / 180);
+        if (a < -90) {
+          cast.style.left = '0';
+          cast.style.transformOrigin = 'right';
+          cast.style.transform = 'scaleX(' + (-c) + ')';
+        } else {
+          cast.style.left = '50%';
+          cast.style.transformOrigin = 'left';
+          cast.style.transform = 'scaleX(' + c + ')';
+        }
+        if (t < 1) { requestAnimationFrame(step); return; }
+        left.innerHTML = spreads[next].l;
+        leafEl.style.visibility = 'hidden';
+        leafEl.style.transform = '';
+        cast.style.opacity = '0';
+        at = next;
+      };
+      requestAnimationFrame(step);
+    };
+    setTimeout(turn, 1800);
+    /* one timer for the page, one that stops both when the sheet is removed:
+       a loader must not leave a timer that keeps turning a page nobody sees */
+    const cycle = setInterval(turn, 4400);
+    const watch = setInterval(() => {
+      if (el.parentNode) return;
+      clearInterval(cycle);
+      clearInterval(watch);
+    }, 2000);
+  }
+
+  /* ---- the adults' dust -------------------------------------------------
+     Thirty to a hundred dots, each falling a pixel at a time, drawn on the
+     field behind the card. The colours are read from the page, so the light
+     field gets navy dust and the night field gets pale gold, with no colour
+     written here. Nothing starts if the canvas is absent, and the loop stops
+     with the overlay. */
+  function driftDust(): void {
+    const c = document.querySelector('.bm-sky') as HTMLCanvasElement | null;
+    if (!c || !c.getContext || calm.matches) return;
+    const g = c.getContext('2d');
+    if (!g) return;
+    const cs = getComputedStyle(c);
+    const pale = cs.getPropertyValue('--bm-dust-a').trim() || 'transparent';
+    const gold = cs.getPropertyValue('--bm-dust-b').trim() || 'transparent';
+    interface Dot { x: number; y: number; r: number; v: number; a: number; g: boolean }
+    let w = 0, h = 0, dots: Dot[] = [];
+    const size = (): void => {
+      if (!c.isConnected) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = c.clientWidth || 1;
+      h = c.clientHeight || 1;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round((w * h) / 22000);
+      dots = Array.from({ length: Math.min(140, Math.max(18, count)) }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.3 + .3, v: Math.random() * .15 + .03,
+        a: Math.random() * .5 + .15, g: Math.random() < .25,
+      }));
+    };
+    size();
+    window.addEventListener('resize', size);
+    const draw = (): void => {
+      if (!c.isConnected) return;
+      g.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        d.y -= d.v;
+        d.x += Math.sin(d.y / 60) * .12;
+        if (d.y < -5) { d.y = h + 5; d.x = Math.random() * w; }
+        g.globalAlpha = d.a;
+        g.fillStyle = d.g ? gold : pale;
+        g.beginPath();
+        g.arc(d.x, d.y, d.r, 0, 6.284);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
+  turnPages();
+  driftDust();
 
   paint();   // 0% over an empty bar, before the first section lands
 
