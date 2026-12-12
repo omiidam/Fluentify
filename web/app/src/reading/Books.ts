@@ -51,28 +51,9 @@ export class BooksModule {
   else this.paintWords(box, book);
 }
 
-/* the word count of a book, computed once so all three depths agree */
-  wordsOf(book: BookItem): number {
-  return (book.lessons).reduce((n, l) => n + (l.words || []).length, 0);
-}
-
-/* A grammar book teaches structures, not words, so the shelf cannot call
-   both kinds "lessons" and both contents "words". */
+/* A grammar book teaches structures, not words, so the lesson tiles below
+   name structures rather than lessons. */
   isGrammar(book: BookItem | null | undefined): boolean { return (book || {}).kind === 'grammar'; }
-  examplesOf(book: BookItem): number {
-  return (book.lessons).reduce((n, l) => n + (l.examples || []).length, 0);
-}
-
-/* how many chapters the structures come from, for the shelf card */
-  chaptersOf(book: BookItem): number {
-  const seen = new Set();
-  (book.lessons).forEach((l) => {
-    const m = String(l.chapter || '').match(/\d+/);
-    if (m) seen.add(m[0]);
-  });
-  return seen.size;
-}
-
 /* what a grammar lesson holds, for its tile and its heading */
   counts(lesson: BookLesson): string {
   const ex = (lesson.examples || []).length;
@@ -119,18 +100,6 @@ export class BooksModule {
       fa.textContent = book.title_fa;
       card.appendChild(fa);
     }
-    const lessons = (book.lessons).length;
-    const meta = document.createElement('span');
-    meta.className = 'bmeta';
-    meta.dir = 'ltr';
-    meta.textContent = (book.author ? book.author + ' · ' : '') +
-      (this.isGrammar(book)
-        ? lessons + (lessons === 1 ? ' structure' : ' structures') +
-          ' · ' + this.chaptersOf(book) + ' chapters' +
-          ' · ' + this.examplesOf(book) + ' examples'
-        : lessons + (lessons === 1 ? ' lesson' : ' lessons') +
-          ' · ' + this.wordsOf(book) + ' words');
-    card.appendChild(meta);
     card.onclick = () => {
       this.bookId = book.id;
       this.lesson = null;
@@ -152,13 +121,6 @@ export class BooksModule {
   head.dir = 'ltr';
   head.textContent = book.title;
   box.appendChild(head);
-  if (book.author) {
-    const by = document.createElement('div');
-    by.className = 'bmeta';
-    by.dir = 'ltr';
-    by.textContent = book.author + (book.edition ? ' · ' + book.edition : '');
-    box.appendChild(by);
-  }
   if (this.isGrammar(book)) this.paintChapters(box, book);
   else {
     const list = document.createElement('div');

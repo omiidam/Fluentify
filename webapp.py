@@ -4049,7 +4049,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .bbook:hover { transform: translateY(-1px); border-color: rgba(60,64,91,.42); }
   .bbook b { font-size: 13.5px; font-weight: 700; }
   .bbook .bfa { font-size: 12px; color: var(--ink-2); line-height: 1.9; }
-  .bbook .bmeta { font-size: 10.5px; color: var(--muted); }
   .bback {
     display: inline-flex; align-items: center; gap: 5px;
     background: none; border: none; cursor: pointer; font-family: inherit;
@@ -4807,20 +4806,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #stpanel .stv .m { font-size: 11.5px; line-height: 1.75; margin-top: 2px; }
   #stpanel .stv .ex { font-size: 11.5px; line-height: 1.75; margin-top: 3px; }
   #stpanel .stv .ex.fa { color: var(--ink-5); }
-  /* The way from a story's grammar note into the lesson that teaches it. */
-  .stgrefline { margin-top: 8px; }
-  .stgref {
-    display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
-    padding: 7px 13px; cursor: pointer; font-family: inherit;
-    font-size: 12px; font-weight: 700; color: var(--navy-ink);
-    background: var(--surf-1); border: 1.5px solid var(--line2);
-    border-radius: 999px;
-  }
-  .stgref:hover { background: var(--surf-2); border-color: var(--teal); }
-  .stgref:focus-visible { outline: 2px solid var(--navy-ink); outline-offset: 2px; }
-  .stgref:active { transform: scale(.97); }
-  .stgref .fa { font-weight: 400; color: var(--ink-5); }
-  .stgref[disabled] { opacity: .6; cursor: progress; }
 
   /* the drills: a header rule, a card per question, real hit areas */
   #stpanel .rdqhead {
@@ -8992,7 +8977,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .path-sub b { color: var(--ink); }
   .path-meta { font-size: 12px; color: var(--dim); margin: 6px 0 0; }
-  .path-foot { font-size: 12px; line-height: 1.7; color: var(--dim); margin-top: 18px; max-width: 74ch; }
   .path-empty { font-size: 13.5px; color: var(--muted); padding: 18px 0; }
   .path-back {
     background: none; border: 0; padding: 0 0 12px; cursor: pointer;
@@ -15566,10 +15550,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   body:not(.kids) #pathpanel .path-sub b { color: var(--ink); }
   body:not(.kids) #pathpanel .path-sub.fa { font-size: 12px; line-height: 1.95; }
-  body:not(.kids) #pathpanel .path-foot {
-    font-size: 11.5px; line-height: 1.7; color: var(--ink-4);
-    max-width: 76ch; margin-top: 12px;
-  }
   body:not(.kids) #pathpanel .path-empty {
     padding: 22px 16px; border-radius: 14px; border: 1px dashed var(--line2);
     background: var(--surf-1); color: var(--ink-3); font-size: 12.5px;
@@ -17265,9 +17245,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="nresult" id="nresult" aria-live="polite"></div>
   </div>
 
-  <div id="hpanel">
+  <div id="hpanel" dir="rtl" lang="fa">
     <h3><bdi class="fa" lang="fa" dir="rtl">خانه</bdi></h3>
-    <div id="hbody" aria-live="polite"></div>
+    <div id="hbody" dir="rtl" lang="fa" aria-live="polite"></div>
   </div>
 
   <div id="kpanel">
@@ -32195,11 +32175,6 @@ const Path = (() => {
       '<div class="path-head">' +
         '<p class="path-kicker"><span class="path-mark">' + MARK + '</span>' +
           '<span>Learning path · <bdi class="fa" dir="rtl" lang="fa">مسیر یادگیری</bdi></span></p>' +
-        '<h2 class="path-h">Seven levels, one step at a time</h2>' +
-        '<p class="path-sub" dir="ltr">Your level check placed you at <b>' + esc(under) +
-          '</b>. The path runs from Pre-A1 to C2' +
-          (tRow ? '; the course to open now is <b>' + esc(tRow.label) + '</b>.' : '.') +
-        '</p>' +
         '<div class="path-facts">' +
           '<div><b>' + ((bank && bank.levels) || []).length + '</b><span>levels in the path</span></div>' +
           '<div><b>' + PathModel.SKILLS.length + '</b><span>skills in every examination</span></div>' +
@@ -32219,9 +32194,6 @@ const Path = (() => {
       band +
       endBand +
       '<div class="plv-grid">' + cards + '</div>' +
-      '<p class="path-foot" dir="ltr">Every level keeps the same shape: units, lessons ' +
-        'and a final examination over the six skills. Each examination is 33 marks, ' +
-        'needs 60% overall and 50% in every skill, and passing a level opens the next.</p>' +
     '</div>';
   }
 
@@ -33301,11 +33273,6 @@ window.FluentifyPorts = {
     openPanel: (id) => { if (typeof Panels !== 'undefined') Panels.set(String(id), true); },
     isKids: () => document.body.classList.contains('kids'),
     speak: (text) => Speech.speak(String(text)),
-    grammarReference: async (id) => {
-      if (typeof window.Grammar !== 'undefined' && window.Grammar.reference)
-        return !!(await window.Grammar.reference(String(id)));
-      return false;
-    },
     wireSearch: (row) => { if (typeof Panels !== 'undefined') Panels.wireSearch(row); },
   },
   /* Home: the adults landing dashboard, its goal, the study-plan card above

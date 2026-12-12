@@ -19,7 +19,6 @@ export interface Pair {
 /* ---- ports ---------------------------------------------------------------
  * The panels are pure apart from these doors into the page: the one cached
  * JSON reader, the speech engine, the panel switcher, the kids flag and the
- * Grammar bridge a story's grammar note opens. main.tsx hands them over.
  */
 
 export interface ReadingPorts {
@@ -31,8 +30,6 @@ export interface ReadingPorts {
   isKids(): boolean;
   /** Say a word or a sentence aloud (the page's Speech.speak). */
   speak(text: string): void;
-  /** Open one grammar lesson by topic id; false when the shelf has none. */
-  grammarReference?(id: string): Promise<boolean>;
   /** Wire a search row built by the stories shelf (Panels.wireSearch). */
   wireSearch?(row: HTMLElement): void;
 }
@@ -174,13 +171,6 @@ export interface StoryVocab {
   exampleFa: string;
 }
 
-export interface StoryGrammar {
-  name: Pair;
-  example: string;
-  note: Pair;
-  topic?: string;
-}
-
 export interface StoryMcq { q: Pair; options: string[]; answer: number; why: Pair }
 export interface StoryTf { q: Pair; answer: boolean; why: Pair }
 export interface StoryBlank { sentence: string; answer: string; hint: Pair }
@@ -204,7 +194,6 @@ export interface Story {
   chapters: { title: Pair; pairs: StoryPair[] }[];
   vocab: StoryVocab[];
   expressions: StoryVocab[];
-  grammar: StoryGrammar[];
   questions: StoryQuestions;
   counts: { mcq: number; truefalse: number; blanks: number; open: number; all: number };
 }

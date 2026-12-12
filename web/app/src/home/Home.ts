@@ -530,7 +530,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return '<section class="hhero" aria-labelledby="hgreet">' +
       '<div>' +
       '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      faLine('این صفحه نمای کلی کارهای شما و قدم بعدی است.', 'hintro-fa', 'p') +
       '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
       'title="برنامهٔ مطالعه" aria-label="برنامهٔ مطالعه">' + ICON.plan + '</button></div></div>' +
       '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
@@ -538,7 +537,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       '<span><b>' + esc(band) + '</b><small>' + (lv.overall ? 'سنجیده‌شده' : 'سنجیده نشده') +
       '</small></span></div>' +
       (last ? '<span class="hlast">' + esc(last) + '</span>' : '') +
-      '</div></div></section>';
+      '</div></section>';
   }
 
 

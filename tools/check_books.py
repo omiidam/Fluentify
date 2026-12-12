@@ -1242,11 +1242,12 @@ def check_panel() -> None:
           "the answer can never be unfolded once hidden")
     check("item.options || []" in ts,
           "the three options of an exam question are never drawn")
-    # the shelf has to name the book by what it teaches, and its author
-    check("(lessons === 1 ? ' structure' : ' structures')" in ts,
-          "the shelf still calls a grammar book's structures lessons")
-    check("this.examplesOf(book)" in ts,
-          "the shelf does not say how many examples a grammar book holds")
+    # the shelf card carries only the book's title and its Persian name: the
+    # author and lesson-count line was removed as redundant
+    check("bmeta" not in ts,
+          "the shelf still prints the book's author and lesson count line")
+    check("examplesOf" not in ts and "bmeta" not in ts,
+          "the shelf still prints the book's author and lesson count line")
     # the list and the structure both carry the book's own chart number, so a
     # lesson can be found in the printed chapter it came from
     check("lesson.section" in ts,
@@ -1261,8 +1262,8 @@ def check_panel() -> None:
           "a chapter section does not say which chapter it is")
     check("this.lessonTile(book, lesson)" in ts,
           "the charts are not drawn as tiles inside their chapter")
-    check("this.chaptersOf(book)" in ts,
-          "the shelf does not say how many chapters a grammar book covers")
+    check("chaptersOf(book)" not in ts,
+          "the shelf still counts a grammar book's chapters for its card line")
 
 
 def check_offline() -> None:

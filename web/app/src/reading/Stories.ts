@@ -341,38 +341,6 @@ function renderStory(id: string) {
     h('div', {class: 'rdlabel'}, 'Useful expressions',
       fa('\u0639\u0628\u0627\u0631\u062a\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631\u062f\u06cc')), exprs));
 
-  const gram = h('div', {});
-  s.grammar.forEach((g) => {
-    const card = h('div', {class: 'stv'},
-      h('div', {class: 'w'}, g.name.en, ' ', fa(g.name.fa)),
-      h('div', {class: 'ex'}, g.example),
-      h('div', {class: 'm'}, g.note.en),
-      h('div', {class: 'm fa', dir: 'rtl', lang: 'fa'}, g.note.fa));
-    /* The note is written for the story; the lesson is where the form is
-       taught from the beginning. Only a note whose lesson the shelf really
-       has says so - the rest are about the story's own words. */
-    if (g.topic) {
-      const ref = h('button', {type: 'button', class: 'stgref',
-        title: 'Open the Grammar lesson for ' + g.name.en,
-        onclick: async (ev: MouseEvent) => {
-          const b = ev.currentTarget as HTMLButtonElement;
-          if (b.disabled) return;
-          b.disabled = true;
-          const ok = ports.grammarReference ? await ports.grammarReference(g.topic as string) : false;
-          if (!ok) {
-            b.disabled = false;
-            b.replaceChildren('That lesson is not on the shelf');
-          }
-        }},
-        'Reference grammar ›', fa('\u06af\u0631\u0627\u0645\u0631 \u0645\u0631\u062c\u0639'));
-      card.append(h('div', {class: 'stgrefline'}, ref));
-    }
-    gram.append(card);
-  });
-  wrap.append(h('div', {class: 'rdsec'},
-    h('div', {class: 'rdlabel'}, 'Grammar in the story',
-      fa('\u06af\u0631\u0627\u0645\u0631 \u062f\u0627\u0633\u062a\u0627\u0646')), gram));
-
   /* the questions, in the order a class would ask them */
   const order: [string, string, string, string][] = [
     ['mcq', 'Multiple choice', '\u0686\u0646\u062f\u06af\u0632\u06cc\u0646\u0647\u200c\u0627\u06cc',

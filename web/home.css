@@ -20,7 +20,12 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 #hbody .hbtn { letter-spacing: 0; }
 #hbody .hlink { letter-spacing: 0; }
 #hpanel .phead h3 { font-family: var(--font-fa); letter-spacing: 0; }
-#hbody { max-width: 880px; margin: 0 auto; padding-bottom: 8px; }
+/* Home reads right to left, like Account: the page direction comes from the
+   panel markup (dir="rtl" on #hpanel) and the Persian text starts at the
+   right edge. English titles keep their own direction where they carry one. */
+#hpanel { text-align: start; }
+#hbody { max-width: 880px; margin: 0 auto; padding: 0 2px 18px; }
+#hbody .hwrap, #hbody .hhero, #hbody .hcard { box-sizing: border-box; }
 .hwrap { display: flex; flex-direction: column; gap: 14px; }
 
 /* ---- hero: who you are, where you are, and the next sensible move ---- */
@@ -234,7 +239,6 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   border: 1px solid var(--line); background: var(--ice);
   font-size: 10.5px; line-height: 1.75; color: var(--ink-3);
 }
-.hintro-fa { margin: 6px 0 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
 .hsfa { margin-inline-start: 4px; font-size: 10px; color: var(--ink-4); }
 .hrskill-fa { margin-inline-start: 4px; font-size: 10.5px; letter-spacing: 0; text-transform: none; }
 .hwhy-fa { margin: 4px 0 0; font-size: 11px; line-height: 1.8; color: var(--ink-3); }
@@ -264,7 +268,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
    tint per card, so nothing blooms over (or through) its neighbour and the
    page reads as one column of blocks in reading order. The recommendation
    card is the single accent: it is the one thing to start. */
-.hwrap { gap: 22px; }
+.hwrap { gap: 24px; }
 .hhero {
   padding: clamp(16px, 2.4vw, 24px); border-radius: 20px;
   border-color: color-mix(in srgb, var(--gold2) 30%, var(--line));
@@ -326,7 +330,7 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 
 @media (max-width: 620px) {
   .hhero { padding: 14px; border-radius: 16px; }
-  .hwrap { gap: 18px; }
+  .hwrap { gap: 20px; }
   .hlevelring { flex-basis: 78px; width: 78px; height: 78px; }
   .hlevelring b { font-size: 18px; }
   .hcard { padding: 12px; border-radius: 14px; }

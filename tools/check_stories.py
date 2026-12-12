@@ -267,12 +267,11 @@ def check_panel() -> None:
     check(".fasep" in src,
           "a gloss separator would be left dangling when the Persian hides")
     # The three marked sets are what progress and the result box are built on.
-    # Each grammar note that claims a lesson must offer the way into it.
-    # The stories module is the TypeScript app's now, and the lesson door is
-    # the grammarReference port (the page resolves window.Grammar there).
+    # There is no "Grammar in the story" block: a story teaches its words and
+    # expressions, and grammar lives in the Grammar section and the books shelf.
     ts = (ROOT / "web/app/src/reading/Stories.ts").read_text(encoding="utf-8")
-    check("stgref" in ts and "ports.grammarReference" in ts,
-          "a story's grammar note does not link into its lesson")
+    check("Grammar in the story" not in ts and "s.grammar" not in ts,
+          "the story still carries a grammar block")
     check("const GROUPS = ['mcq', 'truefalse', 'blanks'] as const;" in ts,
           "the stories module does not mark the three question sets")
 

@@ -134,7 +134,6 @@ function chaptersOf(flow: HTMLElement): {name: string; nodes: Element[]}[] {
       else if (low === 'the story') name = 'The story';
       else if (low === 'important words') name = 'Words';
       else if (low === 'useful expressions') name = 'Expressions';
-      else if (low === 'grammar in the story') name = 'Grammar';
       else if (low === 'what it is' || low === 'why it works'
         || low === 'when to use it' || low === 'how it works') {
         name = 'The strategy';
@@ -175,7 +174,7 @@ function chaptersOf(flow: HTMLElement): {name: string; nodes: Element[]}[] {
 const OPTS: Record<string, {pin: string}> = {
   stbody: {pin: '.stbar, .sttools, .stsearchrow, .stlevels'},
   rdbody: {pin: '.rdbar'},
-  bbooks: {pin: '.bstick, .bback, .bhead2, .bmeta'},
+  bbooks: {pin: '.bstick, .bback, .bhead2'},
   phstage: {pin: ''},
   // vbody and gbody are deliberately absent: Vocabulary and Grammar are
   // React roots, and Vocabulary has no book pager. This frame adopts a host's

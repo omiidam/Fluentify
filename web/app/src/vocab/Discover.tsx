@@ -32,14 +32,9 @@ function SearchPage({ origin }: { origin: From }) {
       <PageHead
         en="Search results"
         fa={'جست‌وجو در همهٔ واژه‌ها'}
-        meta={total
-          ? `${total} ${total === 1 ? 'word' : 'words'} across all domains`
-            + (total > hits.length ? ` · showing ${hits.length}` : '')
-          : 'Every domain in the book'}
       />
       {total ? (
         <>
-          <div className="rdlabel">Matches everywhere</div>
           <div className="vlist">
             {hits.map(({ dom, pair }) => (
               <button
