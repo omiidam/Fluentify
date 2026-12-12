@@ -150,9 +150,7 @@ function Alongside({ entry }: { entry: UseEntry }) {
 }
 
 export function WordsPage({ dom, from }: { dom: Domain; from: From }) {
-  const snap = useVocab();
-  const words = book.filteredWords(dom);
-  const terms = snap.search.trim();
+  const words = dom.words ?? [];
   return (
     <>
       <Bar
@@ -169,8 +167,7 @@ export function WordsPage({ dom, from }: { dom: Domain; from: From }) {
           return (
             <div className="rdsec vnode" key={leaf}>
               <div className="rdlabel">
-                {terms ? `Matches ${first}\u2013${first + slice.length - 1}`
-                  : `Words ${first}\u2013${first + slice.length - 1}`}
+                {`Words ${first}\u2013${first + slice.length - 1}`}
               </div>
               <div className="vlist">
                 {slice.map((pair) => (
@@ -193,7 +190,7 @@ export function WordsPage({ dom, from }: { dom: Domain; from: From }) {
       ) : (
         <div className="rdsec vnode">
           <div className="rdlabel">Words<Fa>{'\u0648\u0627\u0698\u0647\u200c\u0647\u0627'}</Fa></div>
-          <div className="vnote">No word in this domain matches that search.</div>
+          <div className="vnote">No word is listed in this domain yet.</div>
         </div>
       )}
     </>

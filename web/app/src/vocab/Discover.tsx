@@ -5,8 +5,7 @@
  * here keeps a second copy of the shelf, and nothing fetches
  * /api/vocabulary again.
  */
-import { book, useVocab } from './store';
-import { fold } from './ports';
+import { book, useVocab, type From } from './store';
 import type { Domain } from './types';
 import { Chips, DomainCard, Fa, PageHead, SectionHead } from './parts';
 import { WordsPage, WordPage, ExamplesPage } from './Reader';
@@ -18,6 +17,52 @@ const TABS = [
 ];
 
 const ALL_FA = '\u0647\u0645\u0647\u0654 \u062f\u0633\u062a\u0647\u200c\u0647\u0627';
+
+/** The worldwide search: while a term is typed, every Discover page shows
+ *  this one list of the words it matches, in every domain. A hit opens its
+ *  word in its own domain, and the way back from there is home. */
+function SearchPage({ origin }: { origin: From }) {
+  const snap = useVocab();
+  const { hits, total } = book.searchResults();
+  if (!snap.domainsReady) {
+    return <p className="vlnote">Opening the word book…</p>;
+  }
+  return (
+    <>
+      <PageHead
+        en="Search results"
+        fa={'جست‌وجو در همهٔ واژه‌ها'}
+        meta={total
+          ? `${total} ${total === 1 ? 'word' : 'words'} across all domains`
+            + (total > hits.length ? ` · showing ${hits.length}` : '')
+          : 'Every domain in the book'}
+      />
+      {total ? (
+        <>
+          <div className="rdlabel">Matches everywhere</div>
+          <div className="vlist">
+            {hits.map(({ dom, pair }) => (
+              <button
+                key={`${dom.id}:${String(pair[0])}`}
+                type="button"
+                className="vword vhit"
+                onClick={() => book.openWord(dom, pair, origin)}
+              >
+                <div className="vw"><b>{pair[0]}</b></div>
+                {pair[1] ? <div className="vfa"><Fa>{pair[1]}</Fa></div> : null}
+                <div className="vlmeta vhitdom">
+                  {`${dom.title_en} · ${dom.level ?? ''}`}
+                </div>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="vlnote">No word in Vocab matches that search.</p>
+      )}
+    </>
+  );
+}
 
 /** The first page: the collections, then the whole directory. */
 function HomePage() {
@@ -63,9 +108,8 @@ function HomePage() {
 }
 
 function AllPage() {
-  const snap = useVocab();
-  const terms = fold(snap.search).split(' ').filter(Boolean);
-  const bands = book.bands(book.filteredDomains());
+  useVocab();
+  const bands = book.bands();
   return (
     <>
       <PageHead
@@ -89,9 +133,7 @@ function AllPage() {
           </div>
         ))}
         {bands.length ? null : (
-          <p className="vlnote">
-            {terms.length ? 'No domain matches that search.' : 'Opening the directory\u2026'}
-          </p>
+          <p className="vlnote">Opening the directory…</p>
         )}
       </div>
     </>
@@ -135,21 +177,27 @@ function CollectionPage({ id }: { id: string }) {
   );
 }
 
-/** The two shortcuts and the page under them. */
+/** The two shortcuts and the page under them. While a search term is
+ *  typed, the list under it is the worldwide result on every page but a
+ *  single word's own pages. */
 export function Discover() {
   const snap = useVocab();
   const route = snap.route;
+  const searching = snap.view === 'discover'
+    && route.kind !== 'word' && route.kind !== 'examples'
+    && !!snap.search.trim();
   return (
     <>
       <Chips active={snap.view} items={TABS} onPick={(id) => book.choose(id as typeof snap.view)} />
       <div className="vlview">
         {snap.view === 'progress' ? <ProgressView />
-          : route.kind === 'all' ? <AllPage />
-            : route.kind === 'collection' ? <CollectionPage id={route.id} />
-              : route.kind === 'words' ? <WordsPage dom={route.dom} from={route.from} />
-                : route.kind === 'word' ? <WordPage dom={route.dom} pair={route.pair} from={route.from} />
-                  : route.kind === 'examples' ? <ExamplesPage dom={route.dom} pair={route.pair} from={route.from} />
-                    : <HomePage />}
+          : searching ? <SearchPage origin={book.from(route)} />
+            : route.kind === 'all' ? <AllPage />
+              : route.kind === 'collection' ? <CollectionPage id={route.id} />
+                : route.kind === 'words' ? <WordsPage dom={route.dom} from={route.from} />
+                  : route.kind === 'word' ? <WordPage dom={route.dom} pair={route.pair} from={route.from} />
+                    : route.kind === 'examples' ? <ExamplesPage dom={route.dom} pair={route.pair} from={route.from} />
+                      : <HomePage />}
       </div>
     </>
   );

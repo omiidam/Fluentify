@@ -60,14 +60,13 @@ export function mountVocab(doc: Document, win: Window): VocabApi {
       } : null;
     }
     if (search) {
+      if (search.value !== snap.search) search.value = snap.search;
       const onDiscover = snap.view === 'discover';
       const wordPage = snap.route.kind === 'word' || snap.route.kind === 'examples';
       const shows = onDiscover && !wordPage;
       search.hidden = !shows;
       if (shows) {
-        search.setAttribute('aria-label', snap.route.kind === 'words'
-          ? `Search ${(snap.route.dom.words ?? []).length} words`
-          : 'Search domains');
+        search.setAttribute('aria-label', 'Search every word in Vocab');
       }
     }
   };
@@ -83,7 +82,6 @@ export function mountVocab(doc: Document, win: Window): VocabApi {
       /* The header controls follow the route, so they re-sync on every change.
          The subscription lives as long as the page: one panel, one listener. */
       book.subscribe(() => sync(book.snapshot()));
-      if (search) search.value = book.snapshot().search;
     },
     refresh() {
       book.refresh();

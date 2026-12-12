@@ -7001,6 +7001,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     box-shadow: 0 10px 18px -16px rgba(20,28,40,.55);
   }
   #vpanel .vword:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+  #vpanel .vhit { display: flex; flex-direction: column; }
+  #vpanel .vhitdom { margin-top: 6px; }
   #vpanel .vw { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   #vpanel .vw b { font-family: var(--font-display); font-size: 13.5px; color: var(--ink); }
   #vpanel .vfa { margin-top: 3px; font-size: 12px; color: var(--ink-2); }

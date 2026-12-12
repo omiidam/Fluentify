@@ -44,6 +44,12 @@ export interface ReviewRun {
   step: ReviewStep;
 }
 
+/** One search hit: a word and the domain it lives in. */
+export interface WordHit {
+  dom: Domain;
+  pair: Pair;
+}
+
 export interface Snap {
   version: number;
   view: View;
@@ -332,7 +338,8 @@ export class VocabBook {
 
   /* ---- filtering ----------------------------------------------------- */
 
-  /** The search box filters what is in front of the learner. */
+  /** The search box looks through every word in the book, not only the page
+   *  in front of the learner: a hit opens its word in its own domain. */
   onSearch(value: string): boolean {
     const route = this.snap.route;
     if (route.kind === 'word' || route.kind === 'examples') return false;
@@ -341,34 +348,40 @@ export class VocabBook {
     return true;
   }
 
-  filteredDomains(): Domain[] {
-    const { domains, search } = this.snap;
-    const terms = fold(search).split(' ').filter(Boolean);
-    if (!terms.length) return domains;
-    return domains.filter((dom) => {
-      const hay = fold(`${dom.title_en} ${dom.title_fa ?? ''} ${dom.level ?? ''}`);
-      return terms.every((term) => hay.includes(term));
-    });
+  /** Every word in every domain that matches the search, best hits first:
+   *  an English word that starts with the term, then one that contains it,
+   *  then a Persian match, then a domain-title match. `total` counts all
+   *  hits; `hits` is capped so a one-letter search stays readable. */
+  searchResults(limit = 120): { hits: WordHit[]; total: number } {
+    const terms = fold(this.snap.search).split(' ').filter(Boolean);
+    if (!terms.length) return { hits: [], total: 0 };
+    const ranked: { hit: WordHit; rank: number }[] = [];
+    for (const dom of this.snap.domains) {
+      const domHay = fold(`${dom.title_en} ${dom.title_fa ?? ''}`);
+      for (const pair of dom.words ?? []) {
+        const en = fold(String(pair[0] ?? ''));
+        const fa = fold(String(pair[1] ?? ''));
+        const hay = `${en} ${fa} ${domHay}`;
+        if (!terms.every((term) => hay.includes(term))) continue;
+        const first = terms[0] ?? '';
+        const rank = en.startsWith(first) ? 0
+          : en.includes(first) ? 1
+            : fa.includes(first) ? 2 : 3;
+        ranked.push({ hit: { dom, pair }, rank });
+      }
+    }
+    ranked.sort((a, b) => a.rank - b.rank);
+    return { hits: ranked.slice(0, limit).map((r) => r.hit), total: ranked.length };
   }
 
   /** The domains by band, in the order the directory paints them. */
-  bands(domains = this.filteredDomains()): { level: string; items: Domain[] }[] {
+  bands(domains: Domain[] = this.snap.domains): { level: string; items: Domain[] }[] {
     const out: { level: string; items: Domain[] }[] = [];
     for (const level of BANDS) {
       const items = domains.filter((dom) => (dom.level ?? 'A1') === level);
       if (items.length) out.push({ level, items });
     }
     return out;
-  }
-
-  filteredWords(dom: Domain): Pair[] {
-    const terms = fold(this.snap.search).split(' ').filter(Boolean);
-    const words = dom.words ?? [];
-    if (!terms.length) return words;
-    return words.filter((pair) => {
-      const hay = fold(`${pair[0]} ${pair[1] ?? ''}`);
-      return terms.every((term) => hay.includes(term));
-    });
   }
 
   speak = speak;

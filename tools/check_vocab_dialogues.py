@@ -227,9 +227,12 @@ def main() -> int:
           "the search field is live on every Discover page it is shown on")
     check("if (this.snap.domainsReady || this.loading) return;" in store,
           "a search keystroke re-reads the shelf without repainting the page")
-    check("filteredDomains(): Domain[]" in store and
-          "book.bands(book.filteredDomains())" in discover,
-          "the all-domains page filters its own cards as the learner types")
+    check("searchResults(limit = 120)" in store and
+          "searchResults()" in discover and
+          "SearchPage" in discover and
+          "No word in Vocab matches that search." in discover and
+          "filteredWords" not in store and "filteredWords" not in reader,
+          "the search looks through every word in every domain, from any page")
     check("showOnly" not in discover,
           "opening a collection does not fall back to filtering the shelf")
     check("book.openDomain(dom, { kind: 'all' })" in discover,
