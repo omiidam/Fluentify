@@ -171,6 +171,8 @@ SUITES = [
     ("informal sentence bank", [sys.executable, "tools/check_informal.py"]),
     ("journey framework", [sys.executable, "tools/check_journeys.py"]),
     ("android kotlin (static)", [sys.executable, "tools/check_kotlin.py"]),
+    ("subscription access", [sys.executable, "-m", "unittest",
+                             "tests.test_entitlement"]),
 ]
 
 

@@ -19,6 +19,9 @@ export interface Domain {
   /** Present once the shelf has read them; a collection page may name a
    *  domain before that, so it is optional here. */
   words?: Pair[];
+  /** The server withholds this domain's words for a free account. The card
+   *  stays in the list and carries a lock; it never opens. */
+  locked?: boolean;
   group_fa?: string;
 }
 

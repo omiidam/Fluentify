@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import admin as admin_service
-from . import appdata, auth, config, db, security, sync
+from . import appdata, auth, config, db, entitlement as access, security, sync
 from .auth import ApiError, iso, utc_now
 from .intelligence import actions as ai_actions
 from .intelligence import assessment as ai_assessment
@@ -283,6 +283,7 @@ class Router:
                                 "plan": sub["plan"], "status": sub["status"],
                                 "current_period_end": sub["current_period_end"]}
                             if sub else None,
+                            "entitlement": access.snapshot(user),
                             "sessions": sessions})
         if path == f"{API_PREFIX}/me" and method == "PATCH":
             user = self.user()
@@ -293,6 +294,23 @@ class Router:
                 sub = conn.execute("SELECT * FROM subscriptions WHERE user_id=?",
                                    (user["id"],)).fetchone()
             return self.ok({"subscription": dict(sub) if sub else None})
+        if path == f"{API_PREFIX}/me/entitlement" and method == "GET":
+            user = self.user(optional=True)
+            return self.ok({"entitlement": access.snapshot(
+                user, device=self._device())})
+        if path == f"{API_PREFIX}/me/upgrade-request" and method == "POST":
+            user = self.user()
+            with db.db() as conn:
+                queued = access.request_upgrade(conn, user, str(self.body().get("note") or ""))
+            return self.ok({"request": queued,
+                            "subscription": access.snapshot(user)["plan"]}, 201)
+        if path == f"{API_PREFIX}/me/access-policy" and method == "GET":
+            user = self.user(optional=True)
+            return self.ok({"entitlement": access.snapshot(user, device=self._device())})
+        if path == f"{API_PREFIX}/chat/quota" and method == "GET":
+            user = self.user(optional=True)
+            return self.ok({"chat": access.snapshot(
+                user, device=self._device())["chat"]})
         if path == f"{API_PREFIX}/me/devices" and method == "GET":
             user = self.user()
             return self.ok({"devices": auth.devices(user["id"], _session_id(self.bearer()))})
@@ -576,6 +594,28 @@ class Router:
                 admin_service.require(principal, "users.delete")
                 admin_service.soft_delete(principal, match.group(1), self.ip)
                 return self.ok({"deleted": True})
+        match = re.fullmatch(rf"{API_PREFIX}/admin/users/([A-Za-z0-9_-]+)/access", path)
+        if match:
+            principal = self.admin("users.subscription")
+            if method == "PUT":
+                payload = self.body()
+                return self.ok(access.set_developer_grant(
+                    principal, match.group(1), bool(payload.get("developer")), self.ip))
+            if method == "GET":
+                user_id = match.group(1)
+                with db.db() as conn:
+                    row = conn.execute("SELECT id FROM users WHERE id=?", (user_id,)).fetchone()
+                    if not row:
+                        raise ApiError(404, "not_found", "No such account.")
+                    dev = access.has_developer_grant(conn, user_id)
+                return self.ok({"user_id": user_id, "developer": dev})
+        if path == f"{API_PREFIX}/admin/upgrade-requests" and method == "GET":
+            self.admin("users.read")
+            with db.db() as conn:
+                rows = conn.execute(
+                    "SELECT * FROM upgrade_requests ORDER BY created_at DESC LIMIT 100"
+                ).fetchall()
+            return self.ok({"requests": [dict(r) for r in rows]})
         match = re.fullmatch(rf"{API_PREFIX}/admin/users/([A-Za-z0-9_-]+)/sessions", path)
         if match and method == "DELETE":
             principal = self.admin("users.sessions")
@@ -711,6 +751,10 @@ class Router:
             raise ApiError(404, "not_found", "The packaged file is missing.")
         self.h._finish(path.read_bytes(), "application/json; charset=utf-8", 0,
                        no_store=True)
+
+    def _device(self) -> str:
+        raw = (self.headers.get("X-Fluentify-Device") or "").strip()
+        return raw[:64] if re.fullmatch(r"[A-Za-z0-9_-]{6,64}", raw or "") else ""
 
     def _platform(self) -> str:
         value = (self.headers.get("X-Fluentify-Platform") or

@@ -139,20 +139,41 @@ export function WordChip({ en, fa, onPick }: {
   );
 }
 
-/** A domain as a card, the same fields the shelf showed. */
+/** A domain as a card, the same fields the shelf showed. A locked card keeps
+ *  its place, its level and its count, and carries a lock instead of opening.
+ *  The caption says which account opens it; the server sent no words. */
 export function DomainCard({ dom, onOpen }: {
   dom: Domain;
   onOpen(): void;
 }) {
   const words = dom.count ?? (dom.words ?? []).length;
+  const locked = dom.locked === true;
   return (
-    <button type="button" className="vldom" data-dom={dom.id} onClick={onOpen}>
-      <span className="vldomlv">{dom.level ?? ''}</span>
+    <button
+      type="button"
+      className={'vldom' + (locked ? ' is-locked' : '')}
+      data-dom={dom.id}
+      {...(locked ? { 'data-locked': 'true' } : {})}
+      aria-label={locked ? `${dom.title_en} — Premium` : dom.title_en}
+      onClick={onOpen}
+    >
+      <span className="vldomtop">
+        <span className="vldomlv">{dom.level ?? ''}</span>
+        {locked ? (
+          <span className="vldomlock" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" /><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" /></svg>
+            <span>Premium</span>
+          </span>
+        ) : null}
+      </span>
       <b className="vldomt">{dom.title_en}</b>
       {dom.title_fa ? <Fa>{dom.title_fa}</Fa> : null}
       <span className="vlmeta">
         {words + ' words'}
       </span>
+      {locked ? (
+        <Fa>{'\u0642\u0641\u0644 \u0627\u0633\u062a \u00b7 \u067e\u0631\u06cc\u0645\u06cc\u0648\u0645'}</Fa>
+      ) : null}
     </button>
   );
 }

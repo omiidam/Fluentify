@@ -24,6 +24,8 @@ export type MasteryApi = import('./review/mastery').MasteryApi;
 declare global {
   interface Window {
     Speech?: SpeechApi;
+    /** The page Premium sheet (web/premium.js): opens the upgrade window. */
+    Premium?: { open(reason: string): void; isPremium(): boolean; tier(): string };
     Mastery?: MasteryApi;
     /** Handed over by the page just before the bundle runs. */
     FluentifyPorts?: {

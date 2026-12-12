@@ -1,0 +1,164 @@
+/* Fluentify Premium — the Vocabulary lock and the upgrade sheet.
+ *
+ * Only this section is gated for now: every domain card stays in the list,
+ * and a locked card carries a lock instead of opening. The palette tokens are
+ * the app's own, so the sheet reads the same in the light and dark themes.
+ */
+
+.vldom[data-locked="true"] {
+  cursor: pointer;
+}
+.vldom[data-locked="true"]:hover {
+  border-color: color-mix(in srgb, var(--gold2) 45%, var(--line));
+  transform: none;
+}
+.vldomlock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--gold-ink, var(--ink-3));
+}
+.vldomlock svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+.vldomtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.vldomtop .vldomlock { margin-top: 0; }
+
+/* The sheet ------------------------------------------------------------- */
+.prem-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--navy2) 62%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+.prem-sheet[hidden] { display: none; }
+
+.prem-card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold2) 34%, var(--line));
+  box-shadow: 0 26px 70px color-mix(in srgb, var(--navy2) 42%, transparent);
+  color: var(--ink);
+}
+
+.prem-card .prem-head {
+  position: relative;
+  padding: 22px 22px 18px;
+  background: linear-gradient(135deg, var(--navy), var(--accent2));
+  color: var(--card);
+}
+
+.prem-card .prem-head .prem-seal {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.prem-card .prem-head .prem-seal svg { width: 21px; height: 21px; }
+.prem-card .prem-head h2 { margin: 0; font-size: 20px; letter-spacing: -.3px; }
+.prem-card .prem-head p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; opacity: .9; }
+
+.prem-card .prem-body { padding: 18px 22px 20px; }
+
+.prem-card .prem-why { margin: 0 0 14px; font-size: 13px; line-height: 1.65; }
+
+.prem-card ul.prem-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.prem-card ul.prem-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.prem-card ul.prem-list li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--gold2);
+}
+
+.prem-card .prem-fa {
+  direction: rtl;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+
+.prem-card .prem-row { display: flex; gap: 9px; flex-wrap: wrap; }
+
+.prem-card .prem-cta,
+.prem-card .prem-close {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 17px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.prem-card .prem-cta {
+  flex: 1 1 180px;
+  border: 1px solid color-mix(in srgb, var(--gold2) 45%, transparent);
+  background: linear-gradient(135deg, var(--navy), var(--accent2));
+  color: var(--card);
+}
+
+.prem-card .prem-close {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.prem-card .prem-note-line {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.prem-card .prem-note-line[data-tone="ok"] { color: var(--navy-ink); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .prem-card .prem-head { padding: 18px 17px 15px; }
+  .prem-card .prem-body { padding: 15px 17px 17px; }
+}

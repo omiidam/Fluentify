@@ -22,6 +22,9 @@ try:
     from server import api as cloud_api
     from server import config as cloud_config
     from server import db as cloud_db
+    from server import entitlement as cloud_access
+    from server import security as cloud_security
+    from server.auth import session_user as cloud_session_user
     from server.admin_ui import ADMIN_HTML
     # The web process is the central service too: apply any pending schema
     # migrations before the first request, not only when the CLI is used.
@@ -29,6 +32,9 @@ try:
 except Exception as _cloud_error:  # pragma: no cover - reported, not swallowed
     cloud_api = None
     cloud_config = None
+    cloud_access = None
+    cloud_security = None
+    cloud_session_user = None
     ADMIN_HTML = ""
     print(f"central service unavailable: {_cloud_error}")
 
@@ -16976,6 +16982,172 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
 </style>
+<style>
+/* Fluentify Premium — the Vocabulary lock and the upgrade sheet.
+ *
+ * Only this section is gated for now: every domain card stays in the list,
+ * and a locked card carries a lock instead of opening. The palette tokens are
+ * the app's own, so the sheet reads the same in the light and dark themes.
+ */
+
+.vldom[data-locked="true"] {
+  cursor: pointer;
+}
+.vldom[data-locked="true"]:hover {
+  border-color: color-mix(in srgb, var(--gold2) 45%, var(--line));
+  transform: none;
+}
+.vldomlock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--gold-ink, var(--ink-3));
+}
+.vldomlock svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+.vldomtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.vldomtop .vldomlock { margin-top: 0; }
+
+/* The sheet ------------------------------------------------------------- */
+.prem-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: color-mix(in srgb, var(--navy2) 62%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+.prem-sheet[hidden] { display: none; }
+
+.prem-card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold2) 34%, var(--line));
+  box-shadow: 0 26px 70px color-mix(in srgb, var(--navy2) 42%, transparent);
+  color: var(--ink);
+}
+
+.prem-card .prem-head {
+  position: relative;
+  padding: 22px 22px 18px;
+  background: linear-gradient(135deg, var(--navy), var(--accent2));
+  color: var(--card);
+}
+
+.prem-card .prem-head .prem-seal {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.prem-card .prem-head .prem-seal svg { width: 21px; height: 21px; }
+.prem-card .prem-head h2 { margin: 0; font-size: 20px; letter-spacing: -.3px; }
+.prem-card .prem-head p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; opacity: .9; }
+
+.prem-card .prem-body { padding: 18px 22px 20px; }
+
+.prem-card .prem-why { margin: 0 0 14px; font-size: 13px; line-height: 1.65; }
+
+.prem-card ul.prem-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.prem-card ul.prem-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.prem-card ul.prem-list li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--gold2);
+}
+
+.prem-card .prem-fa {
+  direction: rtl;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+}
+
+.prem-card .prem-row { display: flex; gap: 9px; flex-wrap: wrap; }
+
+.prem-card .prem-cta,
+.prem-card .prem-close {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 17px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.prem-card .prem-cta {
+  flex: 1 1 180px;
+  border: 1px solid color-mix(in srgb, var(--gold2) 45%, transparent);
+  background: linear-gradient(135deg, var(--navy), var(--accent2));
+  color: var(--card);
+}
+
+.prem-card .prem-close {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.prem-card .prem-note-line {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.prem-card .prem-note-line[data-tone="ok"] { color: var(--navy-ink); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .prem-card .prem-head { padding: 18px 17px 15px; }
+  .prem-card .prem-body { padding: 15px 17px 17px; }
+}
+</style>
 </head>
 <body>
 <!--__BOOT_MARKUP__-->
@@ -18373,6 +18545,22 @@ let historyAt = -1;
  * message goes out. Nothing here is announced: she is aria-hidden decoration,
  * and her head takes one tap and nothing else - the band around her stays
  * inert, so the field she lives in never loses a click to her. */
+/* One stable install id, so an account-less install still has a server-side
+   token bucket of its own instead of sharing the machine's address. */
+function deviceHeaders() {
+  let id = '';
+  try { id = localStorage.getItem('fluentify.device') || ''; } catch (e) { id = ''; }
+  if (!id) {
+    const bytes = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    id = 'd' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('fluentify.device', id); } catch (e) { /* private */ }
+  }
+  return {'X-Fluentify-Device': id};
+}
+
+
+
 const ChatFox = (() => {
   let timer = 0;
   let settle = 0;
@@ -18478,6 +18666,8 @@ const ChatFox = (() => {
   return {mount, nod, hello, upset};
 })();
 
+/* One stable install id, so an account-less install still has a server-side
+   token bucket of its own instead of sharing the machine's address. */
 async function send(text) {
   // the opening prompt has done its job once the learner says anything
   const starters = document.getElementById('starters');
@@ -18516,8 +18706,10 @@ async function send(text) {
   // referent at the moment it is asked.
   if (looksLikeSentence(text)) lastTyped = text;
   if (busy) return;                      // real message, but one is in flight
-  // daily limit reached — refuse the message, don't line it
-  if (Seed.spent()) { Seed.block(); return; }
+  /* Online, the server owns the allowance and this check would duplicate it;
+     offline (the APK), this page is the only counter there is. */
+  const metered = !!(window.Cloud && Cloud.enabled);
+  if (!metered && Seed.spent()) { Seed.block(); return; }
   busy = true;
   sendbtn.disabled = true;
   lastUserText = text;
@@ -18526,12 +18718,34 @@ async function send(text) {
   input.value = '';
   history.push(text);
   historyAt = history.length;
-  Seed.add(1);                 // daily seed grows with usage
+  if (!metered) Seed.add(1);   // offline only: the server counts the rest
   showTyping();
   try {
-    const r = await fetch('/api/chat?message=' + encodeURIComponent(text));
+    const r = await fetch('/api/chat?message=' + encodeURIComponent(text),
+                          {headers: deviceHeaders()});
     const data = await r.json();
     hideTyping();
+    /* The server owns the count. A refused request cost nothing, and the
+       number on the rail is whatever it just returned. */
+    if (data.chat) Seed.sync(data.chat);
+    if (!r.ok) {
+      if (data.error && data.error.code === 'chat_quota_exhausted') {
+        add('🌙 Your free Chat tokens for today are finished — 5 of 5. / ' +
+            'سهمیهٔ امروز چت رایگان (۵ پیام) تمام شد.\n' +
+            `The next ${SEED_GOAL} arrive in ${Seed.msText()} (00:00 GMT+3:30).\n` +
+            'Premium gives you 25 a day — tap Go Premium to ask for it. / ' +
+            'پریمیوم روزی ۲۵ پیام می‌دهد.', 'bot');
+        if (typeof Premium !== 'undefined') Premium.open('chat');
+      } else {
+        add('⚠️ The tutor could not answer that just now. / ' +
+            'همین حالا پاسخ نداد. Try once more.', 'bot', {err: true});
+      }
+      busy = false;
+      sendbtn.disabled = false;
+      input.value = text;
+      input.focus();
+      return;
+    }
     /* The kids layer wraps the same reply: the knowledge base is untouched, and
        an adult's reply is passed through exactly as it arrived. */
     add(Kids.says(text, data.reply), 'bot');
@@ -18544,10 +18758,10 @@ async function send(text) {
     }
   } catch (e) {
     hideTyping();
-    // Nothing was taught, so nothing should have been charged. The seed is
-    // added before the request to keep the meter moving while it is in flight;
-    // a message that never arrived must not cost one of the day's messages.
-    Seed.add(-1);
+    // A message that never arrived costs nothing: the server only takes a
+    // token when it has an answer to send back, and the offline build gives
+    // its own count back here.
+    if (!metered) Seed.add(-1);
 
     // The composer was already cleared, so the words are gone from the screen
     // unless we put them back. Someone who typed a full Persian sentence and
@@ -19053,7 +19267,7 @@ Spell.init();
    what a learner actually reads in one sitting, and a limit set past that is
    only a number. Both bands read this one constant - the adult rail, the kid
    rail, the block and the streak. */
-const SEED_GOAL = 25;                     // messages allowed per session
+let SEED_GOAL = 25;       // messages a day; the server's entitlement sets it
 /* The day is Iran's day, not UTC's: GMT+3:30, so the session rolls over at
    00:00 Tehran, which is 20:30 UTC. A learner in Tehran at 23:59 local (20:29
    UTC) is still in the session they started that morning, and one minute later
@@ -19128,30 +19342,17 @@ const Seed = {
     this.save();
     return true;
   },
-  /* Checked on every send, so a tab left open past midnight unlocks itself. */
+  left() { return Math.max(0, SEED_GOAL - this.state.count); },
+  /* The offline build has no server to count for it, so there the page is the
+     gate: refused here, explained once, and the day rolls on the clock below.
+     Online this is never the gate - /api/chat counts and refuses. */
   spent() {
     if (this.rollDay()) this.paint();
     return this.state.count >= SEED_GOAL;
   },
-  left() { return Math.max(0, SEED_GOAL - this.state.count); },
-  add(n = 1) {
-    const before = this.state.count;
-    this.state.count += n;
-    if (before < SEED_GOAL && this.state.count >= SEED_GOAL) {
-      this.streak = Math.max(this.streak, 0);
-      this.celebrate();
-    }
-    this.save();
-    this.paint();
-  },
-  /* Once the daily limit is reached, sending is refused — here and in the
-     offline app this is the whole gate, so it has to be the single check. */
   block() {
     if (this.warned) return;
     this.warned = true;
-    /* A child is stopped by the same lock, so the sentence that stops them has
-       to be one they can read; the adult wording ("the seed is full") is a
-       metaphor about a bird, which is not obvious in a child's chat. */
     const kid = typeof Kids !== 'undefined' && Kids.on();
     if (kid) {
       add(`🌙 That is all ${SEED_GOAL} messages for today — well done! / ` +
@@ -19163,6 +19364,30 @@ const Seed = {
           `Your next ${SEED_GOAL} messages arrive in ${this.msText()} (00:00 GMT+3:30).`,
           'bot');
     }
+    this.paint();
+  },
+  /* The number on this rail is the one the server returned. `quota` carries
+     the allowance (5 free, 25 Premium), the used count and the reset day, so
+     editing localStorage cannot raise the limit or reset the count. */
+  sync(quota) {
+    if (!quota) return;
+    const allowance = Number(quota.allowance);
+    if (allowance > 0) SEED_GOAL = allowance;
+    if (typeof quota.used === 'number') {
+      if (quota.day && quota.day !== this.state.day) this.state.day = quota.day;
+      this.state.count = Math.max(0, Number(quota.used) || 0);
+    }
+    this.save();
+    this.paint();
+  },
+  add(n = 1) {
+    const before = this.state.count;
+    this.state.count += n;
+    if (before < SEED_GOAL && this.state.count >= SEED_GOAL) {
+      this.streak = Math.max(this.streak, 0);
+      this.celebrate();
+    }
+    this.save();
     this.paint();
   },
   celebrate() {
@@ -38831,6 +39056,263 @@ const Quest = (() => {
 })();
 
 </script>
+<script>
+/* Fluentify Premium access, in the page.
+ *
+ * The backend is the authority. This module only asks it what this account is
+ * and draws that answer: the Vocabulary domains it locked stay visible with a
+ * lock, Chat shows the allowance the server returned, and the sheet is the one
+ * place a learner asks for Premium. It never unlocks anything.
+ */
+const Premium = (() => {
+  const KEY = 'fluentify.entitlement.v1';
+  const API = '/api/v1/me/entitlement';
+
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
+    'aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>' +
+    '<path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+  const LOCK_BADGE = '<span class="vldomlock" aria-hidden="true">' + LOCK_SVG +
+    '<span>Premium</span></span>';
+
+  let ent = null;
+  let sheetEl = null;
+  let lastFocus = null;
+
+  const LOCK_SVG_TEXT = LOCK_SVG;
+
+  function readCache() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function writeCache(value) {
+    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (e) { /* private */ }
+  }
+
+  function freeShape() {
+    return { tier: 'free', premium: false, developer: false,
+             sections: { vocabulary: 'limited' },
+             preview_fraction: 0.2,
+             chat: { allowance: 5, used: 0, remaining: 5, exhausted: false } };
+  }
+
+  async function fetchEntitlement() {
+    try {
+      if (window.Cloud && Cloud.enabled && Cloud.request) {
+        const data = await Cloud.request('/me/entitlement', {});
+        if (data && data.entitlement) return data.entitlement;
+      }
+    } catch (e) { /* fall through to the anonymous request */ }
+    try {
+      const r = await fetch(API, { credentials: 'include',
+        headers: { 'Accept': 'application/json' } });
+      if (!r.ok) return null;
+      const data = await r.json();
+      return (data && data.data && data.data.entitlement) || null;
+    } catch (e) { return null; }
+  }
+
+  function tierOf(e) {
+    if (!e) return 'free';
+    if (e.tier) return e.tier;
+    return e.premium ? 'premium' : 'free';
+  }
+
+  function isPremium() {
+    const t = tierOf(ent);
+    return t === 'premium' || t === 'developer';
+  }
+
+  function isKids() {
+    return document.body && document.body.classList.contains('kids');
+  }
+
+  /* --------------------------------------------------------------- vocab */
+  /* The domain cards are drawn by the TypeScript panel. This pass only adds
+     the lock the server already decided: a domain with no words sent and a
+     `data-locked` flag from the store. Clicks are caught here as well as in
+     the store, so a locked card can never open, whatever path reaches it. */
+  function paintVocabLocks() {
+    if (isKids()) return;
+    const locked = isPremium() ? false : true;
+    document.querySelectorAll('#vpanel .vldom[data-locked="true"]').forEach((card) => {
+      if (!locked) { card.removeAttribute('data-locked'); return; }
+      if (card.querySelector('.vldomlock')) return;
+      const badge = document.createElement('span');
+      badge.innerHTML = LOCK_BADGE;
+      const node = badge.firstChild;
+      if (node) card.appendChild(node);
+      card.setAttribute('aria-label',
+        (card.querySelector('.vldomt')?.textContent || 'Domain') + ' — Premium');
+    });
+  }
+
+  function onVocabClick(ev) {
+    if (isKids() || isPremium()) return;
+    const card = ev.target.closest && ev.target.closest('#vpanel .vldom[data-locked="true"]');
+    if (!card) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    open('vocabulary');
+  }
+
+  /* --------------------------------------------------------------- chat */
+  function paintChat() {
+    const chat = ent && ent.chat;
+    if (!chat) return;
+    if (typeof Seed !== 'undefined' && Seed.sync) Seed.sync(chat);
+    document.documentElement.dataset.chatTokens = String(chat.allowance);
+  }
+
+  function paint() {
+    if (!ent) return;
+    document.documentElement.dataset.tier = tierOf(ent);
+    document.documentElement.dataset.premium = isPremium() ? '1' : '0';
+    paintChat();
+    document.dispatchEvent(new CustomEvent('fluentify:entitlement',
+      { detail: { tier: tierOf(ent), entitlement: ent } }));
+  }
+
+  function apply(next, cached) {
+    if (!next) return;
+    ent = next;
+    if (!cached) writeCache({ at: Date.now(), entitlement: next });
+    paint();
+  }
+
+  async function load() {
+    const fresh = await fetchEntitlement();
+    if (fresh) { apply(fresh, false); return ent; }
+    const cached = readCache();
+    if (cached && cached.entitlement) {
+      const c = cached.entitlement;
+      const until = c.expires_at ? Date.parse(c.expires_at) : 0;
+      if (!c.premium || !until || until > Date.now()) { apply(c, true); return ent; }
+    }
+    apply(freeShape(), false);
+    return ent;
+  }
+
+  /* --------------------------------------------------------------- sheet */
+  function sheetMarkup() {
+    return '<div class="prem-card" role="document">' +
+      '<div class="prem-head">' +
+      '<span class="prem-seal">' + LOCK_SVG + '</span>' +
+      '<h2 id="premTitle">Fluentify Premium</h2>' +
+      '<p>Every Vocabulary domain, and the full Chat allowance.</p>' +
+      '</div><div class="prem-body">' +
+      '<p class="prem-why">Free accounts open about one Vocabulary domain in ' +
+      'five. Premium opens every domain and keeps your progress exactly as ' +
+      'it is.</p>' +
+      '<ul class="prem-list">' +
+      '<li>All Vocabulary domains, with every word</li>' +
+      '<li>25 Chat tokens a day instead of 5</li>' +
+      '</ul>' +
+      '<p class="prem-fa">با حساب رایگان فقط چند دامنه از واژگان باز است. ' +
+      'پریمیوم همهٔ دامنه‌ها و بیست‌وپنج پیام روزانه را باز می‌کند. ' +
+      'پیشرفت فعلی‌ات دست‌نخورده می‌ماند.</p>' +
+      '<div class="prem-row">' +
+      '<button type="button" class="prem-cta">Request Premium</button>' +
+      '<button type="button" class="prem-close">Not now</button>' +
+      '</div>' +
+      '<p class="prem-note-line" data-role="status">Premium starts only after ' +
+      'the plan is confirmed. Opening this window does not charge or unlock ' +
+      'anything.</p>' +
+      '</div></div>';
+  }
+
+  function open(reason) {
+    if (!sheetEl) {
+      sheetEl = document.createElement('div');
+      sheetEl.className = 'prem-sheet';
+      sheetEl.hidden = true;
+      sheetEl.setAttribute('role', 'dialog');
+      sheetEl.setAttribute('aria-modal', 'true');
+      sheetEl.setAttribute('aria-labelledby', 'premTitle');
+      sheetEl.innerHTML = sheetMarkup();
+      document.body.appendChild(sheetEl);
+      sheetEl.querySelector('.prem-close').addEventListener('click', close);
+      sheetEl.addEventListener('click', (ev) => { if (ev.target === sheetEl) close(); });
+      document.addEventListener('keydown', (ev) => {
+        if (!sheetEl.hidden && ev.key === 'Escape') { ev.stopPropagation(); close(); }
+      }, true);
+      sheetEl.querySelector('.prem-cta').addEventListener('click', request);
+    }
+    const reasonLine = sheetEl.querySelector('.prem-why');
+    reasonLine.textContent = reason === 'chat'
+      ? 'Your free Chat tokens for today are finished. Premium gives you 25 a day.'
+      : 'Free accounts open about one Vocabulary domain in five. Premium opens ' +
+        'every domain and keeps your progress exactly as it is.';
+    lastFocus = document.activeElement;
+    sheetEl.hidden = false;
+    sheetEl.querySelector('.prem-close').focus();
+  }
+
+  function close() {
+    if (!sheetEl) return;
+    sheetEl.hidden = true;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  async function request() {
+    if (!sheetEl) return;
+    const line = sheetEl.querySelector('[data-role="status"]');
+    const cta = sheetEl.querySelector('.prem-cta');
+    if (typeof Cloud === 'undefined' || !Cloud.enabled || !Cloud.signedIn || !Cloud.signedIn()) {
+      line.dataset.tone = '';
+      line.textContent = 'Sign in first, then request Premium from your account.';
+      const ac = document.getElementById('actoggle');
+      if (ac) { close(); ac.click(); }
+      return;
+    }
+    cta.disabled = true;
+    line.dataset.tone = '';
+    line.textContent = 'Sending…';
+    try {
+      const data = await Cloud.request('/me/upgrade-request',
+        { method: 'POST', body: { note: 'requested from the app' } });
+      line.dataset.tone = 'ok';
+      line.textContent = 'Request received. Premium starts after the plan is ' +
+        'confirmed — nothing is charged by this window.';
+      if (data && data.subscription) line.textContent += ' Current plan: ' + data.subscription + '.';
+    } catch (e) {
+      line.dataset.tone = '';
+      line.textContent = 'The request did not go through. Try again when you are online.';
+    } finally {
+      cta.disabled = false;
+    }
+  }
+
+  /* ---------------------------------------------------------------- init */
+  async function init() {
+    apply(freeShape(), true);        // draw the safe answer at once
+    document.addEventListener('click', onVocabClick, true);
+    const host = document.getElementById('vpanel');
+    if (host && window.MutationObserver) {
+      new MutationObserver(() => paintVocabLocks()).observe(host, { childList: true, subtree: true });
+    }
+    await load();
+    paintVocabLocks();
+    document.addEventListener('fluentify:cloud-signed-in', () => { load(); });
+    document.addEventListener('fluentify:cloud-signed-out', () => { apply(freeShape(), false); paintVocabLocks(); });
+    window.addEventListener('online', () => { load(); });
+  }
+
+  return { init, load, open, close, isPremium, tier: () => tierOf(ent),
+           entitlement: () => ent, refresh: load, paintVocabLocks };
+})();
+
+window.Premium = Premium;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { Premium.init(); }, { once: true });
+} else {
+  setTimeout(() => { Premium.init(); }, 0);
+}
+</script>
 </body>
 </html>
 """
@@ -38867,7 +39349,150 @@ def merge_quest_events(stored, incoming):
     return out[-500:]
 
 
+# ---------------------------------------------------------------- access
+# One place in the page server that decides what a free reader may receive.
+# The tier comes from server/entitlement.py, never from the page: a signed-in
+# token is checked against the users table, and no token means free.
+#
+# Only Vocabulary is gated for now. Every domain card stays in the list with
+# its real count; a free account may open about one domain in five and sees a
+# lock on the rest. The words of a locked domain are not sent at all, so a
+# direct request cannot reveal them. Every other section is sent in full,
+# exactly as before.
+def _preview_share(ent: dict) -> float:
+    try:
+        return max(0.0, min(1.0, float(ent.get("preview_fraction", 0.2))))
+    except (TypeError, ValueError):
+        return 0.2
+
+
+def gate_vocabulary(groups, ent: dict):
+    """Keep every domain card; withhold the words of locked domains.
+
+    Premium, developer and kids accounts get the full list unchanged. A free
+    account gets the same groups, the same domains, the same counts and the
+    same empty `words` slot on a locked domain, marked `locked: true` so the
+    panel can draw the lock. No word of a locked domain leaves the server.
+    """
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return groups
+    try:
+        domain_ids = [item.get("id") for group in groups
+                      for item in (group.get("items") or [])]
+        open_ids = cloud_access.vocabulary_open_ids(domain_ids, ent.get("tier", "free"))
+        out = []
+        for group in groups:
+            items = []
+            for item in group.get("items") or []:
+                item = dict(item)
+                if item.get("id") not in open_ids:
+                    item["locked"] = True
+                    item["words"] = []
+                items.append(item)
+            out.append({"en": group.get("en"), "fa": group.get("fa"), "items": items})
+        return out
+    except Exception as exc:  # a bad document must never leak the full one
+        print(f"[access] could not gate vocabulary: {exc}")
+        return None
+
+
 class Handler(BaseHTTPRequestHandler):
+    def _bearer(self):
+        raw = self.headers.get("Authorization") or ""
+        if raw.lower().startswith("bearer "):
+            return raw[7:].strip()
+        return None
+
+    def _access_user(self):
+        """The signed-in account behind this request, or None.
+
+        The token is verified here against the same table the API uses; the
+        page cannot claim an identity by writing localStorage.
+        """
+        if not (cloud_security and cloud_db and cloud_session_user):
+            return None
+        try:
+            with cloud_db.db() as conn:
+                token = self._bearer()
+                if token:
+                    payload = cloud_security.read_token(token, expected="user")
+                    if not payload:
+                        return None
+                    row = conn.execute("SELECT * FROM users WHERE id=?",
+                                       (payload.get("sub"),)).fetchone()
+                    if not row or row["status"] != "active":
+                        return None
+                    if not cloud_session_user(conn, payload.get("sid"), row["id"]):
+                        return None
+                    return row
+                # A same-origin page fetch carries no bearer; the HttpOnly
+                # session cookie is the account's own proof, so the content it
+                # loads is read at that account's tier rather than as a guest.
+                raw = ""
+                cookie = self.headers.get("Cookie") or ""
+                for part in cookie.split(";"):
+                    name, _, value = part.strip().partition("=")
+                    if name == (cloud_config.USER_COOKIE if cloud_config else "fluentify_session"):
+                        raw = value.strip()
+                        break
+                if not raw:
+                    return None
+                from server.auth import parse_iso, utc_now
+                session = conn.execute(
+                    "SELECT * FROM sessions WHERE refresh_hash=? AND revoked_at IS NULL",
+                    (cloud_security.hash_refresh(raw),)).fetchone()
+                if not session or not session["user_id"]:
+                    return None
+                expires = parse_iso(session["expires_at"]) if session["expires_at"] else None
+                if expires and expires < utc_now():
+                    return None
+                row = conn.execute("SELECT * FROM users WHERE id=?",
+                                   (session["user_id"],)).fetchone()
+                if not row or row["status"] != "active":
+                    return None
+                return row
+        except Exception:
+            return None
+
+    def _ip(self) -> str:
+        forwarded = self.headers.get("X-Forwarded-For", "")
+        if forwarded and cloud_config is not None and cloud_config.is_production():
+            return forwarded.split(",")[0].strip()[:64]
+        return str(getattr(self, "client_address", ("", 0))[0])[:64]
+
+    def _device(self) -> str:
+        raw = (self.headers.get("X-Fluentify-Device") or "").strip()
+        if re.fullmatch(r"[A-Za-z0-9_-]{6,64}", raw or ""):
+            return raw[:64]
+        return "ip:" + str(getattr(self, "client_address", ("", 0))[0])[:60]
+
+    def _entitlement(self) -> dict:
+        """The authoritative access snapshot for this request."""
+        user = self._access_user()
+        if cloud_access is None:
+            # No central service: the offline page keeps every section it has.
+            return {"tier": "premium", "premium": True, "developer": False,
+                    "sections": {}, "preview_fraction": 0.2, "chat": {
+                        "allowance": 25, "used": 0, "remaining": 25,
+                        "exhausted": False, "reset_at": ""}}
+        try:
+            ent = cloud_access.snapshot(user, device=self._device())
+        except Exception as exc:
+            print(f"[access] snapshot failed: {exc}")
+            return {"tier": "premium", "premium": True, "developer": False,
+                    "sections": {}, "preview_fraction": 0.2, "chat": {
+                        "allowance": 25, "used": 0, "remaining": 25,
+                        "exhausted": False, "reset_at": ""}}
+        if user is not None:
+            ent["audience"] = user["audience"]
+            ent["user_id"] = user["id"]
+        # A signed-in account is metered by its id. A guest is metered by the
+        # address the request arrived from, not by a storage key the page can
+        # rewrite, so clearing localStorage does not hand out a new bucket.
+        ent["_owner"] = (("user:" + user["id"]) if user is not None
+                         else ("anon:" + self._ip()))
+        return ent
+
     def _finish(self, raw: bytes, content_type: str,
                 cache_seconds: int = 0, status: int = 200,
                 no_store: bool = False, csp: str = "") -> None:
@@ -39264,6 +39889,19 @@ class Handler(BaseHTTPRequestHandler):
                         "words": d["words"],
                     })
                 groups.append({"en": g["en"], "fa": g["fa"], "items": items})
+            groups = gate_vocabulary(groups, self._entitlement())
+            if groups is None:  # never leak the full shelf on a gating fault
+                groups = gate_vocabulary(groups, {"premium": True}) if False else []
+                # rebuild locked shells from the bot catalog so cards stay steady
+                for g in bot.glossary_groups:
+                    shells = []
+                    for dom_id in g["domains"]:
+                        d = bot.glossary[dom_id]
+                        shells.append({"title_en": d["list_label"]["en"], "title_fa": d["list_label"]["fa"],
+                                         "query_en": d["keywords"]["en"][0], "query_fa": d["keywords"]["fa"][0],
+                                         "count": len(d["words"]), "level": d.get("level", "A1"),
+                                         "id": dom_id, "locked": True, "words": []})
+                    groups.append({"en": g["en"], "fa": g["fa"], "items": shells})
             body = json.dumps(groups, ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/vocab_use"):
@@ -39386,10 +40024,40 @@ class Handler(BaseHTTPRequestHandler):
             body = (ROOT / "foxes.json").read_bytes()
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/chat"):
+            # Chat is metered by the server: 5 tokens a day for a free account
+            # and 25 for Premium, under the existing reset clock. The page's
+            # own seed meter only displays this number; it can never raise it.
             query = parse_qs(urlparse(self.path).query)
             message = query.get("message", [""])[0]
-            reply = bot.respond(message)
-            self._finish(json.dumps({"reply": reply}, ensure_ascii=False)
+            ent = self._entitlement()
+            quota = ent.get("chat") or {}
+            allowance = int(quota.get("allowance", 25))
+            owner = ent.get("_owner") or ""
+            if not message.strip():
+                self._finish(json.dumps({"reply": "", "chat": quota},
+                                        ensure_ascii=False).encode("utf-8"),
+                             "application/json; charset=utf-8", 0)
+                return
+            reserved = (cloud_access.reserve_chat(owner, allowance)
+                        if (cloud_access is not None and owner) else None)
+            if cloud_access is not None and owner and reserved is None:
+                spent = cloud_access.chat_quota(owner, allowance)
+                self._finish(json.dumps({
+                    "reply": "",
+                    "error": {"code": "chat_quota_exhausted",
+                              "message": "Your chat tokens for today are finished."},
+                    "chat": spent,
+                }, ensure_ascii=False).encode("utf-8"),
+                    "application/json; charset=utf-8", 0, 429)
+                return
+            try:
+                reply = bot.respond(message)
+            except Exception:
+                if reserved is not None:
+                    cloud_access.refund_chat(owner)
+                raise
+            now = reserved or quota
+            self._finish(json.dumps({"reply": reply, "chat": now}, ensure_ascii=False)
                          .encode("utf-8"),
                          "application/json; charset=utf-8", 0)
         else:

@@ -32,6 +32,10 @@ def main(argv=None) -> int:
     mfa.add_argument("--email", required=True)
     reset = sub.add_parser("reset-admin-password")
     reset.add_argument("--email", required=True)
+    grant = sub.add_parser("grant-access")
+    grant.add_argument("--user-id", default="")
+    grant.add_argument("--username", default="")
+    grant.add_argument("--revoke", action="store_true")
     sub.add_parser("status")
     sub.add_parser("ai-index")
     sub.add_parser("ai-check")
@@ -109,6 +113,39 @@ def main(argv=None) -> int:
                           "latency_ms": completion.latency_ms,
                           "input_tokens": completion.input_tokens,
                           "output_tokens": completion.output_tokens}, indent=2))
+        return 0
+    if args.command == "grant-access":
+        from .auth import iso
+        from . import entitlement
+        with db.db() as conn:
+            if args.user_id:
+                row = conn.execute("SELECT * FROM users WHERE id=?", (args.user_id,)).fetchone()
+            else:
+                row = conn.execute("SELECT * FROM users WHERE lower(username)=?",
+                                   ((args.username or "").strip().lower(),)).fetchone()
+            if not row:
+                print("no such account", file=sys.stderr)
+                return 1
+            uid = row["id"]
+            if args.revoke:
+                conn.execute("DELETE FROM user_access_grants "
+                             "WHERE user_id=? AND grant='developer'", (uid,))
+                db.audit(conn, "cli", "cli", "user.developer_access", uid,
+                         {"enabled": False})
+                print(json.dumps({"user_id": uid, "username": row["username"],
+                                  "developer": False}, indent=2))
+                return 0
+            conn.execute(
+                "INSERT INTO user_access_grants(user_id, grant, granted_by, granted_at) "
+                "VALUES (?, 'developer', 'cli', ?) ON CONFLICT(user_id, grant) DO UPDATE "
+                "SET granted_by='cli', granted_at=excluded.granted_at", (uid, iso()))
+            db.audit(conn, "cli", "cli", "user.developer_access", uid,
+                     {"enabled": True})
+            username = row["username"]
+        print(json.dumps({"user_id": uid, "username": username,
+                          "developer": True,
+                          "entitlement": entitlement.snapshot(
+                              {"id": uid, "username": username})}, indent=2))
         return 0
     if args.command == "status":
         with db.db() as conn:

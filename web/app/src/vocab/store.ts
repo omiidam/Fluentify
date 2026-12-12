@@ -289,16 +289,21 @@ export class VocabBook {
     this.set({ view: 'discover', route: { kind: 'all' }, search: '' });
   }
 
-  /** A domain card opens its words at once - the page in between is gone. */
+  /** A domain card opens its words at once - the page in between is gone. A
+   *  locked domain never opens: the card is a door with a lock, and tapping it
+   *  asks for Premium instead. The server sent no words for it in any case. */
   openDomain(dom: Domain, from: From): void {
+    if (dom.locked) { premium.ask('vocabulary'); return; }
     this.set({ view: 'discover', route: { kind: 'words', dom, from }, search: '' });
   }
 
   openWords(dom: Domain, from: From): void {
+    if (dom.locked) { premium.ask('vocabulary'); return; }
     this.set({ view: 'discover', route: { kind: 'words', dom, from }, search: '' });
   }
 
   openWord(dom: Domain, pair: Pair, from: From): void {
+    if (dom.locked) { premium.ask('vocabulary'); return; }
     this.meet(pair[0]);
     this.set({ view: 'discover', route: { kind: 'word', dom, pair, from }, search: '' });
   }
@@ -307,6 +312,7 @@ export class VocabBook {
   openNamed(word: string): boolean {
     const key = String(word ?? '').trim().toLowerCase();
     for (const dom of this.snap.domains) {
+      if (dom.locked) continue;
       const pair = (dom.words ?? []).find(
         (candidate) => String(candidate[0]).toLowerCase() === key,
       );
@@ -319,6 +325,7 @@ export class VocabBook {
   }
 
   openExamples(dom: Domain, pair: Pair, from: From): void {
+    if (dom.locked) { premium.ask('vocabulary'); return; }
     this.set({ view: 'discover', route: { kind: 'examples', dom, pair, from }, search: '' });
   }
 
@@ -357,6 +364,7 @@ export class VocabBook {
     if (!terms.length) return { hits: [], total: 0 };
     const ranked: { hit: WordHit; rank: number }[] = [];
     for (const dom of this.snap.domains) {
+      if (dom.locked) continue;
       const domHay = fold(`${dom.title_en} ${dom.title_fa ?? ''}`);
       for (const pair of dom.words ?? []) {
         const en = fold(String(pair[0] ?? ''));
@@ -386,6 +394,14 @@ export class VocabBook {
 
   speak = speak;
 }
+
+/** The page Premium sheet, reached without a second copy of the entitlement:
+ *  the server's answer is already on the page, and this only opens its door. */
+const premium = {
+  ask(reason: string): void {
+    try { window.Premium?.open(reason); } catch { /* the card stays shut either way */ }
+  },
+};
 
 export const book = new VocabBook();
 

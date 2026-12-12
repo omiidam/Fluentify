@@ -68,7 +68,7 @@ console.log(JSON.stringify(out));
 def slice_seed(src: str) -> str:
     # The object reads SEED_GOAL and SEED_TZ_MIN, which are declared beside it;
     # taking the object alone would throw on the first call.
-    head = "\n".join(re.findall(r"^const SEED_[A-Z_]+ = .*$", src, re.M))
+    head = "\n".join(re.findall(r"^(?:const|let) SEED_[A-Z_]+ = .*$", src, re.M))
     start = src.index("const Seed = {")
     i = src.index("{", start)
     depth, j = 0, i
@@ -171,7 +171,7 @@ def main() -> int:
     # ---- one number, and it is the one the app promises -------------------
     # The limit is asked for as a number, so it lives in one constant. A
     # literal anywhere in the copy would keep counting to the old goal.
-    goal = re.search(r"^const SEED_GOAL = (\d+);", src, re.M)
+    goal = re.search(r"^(?:const|let) SEED_GOAL = (\d+);", src, re.M)
     if not goal:
         problems.append("there is no SEED_GOAL constant: the limit is a literal")
     else:

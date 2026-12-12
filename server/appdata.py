@@ -15,7 +15,7 @@ import shutil
 from datetime import datetime
 from typing import Any
 
-from . import config, db, security
+from . import config, db, entitlement as access, security
 from .auth import ApiError, iso, parse_iso, public_user, utc_now
 
 TOP_KEYS = {"schema_version", "maintenance", "application", "content", "ux"}
@@ -590,6 +590,7 @@ def bootstrap(user_row, platform: str, version: str, channel: str = "stable") ->
         "server_time": iso(),
         "account": account,
         "subscription": subscription,
+        "entitlement": access.snapshot(user_row),
         "maintenance": document["maintenance"],
         "application": application,
         "content": {"manifest_version": content_version,
