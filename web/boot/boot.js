@@ -11,6 +11,7 @@ var Boot = (() => {
   const fill = document.getElementById("bootfill");
   const adultFill = document.getElementById("bootfilladult");
   const adultPct = document.getElementById("bootpctadult");
+  const adultMsg = document.getElementById("bmMsg");
   const bead = document.querySelector(".boot-bead");
   const progressbar = document.querySelector(".progress-track");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,6 +47,11 @@ var Boot = (() => {
     adultPct.classList.remove("tick");
     adultPct.offsetWidth;
     adultPct.classList.add("tick");
+    if (adultMsg) {
+      const line = n < 25 ? "Opening your book…" : n < 50 ? "Gathering your words…" : n < 75 ? "Setting the page…" : n < 100 ? "Almost there…" : "Your learning space is ready";
+      if (adultMsg.textContent !== line)
+        adultMsg.textContent = line;
+    }
   }
   function tick() {
     timer = 0;

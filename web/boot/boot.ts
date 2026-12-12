@@ -69,6 +69,7 @@ const Boot: BootApi = (() => {
   const fill = document.getElementById('bootfill') as HTMLElement | null;
   const adultFill = document.getElementById('bootfilladult') as HTMLElement | null;
   const adultPct = document.getElementById('bootpctadult') as HTMLElement | null;
+  const adultMsg = document.getElementById('bmMsg') as HTMLElement | null;
   const bead = document.querySelector('.boot-bead') as HTMLElement | null;
   const progressbar = document.querySelector('.progress-track') as HTMLElement | null;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -124,6 +125,18 @@ const Boot: BootApi = (() => {
     adultPct.classList.remove('tick');
     void adultPct.offsetWidth;
     adultPct.classList.add('tick');
+    /* The line beside the number keeps step with it: one quiet sentence per
+       stretch of the six seconds, set from the same number the bar shows,
+       so the words can never run ahead of the bar or stop at one sentence
+       while the number still climbs. */
+    if (adultMsg) {
+      const line = n < 25 ? 'Opening your book…'
+        : n < 50 ? 'Gathering your words…'
+        : n < 75 ? 'Setting the page…'
+        : n < 100 ? 'Almost there…'
+        : 'Your learning space is ready';
+      if (adultMsg.textContent !== line) adultMsg.textContent = line;
+    }
   }
 
   /* Timed, not frame-based. A rAF loop stops dead whenever the page is hidden —

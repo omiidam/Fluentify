@@ -129,8 +129,9 @@
     --bm-globe-line: rgba(255, 255, 255, .45);
     --bm-msg: var(--ink-3);
     --bm-count: var(--ink-1);
-    --bm-count-bg: rgba(255, 252, 239, .72);
-    --bm-count-line: rgba(43, 48, 73, .14);
+    --bm-count-bg: linear-gradient(180deg, var(--surf-1), var(--surf-2));
+    --bm-count-line: var(--line2);
+    --bm-count-edge: var(--edge-light);
     --bm-track: rgba(43, 48, 73, .12);
     --bm-track-shade: rgba(43, 48, 73, .10);
     --bm-sheen: rgba(255, 255, 255, .75);
@@ -203,8 +204,9 @@
     --bm-gold-bright: #ffffff;
     --bm-msg: #dbe6f5;
     --bm-count: #ffffff;
-    --bm-count-bg: rgba(255, 255, 255, .10);
-    --bm-count-line: rgba(255, 255, 255, .16);
+    --bm-count-bg: linear-gradient(180deg, var(--surf-1), var(--surf-2));
+    --bm-count-line: var(--line2);
+    --bm-count-edge: var(--edge-light);
     --bm-track: rgba(255, 255, 255, .10);
     --bm-track-shade: rgba(0, 0, 0, .50);
     --bm-tile: rgba(255, 255, 255, .16);
@@ -606,22 +608,63 @@
 
   /* ---- the count ------------------------------------------------------- */
   .bm-prog { width: min(560px, 100%); display: flex; flex-direction: column; gap: 11px; }
-  .bm-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .bm-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .bm-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
   .bm-msg {
     font-size: 13px; font-weight: 300; letter-spacing: .06em; color: var(--bm-msg);
     min-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  /* From Uiverse.io by alexruix - https://uiverse.io/alexruix/fluffy-starfish-52
+     MIT License, Copyright (c) alexruix (Alex Ruiz)
+     The nine-cell ripple, set at nine pixels a cell beside the status line:
+     the same wave, the same delays, in the bar's own green-to-gold. */
+  .bm-ripple {
+    --bm-cell: 9px; --bm-gap: 1px; --bm-cells: 3;
+    --bm-total: calc(var(--bm-cells) * (var(--bm-cell) + 2 * var(--bm-gap)));
+    flex: none; display: flex; flex-wrap: wrap;
+    width: var(--bm-total); height: var(--bm-total);
+  }
+  .bm-ripple .bm-cell {
+    flex: 0 0 var(--bm-cell); margin: var(--bm-gap);
+    background-color: transparent; box-sizing: border-box; border-radius: 2px;
+    animation: 1.5s bmRipple ease infinite;
+  }
+  .bm-ripple .d-1 { animation-delay: 100ms; }
+  .bm-ripple .d-2 { animation-delay: 200ms; }
+  .bm-ripple .d-3 { animation-delay: 300ms; }
+  .bm-ripple .d-4 { animation-delay: 400ms; }
+  .bm-cell:nth-child(1) { --bm-cell-color: var(--bm-fill-a); }
+  .bm-cell:nth-child(2) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-a) 72%, var(--bm-fill-b)); }
+  .bm-cell:nth-child(3) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-a) 44%, var(--bm-fill-b)); }
+  .bm-cell:nth-child(4) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-a) 28%, var(--bm-fill-b) 72%); }
+  .bm-cell:nth-child(5) { --bm-cell-color: var(--bm-fill-b); }
+  .bm-cell:nth-child(6) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-b) 55%, var(--bm-fill-c) 65%); }
+  .bm-cell:nth-child(7) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-b) 30%, var(--bm-fill-c)); }
+  .bm-cell:nth-child(8) { --bm-cell-color: color-mix(in srgb, var(--bm-fill-b) 14%, var(--bm-fill-c)); }
+  .bm-cell:nth-child(9) { --bm-cell-color: var(--bm-fill-c); }
+  @keyframes bmRipple {
+    0% { background-color: transparent; }
+    30% { background-color: var(--bm-cell-color); }
+    60% { background-color: transparent; }
+    100% { background-color: transparent; }
+  }
+  /* The count is a small instrument dial, not a badge: a raised cream face
+     with a hairline rim and a top light, the number set in the app's own
+     face at a fixed width, so 7, 42 and 100 take the same room and the dial
+     never shifts as the number climbs. */
   .bm-count {
-    flex: none; display: inline-flex; align-items: baseline; gap: 3px;
-    padding: 3px 10px 5px; border-radius: 999px;
+    flex: none; display: inline-flex; align-items: baseline; gap: 2px;
+    min-width: 64px; justify-content: center;
+    padding: 5px 12px 7px; border-radius: 999px;
     background: var(--bm-count-bg); border: 1px solid var(--bm-count-line);
+    box-shadow: inset 0 1px 0 var(--bm-count-edge), 0 4px 10px -4px var(--bm-glass-shadow);
     font-family: var(--font-body);
-    font-size: 13px; font-weight: 600; letter-spacing: .02em;
+    font-size: 15px; font-weight: 600; letter-spacing: .01em;
     color: var(--bm-count);
   }
   #bootpctadult { font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
   #bootpctadult.tick { animation: bootTick .18s ease-out; }
-  .bm-count sup { font-size: 10px; font-weight: 600; color: var(--bm-label); }
+  .bm-count sup { font-size: 9px; font-weight: 600; letter-spacing: .08em; color: var(--bm-label); }
   .bm-foot .progress-track,
   .bm-prog .progress-track {
     position: relative; height: 5px; border-radius: 5px;
@@ -745,7 +788,7 @@
   @media (max-height: 600px) { .bm-glass { zoom: .82; } }
   @media (max-height: 470px) { .bm-glass { zoom: .66; } }
   @media (prefers-reduced-motion: reduce) {
-    .bm-glass, .bm-fl, #bootfilladult::after, .bm-trail, .bm-globe svg { animation: none; }
+    .bm-glass, .bm-fl, #bootfilladult::after, .bm-trail, .bm-globe svg, .bm-ripple .bm-cell { animation: none; }
     #bootpctadult.tick { animation: none; }
   }
 
