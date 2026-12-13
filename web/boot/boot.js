@@ -6,8 +6,7 @@ var Boot = (() => {
   const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
   frame(() => frame(() => document.documentElement.classList.add("boot-lit")));
   const FLOOR_MS = 6000;
-  const navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : undefined;
-  const CLOCK0 = navEntry ? navEntry.startTime : performance.now();
+  const CLOCK0 = performance.now();
   const spanLeft = (span) => Math.max(0, span - (performance.now() - CLOCK0));
   const CEILING_MS = 8000;
   const fill = document.getElementById("bootfill");
@@ -30,6 +29,8 @@ var Boot = (() => {
   let last = 0;
   let lastPct = -1;
   function paint() {
+    if (document.hidden)
+      return;
     const scale = "scaleX(" + shown + ")";
     if (fill)
       fill.style.transform = scale;
@@ -46,9 +47,6 @@ var Boot = (() => {
       return;
     lastPct = n;
     adultPct.textContent = String(n);
-    adultPct.classList.remove("tick");
-    adultPct.offsetWidth;
-    adultPct.classList.add("tick");
     if (adultMsg) {
       const line = n < 25 ? "Opening your book…" : n < 50 ? "Gathering your words…" : n < 75 ? "Setting the page…" : n < 100 ? "Almost there…" : "Your learning space is ready";
       if (adultMsg.textContent !== line)
@@ -191,14 +189,14 @@ var Boot = (() => {
     const size = () => {
       if (!c.isConnected)
         return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = 1;
       w = c.clientWidth || 1;
       h = c.clientHeight || 1;
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(w * h / 22000);
-      dots = Array.from({ length: Math.min(140, Math.max(18, count)) }, () => ({
+      const count = Math.round(w * h / 30000);
+      dots = Array.from({ length: Math.min(60, Math.max(14, count)) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
         r: Math.random() * 1.3 + 0.3,
@@ -212,6 +210,10 @@ var Boot = (() => {
     const draw = () => {
       if (!c.isConnected)
         return;
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
       g.clearRect(0, 0, w, h);
       for (const d of dots) {
         d.y -= d.v;
@@ -256,6 +258,10 @@ var Boot = (() => {
         el.parentNode.removeChild(el);
     }, kid ? 400 : 1250);
     setTimeout(() => {
+      document.body.dataset.boot = "done";
+      document.dispatchEvent(new CustomEvent("fluentify:boot-done"));
+    }, kid ? 300 : lift);
+    setTimeout(() => {
       try {
         ChatFox.mount();
       } catch (e) {}
@@ -270,6 +276,8 @@ var Boot = (() => {
   }
   setTimeout(() => {
     floorUp = true;
+    if (target < 1)
+      aim(1);
     maybe();
   }, spanLeft(FLOOR_MS));
   deadline = setTimeout(hide, spanLeft(CEILING_MS));

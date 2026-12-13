@@ -61,15 +61,13 @@ const Boot: BootApi = (() => {
      carry stray errors, and a loader that vanishes early reads as a flicker,
      so a failure arms the exit and the card still leaves at six seconds. */
   const FLOOR_MS = 6000;     // the card's own time, and the bar's whole span
-  /* The bar's zero is the navigation start, not this script's start. On a
-     phone this script runs hundreds of milliseconds into the load, after
-     the markup and stylesheet are parsed, so a clock started here begins
-     late and the card visibly runs past six seconds. navigationStart is on
-     the same clock as performance.now(), so the two read together. */
-  const navEntry = (performance.getEntriesByType
-    ? performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    : undefined);
-  const CLOCK0 = navEntry ? navEntry.startTime : performance.now();
+  /* The bar's zero is the frame this card is first painted on, not the
+     navigation start. A phone starts the WebView, then parses a 2.5 MB page,
+     so navigation happens seconds before this module runs: a clock tied to
+     navigationStart was already spent by the time the card appeared, and the
+     card showed 0% and then vanished at once. Six seconds now means six
+     seconds the learner can actually see. */
+  const CLOCK0 = performance.now();
   /* Milliseconds left on a span that began at CLOCK0, never negative. */
   const spanLeft = (span: number): number =>
     Math.max(0, span - (performance.now() - CLOCK0));
@@ -120,6 +118,7 @@ const Boot: BootApi = (() => {
   let lastPct = -1;
 
   function paint(): void {
+    if (document.hidden) return;   // nothing on screen to paint on a hidden page
     const scale = 'scaleX(' + shown + ')';
     if (fill) fill.style.transform = scale;
     if (adultFill) adultFill.style.transform = scale;
@@ -135,9 +134,9 @@ const Boot: BootApi = (() => {
        the whole number changes, so the overshoot fires once per percent
        instead of once per frame */
     adultPct.textContent = String(n);
-    adultPct.classList.remove('tick');
-    void adultPct.offsetWidth;
-    adultPct.classList.add('tick');
+    /* The tick class went with its forced style read: `void offsetWidth` on
+       every whole percent forced a synchronous layout, which is what made the
+       bar stutter on a phone for a flash nobody needed. */
     /* The line beside the number keeps step with it: one quiet sentence per
        stretch of the six seconds, set from the same number the bar shows,
        so the words can never run ahead of the bar or stop at one sentence
@@ -329,14 +328,14 @@ const Boot: BootApi = (() => {
     let w = 0, h = 0, dots: Dot[] = [];
     const size = (): void => {
       if (!c.isConnected) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = 1;   // a full-screen canvas at 2x was the lag on this phone
       w = c.clientWidth || 1;
       h = c.clientHeight || 1;
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round((w * h) / 22000);
-      dots = Array.from({ length: Math.min(140, Math.max(18, count)) }, () => ({
+      const count = Math.round((w * h) / 30000);
+      dots = Array.from({ length: Math.min(60, Math.max(14, count)) }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         r: Math.random() * 1.3 + .3, v: Math.random() * .15 + .03,
         a: Math.random() * .5 + .15, g: Math.random() < .25,
@@ -346,6 +345,7 @@ const Boot: BootApi = (() => {
     window.addEventListener('resize', size);
     const draw = (): void => {
       if (!c.isConnected) return;
+      if (document.hidden) { requestAnimationFrame(draw); return; }
       g.clearRect(0, 0, w, h);
       for (const d of dots) {
         d.y -= d.v;
@@ -395,6 +395,14 @@ const Boot: BootApi = (() => {
     setTimeout(() => {
       if (el.parentNode) el.parentNode.removeChild(el);
     }, kid ? 400 : 1250);
+    /* `done` means the sheet has cleared the screen, which is what the page
+       waits for - not the later moment the empty element leaves the tree.
+       The study plan opens half a second after this, never underneath the
+       boot. */
+    setTimeout(() => {
+      document.body.dataset.boot = 'done';
+      document.dispatchEvent(new CustomEvent('fluentify:boot-done'));
+    }, kid ? 300 : lift);
     /* The page is hers now: she climbs out of the composer once the boot card
        is off the screen, so the first thing seen after loading is not a
        static corner. Timed to the sheet clearing rather than to hide() being
@@ -416,7 +424,15 @@ const Boot: BootApi = (() => {
      the data never lands (the bar then says so, by stopping short). */
   function maybe(): void { if (floorUp && dataIn && shown >= 1) hide(); }
 
-  setTimeout(() => { floorUp = true; maybe(); }, spanLeft(FLOOR_MS));
+  setTimeout(() => {
+    floorUp = true;
+    /* Six seconds is the card's own time. A read still landing when the clock
+       reaches the floor must not hold the screen past it, and must not leave
+       the bar short of 100%: the bar completes on the clock, and the last
+       sections finish behind an app that is already usable. */
+    if (target < 1) aim(1);
+    maybe();
+  }, spanLeft(FLOOR_MS));
 
   deadline = setTimeout(hide, spanLeft(CEILING_MS));
   /* A failure arms the exit instead of firing it: the card still runs its

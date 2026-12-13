@@ -693,13 +693,17 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     host.id = 'hplan';
     host.className = 'hplan';
     host.hidden = true;
+    /* The plan is advice for an Iranian learner: the card reads right to left,
+       and the close control sits on the opposite edge from the text. */
+    host.dir = 'rtl';
+    host.lang = 'fa';
     host.setAttribute('role', 'dialog');
     host.setAttribute('aria-modal', 'true');
     host.setAttribute('aria-labelledby', 'hplan-title');
     host.setAttribute('aria-describedby', 'hplan-level');
     host.innerHTML =
       '<div class="hplan-glass" aria-hidden="true"></div>' +
-      '<div class="hplan-card">' +
+      '<div class="hplan-card" dir="rtl" lang="fa">' +
       '<button type="button" class="hplan-x" data-plan="close" ' +
       'aria-label="بستن برنامهٔ مطالعه" title="بستن">' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -1026,7 +1030,7 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (!plan) {
       /* Nothing to plan from at all: the honest card is the door to the check. */
       title.textContent = 'برنامهٔ شروع';
-      sayFa('برنامهٔ شروع');
+      sayFa('Starting plan');
       lv.innerHTML = '<b class="prov">' + filled(HomeTerms.get('plan.provisional')) + '</b>';
       list.innerHTML = '<li class="hplan-empty">' +
         filled(HomeTerms.get('plan.empty')) + '</li>';
@@ -1037,9 +1041,11 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     }
 
     const fallback = plan.type === 'fallback';
-    title.textContent = plan.title ||
-      (fallback ? 'مسیر یادگیری' : HomeTerms.get('plan.title').fa);
-    sayFa(fallback ? 'مسیر یادگیری شما' : HomeTerms.get('plan.title').fa);
+    /* The Persian heading leads and the English sits under it: the plan is
+       written for an Iranian learner, so the first line is her own language. */
+    const english = plan.title || (fallback ? 'Your Learning Path' : 'Study Plan');
+    title.textContent = fallback ? 'مسیر یادگیری شما' : HomeTerms.get('plan.title').fa;
+    sayFa(english);
     if (fallback) {
       /* A provisional plan has no measured level to print, so it prints what it
          is instead of a band nobody checked. */
@@ -1502,7 +1508,39 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         open();
       } catch { /* the auth card may still be up */ }
     };
-    setTimeout(() => land(false), 450);
+    /* Home sits behind the loading screen, and the plan used to paint over it
+       at 450ms, while the boot still counted to 100%. The card now opens half
+       a second after the loading page has left the screen, never before. The
+       timer is a safety net for a page with no boot element at all. */
+    let landed = false;
+    const landOnce = (): void => {
+      if (landed) return;
+      landed = true;
+      /* Forced: this is the landing. The chatroom is the page's default
+         panel, so `land(false)` found a panel already open and skipped Home,
+         which left the plan waiting on a later refresh. */
+      land(true);
+      /* The card is built from the level the learner already has, so it does
+         not wait for the dashboard's own reads: it opens half a second after
+         the loading page, over a page that is still filling in. */
+      if (!seenThisSession()) {
+        try { showPlan(lastData); } catch { /* the shell is not ready yet */ }
+      }
+    };
+    /* Polled, not event-only: the boot may leave before this listener is in
+       place, and an event missed once left the card waiting for the safety
+       timer. A 100ms poll costs nothing and cannot be missed. */
+    const bootDone = (): boolean => document.body.dataset.boot === 'done';
+    const afterBoot = (run: () => void): void => {
+      if (bootDone()) { setTimeout(run, 500); return; }
+      const poll = window.setInterval(() => {
+        if (!bootDone()) return;
+        window.clearInterval(poll);
+        setTimeout(run, 500);
+      }, 100);
+    };
+    afterBoot(landOnce);
+    setTimeout(landOnce, 9000);
     document.addEventListener('fluentify:signed-in', () => land(false));
     document.addEventListener('fluentify:experience', () => {
       if (ports.panelsOpen() === 'hpanel') void refresh(true);

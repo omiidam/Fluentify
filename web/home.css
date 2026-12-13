@@ -386,6 +386,29 @@ body.hplan-open #hpanel { overflow: hidden; }
   padding: clamp(12px, 2.2vw, 28px);
 }
 .hplan[hidden] { display: none; }
+
+/* ---- the reading direction -------------------------------------------
+   The card is written for an Iranian learner, so it reads right to left: the
+   kicker, the heading, the meaning, the level and every row start at the
+   right edge, and the close control sits on the left, opposite the text. One
+   direction on the card is what makes the lines line up. */
+.hplan-card { direction: rtl; text-align: right; }
+.hplan-head { text-align: right; }
+.hplan-head h2 { text-align: right; }
+.hplan-fa, .hplan-kick { text-align: right; }
+/* The level line holds a small badge and, when measured, the band and the
+   date. Flowing from the right keeps it on the same edge as the heading. */
+.hplan-lv {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+  justify-content: flex-start;
+}
+/* The chevron points the way the page reads: left, into the next page. */
+.hplan-chev { transform: scaleX(-1); }
+/* One full-width action under the list is the only symmetric foot for a card
+   whose rows are all the same width: a small button at one edge read as a
+   mistake. */
+.hplan-foot { display: flex; }
+.hplan-foot .hbtn { flex: 1 1 auto; min-width: 0; }
 .hplan-glass {
   position: absolute; inset: 0; pointer-events: none;
   background: color-mix(in srgb, var(--mask) 42%, transparent);
@@ -620,8 +643,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   .hplan-card {
     width: calc(100vw - 20px);
     max-height: calc(100vh - 20px);
-    padding: 16px 15px 14px; gap: 10px; border-radius: 19px;
-  }
+    padding: 16px 15px 14px; gap: 10px; border-radius: 19px;  }
   .hplan-head { padding-inline-end: 36px; }
   .hplan-head h2 { font-size: 21px; }
   .hplan-list { max-height: 46vh; }

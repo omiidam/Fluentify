@@ -1192,7 +1192,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      refuses to shrink below its content and pushes the close button past the
      edge of the panel on a narrow phone. */
   .phead h3 { min-width: 0; overflow-wrap: anywhere; }
-  .phead h3 { flex: 1 1 auto; margin: 0; min-width: 0; }
+  /* ---- the section banner ---------------------------------------------
+     Every main section opens on one photograph, the way Listen does: the
+     same cover, gradient and name, so a section is recognised before a word
+     is read. The picture is the section's own file under brand/hero/ - no
+     two sections share one, and no stock scene is reused. The heading stays
+     in .phead (hidden for adults there), so this copy is decoration and is
+     hidden from a screen reader that already has the real h3. */
+  .phero {
+    position: relative; isolation: isolate; display: flex; align-items: flex-end;
+    min-height: 152px; margin: 0 0 12px; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--line-strong); background: var(--surf-4);
+  }
+  .phero-art {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 46%;
+  }
+  .phero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(10,16,26,.04) 0%,
+      rgba(10,16,26,.30) 45%, rgba(10,16,26,.86) 100%);
+  }
+  .phero-copy { width: 100%; padding: 13px 16px 12px; color: var(--on-fill); }
+  .phero-kicker {
+    margin: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; opacity: .78;
+  }
+  .phero-title {
+    margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
+    font-weight: 700; line-height: 1.2; text-shadow: 0 1px 12px rgba(8,12,20,.35);
+  }
+  .phero-fa { margin: 1px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .92; }
+  /* A child's pages keep their own picture language: same rule as the rest of
+     the kids band, which hides everything adult. */
+  body.kids .phero { display: none; }
+  @media (max-width: 560px) {
+    .phero { min-height: 124px; border-radius: 14px; margin-bottom: 10px; }
+    .phero-title { font-size: 16.5px; }
+    .phero-copy { padding: 11px 13px 10px; }
+  }  .phead h3 { flex: 1 1 auto; margin: 0; min-width: 0; }
   /* The search and the way out are one row: a pill with the glass inside it,
      and the close button beside it at the same height. Before this the search
      was a full-width bar under the title and the exit sat alone in the header,
@@ -20153,7 +20191,7 @@ const Motion = (() => {
  * behaviors. togglePanel routes through here so they cannot diverge again.
  * ==========================================================================*/
 const Panels = (() => {
-  const TILES = {
+    const TILES = {
     dpanel: 'dtoggle', npanel: 'ntoggle', vpanel: 'vtoggle', gpanel: 'gtoggle',
     fpanel: 'ftoggle', lpanel: 'ltoggle',
     bpanel: 'btoggle', rpanel: 'rtoggle', rdpanel: 'rdtoggle',
@@ -20178,6 +20216,21 @@ const Panels = (() => {
     pathpanel: 'pathtoggle',
     // Home is the adult landing view. Kids draw their own home instead.
     hpanel: 'hometoggle',
+  };
+  /* One banner photograph per section, the same shape and treatment Listen's
+     cover uses. Listen keeps its own hero inside its body (it changes with the
+     topic), so it is not in this map; Settings, Practice and the weekly quiz
+     have no banner on purpose - they are working pages, not destinations. */
+  const HERO_IMG = {
+    vpanel: 'brand/hero/vocab.jpg',
+    gpanel: 'brand/hero/grammar.jpg',
+    fpanel: 'brand/hero/say.jpg',
+    rdpanel: 'brand/hero/reading.jpg',
+    stpanel: 'brand/hero/stories.jpg',
+    bpanel: 'brand/hero/books.jpg',
+    rpanel: 'brand/hero/review.jpg',
+    pathpanel: 'brand/hero/path.jpg',
+    lvlpanel: 'brand/hero/level.jpg',
   };
   let openId = null;
   /* Panels that lead somewhere when they close, rather than back to the
@@ -20235,6 +20288,30 @@ const Panels = (() => {
     close.setAttribute('aria-label', 'Close this section');
     close.addEventListener('click', () => toggle(panelId));
     tools.appendChild(close);
+
+    /* The banner, before the header row: the picture is the first thing a
+       section shows. Its name is copied from the panel's own heading, so a
+       section renamed in the markup is renamed here too, and the row itself
+       is decoration - the heading above still names the panel. */
+    const heroSrc = HERO_IMG[panelId];
+    if (heroSrc) {
+      const words = (h3.textContent || '').split('\u2014');
+      const en = (words[0] || '').trim();
+      const fa = (words[1] || '').trim();
+      const hero = document.createElement('div');
+      hero.className = 'phero';
+      hero.setAttribute('aria-hidden', 'true');
+      hero.innerHTML = '<img class="phero-art" alt="" loading="lazy" decoding="async" ' +
+        'src="' + heroSrc + '"><div class="phero-copy">' +
+        '<p class="phero-kicker">Fluentify</p>' +
+        '<p class="phero-title">' + en + '</p>' +
+        /* No dir here: the Persian run keeps its own shaping, and the line
+           sits at the same left edge as the English above it, the way
+           Listen's cover stacks its two lines. */
+        (fa ? '<p class="phero-fa" lang="fa">' + fa + '</p>' : '') +
+        '</div>';
+      panel.insertBefore(hero, head);
+    }
 
     const tile = document.getElementById(TILES[panelId]);
     if (tile) tile.setAttribute('aria-controls', panelId);
@@ -39962,7 +40039,8 @@ class Handler(BaseHTTPRequestHandler):
             name = self.path[len("/brand/"):].split("?")[0]
             if re.fullmatch(r"journey-[a-z]+\.jpg", name) or \
                     re.fullmatch(r"market-(?:subscription|25|50|100|500|1000)\.jpg", name) or \
-                    re.fullmatch(r"listen/(?:hero|topic-[a-z0-9_]+|talk-c\d{3})\.jpg", name):
+                    re.fullmatch(r"listen/(?:hero|topic-[a-z0-9_]+|talk-c\d{3})\.jpg", name) or \
+                    re.fullmatch(r"hero/(?:vocab|grammar|say|reading|stories|books|review|path|level)\.jpg", name):
                 # One photograph per adult journey card, whitelisted as
                 # "journey-" plus a journey id, so the same rule that stops a
                 # traversal keeps a name out of the filesystem.

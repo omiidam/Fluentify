@@ -427,7 +427,9 @@ export const BOOT_CSS = `
   .bm-stage { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
   /* Four still lights. They used to drift, but a 70px blur re-rasterises on
      every frame it moves, and the book already carries the motion. */
-  .bm-orb { position: absolute; display: block; border-radius: 50%; filter: blur(64px); opacity: .75; }
+  /* The four lights keep their soft radial falloff and lose the 64px blur
+     filter: a screen-size blur is re-rasterised on every frame it moves. */
+  .bm-orb { position: absolute; display: block; border-radius: 50%; opacity: .75; }
   .bm-o1 { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: radial-gradient(circle, var(--bm-orb-1), transparent 65%); }
   .bm-o2 { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -16vmax; background: radial-gradient(circle, var(--bm-orb-2), transparent 65%); }
   .bm-o3 { width: 26vmax; height: 26vmax; left: 55%; top: -8vmax; background: radial-gradient(circle, var(--bm-orb-3), transparent 65%); opacity: .45; }
@@ -479,8 +481,11 @@ export const BOOT_CSS = `
     box-shadow: 0 50px 120px -30px var(--bm-glass-shadow),
                 0 0 0 1px var(--bm-gold-line-strong),
                 inset 0 1px 0 var(--bm-glass-edge);
-    backdrop-filter: blur(26px) saturate(150%);
-    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    /* No backdrop blur. It samples the whole field under the card on every
+       frame the card moves, and on this phone that was the lag: the glass
+       keeps its translucent fill, so it still reads as glass. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     transform-style: preserve-3d;
     animation: bmHover 9s ease-in-out infinite;
   }

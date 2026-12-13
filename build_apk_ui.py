@@ -678,6 +678,24 @@ for stale in sorted(brand_out.iterdir()):
         stale.unlink()
 print(f"synced {len(BRAND_FILES)} brand files -> {brand_out}")
 
+# Every section's banner photograph (brand/hero/<section>.jpg). The page names
+# them from its own map, so the whole folder is copied: a new section banner
+# cannot be forgotten here, and an unwritten one shows as a hole nobody wants
+# in an offline build.
+HERO_DIR = BRAND_DIR / "hero"
+hero_out = brand_out / "hero"
+if not HERO_DIR.exists():
+    raise SystemExit("build_apk_ui: brand/hero/ is missing - the section "
+                     "banners have nowhere to travel from")
+hero_out.mkdir(parents=True, exist_ok=True)
+hero_names = sorted(p.name for p in HERO_DIR.glob("*.jpg"))
+for name in hero_names:
+    shutil.copyfile(HERO_DIR / name, hero_out / name)
+for stale in sorted(hero_out.iterdir()):
+    if stale.is_file() and stale.name not in hero_names:
+        stale.unlink()
+print(f"synced {len(hero_names)} section banners -> {hero_out}")
+
 # Adult Listen: the hero, one photograph per topic and one per conversation.
 # The map, not this script, names the paths - every image it points at has to
 # be inside the APK at the same relative path, or the section would show a

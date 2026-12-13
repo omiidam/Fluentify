@@ -350,6 +350,29 @@ def main() -> int:
           and "saveDraft" in src,
           "typed words must not be lost to a trip to the market")
 
+    # Every section banner the page names must be a path the server will
+    # actually serve: the brand route is whitelisted by name, and a banner
+    # that is not in that list is a 404 image inside a section (this happened
+    # with brand/hero/ on the first pass).
+    hero_map = re.search(r"const HERO_IMG = \{(.*?)\n  \};", src, re.S)
+    check("the section banners are declared", bool(hero_map))
+    if hero_map:
+        hero_paths = re.findall(r"'(brand/hero/[a-z]+\.jpg)'", hero_map.group(1))
+        check("every section has a banner", len(hero_paths) >= 9,
+              "a section without one opens on nothing")
+        check("no banner is declared twice",
+              len(hero_paths) == len(set(hero_paths)),
+              "two sections sharing one picture reads as a placeholder")
+        whitelist = re.search(r"re\.fullmatch\(r\"hero/\(\?:([^)]+)\)\\\.jpg\"", src)
+        served = set((whitelist.group(1) if whitelist else "").split("|"))
+        missing = [p for p in hero_paths if p.rsplit('/', 1)[1][:-4] not in served]
+        check("the server serves every banner it is asked for", not missing,
+              "the brand route whitelists names; " + ", ".join(missing) +
+              " would be a 404 inside a section")
+        for path in hero_paths:
+            check("banner exists: " + path, (ROOT / path).exists(),
+                  "the page names a picture the repository does not hold")
+
     check("the bbc list does not offer transcript downloads",
           "transcript_url" not in bbc and "Transcript" not in bbc,
           "a transcript button that opens a retired PDF reads as a broken app")
@@ -931,13 +954,17 @@ def main() -> int:
                     r"[\s\S]{0,40}?maybe\(\);[\s\S]{0,20}?\}, spanLeft\(FLOOR_MS\)\)", boot_src)
           is not None,
           "awaited instead, one slow section extends the boot by its own time")
-    check("the boot clock starts at the navigation, not at the script",
-          "navEntry" in boot_src and "navEntry.startTime" in boot_src
-          and "const CLOCK0 = performance.now()" not in boot_src
+    # The clock used to start at navigationStart. On this phone the WebView
+    # starts and parses a 2.5 MB page before the card paints, so the six
+    # seconds were already spent: the card appeared at 0% and vanished at
+    # once. The clock now starts at the frame the card is painted, so six
+    # seconds is six seconds the learner can see.
+    check("the boot clock starts at the card's first paint",
+          "const CLOCK0 = performance.now()" in boot_src
+          and "navEntry.startTime" not in boot_src
           and "spanLeft" in boot_src,
-          "on a phone this script runs hundreds of milliseconds into the "
-          "load; a clock started here begins late and the card visibly "
-          "runs past the six seconds it promises")
+          "a clock tied to navigationStart is already spent by the time a "
+          "phone paints the card")
     # Three conditions, and the third is the one the learner can see: the bar
     # has to have actually arrived at 100% before the overlay goes, or the
     # screen leaves mid-fill under a label that already said 100%.
