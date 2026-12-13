@@ -3,8 +3,8 @@
  * its Persian under every sentence, the words and structures worth
  * keeping, and the four question sets with their marking. It keeps its
  * public shape (mount, load, openLevel, openStory, catalog, progress) for
- * Home and the level check, and its storage (fluentify.stories.v1 and
- * fluentify.story.prefs). The JSON door, the panel switcher, the header
+ * Home and the level check, and its storage (fluentify.stories.v1).
+ * The JSON door, the panel switcher, the header
  * search wiring and the Grammar bridge arrive through the reading ports.
  */
 import { fa, faP, h, ripple, skeleton } from './dom';
@@ -33,24 +33,9 @@ let pending: Promise<StoriesDoc> | null = null;
 let view = 'list';
 let filter = 'all';
 let openId: string | null = null;
-let showFa = true;
 let query = '';
+let searchRow: HTMLElement | null = null;
 
-/* Reading preferences outlive the panel, and the story: someone who turns
-   the Persian off to test themselves wants it off in the next story too. */
-const PREFS = 'fluentify.story.prefs';
-const readPrefs = () => {
-  try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); }
-  catch (e) { return {}; }
-};
-const savePrefs = () => {
-  try { localStorage.setItem(PREFS, JSON.stringify({fa: showFa, zoom})); }
-  catch (e) { /* full or private */ }
-};
-const firstPrefs = readPrefs();
-showFa = firstPrefs.fa !== false;
-let zoom = [0.9, 1, 1.15, 1.3].includes(firstPrefs.zoom) ? firstPrefs.zoom : 1;
-const ZOOMS = [0.9, 1, 1.15, 1.3];
 
 const read = (): Record<string, StoryState> => {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}'); }
@@ -92,8 +77,6 @@ function levelOf(id: string): { en: string; fa: string } {
 function renderList() {
   const wrap = body();
   wrap.replaceChildren();
-  wrap.classList.remove('hidefa');
-  wrap.style.removeProperty('--stzoom');
   view = 'list';
 
   const total = docOr().stories.length;
@@ -116,17 +99,16 @@ function renderList() {
     'aria-label': 'Search the stories',
   });
   search.addEventListener('input', () => { query = (search as HTMLInputElement).value.trim(); paint(); });
-  /* In the panel header, beside the exit button: one row of find-and-leave
-     for the shelf, instead of a second header drawn under the first. */
-  const tools = document.querySelector('#stpanel .ptools');
-  const row = h('div', {class: 'psearch stsearchrow'}, search);
-  if (tools) {
-    const old = tools.querySelector('.psearch');
-    if (old) old.remove();
-    tools.insertBefore(row, tools.querySelector('.pclose'));
-    ports.wireSearch?.(row);
-  } else {
-    wrap.append(row);
+  /* The search box is built once and moved, never rebuilt: wireSearch
+     gives it the magnifier toggle and listening handlers, so a second box
+     would fight the first. It sits in the panel header on the shelf and in
+     the story bar beside All stories while a story is open. */
+  if (!searchRow) {
+    searchRow = h('div', {class: 'psearch stsearchrow'}, search);
+    const tools = document.querySelector('#stpanel .ptools');
+    if (tools) tools.insertBefore(searchRow, tools.querySelector('.pclose'));
+    else wrap.append(searchRow);
+    ports.wireSearch?.(searchRow);
   }
 
   const levels = h('div', {class: 'stlevels', role: 'tablist',
@@ -245,48 +227,15 @@ function renderStory(id: string) {
   if (!s) { renderList(); return; }
   view = id;
   openId = id;
-  wrap.classList.toggle('hidefa', !showFa);
   const one = st(id);
 
   const back = h('button', {type: 'button', class: 'rdback',
     onclick: () => { view = 'list'; renderList(); }}, '‹ All stories');
 
-  const applyZoom = () => wrap.style.setProperty('--stzoom', String(zoom));
-
-  /* text size: four steps, kept between stories and across visits */
-  const sizeStep = (label: string, delta: number, title: string) => h('button', {
-    type: 'button', class: 'stsize', title, 'aria-label': title,
-    onclick: () => {
-      const at = ZOOMS.indexOf(zoom);
-      const to = Math.min(ZOOMS.length - 1, Math.max(0, at + delta));
-      if (to === at) return;
-      zoom = ZOOMS[to];
-      applyZoom();
-      savePrefs();
-      (sizeA as HTMLButtonElement).disabled = to === 0;
-      (sizeB as HTMLButtonElement).disabled = to === ZOOMS.length - 1;
-    },
-  }, label);
-  const sizeA = sizeStep('A−', -1, 'Smaller text');
-  const sizeB = sizeStep('A+', 1, 'Larger text');
-  (sizeA as HTMLButtonElement).disabled = zoom === ZOOMS[0];
-  (sizeB as HTMLButtonElement).disabled = zoom === ZOOMS[ZOOMS.length - 1];
-
-  const toggle = h('button', {
-    type: 'button', class: 'sttoggle',
-    onclick: () => {
-      showFa = !showFa;
-      wrap.classList.toggle('hidefa', !showFa);
-      toggle.textContent = showFa ? 'Hide the Persian' : 'Show the Persian';
-      savePrefs();
-    },
-  }, showFa ? 'Hide the Persian' : 'Show the Persian');
-
-  wrap.append(h('div', {class: 'stbar'}, back, h('span', {class: 'rdscore'})));
-  wrap.append(h('div', {class: 'sttools'},
-    h('span', {class: 'stsizegrp', role: 'group', 'aria-label': 'Text size'},
-      sizeA, sizeB),
-    toggle));
+  /* one line: the way back to the shelf, and the shelf search toggle */
+  const bar = h('div', {class: 'stbar'}, back);
+  if (searchRow) bar.append(searchRow);
+  wrap.append(bar);
 
   wrap.append(h('div', {class: 'rdhero'},
     h('h4', {}, s.title.en, h('span', {class: 'lvl'}, levelOf(s.level).en)),
@@ -312,7 +261,6 @@ function renderStory(id: string) {
   wrap.append(h('div', {class: 'rdsec'},
     h('div', {class: 'rdlabel'}, 'The story', fa('داستان')),
     story));
-  applyZoom();
 
   /* vocabulary: the word, what it means, and the line it came from */
   const vocab = h('div', {});
@@ -592,19 +540,15 @@ function check(group: string) {
   refreshHead();
 }
 
-/* Badge and result box, recomputed from storage so they never disagree with
+/* Result box, recomputed from storage so it never disagrees with
    what is marked on the page. */
 function refreshHead() {
   const s = docOr().stories.find((x: Story) => x.id === openId);
-  const badge = body() && body().querySelector('.rdscore');
-  if (!s || !badge) return;
+  if (!s) return;
   const one = st(s.id);
   const sets = GROUPS.filter((g) => one.checked && one.checked[g]).length;
   const total = s.counts.mcq + s.counts.truefalse + s.counts.blanks;
   const right = rightOf(s.id);
-  badge.textContent = sets
-    ? right + ' of ' + total + ' right \u00b7 ' + sets + ' of 3 checked'
-    : total + ' markable questions';
 
   const box = body().querySelector('.rdresult');
   if (!box) return;

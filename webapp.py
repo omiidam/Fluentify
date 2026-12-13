@@ -3265,29 +3265,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: rgba(47,107,79,.12); color: var(--leaf);
     line-height: 1.5;
   }
-  .stbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  /* text size and the Persian switch, on their own quiet row under the bar */
-  .sttools {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 10px;
+  .stbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: nowrap; }
+  /* the shelf search toggle shares the story bar line with All stories */
+  .stbar .stsearchrow {
+    flex: 0 0 40px; max-width: none; margin: 0; margin-inline-start: auto;
+    position: relative; display: flex; align-items: center;
+    width: 40px; height: 40px; border-radius: 999px;
+    background: var(--surf-1); border: 1px solid var(--line); overflow: hidden;
+    transition: flex-basis .18s ease, width .18s ease;
   }
-  .stsizegrp {
-    display: inline-flex; align-items: stretch; border: 1px solid var(--line);
-    border-radius: 9px; overflow: hidden; background: var(--surf-1);
+  .stbar .stsearchrow.open { flex-basis: 210px; width: 210px; }
+  .stbar .stsearchrow .pstoggle {
+    flex: 0 0 40px; width: 40px; height: 40px; margin: 0; padding: 0;
+    border: 0; background: transparent; cursor: pointer;
+    color: var(--ink-3); position: relative;
   }
-  .stsize {
-    font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
-    border: 0; background: none; color: var(--ink-2); padding: 4px 9px; line-height: 1.4;
+  .stbar .stsearchrow .pstoggle::before {
+    content: ''; position: absolute; inset: 0; margin: auto;
+    width: 15px; height: 15px; background: currentColor;
+    -webkit-mask: no-repeat center / contain;
+    mask: no-repeat center / contain;
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.4 15.4 21 21'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.4 15.4 21 21'/></svg>");
   }
-  .stsize + .stsize { border-inline-start: 1px solid var(--line); }
-  .stsize:hover:not(:disabled) { background: var(--leaf-soft); color: var(--leaf); }
-  .stsize:disabled { color: rgba(43,48,73,.25); cursor: default; }
-  .sttoggle {
-    margin-inline-start: auto; font-family: inherit; font-size: 11px; cursor: pointer;
-    background: none; border: 1px dashed rgba(47,107,79,.45); border-radius: 9px;
-    padding: 4px 9px; color: var(--leaf);
-  }
-  .sttoggle:hover { background: var(--leaf-soft); }
   .stch {
     margin: 12px 0 5px; font-family: var(--font-display); font-size: 12.5px;
     font-weight: 700; color: var(--ink); display: flex; gap: 6px; align-items: baseline;
@@ -3295,16 +3295,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .sts { display: flex; gap: 7px; margin: 0 0 4px; }
   .sts .n { flex: none; width: 18px; text-align: end; font-size: 10px; color: var(--muted); padding-top: 2px; }
   .sts .tx { min-width: 0; }
-  .sts .en { font-size: calc(13px * var(--stzoom, 1)); line-height: 1.55; color: var(--ink); }
+  .sts .en { font-size: 13px; line-height: 1.55; color: var(--ink); }
   .sts .fa {
-    display: block; font-size: calc(11.5px * var(--stzoom, 1)); line-height: 2.15;
+    display: block; font-size: 11.5px; line-height: 2.15;
     color: var(--ink-5); margin-top: 0;
   }
-  /* "Hide the Persian" means all of it: the line under each sentence, the
-     chapter headings, the glosses on the vocabulary, the expressions and the
-     grammar notes, and the Persian in the questions. The separator in front of
-     an inline gloss goes too, so no line is left ending on a bare dot. */
-  .stbody.hidefa .fa, .stbody.hidefa .fasep { display: none; }
   /* the word card's "all meanings" disclosure: one tap, then the senses grouped
      by part of speech, the taught one marked in words as well as in tint */
   .wd-all {
@@ -4856,10 +4851,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     box-shadow: inset 0 1px 2px rgba(43,48,73,.12);
   }
   #stpanel .sts .en {
-    font-size: calc(14px * var(--stzoom, 1)); line-height: 1.7;
+    font-size: 14px; line-height: 1.7;
   }
   #stpanel .sts .fa {
-    font-size: calc(11.8px * var(--stzoom, 1)); line-height: 2;
+    font-size: 11.8px; line-height: 2;
     color: var(--ink-5); margin-top: 3px;
   }
 
@@ -4952,22 +4947,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   #stpanel .stjump b { font-size: 12.5px; }
 
-  /* the tools row and every control in the reader share one focus ring */
-  #stpanel .sttools {
-    padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px;
-    background: var(--surf-1);
-  }
-  #stpanel .stsizegrp { border-radius: 10px; }
+  /* every control in the reader shares one focus ring */
   #stpanel .rdgo {
     padding: 8px 16px;
     transition: background .2s ease, filter .2s ease, transform .2s ease;
   }
   #stpanel .rdgo:hover { transform: translateY(-1px); }
   #stpanel .rdback { transition: background .2s ease, border-color .2s ease; }
-  #stpanel .sttoggle { transition: background .2s ease, color .2s ease; }
   #stpanel .rdgo:focus-visible, #stpanel .rdback:focus-visible,
-  #stpanel .stjump:focus-visible, #stpanel .sttoggle:focus-visible,
-  #stpanel .stsize:focus-visible, #stpanel .rdtf button:focus-visible,
+  #stpanel .stjump:focus-visible, #stpanel .rdtf button:focus-visible,
   #stpanel .rdblank:focus-visible, #stpanel .rdarea:focus-visible,
   #stpanel .rdev:focus-visible, #stpanel .rdsmall:focus-visible {
     outline: 2px solid var(--leaf); outline-offset: 2px;
@@ -6920,7 +6908,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .bkpins .stlevels::-webkit-scrollbar { display: none; }
   .bkpins .stlv { flex: none; }
-  .bkpins .stbar, .bkpins .sttools { margin-bottom: 0; }
+  .bkpins .stbar { margin-bottom: 0; }
   #stpanel .bkpins .stlv.on {
     background: color-mix(in srgb, var(--bk-accent) 13%, var(--surf-1));
     border-color: var(--bk-accent); color: var(--bk-accent);
@@ -20314,7 +20302,7 @@ const Panels = (() => {
        and sit on the magnifier. */
     const pageCtl = panel.querySelector('.pchrome');
     if (pageCtl) tools.appendChild(pageCtl);
-    const existingSearch = panel.querySelector('.psearch');
+    const existingSearch = panel.querySelector('.psearch:not(.stsearchrow)');
     if (existingSearch) { tools.appendChild(existingSearch); wirePsearch(existingSearch); }
 
     const close = document.createElement('button');

@@ -173,7 +173,7 @@ function chaptersOf(flow: HTMLElement): {name: string; nodes: Element[]}[] {
 }
 
 const OPTS: Record<string, {pin: string}> = {
-  stbody: {pin: '.stbar, .sttools, .stsearchrow, .stlevels'},
+  stbody: {pin: '.stbar, .stlevels'},
   rdbody: {pin: '.rdbar'},
   bbooks: {pin: '.bstick, .bback, .bhead2'},
   phstage: {pin: ''},

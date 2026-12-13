@@ -6,9 +6,9 @@
  *
  * Every shape below is the saved or served shape the Python-owned page used:
  * reading.json, reading_loop.json, stories.json and books.json on disk, and
- * the four localStorage records (fluentify.reading.v1, fluentify.readloop.v1,
- * fluentify.stories.v1, fluentify.story.prefs). A record written by the old
- * page has to keep loading, so nothing here is renamed.
+ * the localStorage records (fluentify.reading.v1, fluentify.readloop.v1,
+ * fluentify.stories.v1). A record written by the old page has to keep
+ * loading, so nothing here is renamed.
  */
 
 export interface Pair {

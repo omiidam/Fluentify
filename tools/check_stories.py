@@ -257,15 +257,17 @@ def check_panel() -> None:
           "#stpanel has no rule that shows it when open")
     check(re.search(r"#vpanel[^{]*#stpanel[^{]*\{\s*display:\s*none", src) is not None,
           "#stpanel is never hidden, so it sits in the page flow")
-    # The reader must be able to hide the Persian and get the English alone.
-    # This used to name the sentences only, which is what the rule hid: the
-    # glosses on the words, the expressions, the grammar notes and the
-    # questions kept their Persian under a button that said all of it was gone.
-    # It now asks for the whole story body.
-    check(re.search(r"\.stbody\.hidefa \.fa\b", src) is not None,
-          "there is no way to hide the Persian through the story")
-    check(".fasep" in src,
-          "a gloss separator would be left dangling when the Persian hides")
+    # The size buttons, the hide-Persian switch and the score badge are gone
+    # from a story: they repeated what the page and the result box already
+    # say. The only controls left in a story bar are All stories and search.
+    _ts_now = (ROOT / "web/app/src/reading/Stories.ts").read_text(encoding="utf-8")
+    for _dead in ("stsize", "sttoggle", "sttools", "hidefa", "--stzoom"):
+        check(_dead not in _ts_now and _dead not in src,
+              "the removed story control '" + _dead + "' is still drawn")
+    check("rdscore" not in _ts_now and "'rdscore'" not in _ts_now,
+          "the score badge is still drawn in a story")
+    check("bar.append(searchRow)" in _ts_now,
+          "the search toggle must sit in the story bar, on the All stories line")
     # The three marked sets are what progress and the result box are built on.
     # There is no "Grammar in the story" block: a story teaches its words and
     # expressions, and grammar lives in the Grammar section and the books shelf.
