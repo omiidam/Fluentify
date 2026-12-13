@@ -385,7 +385,8 @@ def main() -> int:
           "the Books tile and panel must stay hidden in the kids header")
     check("the account tile stays pinned in the scrolling toolbar",
           re.search(r"#actoggle \{[^}]*position: sticky", src) is not None
-          and '<span>من</span>' in src,
+          and "<span>Account</span>" in src and "actoggle: 'حساب'" in src
+          and "actoggle: 'Account'" in src,
           "the last tile in a sideways strip is off-screen on a phone; adults "
           "lost their account door that way")
     check("the chat draft survives a market trip",
