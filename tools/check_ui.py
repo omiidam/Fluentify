@@ -1703,28 +1703,29 @@ def main() -> int:
           "a button that does nothing")
 
     # ------------------------------------------------------- daily limit --
-    # The moon rides a rail left to right as the counter goes 0 -> 50. It was
-    # text that appeared only once the limit had already been hit.
+    # The token warning is one glass card in the middle of the chat now, not a
+    # rail under the composer. It must be able to stand alone: laid over the
+    # transcript, frosted, and hidden until it has something to say.
     lockui = fn_body(src, "lockUI")
-    check("the moon's position comes from the message counter",
-          "--p" in lockui and "used / SEED_GOAL" in lockui,
-          "the rail has to be driven by the count, not by the full/empty flag")
-    check("the limit note is always present, not hidden until the limit",
-          re.search(r'<div class="limitenote"[^>]*id="limitenote"(?![^>]*hidden)', src)
-          is not None,
-          "a progress indicator that only appears at 100% shows no progress")
-    lockic = re.search(r"\n  \.limitenote \.lockic \{(.*?)\n  \}", src, re.S)
-    # Comments out, or this check matches the comment that explains why the
-    # transform was removed - which mentions translateX by name.
-    lb = re.sub(r"/\*.*?\*/", "", lockic.group(1), flags=re.S) if lockic else ""
-    # A % inside transform() resolves against the element's own box, so the
-    # moon moved by a fraction of its own width and never left the start.
-    check("the moon is positioned with left, not a percentage transform",
-          "left: calc(var(--p" in lb and "translateX" not in lb,
-          "a % in a transform resolves against the element, so it never travels")
-    check("the rail keeps the moon inside it at both ends",
-          "100% - 20px" in lb,
-          "otherwise the moon hangs off the end of the track when full")
+    check("the composer still greys out at the limit",
+          "box.classList.toggle('locked', full)" in lockui,
+          "the block has to be visible, not just enforced")
+    check("the token warning is a card in the chat, hidden until it is needed",
+          re.search(r'<div id="tokcard" class="tokcard"[^>]*hidden', src) is not None,
+          "a card that is always painted covers the transcript")
+    tokcss = re.search(r"\n  \.tokcard \{(.*?)\n  \}", src, re.S)
+    check("the token card is glass over the middle of the chat",
+          tokcss is not None and "backdrop-filter: blur(" in tokcss.group(1)
+          and "position: absolute" in tokcss.group(1)
+          and "linear-gradient(" in tokcss.group(1),
+          "the card needs to be frosted, centred and graded, not a tinted box")
+    note = fn_body(src, "noteText")
+    check("the card is written by noteText and leaves when it is silent",
+          "getElementById('tokcard')" in note and "card.hidden = true" in note,
+          "an empty card still covers the conversation")
+    check("the last messages still offer the market",
+          "prem-open-low" in note and "left <= 2" in note and "+ Open market" in note,
+          "the one moment the note is useful is the one moment it must offer a way on")
 
     # ------------------------------------------------- scroll-to-latest --
     # It was at bottom:78px, which is inside the composer, so it floated over

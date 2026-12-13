@@ -385,26 +385,18 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
   border-bottom: 1px solid var(--line); background: var(--surf-2);
   margin: 0 16px;
 }
-.chathead .chid { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; overflow: hidden; background: var(--tile-bot); border: 1px solid var(--tile-bot-edge); }
-.chathead .chid img, .chathead .chid svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.chathead .chid svg { width: 20px; height: 20px; margin: 7px auto; color: var(--navy-ink); }
-.chathead .chtxt { min-width: 0; flex: 1 1 auto; }
-.chathead .chtxt b { display: block; font-family: var(--font-display); font-size: 13.5px; color: var(--ink-1); }
-.chathead .chtxt span { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chathead .chstate { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--surf-1); border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green-ink); }
 .chathead .chstate i { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
-.chathead .chacts { flex: none; display: inline-flex; gap: 6px; align-items: center; }
-.chathead .chnew, .chathead .chclear { flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-1); cursor: pointer; }
-.chathead .chnew { color: var(--navy-ink); }
+.chathead .chacts { flex: none; display: inline-flex; gap: 6px; align-items: center; margin-inline-start: auto; }
+.chathead .chclear { flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line2); background: var(--surf-1); cursor: pointer; }
 .chathead .chclear { color: var(--danger, #c0392b); }
-.chathead .chnew svg, .chathead .chclear svg { width: 17px; height: 17px; display: block; }
-.chathead .chnew:hover, .chathead .chclear:hover { background: var(--ice); }
-.chathead .chnew:focus-visible, .chathead .chclear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chathead .chclear svg { width: 17px; height: 17px; display: block; }
+.chathead .chclear:hover { background: var(--ice); }
+.chathead .chclear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 620px) {
   .chathead { margin: 0 8px; padding: 8px 8px 7px; gap: 8px; }
   .chathead .chstate { display: none; }
-  .chathead .chtxt span { max-width: 46vw; }
-  .chathead .chnew, .chathead .chclear { width: 34px; height: 34px; padding: 0; }
+  .chathead .chclear { width: 34px; height: 34px; padding: 0; }
 }
 
 /* ==========================================================================

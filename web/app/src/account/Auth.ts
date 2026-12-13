@@ -1222,7 +1222,9 @@ export function createAuth(ports: AuthPorts): AuthApi {
     const days = Math.ceil(left / DAY);
     const signed = session ? new Date(session.seen) : null;
     const peak = Math.max(60, ...stats.week.map((d: any) => d.sec));
-    const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    /* Persian week, Saturday first: the page is Persian and right to left, so
+       the bars are labelled the way an Iranian calendar reads. */
+    const LETTERS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
     const week = stats.week.map((d: any) => {
       const h = Math.max(4, Math.round((d.sec / peak) * 100));
       return `<div class="ac-bar${d.sec >= 60 ? ' on' : ''}" title="${fmtDur(d.sec)}">` +
@@ -1415,7 +1417,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
     /* The panel's own title is hidden for adults by the shell, so the
        settings page draws its name where the reference puts it: on the page. */
-    const title = '<h2 class="ac-title">تنظیمات</h2>';
+    const title = '<h2 class="ac-title">حساب من</h2>';
     body.innerHTML = acView === 'root'
       ? title + hero + versionBlock(account) + acMenu()
       : (pages[acView] || title + hero + versionBlock(account) + acMenu());

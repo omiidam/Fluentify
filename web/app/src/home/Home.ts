@@ -1488,14 +1488,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     if (app && window.MutationObserver) {
       new MutationObserver(() => { paintChatTile(); }).observe(app, {attributes: true, attributeFilter: ['class']});
     }
-    const fresh = document.getElementById('chnew');
-    if (fresh) {
-      fresh.addEventListener('click', () => {
-        const clear = document.getElementById('chatclear');
-        if (clear) (clear as HTMLElement).click();
-        openChat();
-      });
-    }
     paintChatTile();
 
     /* Home is the adult landing view. It is opened once the shell is ready

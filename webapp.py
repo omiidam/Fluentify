@@ -1214,10 +1214,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       rgba(10,16,26,.30) 45%, rgba(10,16,26,.86) 100%);
   }
   .phero-copy { width: 100%; padding: 13px 16px 12px; color: var(--on-fill); }
-  .phero-kicker {
-    margin: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .16em;
-    text-transform: uppercase; opacity: .78;
-  }
   .phero-title {
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     font-weight: 700; line-height: 1.2; text-shadow: 0 1px 12px rgba(8,12,20,.35);
@@ -1266,21 +1262,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      and the exit chip are gone, and the toolbar tile that opened it is the way
      back out. A section that has a search keeps that one row, because the
      magnifier is a tool rather than chrome. */
-  body:not(.kids) .phead { padding-block: 4px; margin-bottom: 6px; }
-  body:not(.kids) .phead h3, body:not(.kids) .pclose { display: none; }
-  body:not(.kids) .phead:not(:has(.psearch)) { display: none; }
-  body:not(.kids) .phead:has(.psearch) { justify-content: flex-end; }
+  .phead { padding-block: 4px; margin-bottom: 6px; }
+  .phead h3, .pclose { display: none; }
+  .phead:not(:has(.psearch)) { display: none; }
+  .phead:has(.psearch) { justify-content: flex-end; }
   /* The band a panel header paints is there to cover what scrolls under a
      title. An adult section keeps no title - only the magnifier - so the band
      covered nothing and read as an empty form lying across the top of the
      section and sticking out past its rounded corners. The magnifier now sits
      on the page itself, and only the pill it opens takes any room. */
-  body:not(.kids) .phead:has(.psearch)::before { display: none; }
-  body:not(.kids) .phead:has(.psearch) {
+  .phead:has(.psearch)::before { display: none; }
+  .phead:has(.psearch) {
     position: static; padding-block: 0; margin-bottom: 8px;
   }
-  body:not(.kids) #lpanel, body:not(.kids) #gpanel, body:not(.kids) #vpanel,
-  body:not(.kids) #rdpanel, body:not(.kids) #stpanel, body:not(.kids) #hpanel {
+  #lpanel, #gpanel, #vpanel,
+  #rdpanel, #stpanel, #hpanel,
+  #kpanel, #hqpanel, #wrqpanel, #cwpanel {
     padding-top: 8px;
   }
 
@@ -8191,67 +8188,51 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     #prpanel h3, #acpanel h3, #dpanel h3, #npanel h3 { font-size: 16.5px; }
   }
 
-  /* ---- daily limit reached: the composer goes quiet ---- */
-  /* The daily allowance: a rail under the composer with the moon riding it
-     left to right. It was text that appeared only at the limit, which is the
-     one moment advice is too late to be useful. */
-  .limitenote {
-    padding: 0; margin: 5px 2px 0; min-height: 20px;
+  /* ---- the token warning: one glass card in the middle of the chat ----
+     It used to be a rail under the composer, which read as part of the page
+     rather than as news. It is a card now, laid over the middle of the
+     transcript: frosted, a warm-to-deep gradient, a soft rim, and one way
+     out (the market). It stays out of the way until the last messages, and
+     it leaves the moment there is nothing to say. */
+  .tokcard {
+    position: absolute; inset-block-start: 50%; inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5; width: min(320px, calc(100% - 40px));
+    padding: 16px 18px 15px; border-radius: 18px;
+    text-align: center; font-size: 12.5px; line-height: 1.7; color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--gold2) 44%, transparent);
+    background:
+      radial-gradient(120% 120% at 12% 0%,
+        color-mix(in srgb, var(--surf-1) 78%, transparent) 0%, transparent 58%),
+      linear-gradient(150deg,
+        color-mix(in srgb, var(--surf-1) 94%, transparent) 0%,
+        color-mix(in srgb, var(--gold-soft) 88%, transparent) 54%,
+        color-mix(in srgb, var(--gold2) 34%, transparent) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.75),
+      0 22px 46px -26px rgba(58,38,12,.55);
+    animation: tokcard-in .22s ease both;
   }
-
-  .limitrail {
-    position: relative; height: 15px;
+  .tokcard[hidden] { display: none; }
+  .tokcard[data-tone="full"] {
+    background:
+      radial-gradient(120% 120% at 12% 0%,
+        color-mix(in srgb, var(--surf-1) 76%, transparent) 0%, transparent 58%),
+      linear-gradient(150deg,
+        color-mix(in srgb, var(--surf-1) 94%, transparent) 0%,
+        color-mix(in srgb, var(--wash-rose) 86%, transparent) 54%,
+        color-mix(in srgb, var(--rose) 46%, transparent) 100%);
+    border-color: color-mix(in srgb, var(--rose) 48%, transparent);
   }
-  /* the track */
-  .limitrail::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 8px;
-    height: 3px; border-radius: 2px; background: var(--line);
+  .tokcard b { color: var(--ink); }
+  .tokcard .prem-open { display: block; margin: 10px auto 0; }
+  @keyframes tokcard-in {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.97); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
-  /* how much of the day is spent */
-  .limitfill {
-    position: absolute; left: 0; top: 8px; height: 3px; border-radius: 2px;
-    width: calc(var(--p, 0) * (100% - 20px) + 10px);
-    background: linear-gradient(90deg, rgba(60,64,91,.85), rgba(207,159,60,.85));
-    transition: width .45s cubic-bezier(.22,1,.36,1), background .3s;
-  }
-
-  .limitenote .lockic {
-    position: absolute; top: -2px; font-size: 15px; line-height: 1;
-    /* left, not transform: a % inside transform() resolves against the
-       element's own box, so the moon moves by a fraction of its own width and
-       never leaves the start of the rail. */
-    left: calc(var(--p, 0) * (100% - 20px));
-    transition: left .45s cubic-bezier(.22,1,.36,1);
-    filter: grayscale(.35) brightness(.95);
-  }
-
-  /* the text is quiet until it has something worth saying */
-  .limitxt {
-    display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5;
-    color: var(--muted);
-  }
-  .limitxt:empty { display: none; }
-
-  .limitenote.warn .limitfill {
-    background: linear-gradient(90deg, rgba(201,138,22,.9), rgba(168,73,58,.9));
-  }
-  .limitenote.warn .lockic { filter: none; }
-  .limitenote.warn .limitxt { color: var(--gold-ink); }
-
-  .limitenote.full .limitfill {
-    background: linear-gradient(90deg, rgba(168,73,58,.95), rgba(168,73,58,.95));
-  }
-  .limitenote.full .lockic { filter: none; }
-  .limitenote.full {
-    padding: 9px 12px; border-radius: 11px;
-    background: var(--surf-2);
-    border: 1px solid rgba(168,73,58,.28);
-    animation: fade .2s ease;
-  }
-  .limitenote.full .limitrail { height: 14px; }
-  .limitenote.full .limitfill { top: 6px; height: 3px; }
-  .limitenote.full .lockic { top: -4px; }
-  .limitenote b { color: var(--ink); }
+  html.perf-lite .tokcard { -webkit-backdrop-filter: none; backdrop-filter: none; }
   form.locked #input {
     opacity: .45; cursor: not-allowed; background: var(--line);
   }
@@ -8333,7 +8314,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* The moon still lands in the right place - it just arrives there
        rather than sliding across. Its position is information; the travel is
        decoration. */
-    .limitenote .lockic, .limitfill { transition: none; }
+    .tokcard { animation: none; }
   }
   .stt-panel {
     display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
@@ -17319,8 +17300,8 @@ body.kids .seedplus{display:none}
       <button class="hbtn tint-leaf" id="pathtoggle" aria-expanded="false" hidden
               title="Learning path — مسیر یادگیری" aria-label="Learning path — seven CEFR levels, from Pre-A1 to C2">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 18.4c0-3.2 2.6-4.4 5-4.4h4.4c2.4 0 5-1.2 5-4.4"/><circle cx="4.8" cy="18.4" r="1.9"/><circle cx="19.2" cy="5.6" r="1.9"/></svg></i><span>Path</span><span class="rbadge" id="pathbadge" hidden></span></button>
-      <button class="hbtn tint-amber" id="actoggle" aria-expanded="false" title="Account — حساب" aria-label="Account — your name, session and sign out">
-        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></i><span>Account</span></button>
+      <button class="hbtn tint-amber" id="actoggle" aria-expanded="false" title="حساب من" aria-label="من — حساب، نام و نشست">
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></i><span>من</span></button>
       <button class="hbtn tint-navy" id="hqtoggle" data-cloud-feature="kids_games" aria-expanded="false"
               title="Hero Quest — سفر قهرمان" aria-label="Hero Quest — the adventure game">
         <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 6.2 9.6 4l4.8 2.2L19.8 4v13.8L14.4 20l-4.8-2.2L4.2 20Z"/><path d="M9.6 4v13.8M14.4 6.2V20"/></svg></i><span>Quest</span></button>
@@ -17440,7 +17421,7 @@ body.kids .seedplus{display:none}
     <div id="prbody" aria-live="polite"></div>
   </div>
   <div id="acpanel" dir="rtl" lang="fa">
-    <h3><bdi class="fa" lang="fa" dir="rtl">تنظیمات</bdi></h3>
+    <h3><bdi class="fa" lang="fa" dir="rtl">حساب من</bdi></h3>
     <div id="acbody" dir="rtl" lang="fa" aria-live="polite"></div>
   </div>
 
@@ -17485,21 +17466,17 @@ body.kids .seedplus{display:none}
 
   <div class="chatwrap">
     <div class="chathead" id="chathead">
-      <div class="chid" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.6a8.2 8.2 0 0 1-8.4 8.2 8.6 8.6 0 0 1-3.2-.6l-4.6 1.4 1.4-4.2a8.2 8.2 0 1 1 14.8-4.8Z"/><path d="M8.8 11.6h.01M12.2 11.6h.01M15.6 11.6h.01"/></svg>
-      </div>
-      <div class="chtxt">
-        <b>Your English tutor</b>
-        <span dir="rtl" lang="fa">مربی انگلیسی شما</span>
-      </div>
       <span class="chstate"><i></i> ready</span>
       <span class="chacts">
-        <button type="button" class="chnew" id="chnew" title="Start a new conversation" aria-label="Start a new conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" class="chclear" id="chatclear" title="Clear this conversation — پاک‌کردن این گفت‌وگو" aria-label="Clear this conversation — پاک‌کردن این گفت‌وگو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.8 7l.8 11.2A2 2 0 0 0 9.6 20h4.8a2 2 0 0 0 2-1.8L17.2 7M10 11v6M14 11v6"/></svg></button>
       </span>
     </div>
     <div id="chat" role="log" aria-live="polite"
          aria-relevant="additions" aria-label="Conversation"></div>
+    <!-- The token warning: one card, in the middle of the transcript, only
+         while there is something to say. It used to be a rail under the
+         composer, where it was read as part of the page and not as news. -->
+    <div id="tokcard" class="tokcard" role="status" aria-live="polite" hidden></div>
     <button id="jump" class="jump" aria-label="Scroll to the latest message"
             title="Latest ↓"><svg viewBox="0 0 16 16" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -17648,13 +17625,6 @@ body.kids .seedplus{display:none}
     <div id="stickerpanel" class="emoji-panel" role="dialog"
          aria-label="Fox stickers / استیکرهای روباه" hidden></div>
     <p class="prem-return" id="prem-return" role="status" aria-live="polite" hidden></p>
-    <div class="limitenote" id="limitenote" role="status" aria-live="polite">
-      <div class="limitrail">
-        <span class="limitfill"></span>
-        <span class="lockic" aria-hidden="true">🌙</span>
-      </div>
-      <span class="limitxt"></span>
-    </div>
   </form>
 </div>
 
@@ -19407,42 +19377,52 @@ const Seed = {
      would restart the bar's width transition twice a minute. English only:
      this is chrome about the app's own clock, not something being taught. */
   noteText() {
-    const note = document.getElementById('limitenote');
-    const txt = note && note.querySelector('.limitxt');
-    if (!txt) return;
+    const card = document.getElementById('tokcard');
+    if (!card) return;
     const used = Math.min(this.state.count, SEED_GOAL);
     const left = SEED_GOAL - used;
     const at = this.msText();
-    // Warn over the last fifth, where a learner can still do something about
-    // it, and say nothing at all before that. A bar that announces itself on
-    // every message is a bar people stop reading.
-    // "1 messages left" is the sort of thing that makes a learner stop
-    // trusting the rest of the copy.
-    /* A child reads this row too, and "daily limit reached" is a phrase from a
-       bill, not from a seven-year-old's app. Their sentence says the same two
-       things in the words the block message uses: all done, and when more
-       come. Still English only - the row is chrome about the clock. */
+    /* Warn over the last fifth, where a learner can still do something about
+       it, and say nothing at all before that. A card that announces itself on
+       every message is a card people stop reading. "1 messages left" is the
+       sort of thing that makes a learner stop trusting the rest of the copy.
+       A child reads this too: their sentence says all done, and when more
+       come. Still English only - it is chrome about the app's own clock. */
     const kid = typeof Kids !== 'undefined' && Kids.on();
     const lowLeft = left <= 2 && left > 0 && !kid;
+    let tone = '';
+    let html = '';
     if (used >= SEED_GOAL) {
-      txt.innerHTML = kid
+      tone = 'full';
+      html = kid
         ? `All <b>${SEED_GOAL}</b> messages used today. ` +
           `New ones come in <b>${at}</b> (00:00).`
         : `Daily limit reached — <b>${SEED_GOAL}/${SEED_GOAL}</b> messages used. ` +
           `The next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
     } else if (lowLeft) {
-      txt.innerHTML = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+      tone = 'warn';
+      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
         `the next ${SEED_GOAL} arrive at midnight (00:00 GMT+3:30).` +
         `<button type="button" class="prem-open" id="prem-open-low">+ Open market</button>`;
-      const lowBtn = txt.querySelector('#prem-open-low');
+    } else if (left <= SEED_GOAL * 0.2) {
+      tone = 'warn';
+      html = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+        `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
+    }
+    if (!html) {
+      card.hidden = true;
+      card._html = '';
+      return;
+    }
+    card.dataset.tone = tone;
+    card.hidden = false;
+    if (card._html !== html) {
+      card._html = html;
+      card.innerHTML = html;
+      const lowBtn = card.querySelector('#prem-open-low');
       if (lowBtn) lowBtn.addEventListener('click', () => {
         if (typeof Premium !== 'undefined') Premium.openMarket('lowtoken', 'tokens');
       });
-    } else if (left <= SEED_GOAL * 0.2) {
-      txt.innerHTML = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
-        `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
-    } else {
-      txt.innerHTML = '';
     }
     // The tooltip carries the same clock, so it is refreshed with it.
     const meter = document.getElementById('seedmeter');
@@ -19457,16 +19437,7 @@ const Seed = {
     const box = document.getElementById('composer');
     if (!box) return;
     box.classList.toggle('locked', full);
-    const note = document.getElementById('limitenote');
-    if (note) {
-      const used = Math.min(this.state.count, SEED_GOAL);
-      // The moon's position is the whole point of the row: one property,
-      // and the track does the rest. 0 is the left end, 1 the right.
-      note.style.setProperty('--p', (used / SEED_GOAL).toFixed(4));
-      note.classList.toggle('warn', used / SEED_GOAL >= 0.8 && !full);
-      note.classList.toggle('full', !!full);
-      this.noteText();
-    }
+    this.noteText();
     if (full) {
       input.disabled = true;
       sendbtn.disabled = true;
@@ -20345,7 +20316,6 @@ const Panels = (() => {
       hero.setAttribute('aria-hidden', 'true');
       hero.innerHTML = '<img class="phero-art" alt="" loading="lazy" decoding="async" ' +
         'src="' + heroSrc + '"><div class="phero-copy">' +
-        '<p class="phero-kicker">Fluentify</p>' +
         '<p class="phero-title">' + en + '</p>' +
         /* No dir here: the Persian run keeps its own shaping, and the line
            sits at the same left edge as the English above it, the way
