@@ -3371,11 +3371,12 @@ body.hplan-open #hpanel { overflow: hidden; }
   }
   /* Account is the way back to sign-in, market and theme, so it never
      scrolls out of reach: it stays pinned at the start of the strip while
-     the other tiles scroll under it. The solid surface keeps the tiles
-     passing beneath it readable instead of showing through. */
+     the other tiles scroll under it. Its fill and edge stay with the theme
+     rules for .hbtn - a solid fill here outranked every one of them, so the
+     tile kept the pale default in dark mode and never showed the open
+     state when its panel was up. Only the pin and the lift stay local. */
   #actoggle {
     position: sticky; inset-inline-start: 0; z-index: 5;
-    background: var(--surf-1);
     box-shadow: 0 1px 4px rgba(74,58,30,.18);
   }
 
@@ -15650,6 +15651,9 @@ body.hplan-open #hpanel { overflow: hidden; }
   /* The send box is where a learner's eye sits for the whole conversation, so
      it gets the clearest pane in the app: the strongest haze, the brightest
      edge, and a focus ring that is the theme's gold rather than a glow. */
+  :root:not([data-theme="dark"]) body:not(.kids) #actoggle {
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .85), 0 1px 4px rgba(74,58,30,.18);
+  }
   :root:not([data-theme="dark"]) .messageBox {
     background: linear-gradient(180deg, var(--glass-haze-strong), var(--glass-haze));
     -webkit-backdrop-filter: var(--glass-filter);
@@ -18363,6 +18367,11 @@ body.hplan-open #hpanel { overflow: hidden; }
     color: var(--on-fill);
   }
 
+  :root:not([data-theme="dark"]) body:not(.kids) #actoggle.on,
+  :root:not([data-theme="dark"]) body:not(.kids) #actoggle[aria-expanded="true"] {
+    box-shadow: inset 0 1px 0 rgba(255, 247, 210, .38),
+                0 8px 20px -12px rgba(138, 90, 0, .7);
+  }
   /* ---- every section page: the same wash, seen through the same glass ---- */
   :root:not([data-theme="dark"]) body:not(.kids) #hpanel,
   :root:not([data-theme="dark"]) body:not(.kids) #hpanel.open,
@@ -18470,7 +18479,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   }
 
   /* ---- buttons: filled with the warm end, outlined with the cool end ------ */
-  :root:not([data-theme="dark"]) body:not(.kids) .hbtn:not(.on) {
+  :root:not([data-theme="dark"]) body:not(.kids) .hbtn:not(.on):not([aria-expanded="true"]) {
     background: linear-gradient(150deg, rgba(238, 249, 194, .94), rgba(255, 234, 168, .9));
     border-color: rgba(196, 142, 20, .28);
   }
@@ -18712,6 +18721,21 @@ body.hplan-open #hpanel { overflow: hidden; }
     background-image: linear-gradient(150deg, rgba(232, 150, 90, .16), rgba(150, 96, 50, .06));
   }
 
+  :root:not([data-theme="dark"]) body:not(.kids) #actoggle:not(.on):not([aria-expanded="true"]) {
+    border-color: rgba(196, 142, 20, .28);
+  }
+  :root[data-theme="dark"] body:not(.kids) #actoggle {
+    box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+  :root[data-theme="dark"] body:not(.kids) #actoggle.on,
+  :root[data-theme="dark"] body:not(.kids) #actoggle[aria-expanded="true"] {
+    border-color: transparent;
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 58%),
+      linear-gradient(150deg, var(--fill-navy3), var(--fill-navy) 60%, var(--fill-navy2));
+    color: var(--on-fill);
+    box-shadow: 0 1px 4px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.30);
+  }
   /* ---- the low-end glass ------------------------------------------------
      Measured on the shipped page: with every backdrop-filter removed the
      Vocabulary panel's scroll frame p95 fell from ~73 ms to ~38 ms under a 4x

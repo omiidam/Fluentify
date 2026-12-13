@@ -389,6 +389,16 @@ def main() -> int:
           and "actoggle: 'Account'" in src,
           "the last tile in a sideways strip is off-screen on a phone; adults "
           "lost their account door that way")
+    # The pin rule carries no fill: `background: var(--surf-1)` in the base
+    # #actoggle rule outranked every theme rule for .hbtn, so the tile kept
+    # the pale default colour in dark mode and never showed the open state.
+    _act = re.search(r"\n  #actoggle \{([^}]*)\}", src)
+    check("the account tile follows the header theme",
+          _act is not None and "background" not in _act.group(1)
+          and ':root:not([data-theme="dark"]) body:not(.kids) #actoggle' in src
+          and ":root[data-theme=\"dark\"] body:not(.kids) #actoggle" in src,
+          "a solid fill on the pinned tile overrode the light glass and the "
+          "dark tint, so the account tile ignored both themes and the open state")
     check("the chat draft survives a market trip",
           "chatdraft" in Path(ROOT / "web/premium.js").read_text(encoding="utf-8")
           and "saveDraft" in src,
