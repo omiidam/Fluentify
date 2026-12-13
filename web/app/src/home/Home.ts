@@ -516,17 +516,30 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
   }
 
   /* ---- the first thirty seconds ------------------------------------------
-     A greeting band says who this is for, and then one card answers the only
-     question a new learner has: why this app? So the card leads with the
-     claim, gives the one thing to do next, and shows the learner their own
-     signal - the level they stand on, the one they are walking to, and the
-     shape of the voice being trained. Everything on it is drawn from their
-     record; nothing on it is a stock promise. */
+     A greeting band says whose page this is, and then one card says why the
+     app exists: the claim, the one next step for this learner, and a picture
+     of the work - a signal that is drawn once, from their level, not a stock
+     promise. The card is the one deep surface on the page, painted from the
+     theme's own deep ink so it belongs to the palette in both themes. */
   const CEFR = ['pre', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
-  /* Fixed amplitudes, one gold peak at the centre: a picture of a voice, not a
-     live meter, so the heights are drawn once and never move. */
+  /* Fixed amplitudes, one gold peak at the centre: a drawn signal, so the
+     heights never move and no one reads a live meter into them. */
   const WAVE = [8, 13, 10, 21, 30, 18, 41, 65, 42, 28, 55, 87, 112, 73, 44,
     109, 147, 119, 64, 90, 111, 72, 37, 56, 66, 37, 21, 35, 25, 14, 21, 11, 7];
+
+  /* One SVG, one viewBox: the bars keep their proportions at any width, and
+     the gold peak is a class rather than a hand-positioned div. */
+  function signalSvg(): string {
+    const w = 6, gap = 9;
+    const bars = WAVE.map((h, k) => {
+      const x = 3 + k * gap;
+      return '<rect x="' + x + '" y="' + (90 - h / 2) + '" width="' + w +
+        '" height="' + h + '" rx="3"' +
+        (k === 16 ? ' class="peak"' : '') + '/>';
+    }).join('');
+    return '<svg class="hsig-wave" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" ' +
+      'aria-hidden="true" focusable="false">' + bars + '</svg>';
+  }
 
   function hero(s: HomeData): string {
     const lv = s.level;
@@ -535,17 +548,19 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     const at = CEFR.indexOf(now);
     const next = at >= 0 && at < CEFR.length - 1 ? CEFR[at + 1].toUpperCase() : '';
     const goal = goalLabel(s.goal.minutes);
-    const cta = s.rec.cta || 'ادامهٔ یادگیری';
-    const meta = (s.rec.meta || []).filter(Boolean).slice(0, 1).join(' · ') ||
-      goal + ' امروز';
-    const bars = WAVE.map((h, k) =>
-      '<i style="--h:' + h + '"' + (k === 16 ? ' class="peak"' : '') + '></i>').join('');
-    /* The art shows the thing the app actually asks for: the next lesson, in
-       English, with its Persian name under it, and the level it moves you to.
-       An abstract wave says "audio"; a named lesson says "English". */
-    const lesson = s.rec.title || 'Your next lesson';
-    const skillFa = HomeTerms.faFor('skill.' + s.rec.skill, 'full') || s.rec.skill;
-    const lessonMeta = (s.rec.meta || []).filter(Boolean)[0] || '';
+    /* Three states, and each one asks for the next real thing:
+       no result -> take the level check; a result -> carry on with the
+       recommendation the engine already made. */
+    const assessed = !!lv.result;
+    const cta = assessed ? (s.rec.cta || 'ادامهٔ یادگیری') : 'سطحم را پیدا کن';
+    /* "check" opens the level panel and starts the test in one tap. */
+    const action = assessed ? 'data-home="rec"' : 'data-home="check"';
+    const meta = assessed
+      ? ((s.rec.meta || []).filter(Boolean)[0] || goal)
+      : 'سنجش کوتاه · حدود ۵ دقیقه';
+    const lesson = s.rec.title || '';
+    const skillFa = assessed
+      ? (HomeTerms.faFor('skill.' + s.rec.skill, 'full') || s.rec.skill) : '';
     return '<header class="hgreet">' +
         '<div class="hgreet-t">' +
         '<p class="hkick">فضای یادگیری شخصی شما</p>' +
@@ -558,7 +573,6 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
 
       '<section class="hsig" aria-labelledby="hsig-title">' +
         '<div class="hsig-copy">' +
-        '<p class="hsig-kicker"><i aria-hidden="true"></i>ساخته‌شده برای تو</p>' +
         '<h2 class="hsig-title" id="hsig-title">' +
         '<span class="hsig-l1" dir="ltr" lang="en">Your English.<br>Your Potential.</span>' +
         '<span class="hsig-l2" dir="ltr" lang="en">Your Next Level.</span></h2>' +
@@ -567,36 +581,43 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
           : 'هنوز سطحت سنجیده نشده؛ یک سنجش کوتاه کافی است تا مسیر مال خودت شود. ') +
         'یک تمرین کوتاه، دقیقاً از همان جایی که ماندی.</p>' +
         '<div class="hsig-actions">' +
-        '<button type="button" class="hsig-cta" data-home="rec">' +
+        '<button type="button" class="hsig-cta" ' + action + '>' +
         '<span>' + esc(cta) + '</span>' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M4 12h15M13 6l6 6-6 6"/></svg></button>' +
         '<span class="hsig-meta">' + esc(meta) + '</span></div></div>' +
 
-        '<div class="hsig-art" aria-hidden="true">' +
+        '<div class="hsig-art">' +
         '<span class="hsig-orbit o1"></span><span class="hsig-orbit o2"></span>' +
         '<span class="hsig-orbit o3"></span>' +
-        '<p class="hsig-tag" dir="ltr" lang="en"><i></i>NEXT UP</p>' +
-        '<span class="hsig-fig" dir="rtl" lang="fa">درس بعدی تو</span>' +
-        '<div class="hsig-lesson">' +
-        '<b class="hsig-lesson-t" dir="auto">' + esc(lesson) + '</b>' +
-        '<span class="hsig-lesson-fa" dir="rtl" lang="fa">' + esc(skillFa) +
-        (lessonMeta ? ' · ' + esc(lessonMeta) : '') + '</span></div>' +
-        '<div class="hsig-wave">' + bars + '</div>' +
-        '<div class="hsig-path"><b>' + (band ? esc(band) : '—') + '</b>' +
-        '<span>سطح کنونی</span><i class="hsig-bar"></i>' +
-        '<span>هدف بعدی</span><b class="next">' + (next || 'C2') + '</b></div></div>' +
-        '</section>';
+        signalSvg() +
+        (assessed
+          ? '<p class="hsig-tag" dir="ltr" lang="en"><i></i>NEXT UP</p>' +
+            '<span class="hsig-fig" dir="rtl" lang="fa">درس بعدی تو</span>' +
+            '<div class="hsig-lesson">' +
+            '<b class="hsig-lesson-t" dir="auto">' + esc(lesson) + '</b>' +
+            '<span class="hsig-lesson-fa" dir="rtl" lang="fa">' + esc(skillFa) + '</span></div>'
+          : '<p class="hsig-tag" dir="ltr" lang="en"><i></i>YOUR NEXT LEVEL</p>' +
+            '<span class="hsig-fig" dir="rtl" lang="fa">مسیر تو</span>') +
+        (band
+          ? '<div class="hsig-path"><b>' + esc(band) + '</b>' +
+            '<span>سطح کنونی</span>' + (next ? '<i class="hsig-bar"></i>' : '') +
+            (next ? '<span>هدف بعدی</span><b class="next">' + next + '</b>' : '') + '</div>'
+          : '') +
+        '</div></section>';
   }
 
   function weekCard(s: HomeData): string {
+    /* The page speaks Persian, so the week speaks Persian too: the browser
+       gives English letters ("S S F ...") for a Persian calendar row. */
+    const FA_DAY = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'];
     const days = s.week.week.map((d, i) => {
       const k = s.week.keys[i] ?? '';
       const on = s.week.active && s.activity.has(k);
       return '<div class="hday' + (on ? ' on' : '') +
         (k === todayKey() ? ' today' : '') + '"><i aria-hidden="true"></i><span>' +
-        d.toLocaleDateString(undefined, {weekday: 'narrow'}) + '</span></div>';
+        FA_DAY[d.getDay()] + '</span></div>';
     }).join('');
     let quiz;
     if (!s.weekly || !s.weekly.enough) {
@@ -1357,8 +1378,19 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         activity: dates,
       };
       lastData = data;
-      const html = '<div class="hwrap">' + hero(data) + recCard(data) +
-        skillsCard(data) + weekCard(data) +
+      /* Two columns, in reading order: the path the plan picks, then the
+         evidence that it is working. They stack on a phone. */
+      const html = '<div class="hwrap">' + hero(data) +
+        '<div class="hgrid2">' +
+          '<section class="hcol hcol-path">' +
+            '<div class="hsec"><span class="hsec-n" aria-hidden="true">01</span>' +
+            '<div class="hsec-t"><b>مسیر یادگیری شما</b><span>قدم بعدی تو</span></div></div>' +
+            recCard(data) + skillsCard(data) + '</section>' +
+          '<section class="hcol hcol-progress">' +
+            '<div class="hsec"><span class="hsec-n" aria-hidden="true">02</span>' +
+            '<div class="hsec-t"><b>پیشرفت شما</b><span>قدم‌های کوچک، پیشرفت واقعی</span></div></div>' +
+            weekCard(data) + '</section>' +
+        '</div>' +
         slipCard() + achievements(data) + '</div>';
       box.innerHTML = html;
       bind(box);

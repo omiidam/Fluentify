@@ -121,9 +121,11 @@ body.kids #hometoggle, body.kids #chattoggle { display: none !important; }
 .hstreak .hflame { font-size: 19px; }
 .hstreak b { font-family: var(--font-display); font-size: 14px; color: var(--ink-1); }
 .hstreak small { display: block; font-size: 10.5px; color: var(--ink-4); margin-top: 1px; }
-.hgoalrow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-top: 10px; }
-.hgoalrow b { font-size: 12px; color: var(--ink-1); }
-.hgoalrow span { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+/* Label over value: the value is a full sentence and needs its own line,
+   otherwise it wraps into the label at any narrow width. */
+.hgoalrow { display: grid; gap: 3px; margin-top: 10px; }
+.hgoalrow b { font-size: 11.5px; color: var(--ink-1); }
+.hgoalrow span { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; line-height: 1.6; }
 .hgoalform { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); }
 .hgoalform-t { font-size: 10px; color: var(--ink-4); }
 /* Five lengths, one tap: the goal is a choice, not a number to type. */
@@ -609,7 +611,7 @@ body.hplan-open #hpanel { overflow: hidden; }
 }
 .hkick {
   margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--wm-4); opacity: .9;
+  text-transform: uppercase; color: var(--gold2); opacity: .95;
 }
 .hgreet h2 {
   margin: 5px 0 0; font-family: var(--font-fa); font-weight: 800;
@@ -646,27 +648,19 @@ body.hplan-open #hpanel { overflow: hidden; }
   gap: clamp(18px, 2.2vw, 26px); align-items: center;
   padding: clamp(20px, 2.6vw, 34px) clamp(20px, 3vw, 42px);
   color: var(--on-fill);
+  /* The page has one deep ink (--user2). In the light theme it is a dark
+     olive, in the dark theme a deep violet, so the same rule honours the
+     theme instead of carrying a blue that fights the warm page. */
   background:
     radial-gradient(120% 130% at 100% 0%,
-      color-mix(in srgb, var(--wm-4) 52%, transparent) 0%, transparent 62%),
-    radial-gradient(90% 120% at 0% 100%,
-      color-mix(in srgb, var(--wm-4) 26%, transparent) 0%, transparent 60%),
+      color-mix(in srgb, var(--gold2) 30%, transparent) 0%, transparent 60%),
     linear-gradient(118deg,
-      var(--wm-5) 0%,
-      color-mix(in srgb, var(--wm-5) 58%, var(--wm-4)) 48%,
-      color-mix(in srgb, var(--wm-4) 78%, var(--wm-5)) 100%);
-  box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--wm-5) 80%, transparent);
+      var(--user2) 0%,
+      color-mix(in srgb, var(--user2) 84%, var(--gold2)) 52%,
+      color-mix(in srgb, var(--user2) 62%, var(--gold2)) 100%);
+  box-shadow: 0 30px 60px -42px color-mix(in srgb, var(--user2) 85%, transparent);
 }
-.hsig-kicker {
-  display: inline-flex; align-items: center; gap: 9px; margin: 0;
-  padding: 6px 11px; border-radius: 7px;
-  font-size: 9.5px; font-weight: 700; letter-spacing: .15em;
-  color: color-mix(in srgb, var(--on-fill) 90%, transparent);
-  background: color-mix(in srgb, var(--on-fill) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--on-fill) 28%, transparent);
-}
-.hsig-kicker i { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-.hsig-title { margin: 18px 0 0; display: grid; gap: 2px; }
+.hsig-title { margin: 0; display: grid; gap: 2px; }
 .hsig-l1, .hsig-l2 { direction: ltr; text-align: start; unicode-bidi: isolate; }
 .hsig-l1 {
   display: block; font-family: var(--font-display); font-weight: 800;
@@ -677,8 +671,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   display: block; font-family: Georgia, 'Times New Roman', serif; font-style: italic;
   font-weight: 400; font-size: clamp(31px, 4.2vw, 58px); line-height: 1.04;
   letter-spacing: -.01em;
-  color: color-mix(in srgb, var(--on-fill) 60%, var(--gold-soft));
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--wm-5) 55%, transparent);
+  color: color-mix(in srgb, var(--on-fill) 56%, var(--gold-soft));
 }
 .hsig-sub {
   margin: 14px 0 0; max-width: 46ch;
@@ -689,61 +682,54 @@ body.hplan-open #hpanel { overflow: hidden; }
 .hsig-cta {
   display: inline-flex; align-items: center; gap: 12px;
   min-height: 46px; padding: 0 18px; border-radius: 10px; border: 0;
-  cursor: pointer; font: 800 13.5px/1 var(--font-fa); color: var(--wm-5);
+  cursor: pointer; font: 800 13.5px/1 var(--font-fa); color: var(--user2);
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--on-fill) 96%, var(--gold-soft)),
-    color-mix(in srgb, var(--gold-soft) 70%, var(--on-fill)));
-  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--wm-5) 90%, transparent);
+    color-mix(in srgb, var(--on-fill) 92%, var(--gold-soft)),
+    var(--gold-soft));
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--user2) 90%, transparent);
   transition: transform .15s var(--motion-ease), box-shadow .15s;
 }
 .hsig-cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 32px -18px color-mix(in srgb, var(--wm-5) 95%, transparent);
+  box-shadow: 0 18px 32px -18px color-mix(in srgb, var(--user2) 95%, transparent);
 }
 .hsig-cta:active { transform: scale(.985); }
-.hsig-cta:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
+.hsig-cta:focus-visible { outline: 2px solid var(--on-fill); outline-offset: 3px; }
 .hsig-cta svg { width: 18px; height: 18px; }
 .hsig-meta {
   font-size: 11.5px; font-weight: 600;
   color: color-mix(in srgb, var(--on-fill) 76%, transparent);
 }
+@media (prefers-reduced-motion: reduce) {
+  .hsig-cta, .hsig-cta:hover { transform: none; transition: none; }
+}
 
-/* the voiceprint: a field of rings, the wave across it, the level strip */
+/* ---- the signal panel: rings, one drawn wave, the level strip ---------- */
 .hsig-art {
-  position: relative; aspect-ratio: 545 / 354; border-radius: 18px; overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--on-fill) 22%, transparent);
+  position: relative; aspect-ratio: 545 / 354; border-radius: 16px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--on-fill) 20%, transparent);
   background:
-    radial-gradient(76% 60% at 46% 49%,
-      color-mix(in srgb, var(--wm-4) 40%, transparent) 0%, transparent 100%),
-    color-mix(in srgb, var(--on-fill) 7%, transparent);
+    radial-gradient(78% 62% at 50% 46%,
+      color-mix(in srgb, var(--gold2) 20%, transparent) 0%, transparent 100%),
+    color-mix(in srgb, var(--on-fill) 6%, transparent);
 }
 .hsig-orbit {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--on-fill) 17%, transparent);
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--on-fill) 16%, transparent);
 }
-.hsig-orbit.o1 { width: 36%; aspect-ratio: 1; }
-.hsig-orbit.o2 { width: 52%; aspect-ratio: 1; border-color: color-mix(in srgb, var(--on-fill) 13%, transparent); }
-.hsig-orbit.o3 { width: 69%; aspect-ratio: 1; border-color: color-mix(in srgb, var(--on-fill) 9%, transparent); }
+.hsig-orbit.o1 { width: 34%; aspect-ratio: 1; }
+.hsig-orbit.o2 { width: 50%; aspect-ratio: 1; border-color: color-mix(in srgb, var(--on-fill) 12%, transparent); }
+.hsig-orbit.o3 { width: 67%; aspect-ratio: 1; border-color: color-mix(in srgb, var(--on-fill) 8%, transparent); }
+/* Drawn once as a single SVG, so every bar keeps its place at every width. */
 .hsig-wave {
-  position: absolute; left: 0; right: 0; bottom: 84px; height: 54px;
-  display: flex; align-items: center; justify-content: center;
-  gap: clamp(2px, .55vw, 4px); padding: 0 clamp(18px, 3vw, 28px);
+  position: absolute; left: 8%; right: 8%; width: 84%; bottom: 74px; height: 62px;
+  fill: color-mix(in srgb, var(--on-fill) 62%, transparent);
 }
-.hsig-wave i {
-  display: block; flex: 0 0 clamp(2px, .5vw, 3.6px); border-radius: 2px;
-  height: calc(var(--h) * .3px);
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--on-fill) 88%, transparent),
-    color-mix(in srgb, var(--wm-4) 86%, transparent));
-}
-.hsig-wave i.peak {
-  background: linear-gradient(180deg, var(--gold-soft), var(--gold2));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent);
-}
+.hsig-wave .peak { fill: var(--gold); }
 .hsig-lesson {
-  position: absolute; left: 18px; right: 18px; top: 46px; bottom: 152px;
+  position: absolute; left: 16px; right: 16px; top: 42px; bottom: 140px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 7px; text-align: center;
+  gap: 6px; text-align: center;
 }
 .hsig-lesson-t {
   /* The lesson name is English or Persian depending on the skill, so each
@@ -759,50 +745,58 @@ body.hplan-open #hpanel { overflow: hidden; }
   color: color-mix(in srgb, var(--on-fill) 72%, transparent);
 }
 .hsig-tag {
-  position: absolute; top: 14px; left: 16px; margin: 0;
-  display: flex; align-items: center; gap: 8px;
+  position: absolute; top: 12px; left: 14px; margin: 0;
+  display: flex; align-items: center; gap: 7px;
   font-size: 8.5px; font-weight: 700; letter-spacing: .15em;
   color: color-mix(in srgb, var(--on-fill) 88%, transparent);
 }
-.hsig-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.hsig-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
 .hsig-fig {
-  position: absolute; top: 14px; right: 16px;
-  font-size: 8.5px; letter-spacing: .13em;
-  color: color-mix(in srgb, var(--on-fill) 68%, transparent);
+  position: absolute; top: 12px; right: 14px;
+  font-size: 9px; letter-spacing: .06em;
+  color: color-mix(in srgb, var(--on-fill) 66%, transparent);
 }
 .hsig-path {
-  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
   direction: rtl;
   display: flex; align-items: center; gap: 9px;
-  padding: 9px 12px; border-radius: 10px;
-  background: color-mix(in srgb, var(--wm-5) 62%, transparent);
-  border: 1px solid color-mix(in srgb, var(--on-fill) 16%, transparent);
+  padding: 8px 11px; border-radius: 9px;
+  background: color-mix(in srgb, var(--user2) 66%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-fill) 14%, transparent);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.hsig-path b { font-size: 14px; color: var(--on-fill); }
+.hsig-path b { font-size: 13.5px; color: var(--on-fill); }
 .hsig-path b.next { color: var(--gold-soft); }
-.hsig-path span { font-size: 10px; color: color-mix(in srgb, var(--on-fill) 74%, transparent); }
+.hsig-path span { font-size: 10px; color: color-mix(in srgb, var(--on-fill) 72%, transparent); }
 .hsig-bar {
   flex: 1 1 auto; height: 2px; border-radius: 2px; min-width: 20px;
   background: linear-gradient(90deg,
-    color-mix(in srgb, var(--on-fill) 66%, transparent), var(--gold2));
+    color-mix(in srgb, var(--on-fill) 60%, transparent), var(--gold2));
+}
+
+/* ---- the numbered sections of the overview ---------------------------- */
+.hgrid2 {
+  display: grid; gap: 14px; margin-top: 14px; align-items: start;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+}
+.hcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hsec { display: flex; align-items: baseline; gap: 11px; padding: 2px 2px 0; }
+.hsec-n {
+  font-family: var(--font-display); font-weight: 800; font-size: 11.5px;
+  letter-spacing: .16em; color: var(--gold2); flex: none;
+}
+.hsec-t { display: grid; gap: 2px; min-width: 0; }
+.hsec-t b { font-family: var(--font-fa); font-weight: 800; font-size: 14.5px; color: var(--ink-1); }
+.hsec-t span { font-size: 11.5px; color: var(--ink-4); }
+
+@media (max-width: 1010px) {
+  .hgrid2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
   .hsig { grid-template-columns: minmax(0, 1fr); }
-  /* The panel keeps room for three things stacked: the lesson, its level bar,
-     and the level strip. A shorter panel clips the lesson name. */
   .hsig-art { aspect-ratio: 4 / 3; }
-  .hsig-lesson { top: 40px; bottom: 104px; }
-  .hsig-wave { bottom: 58px; height: 42px; }
-  .hsig-wave i { height: calc(var(--h) * .2px); }
+  .hsig-lesson { top: 36px; bottom: 96px; }
+  .hsig-wave { bottom: 56px; height: 44px; }
   .hsig-tag { top: 10px; left: 12px; }
   .hsig-fig { top: 10px; right: 12px; }
 }
-@media (max-width: 620px) {
-  .hgreet { margin-bottom: 10px; }
-  .hsig { border-radius: 18px; padding: 18px 16px; }
-  .hsig-path { left: 10px; right: 10px; bottom: 10px; padding: 7px 9px; }
-  .hsig-tag, .hsig-fig { font-size: 7.5px; }
-  .hsig-lesson-t { font-size: 15px; }
-}
-html.perf-lite .hsig-path { -webkit-backdrop-filter: none; backdrop-filter: none; }
