@@ -10,7 +10,20 @@ const Premium = (() => {
   const API = '/api/v1/me/entitlement';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
   const LOCK_BADGE = '<span class="lockbadge" aria-hidden="true">' + LOCK_SVG + '<span>Premium</span></span>';
-  const PACK_IMG = {25:'brand/market-25.jpg',50:'brand/market-50.jpg',100:'brand/market-100.jpg',500:'brand/market-500.jpg',1000:'brand/market-1000.jpg'};
+  /* One drawn mark per option - never a photograph. A token pack carries
+     its tokens as coins (one coin, two coins, a row, a pile, a stack), and
+     a subscription carries its length (a clock for a month, a calendar for
+     longer spans, the award for the subscription itself). The number on
+     the row already says how many; the mark only has to differ. */
+  function tokenIcon(n){
+    const m={25:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><path d="M12 8.5v7M9.4 9.8h3.4M9.4 14.2h3.4"/></svg>',50:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="10" r="6"/><circle cx="15.5" cy="14.5" r="6"/><path d="M9.5 7.4h.01M15.5 11.9h.01"/></svg>',100:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="12" r="4.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="16.5" cy="12" r="4.6"/></svg>',500:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="9" r="4.4"/><circle cx="12" cy="9" r="4.4"/><circle cx="17.5" cy="9" r="4.4"/><circle cx="9.2" cy="15.5" r="4.4"/><circle cx="14.8" cy="15.5" r="4.4"/></svg>',1000:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 20 7.5v9L12 20.5 4 16.5v-9Z"/><path d="M12 3.5v17M4 7.5l8 4 8-4M12 11.5v9"/></svg>'};
+    return m[n]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="9" r="5.2"/></svg>';
+  }
+  function subIcon(days){
+    const m={30:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 8.2V12l2.6 1.7"/></svg>',90:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7.5 14.5h3M13.5 14.5h3"/></svg>',180:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7 14.5h10M7 17.5h6"/></svg>',365:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M7 14.5l2.2 2L14 12.5M17 14.5l-1.8 2"/></svg>'};
+    return m[days]||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/></svg>';
+  }
+  const mktIcon=(svg,big)=>'<span class="mkt-ico'+(big?' big':'')+'" aria-hidden="true">'+svg+'</span>';
   const PACK_FA_PRICE = {
     25:'۲۰ هزار تومان',
     50:'۳۸ هزار تومان',
@@ -170,9 +183,9 @@ const Premium = (() => {
     let h='<div class="mkt-home" dir="rtl" lang="fa">';
     h+=balanceChips();
     if(!isPremium()){
-      h+='<button type="button" class="mkt-block" data-mkt-view="subscription"><img src="brand/market-subscription.jpg" alt=""><span class="mkt-blockt"><b>خرید اشتراک</b><small>همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+      h+='<button type="button" class="mkt-block" data-mkt-view="subscription">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/><path d="M9.8 19.6a2.2 2.2 0 0 0 4.4 0"/></svg>',true)+'<span class="mkt-blockt"><b>خرید اشتراک</b><small>همهٔ بخش‌های واژگان و همهٔ درس‌های گرامر باز می‌شوند. گفتگو روزی ۲۵ توکن می‌شود.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     }
-    h+='<button type="button" class="mkt-block" data-mkt-view="tokens"><img src="brand/market-100.jpg" alt=""><span class="mkt-blockt"><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
+    h+='<button type="button" class="mkt-block" data-mkt-view="tokens">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="9" r="5.2"/><path d="M9 6.2h.01M15 6.2h.01M6.8 9h.01M13.2 9h.01"/></svg>',true)+'<span class="mkt-blockt"><b>خرید توکن</b><small>توکن بیشتر برای گفتگو. توکن‌های خریده‌شده هیچ‌وقت تمام نمی‌شوند.</small></span><span class="mkt-chev" aria-hidden="true">‹</span></button>';
     h+='</div>';
     return h;
   }
@@ -183,12 +196,12 @@ const Premium = (() => {
     let bestSub=365,bp=Infinity;
     list.forEach(p=>{const per=p.price_toman/(p.days||30);if(per<bp){bp=per;bestSub=p.days}});
     let h='<div class="mkt-page" dir="rtl" lang="fa">';
-    h+='<img class="mkt-sub-img" src="brand/market-subscription.jpg" alt="">';
+    h+='<div class="mkt-sub-head">'+mktIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M12 6.2v2.8l1.9 1.2"/><path d="M8.8 13.5 7 20l5-2.6L17 20l-1.8-6.5"/><path d="M9.8 19.6a2.2 2.2 0 0 0 4.4 0"/></svg>',true)+'<div class="mkt-sub-headt"><b>اشتراک</b><small>اشتراک همهٔ بخش‌های واژگان و درس‌های گرامر را باز می‌کند و گفتگو را روزی ۲۵ توکن می‌کند.</small></div></div>';
     h+='<div class="mkt-list">';
     list.forEach(p=>{
       const label=SUB_FA_LABEL[p.days]||faNum(p.months||1)+' ماهه';
       const price=SUB_FA_PRICE[p.days]||faNum(p.price_toman)+' تومان';
-      h+='<button type="button" class="mkt-row" data-kind="subscription" data-days="'+p.days+'"><img src="brand/market-subscription.jpg" alt=""><span><span class="mkt-t">اشتراک '+label+(p.days===bestSub?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+price+'</b></span></button>';
+      h+='<button type="button" class="mkt-row" data-kind="subscription" data-days="'+p.days+'">'+mktIcon(subIcon(p.days))+'<span><span class="mkt-t">اشتراک '+label+(p.days===bestSub?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+price+'</b></span></button>';
     });
     h+='</div>';
     h+='</div>';
@@ -201,8 +214,7 @@ const Premium = (() => {
     h+='<div class="mkt-list">';
     const best=bestTokens();
     packs().forEach(p=>{
-      const img=PACK_IMG[p.tokens]||'brand/market-100.jpg';
-      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'"><img src="'+img+'" alt=""><span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
+      h+='<button type="button" class="mkt-row" data-kind="token_pack" data-tokens="'+p.tokens+'">'+mktIcon(tokenIcon(p.tokens))+'<span><span class="mkt-t">'+faNum(p.tokens)+' توکن'+(p.tokens===best?'<span class="mkt-best">به صرفه ترین</span>':'')+'</span></span><span class="mkt-p"><b>'+(PACK_FA_PRICE[p.tokens]||faNum(p.price_toman)+' تومان')+'</b></span></button>';
     });
     h+='</div></div>';
     return h;
