@@ -357,7 +357,7 @@ def main() -> int:
           "freeTalks" in src and "' of ' + t.talks.length + ' open free'" in src,
           "hiding a paid topic hides the size of the library")
     check("the low-token warning offers the market",
-          "prem-open-low" in src and "left <= 2" in src and "بازارچه" in src,
+          "prem-open-low" in src and "left <= 2" in src and "+ Open market" in src,
           "at two tokens left the user needs the way out in front of them")
     check("the return line exists for free daily tokens",
           'id="prem-return"' in src and "prem-return" in src,

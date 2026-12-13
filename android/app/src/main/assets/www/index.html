@@ -9918,7 +9918,6 @@ body.hplan-open #hpanel { overflow: hidden; }
   .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
   .lc-sub { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
-  .lc-hero .lc-sub { color: color-mix(in srgb, var(--on-fill) 90%, transparent); }
   .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
   .lc-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
   .lc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -10194,7 +10193,6 @@ body.hplan-open #hpanel { overflow: hidden; }
     .lc-hero { min-height: 0; aspect-ratio: 16 / 6; }
     .lc-hero-copy { padding: 20px 22px; max-width: 680px; }
     .lc-h1 { font-size: 23px; }
-    .lc-hero .lc-sub { font-size: 13px; }
     .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
     .lc-stage-art { min-height: 176px; }
     .lc-stage-body { padding: 14px 17px; }
@@ -21077,7 +21075,7 @@ const Seed = {
     } else if (lowLeft) {
       txt.innerHTML = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
         `the next ${SEED_GOAL} arrive at midnight (00:00 GMT+3:30).` +
-        `<button type="button" class="prem-open" id="prem-open-low">+ بازارچه</button>`;
+        `<button type="button" class="prem-open" id="prem-open-low">+ Open market</button>`;
       const lowBtn = txt.querySelector('#prem-open-low');
       if (lowBtn) lowBtn.addEventListener('click', () => {
         if (typeof Premium !== 'undefined') Premium.openMarket('lowtoken', 'tokens');
@@ -23737,9 +23735,6 @@ const Listen = (() => {
     copy.append(
       el('p', 'lc-kicker', 'Adult listening'),
       el('h4', 'lc-h1', 'Listen to real conversations.'),
-      el('p', 'lc-sub', 'Everyday dialogues with the transcript beside the player. ' +
-        'Choose a topic, then listen line by line.'),
-      faLine('مکالمه‌های روزمره، همراه با متن و پخش‌کننده.', 'lc-sub-fa'),
     );
     const stats = el('div', 'lc-stats');
     const total = order.reduce((n, t) => n + t.talks.length, 0);

@@ -262,8 +262,8 @@ def main() -> int:
           "the redundant drills were removed from this section")
     check("the drill entry no longer appears on the Listen home page",
           "Short sentences for extra ear training" not in src)
-    check("the BBC loader still filters to playable audio",
-          "const episodes = all.filter((e) => e.audio);" in src)
+    check("the BBC loader keeps locked episodes so their cards can show",
+          "const episodes = all.filter((e) => e.audio || e.locked);" in src)
 
     # ------------------------------------------------------- built bundle ---
     check("the APK page was rebuilt", BUILT.exists())
