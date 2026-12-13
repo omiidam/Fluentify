@@ -379,6 +379,10 @@ def main() -> int:
     check("offline Grammar locks beyond the first two per level",
           "__offlineGrammarFull" in builder_src and "locked: true" in builder_src,
           "offline topics without the flag rendered every lesson open")
+    check("jn-def'" not in src,
+          "Say journey cards must not render an English definition line (Persian meaning + English example only)")
+    check("body.kids #btoggle, body.kids #bpanel { display: none !important; }" in src,
+          "the Books tile and panel must stay hidden in the kids header")
     check("the account tile stays pinned in the scrolling toolbar",
           re.search(r"#actoggle \{[^}]*position: sticky", src) is not None
           and '<span>من</span>' in src,

@@ -274,6 +274,19 @@ def check_panel() -> None:
           "the story still carries a grammar block")
     check("const GROUPS = ['mcq', 'truefalse', 'blanks'] as const;" in ts,
           "the stories module does not mark the three question sets")
+    _doc = load() or {}
+    check(len(_doc.get("stories") or []) == 25,
+          "the adults shelf must hold exactly 25 stories")
+    from collections import Counter as _Counter
+    _counts = _Counter(s.get("level") for s in _doc.get("stories") or [])
+    check(all(_counts.get(lv.get("id")) == 5 for lv in _doc.get("levels") or []),
+          "the 25 stories must be 5 per level (very easy to very hard)")
+    
+    check("stquestions" in ts and "stqblock" in ts,
+          "all four question kinds must sit in one Questions card on the story page, not separate pages")
+    _book = (ROOT / "web/app/src/reading/Book.ts").read_text(encoding="utf-8")
+    check("low === 'questions'" in _book,
+          "the book pager must keep the Questions card on one page")
 
 
 def check_offline() -> None:

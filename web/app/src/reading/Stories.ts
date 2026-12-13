@@ -353,9 +353,12 @@ function renderStory(id: string) {
      'compare with a model answer'],
   ];
 
+  /* all four question kinds on one page: one card per kind, in order */
+  const qsec = h('div', {class: 'rdsec stquestions'},
+    h('div', {class: 'rdlabel'}, 'Questions', fa('\u067e\u0631\u0633\u0634\u200c\u0647\u0627')));
   order.forEach(([group, title, titleFa, sub]) => {
-    const sec = h('div', {class: 'rdsec', 'data-g': group});
-    sec.append(h('div', {class: 'rdqhead'},
+    const blk = h('section', {class: 'stqblock', 'data-g': group});
+    blk.append(h('div', {class: 'rdqhead'},
       h('b', {}, title), fa(titleFa),
       h('span', {class: 'n'}, (group === 'open' ? 2 : (s.questions[group as keyof StoryQuestions] as unknown[]).length) +
         ' \u00b7 ' + sub)));
@@ -363,15 +366,17 @@ function renderStory(id: string) {
     (s.questions[group as keyof StoryQuestions] as (StoryMcq|StoryTf|StoryBlank|StoryOpen)[]).forEach((item: StoryMcq|StoryTf|StoryBlank|StoryOpen, i: number) => {
       list.append(itemCard(s, item, group, i, one));
     });
-    sec.append(list);
+    blk.append(list);
     if (GROUP_SCORE.includes(group)) {
       const btn = h('button', {type: 'button', class: 'rdgo ghost',
         'data-check': group, onclick: () => check(group)},
         'Check these answers');
-      sec.append(h('div', {style: 'margin-top:9px'}, btn));
+      btn.style.marginTop = '9px';
+      blk.append(btn);
     }
-    wrap.append(sec);
+    qsec.append(blk);
   });
+  wrap.append(qsec);
 
   wrap.append(h('div', {class: 'rdresult', hidden: true}));
   const at = docOr().stories.indexOf(s);

@@ -53,7 +53,7 @@ no network path at all.
 | Grammar | 48 lessons A1–C2, 6 practice questions gate a 20-question exam |
 | Reading | 10 strategies × 1 passage (10 passages, 140 questions) |
 | Listening | 48 sentences graded A1–C2, device TTS |
-| Stories | 50 graded readers, bilingual line-by-line, 5+3+3+2 question sets |
+| Stories | 25 graded readers, bilingual line-by-line, 5+3+3+2 question sets |
 | Sentences | 517 phrases in 45 situations |
 | Practice | 5 drills: word partners (78), register, ear test, dictation, say-it |
 | Chat | 42 small-talk intents, dictionary behind it, 36 fox stickers, offline |

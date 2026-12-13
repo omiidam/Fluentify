@@ -141,6 +141,7 @@ function chaptersOf(flow: HTMLElement): {name: string; nodes: Element[]}[] {
         || low === 'practical tips' || low === 'checklist') {
         name = 'Example & tips';
       } else if (low === 'practice reading') name = 'Passage';
+      else if (low === 'questions') name = 'Questions';
       else if (low === 'a model answer') name = '__merge';
       else if ((sec.querySelector('.rdqhead b') || {}).textContent) {
         name = pretty((sec.querySelector('.rdqhead b') as HTMLElement).textContent);

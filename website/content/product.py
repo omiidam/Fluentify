@@ -63,7 +63,7 @@ EXPERIENCES = [
             "in 64 domains, 48 grammar lessons with exams, reading strategies, 50 graded stories, listening "
             "graded A1–C2, five practice drills and an offline grammar analyser.",
             "برنامهٔ کامل: هفت سطح CEFR از Pre-A1 تا C2، سنجش یک‌بارهٔ سطح، ۲٬۳۱۴ واژهٔ گزیده در ۶۴ حوزه، "
-            "۴۸ درس دستور زبان با آزمون، راهبردهای خواندن، ۵۰ داستان سطح‌بندی‌شده، شنیدن از A1 تا C2، پنج "
+            "۴۸ درس دستور زبان با آزمون، راهبردهای خواندن، ۲۵ داستان سطح‌بندی‌شده، شنیدن از A1 تا C2، پنج "
             "تمرین و یک تحلیل‌گر دستور زبان آفلاین.",
         ),
         "points": [
@@ -177,7 +177,7 @@ FEATURE_GROUPS = [
                 ),
             },
             {
-                "name": T("50 graded stories", "۵۰ داستان سطح‌بندی‌شده"),
+                "name": T("50 graded stories", "۲۵ داستان سطح‌بندی‌شده"),
                 "text": T(
                     "From very easy to very hard, the whole story with the Persian under every sentence.",
                     "از بسیار ساده تا بسیار سخت، تمام داستان با فارسی زیر هر جمله.",
@@ -382,7 +382,7 @@ ROADMAP = [
                 "title": T("Vocabulary, dictionary, reading, stories", "واژگان، واژه‌نامه، خواندن، داستان"),
                 "text": T(
                     "2,314 curated words, a 70,392-entry dictionary, 30 reading passages and 50 graded stories.",
-                    "۲٬۳۱۴ واژهٔ گزیده، واژه‌نامه‌ای با ۷۰٬۳۹۲ مدخل، ۳۰ متن خواندن و ۵۰ داستان سطح‌بندی‌شده.",
+                    "۲٬۳۱۴ واژهٔ گزیده، واژه‌نامه‌ای با ۷۰٬۳۹۲ مدخل، ۳۰ متن خواندن و ۲۵ داستان سطح‌بندی‌شده.",
                 ),
                 "when": T("Shipped", "منتشرشده"),
             },
@@ -520,7 +520,7 @@ PLANS = [
             T("Seven CEFR levels, 216 lessons, 749 exercises", "هفت سطح CEFR، ۲۱۶ درس، ۷۴۹ تمرین"),
             T("Monthly level check and printable certificate", "سنجش ماهانهٔ سطح و گواهی چاپ‌شدنی"),
             T("2,314 curated words and a 70,392-entry dictionary", "۲٬۳۱۴ واژهٔ گزیده و واژه‌نامه‌ای با ۷۰٬۳۹۲ مدخل"),
-            T("48 grammar lessons, reading, listening, 50 stories", "۴۸ درس دستور زبان، خواندن، شنیدن، ۵۰ داستان"),
+            T("48 grammar lessons, reading, listening, 25 stories", "۴۸ درس دستور زبان، خواندن، شنیدن، ۲۵ داستان"),
             T("Fluentify Kids for under-15s on the same account", "Fluentify Kids برای زیر ۱۵ سال با همان حساب"),
             T("Offline, with speech from the device itself", "آفلاین، با گفتار از خود دستگاه"),
         ],

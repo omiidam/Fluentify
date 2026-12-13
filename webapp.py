@@ -4923,6 +4923,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #stpanel .rdarea { border-radius: 12px; padding: 10px 12px; line-height: 1.7; }
   #stpanel .rdmodel { border-radius: 12px; }
   #stpanel .rdresult { border-radius: 14px; padding: 12px 14px; }
+  /* all four question kinds in one organized card on the story page */
+  #stpanel .stquestions { display: flex; flex-direction: column; gap: 14px; }
+  #stpanel .stqblock {
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surf-2); padding: 12px 14px 14px;
+  }
+  #stpanel .stqblock + .stqblock { margin-top: 2px; }
+  #stpanel .stqblock .rdqhead { margin-top: 0; }
+  #stpanel .stqblock .rditem { background: var(--surf-1); }
 
   /* the two steps after the drills: raised cards that lift on hover */
   #stpanel .stnext { gap: 10px; margin-top: 12px; }
@@ -13551,7 +13560,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      behind them stays for adults, whose copy is untouched. */
   body.kids #lvltoggle, body.kids #lvlpanel,
   body.kids #pathtoggle, body.kids #pathpanel,
-  body.kids 
   body.kids #btoggle, body.kids #bpanel { display: none !important; }
   /* One theme for kids: the light one. There is no theme switch on the
      kids toolbar and none in the kids account view, so no setting remains. */
@@ -24023,7 +24031,7 @@ const Journey = (() => {
       }));
       (s.expressions || []).forEach((x) => add({
         en: x.en, fa: x.fa, level: '',
-        use: [x.meaning_en, x.example_en].filter(Boolean).join(' — '),
+        use: x.example_en || '',
         useFa: x.meaning_fa || '',
         kind: x.kind || 'expression', where: where,
       }));
@@ -24043,10 +24051,8 @@ const Journey = (() => {
     card.append(el('p', 'jn-en', row.en));
     card.append(faLine(row.fa));
     if (row.where) card.append(el('em', 'jn-flatstage', row.where));
-    if (row.use) {
-      card.append(el('p', 'jn-def', row.use));
-      if (row.useFa) card.append(faLine(row.useFa, 'jn-deffa'));
-    }
+    if (row.useFa) card.append(faLine(row.useFa, 'jn-deffa'));
+    if (row.use) card.append(el('p', 'jn-ex', row.use));
     return card;
   }
 
@@ -24209,7 +24215,8 @@ const Journey = (() => {
     if (w.level) top.append(el('span', 'jn-lvl', w.level));
     body.append(top);
     body.append(faLine(w.fa));
-    if (w.def_en) body.append(el('p', 'jn-def', w.def_en));
+    /* no English definition line in Say journeys: the Persian meaning
+       and the English example carry the word */
     if (w.example_en) {
       const ex = el('div', 'jn-ex');
       ex.append(el('span', null, w.example_en));
@@ -24244,7 +24251,6 @@ const Journey = (() => {
         top.append(playButton(w.en), star(id, w.en));
         row.append(top);
         row.append(faLine(w.fa));
-        if (w.def_en) row.append(el('p', 'jn-def', w.def_en));
         if (w.example_en) {
           const ex = el('div', 'jn-ex');
           ex.append(el('span', null, w.example_en));
@@ -24278,7 +24284,6 @@ const Journey = (() => {
     if (sp.level) chips.append(el('span', 'jn-lvl', sp.level));
     card.append(chips);
 
-    card.append(el('p', 'jn-def', sp.def_en));
     card.append(el('p', 'jn-meta', 'Where: ' + sp.venue));
     if ((sp.equipment || []).length) {
       card.append(el('p', 'jn-meta', 'Gear: ' + sp.equipment.join(', ')));
@@ -24294,7 +24299,6 @@ const Journey = (() => {
       sp.terms.forEach((t) => {
         const li = el('li');
         li.append(el('b', null, t.term));
-        li.append(el('span', null, ' - ' + t.meaning_en));
         li.append(faLine(t.fa, 'jn-deffa'));
         ul.append(li);
       });
@@ -24412,8 +24416,7 @@ const Journey = (() => {
       card.append(el('b', 'jn-en', x.en));
       card.append(faLine(x.fa));
       const detail = el('details', 'jn-more');
-      detail.append(el('summary', null, kids ? 'What it means' : 'Meaning and when to use it'));
-      detail.append(el('p', 'jn-def', x.meaning_en));
+      detail.append(el('summary', null, kids ? 'What it means' : 'What it means in Persian'));
       detail.append(faLine(x.meaning_fa, 'jn-deffa'));
       if (x.example_en) {
         detail.append(el('p', 'jn-ex', x.example_en));
@@ -24433,7 +24436,6 @@ const Journey = (() => {
       card.append(el('code', 'jn-frame', pt.frame));
       card.append(el('p', 'jn-ex', pt.example_en));
       card.append(faLine(pt.example_fa));
-      if (pt.note_en) card.append(el('p', 'jn-def', pt.note_en));
       if (pt.note_fa) card.append(faLine(pt.note_fa, 'jn-deffa'));
       card.append(playButton(pt.example_en));
       sec.append(card);
@@ -24450,10 +24452,9 @@ const Journey = (() => {
     card.append(top);
     card.append(el('b', 'jn-en', s.en));
     card.append(faLine(s.fa));
-    if (s.use_en) {
+    if (s.use_fa || s.alt) {
       const d = el('details', 'jn-more');
-      d.append(el('summary', null, kids ? 'When to say it' : 'When and why'));
-      d.append(el('p', 'jn-def', s.use_en));
+      d.append(el('summary', null, 'When to say it'));
       if (s.use_fa) d.append(faLine(s.use_fa, 'jn-deffa'));
       if (s.alt) d.append(el('p', 'jn-alt', 'Also: ' + s.alt));
       card.append(d);
@@ -24514,7 +24515,6 @@ const Journey = (() => {
       const card = el('div', 'jn-card jn-scn');
       card.append(el('b', 'jn-en', c.title_en));
       card.append(faLine(c.title_fa));
-      card.append(el('p', 'jn-def', c.situation_en));
       card.append(faLine(c.situation_fa, 'jn-deffa'));
       card.append(el('p', 'jn-task', 'You: ' + c.task_en));
       card.append(faLine(c.task_fa, 'jn-deffa'));
@@ -24624,23 +24624,23 @@ const Journey = (() => {
       rows.push({
         kind: 'sport', en: sp.en, fa: sp.fa, id: 'sp:' + sp.id,
         stage: where ? where.id : '', ipa: sp.ipa, level: sp.level,
-        use: sp.def_en, example: sp.sentence_en, sport: sp.category.join(' '),
+        example: sp.sentence_en, sport: sp.category.join(' '),
         terms: (sp.terms || []).map((t) => t.term + ' ' + t.fa).join(' '),
         art: sp.icon,
       });
       (sp.terms || []).forEach((t, i) => rows.push({
         kind: 'term', en: t.term, fa: t.fa, id: 'st:' + sp.id + ':' + i,
-        stage: where ? where.id : '', use: t.meaning_en, sport: sp.en,
+        stage: where ? where.id : '', sport: sp.en,
       }));
     });
     (((bank || {}).categories) || []).forEach((cat) => {
       (cat.sentences || []).forEach((s) => rows.push({
         kind: 'sentence', en: s.en, fa: s.fa, level: s.level, id: 'b:' + s.id,
-        stage: stageOfCat[cat.id] || '', use: s.use_en, useFa: s.use_fa, alt: s.alt,
+        stage: stageOfCat[cat.id] || '', useFa: s.use_fa, alt: s.alt,
       }));
       (cat.vocab || []).forEach((w, i) => rows.push({
         kind: 'word', en: w.en, fa: w.fa, id: 'v:' + cat.id + ':' + i,
-        stage: stageOfCat[cat.id] || '', use: w.def_en, pos: w.pos,
+        stage: stageOfCat[cat.id] || '', pos: w.pos,
         example: w.example_en,
       }));
     });
@@ -24765,7 +24765,6 @@ const Journey = (() => {
     }
     card.append(el('b', 'jn-en', r.en));
     if (r.fa) card.append(faLine(r.fa));
-    if (r.use) card.append(el('p', 'jn-def', r.use));
     if (r.example) card.append(el('p', 'jn-ex', r.example));
     if (r.next) {
       const next = el('div', 'jn-next');
