@@ -1295,22 +1295,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      field itself is behind the magnifier - tapping it opens the pill over the
      row, so a section that is rarely searched is not a bar wide. The input
      never leaves the DOM, so every filter keeps the wiring it already had. */
-  .ptools .psearch {
+  .ptools .psearch,
+  .lc-tools .psearch {
     position: relative; margin: 0; display: flex; align-items: center;
     flex: 0 0 40px; width: 40px; height: 40px; border-radius: 999px;
     background: var(--surf-1); border: 1px solid var(--line); overflow: hidden;
     transition: flex-basis .18s ease, width .18s ease;
   }
-  .ptools .psearch:focus-within {
+  .ptools .psearch:focus-within,
+  .lc-tools .psearch:focus-within {
     border-color: var(--focus);
     box-shadow: 0 0 0 3px rgba(60,64,91,.18);
   }
-  .ptools .psearch .pstoggle {
+  .ptools .psearch .pstoggle,
+  .lc-tools .psearch .pstoggle {
     flex: 0 0 40px; width: 40px; height: 40px; margin: 0; padding: 0;
     border: 0; background: transparent; cursor: pointer;
     color: var(--ink-3); position: relative;
   }
-  .ptools .psearch .pstoggle::before {
+  .ptools .psearch .pstoggle::before,
+  .lc-tools .psearch .pstoggle::before {
     content: ''; position: absolute; inset: 0; margin: auto;
     width: 15px; height: 15px; background: currentColor;
     -webkit-mask: no-repeat center / contain;
@@ -1318,17 +1322,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.4 15.4 21 21'/></svg>");
     mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.4 15.4 21 21'/></svg>");
   }
-  .ptools .psearch .pstoggle:hover { color: var(--ink-1); }
-  .ptools .psearch .pstoggle:focus-visible {
+  .ptools .psearch .pstoggle:hover,
+  .lc-tools .psearch .pstoggle:hover { color: var(--ink-1); }
+  .ptools .psearch .pstoggle:focus-visible,
+  .lc-tools .psearch .pstoggle:focus-visible {
     outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 999px;
   }
-  .ptools .psearch input {
+  .ptools .psearch input,
+  .lc-tools .psearch input {
     flex: 1 1 auto; min-width: 0; width: 0; height: 38px;
     padding: 0 14px 0 2px; border: 0; border-radius: 0;
     background: transparent; opacity: 0; pointer-events: none;
   }
-  .ptools .psearch.open { flex-basis: 210px; width: auto; }
-  .ptools .psearch.open input {
+  .ptools .psearch.open,
+  .lc-tools .psearch.open { flex-basis: 210px; width: auto; }
+  .ptools .psearch.open input,
+  .lc-tools .psearch.open input {
     opacity: 1; pointer-events: auto; width: auto;
   }
   /* On a phone the title keeps its own line; the two buttons share the next,
@@ -8357,7 +8366,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .lc-loading { padding: 18px 4px; font-size: 12.5px; color: var(--ink-3); }
   .lc-hero {
     position: relative; isolation: isolate; display: flex; align-items: flex-end;
-    min-height: 196px; border: 1px solid var(--line-strong); border-radius: 18px;
+    min-height: 152px; border: 1px solid var(--line-strong); border-radius: 18px;
     overflow: hidden; background: var(--surf-4);
   }
   .lc-hero-art {
@@ -8371,7 +8380,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .lc-hero-copy {
     width: 100%; display: flex; flex-direction: column; gap: 4px;
-    padding: 16px 16px 15px; color: var(--on-fill);
+    padding: 13px 16px 12px; color: var(--on-fill);
   }
   .lc-kicker {
     margin: 0; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
@@ -8379,7 +8388,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .lc-hero .lc-kicker { color: color-mix(in srgb, var(--on-fill) 78%, transparent); }
   .lc-h1 {
-    margin: 0; font-family: var(--font-display); font-size: 20px;
+    margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     line-height: 1.26; font-weight: 700; color: var(--ink);
   }
   .lc-hero .lc-h1 { color: var(--on-fill); text-shadow: 0 1px 12px rgba(8,12,20,.35); }
@@ -8659,17 +8668,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      strip, and the conversation picture grows with the column beside it, so a
      square photograph is never squeezed into a 96px slice. */
   @media (min-width: 700px) {
-    .lc-hero { min-height: 0; aspect-ratio: 16 / 6; }
-    .lc-hero-copy { padding: 20px 22px; max-width: 680px; }
-    .lc-h1 { font-size: 23px; }
+    .lc-hero { min-height: 152px; aspect-ratio: auto; }
+    .lc-hero-copy { padding: 13px 16px 12px; max-width: 680px; }
+    .lc-h1 { font-size: 19px; }
     .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
     .lc-stage-art { min-height: 176px; }
     .lc-stage-body { padding: 14px 17px; }
     .lc-topic-desc { -webkit-line-clamp: 3; }
   }
   @media (max-width: 430px) {
-    .lc-hero { min-height: 184px; }
-    .lc-h1 { font-size: 18px; }
+    .lc-hero { min-height: 124px; }
+    .lc-h1 { font-size: 16.5px; }
     .lc-topics { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
     .lc-shot img { aspect-ratio: 16 / 11; }
     .lc-stage { grid-template-columns: 82px minmax(0, 1fr); }
@@ -17472,8 +17481,10 @@ body.kids .seedplus{display:none}
         <span dir="rtl" lang="fa">مربی انگلیسی شما</span>
       </div>
       <span class="chstate"><i></i> ready</span>
-      <button type="button" class="chnew" id="chnew" title="Start a new conversation">New chat</button>
-      <button type="button" class="chclear" id="chatclear" title="Clear this conversation — پاک‌کردن این گفت‌وگو" aria-label="Clear this conversation — پاک‌کردن این گفت‌وگو">Clear — <bdi dir="rtl" lang="fa">پاک</bdi></button>
+      <span class="chacts">
+        <button type="button" class="chnew" id="chnew" title="Start a new conversation" aria-label="Start a new conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="chclear" id="chatclear" title="Clear this conversation — پاک‌کردن این گفت‌وگو" aria-label="Clear this conversation — پاک‌کردن این گفت‌وگو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.8 7l.8 11.2A2 2 0 0 0 9.6 20h4.8a2 2 0 0 0 2-1.8L17.2 7M10 11v6M14 11v6"/></svg></button>
+      </span>
     </div>
     <div id="chat" role="log" aria-live="polite"
          aria-relevant="additions" aria-label="Conversation"></div>
@@ -20234,9 +20245,10 @@ const Panels = (() => {
     hpanel: 'hometoggle',
   };
   /* One banner photograph per section, the same shape and treatment Listen's
-     cover uses. Listen keeps its own hero inside its body (it changes with the
-     topic), so it is not in this map; Settings, Practice and the weekly quiz
-     have no banner on purpose - they are working pages, not destinations. */
+     cover uses. Listen draws its own banner copy inside its body (counts of
+     topics and conversations), so it is not in this map; Settings, Practice
+     and the weekly quiz have no banner on purpose - they are working pages,
+     not destinations. */
   const HERO_IMG = {
     vpanel: 'brand/hero/vocab.jpg',
     gpanel: 'brand/hero/grammar.jpg',
@@ -20308,7 +20320,9 @@ const Panels = (() => {
     /* The banner, before the header row: the picture is the first thing a
        section shows. Its name is copied from the panel's own heading, so a
        section renamed in the markup is renamed here too, and the row itself
-       is decoration - the heading above still names the panel. */
+       is decoration - the heading above still names the panel. Listen has no
+       banner here: its own cover is the same size, and the search toggle
+       sits under it (see Listen.open), so one picture opens the section. */
     const heroSrc = HERO_IMG[panelId];
     if (heroSrc) {
       const words = (h3.textContent || '').split('\u2014');
@@ -21468,6 +21482,19 @@ const Listen = (() => {
       chips.appendChild(c);
     });
     tools.appendChild(chips);
+    /* The search toggle under the banner, beside the band filters: the same
+       magnifier pill the other sections keep in their header row. The field
+       lives in this row, so a search starts from the catalog it filters. */
+    const searchBox = el('div', 'psearch lc-searchbox');
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.autocomplete = 'off';
+    searchInput.setAttribute('aria-label', 'Search topics or conversations…');
+    searchInput.placeholder = 'Search topics…';
+    searchInput.addEventListener('input', () => search(searchInput.value));
+    searchBox.appendChild(searchInput);
+    tools.appendChild(searchBox);
+    if (typeof Panels !== 'undefined' && Panels.wireSearch) Panels.wireSearch(searchBox);
     root.appendChild(tools);
 
     const gridHost = el('div', 'lc-grid-host');
@@ -21925,7 +21952,7 @@ const Listen = (() => {
     }
   }
 
-  /* The header magnifier (Panels.addSearch) writes here. A search always ends
+  /* The magnifier under the Listen banner writes here. A search always ends
      on the catalog, because a conversation page has nothing to filter and the
      learner came to the panel to find one. */
   function search(value) {
@@ -21938,10 +21965,9 @@ const Listen = (() => {
   async function open() {
     box = document.getElementById('llevels');
     if (!box) return;
-    if (typeof Panels !== 'undefined' && Panels.addSearch) {
-      Panels.addSearch('lpanel', 'Search topics or conversations…',
-        (v) => search(v));
-    }
+    /* No header search in Listen: the toggle sits under the banner in the
+       tools row (paintHome), like the banners of the other sections put
+       their picture first and the controls after it. */
     if (map) {
       // Re-entering from BBC leaves its DOM in this box while the Listen view
       // is still "home"; only a real .lc tree is a painted home.
@@ -21966,18 +21992,18 @@ const Listen = (() => {
     view = 'home';
     query = '';
     repaintGrid = null;
-    const box = document.querySelector('#lpanel .psearch');
-    if (box) {
-      const input = box.querySelector('input');
+    const boxEl = document.querySelector('#lpanel .psearch');
+    if (boxEl) {
+      const input = boxEl.querySelector('input');
       if (input) input.value = '';
-      box.classList.remove('open');
-      box.querySelector('.pstoggle')?.setAttribute('aria-expanded', 'false');
+      boxEl.classList.remove('open');
+      boxEl.querySelector('.pstoggle')?.setAttribute('aria-expanded', 'false');
     }
     topicId = null;
     talkId = null;
     parts = null;
     turns = [];
-    if (map && box) paintHome();
+    if (map && boxEl) paintHome();
   }
 
   return {open, closed, stop, paintHome, paintTopic, paintTalk,
