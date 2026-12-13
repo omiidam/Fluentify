@@ -660,18 +660,40 @@ body.hplan-open #hpanel { overflow: hidden; }
       color-mix(in srgb, var(--user2) 62%, var(--gold2)) 100%);
   box-shadow: 0 30px 60px -42px color-mix(in srgb, var(--user2) 85%, transparent);
 }
-.hsig-title { margin: 0; display: grid; gap: 2px; }
+.hsig-title { margin: 0; display: grid; gap: 4px; }
 .hsig-l1, .hsig-l2 { direction: ltr; text-align: start; unicode-bidi: isolate; }
+/* The claim is set in two weights and two gradient fills: a solid cream
+   headline, then a gold line in the editorial serif. The gradient is clipped
+   to the letters, so the type itself carries the light, not a glow. */
 .hsig-l1 {
   display: block; font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(29px, 3.9vw, 52px); line-height: 1.03; letter-spacing: -.035em;
+  font-size: clamp(30px, 4vw, 54px); line-height: 1.01; letter-spacing: -.042em;
   color: var(--on-fill);
 }
 .hsig-l2 {
   display: block; font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-  font-weight: 400; font-size: clamp(31px, 4.2vw, 58px); line-height: 1.04;
-  letter-spacing: -.01em;
-  color: color-mix(in srgb, var(--on-fill) 56%, var(--gold-soft));
+  font-weight: 700; font-size: clamp(32px, 4.3vw, 60px); line-height: 1.02;
+  letter-spacing: -.012em;
+  color: color-mix(in srgb, var(--on-fill) 52%, var(--gold-soft));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hsig-l1 {
+    background: linear-gradient(178deg,
+      var(--on-fill) 0%,
+      color-mix(in srgb, var(--on-fill) 80%, var(--gold-soft)) 62%,
+      color-mix(in srgb, var(--gold-soft) 64%, var(--on-fill)) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hsig-l2 {
+    background: linear-gradient(96deg,
+      var(--gold-soft) 0%,
+      var(--gold) 46%,
+      color-mix(in srgb, var(--gold) 70%, var(--gold-soft)) 74%,
+      var(--gold-soft) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 .hsig-sub {
   margin: 14px 0 0; max-width: 46ch;
