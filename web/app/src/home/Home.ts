@@ -515,34 +515,70 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return h < 12 ? 'صبح بخیر' : h < 18 ? 'روز بخیر' : 'عصر بخیر';
   }
 
+  /* ---- the first thirty seconds ------------------------------------------
+     A greeting band says who this is for, and then one card answers the only
+     question a new learner has: why this app? So the card leads with the
+     claim, gives the one thing to do next, and shows the learner their own
+     signal - the level they stand on, the one they are walking to, and the
+     shape of the voice being trained. Everything on it is drawn from their
+     record; nothing on it is a stock promise. */
+  const CEFR = ['pre', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+  /* Fixed amplitudes, one gold peak at the centre: a picture of a voice, not a
+     live meter, so the heights are drawn once and never move. */
+  const WAVE = [8, 13, 10, 21, 30, 18, 41, 65, 42, 28, 55, 87, 112, 73, 44,
+    109, 147, 119, 64, 90, 111, 72, 37, 56, 66, 37, 21, 35, 25, 14, 21, 11, 7];
+
   function hero(s: HomeData): string {
     const lv = s.level;
     const band = bandName(lv.overall) || '';
-    const centre = lv.overall ? esc(band) : 'سنجیده نشده';
-    const centreLabel = lv.overall ? 'سطح سنجیده‌شده: ' + esc(band) : 'سنجیده نشده';
-    const pct = lv.overall ? clamp(Math.round((lv.rank / 6) * 100), 4, 100) : 0;
-    const colour = lv.overall ? 'var(--band-' +
-      (String(lv.overall).toLowerCase() === 'pre' ? 'a1' : String(lv.overall).toLowerCase()) + ')' : 'var(--line)';
-    const last = lv.result && lv.result.at ? 'سنجش اخیر · ' + shortDate(lv.result.at) : '';
-    /* The hero says who you are and where you stand; the numbers that used to
-       sit under it are all in the cards below, and a paragraph repeating them
-       in prose was read once and never again. The one control it keeps is the
-       plan's own button - an icon, because the plan is one tap away and a word
-       for it would be the longest thing on the line. */
-    return '<section class="hhero" aria-labelledby="hgreet">' +
-      '<div>' +
-      '<h2 id="hgreet">' + greeting() + ', ' + esc(accountName()) + '.</h2>' +
-      '<div class="hactions"><button type="button" class="hbtn ghost hicon" data-home="plan" ' +
-      'title="برنامهٔ مطالعه" aria-label="برنامهٔ مطالعه">' + ICON.plan + '</button></div></div>' +
-      '<div class="hhero-side"><div class="hlevelring" style="--p:' + pct +
-        ';--band:' + colour + '" role="img" aria-label="' + centreLabel + '">' +
-      '<span><b>' + centre + '</b>' +
-      (lv.overall ? '<small>سنجیده‌شده</small>' : '') +
-      '</span></div>' +
-      (last ? '<span class="hlast">' + esc(last) + '</span>' : '') +
-      '</div></section>';
-  }
+    const now = lv.overall ? String(lv.overall).toLowerCase() : '';
+    const at = CEFR.indexOf(now);
+    const next = at >= 0 && at < CEFR.length - 1 ? CEFR[at + 1].toUpperCase() : '';
+    const goal = goalLabel(s.goal.minutes);
+    const cta = s.rec.cta || 'ادامهٔ یادگیری';
+    const meta = (s.rec.meta || []).filter(Boolean).slice(0, 1).join(' · ') ||
+      goal + ' امروز';
+    const bars = WAVE.map((h, k) =>
+      '<i style="--h:' + h + '"' + (k === 16 ? ' class="peak"' : '') + '></i>').join('');
+    return '<header class="hgreet">' +
+        '<div class="hgreet-t">' +
+        '<p class="hkick">فضای یادگیری شخصی شما</p>' +
+        '<h2 id="hgreet">' + greeting() + '، ' + esc(accountName()) + '.</h2>' +
+        '</div>' +
+        '<div class="hgoalchip"><i aria-hidden="true"></i><div>' +
+        '<small>هدف کنونی</small><b>' + esc(goal) + ' در روز</b></div>' +
+        '<button type="button" class="hgoaledit" data-home="goal" ' +
+        'aria-label="تغییر هدف روزانه" title="تغییر هدف">✎</button></div></header>' +
 
+      '<section class="hsig" aria-labelledby="hsig-title">' +
+        '<div class="hsig-copy">' +
+        '<p class="hsig-kicker"><i aria-hidden="true"></i>ساخته‌شده برای تو</p>' +
+        '<h2 class="hsig-title" id="hsig-title">' +
+        '<span class="hsig-l1">Your English.<br>Your Potential.</span>' +
+        '<span class="hsig-l2" lang="en">Your Next Level.</span></h2>' +
+        '<p class="hsig-sub" dir="rtl" lang="fa">' +
+        (band ? 'سطح تو ' + esc(band) + ' است و هدف این هفته ' + esc(goal) + ' در روز. '
+          : 'هنوز سطحت سنجیده نشده؛ یک سنجش کوتاه کافی است تا مسیر مال خودت شود. ') +
+        'یک تمرین کوتاه، دقیقاً از همان جایی که ماندی.</p>' +
+        '<div class="hsig-actions">' +
+        '<button type="button" class="hsig-cta" data-home="rec">' +
+        '<span>' + esc(cta) + '</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 12h15M13 6l6 6-6 6"/></svg></button>' +
+        '<span class="hsig-meta">' + esc(meta) + '</span></div></div>' +
+
+        '<div class="hsig-art" aria-hidden="true">' +
+        '<span class="hsig-orbit o1"></span><span class="hsig-orbit o2"></span>' +
+        '<span class="hsig-orbit o3"></span>' +
+        '<div class="hsig-wave">' + bars + '</div>' +
+        '<p class="hsig-tag"><i></i>THE FLUENTIFY VOICEPRINT</p>' +
+        '<span class="hsig-fig">FIG. 01</span>' +
+        '<div class="hsig-path"><b>' + (band ? esc(band) : '—') + '</b>' +
+        '<span>سطح کنونی</span><i class="hsig-bar"></i>' +
+        '<span>هدف بعدی</span><b class="next">' + (next || 'C2') + '</b></div></div>' +
+        '</section>';
+  }
 
   function weekCard(s: HomeData): string {
     const days = s.week.week.map((d, i) => {
