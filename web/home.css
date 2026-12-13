@@ -662,7 +662,9 @@ body.hplan-open #hpanel { overflow: hidden; }
 }
 .hsig-title { margin: 0; display: grid; gap: 4px; }
 .hsig-l1, .hsig-l2 { direction: ltr; text-align: start; unicode-bidi: isolate; }
-/* The claim is set in two weights and two gradient fills: a solid cream
+/* Gold comes from --gold and --gold2 only: --gold-soft is a surface tint and
+   turns dark brown in the dark theme, which would sink the letterforms.
+   The claim is set in two weights and two gradient fills: a solid cream
    headline, then a gold line in the editorial serif. The gradient is clipped
    to the letters, so the type itself carries the light, not a glow. */
 .hsig-l1 {
@@ -672,25 +674,25 @@ body.hplan-open #hpanel { overflow: hidden; }
 }
 .hsig-l2 {
   display: block; font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-  font-weight: 700; font-size: clamp(32px, 4.3vw, 60px); line-height: 1.02;
+  font-weight: 700; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.04;
   letter-spacing: -.012em;
-  color: color-mix(in srgb, var(--on-fill) 52%, var(--gold-soft));
+  color: var(--gold);
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .hsig-l1 {
     background: linear-gradient(178deg,
       var(--on-fill) 0%,
-      color-mix(in srgb, var(--on-fill) 80%, var(--gold-soft)) 62%,
-      color-mix(in srgb, var(--gold-soft) 64%, var(--on-fill)) 100%);
+      color-mix(in srgb, var(--on-fill) 82%, var(--gold)) 60%,
+      color-mix(in srgb, var(--gold) 46%, var(--on-fill)) 100%);
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   .hsig-l2 {
     background: linear-gradient(96deg,
-      var(--gold-soft) 0%,
-      var(--gold) 46%,
-      color-mix(in srgb, var(--gold) 70%, var(--gold-soft)) 74%,
-      var(--gold-soft) 100%);
+      color-mix(in srgb, var(--gold) 72%, var(--on-fill)) 0%,
+      var(--gold) 44%,
+      color-mix(in srgb, var(--gold2) 78%, var(--on-fill)) 74%,
+      color-mix(in srgb, var(--gold) 62%, var(--on-fill)) 100%);
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -706,8 +708,8 @@ body.hplan-open #hpanel { overflow: hidden; }
   min-height: 46px; padding: 0 18px; border-radius: 10px; border: 0;
   cursor: pointer; font: 800 13.5px/1 var(--font-fa); color: var(--user2);
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--on-fill) 92%, var(--gold-soft)),
-    var(--gold-soft));
+    color-mix(in srgb, var(--on-fill) 92%, var(--gold)),
+    var(--gold));
   box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--user2) 90%, transparent);
   transition: transform .15s var(--motion-ease), box-shadow .15s;
 }
@@ -788,7 +790,7 @@ body.hplan-open #hpanel { overflow: hidden; }
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .hsig-path b { font-size: 13.5px; color: var(--on-fill); }
-.hsig-path b.next { color: var(--gold-soft); }
+.hsig-path b.next { color: var(--gold); }
 .hsig-path span { font-size: 10px; color: color-mix(in srgb, var(--on-fill) 72%, transparent); }
 .hsig-bar {
   flex: 1 1 auto; height: 2px; border-radius: 2px; min-width: 20px;
