@@ -9,7 +9,7 @@ const Premium = (() => {
   const KEY = 'fluentify.entitlement.v1';
   const API = '/api/v1/me/entitlement';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
-  const LOCK_BADGE = '<span class="vldomlock" aria-hidden="true">' + LOCK_SVG + '<span>پریمیوم</span></span>';
+  const LOCK_BADGE = '<span class="lockbadge" aria-hidden="true">' + LOCK_SVG + '<span>Premium</span></span>';
   const PACK_IMG = {25:'brand/market-25.jpg',50:'brand/market-50.jpg',100:'brand/market-100.jpg',500:'brand/market-500.jpg',1000:'brand/market-1000.jpg'};
   const PACK_FA_PRICE = {
     25:'۲۰ هزار تومان',
@@ -52,15 +52,15 @@ const Premium = (() => {
     if(isPremium()){
       document.querySelectorAll('#vpanel .vldom.is-locked').forEach((card)=>{
         card.classList.remove('is-locked');card.removeAttribute('data-locked');
-        card.querySelectorAll('.vldomlock').forEach(n=>n.remove());
-        const l=card.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 پریمیوم'))card.setAttribute('aria-label',l.slice(0,-8));
+        card.querySelectorAll('.lockbadge').forEach(n=>n.remove());
+        const l=card.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 Premium'))card.setAttribute('aria-label',l.slice(0,-10));
       });
       return;
     }
     document.querySelectorAll('#vpanel .vldom[data-locked="true"]').forEach((card)=>{
-      if(card.querySelector('.vldomlock'))return;
+      if(card.querySelector('.lockbadge'))return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)card.appendChild(n);
-      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — پریمیوم');
+      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — Premium');
     });
   }
   function paintGrammarLocks(){
@@ -70,13 +70,13 @@ const Premium = (() => {
         card.classList.remove('is-locked');card.removeAttribute('data-locked');
         card.querySelectorAll('[aria-label]').forEach(a=>{const l=a.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 Premium'))a.setAttribute('aria-label',l.slice(0,-10))});
         const top=card.querySelector('.gb-top');
-        if(top){top.querySelectorAll('.vldomlock').forEach(n=>n.remove());if(!top.querySelector('.gb-open')){const s=document.createElement('span');s.className='gb-open';s.setAttribute('aria-hidden','true');s.textContent='\u203a';top.appendChild(s)}}
+        if(top){top.querySelectorAll('.lockbadge').forEach(n=>n.remove());if(!top.querySelector('.gb-open')){const s=document.createElement('span');s.className='gb-open';s.setAttribute('aria-hidden','true');s.textContent='\u203a';top.appendChild(s)}}
         card.querySelectorAll('.gmain .fa').forEach(f=>{if((f.textContent||'').includes('قفل است'))f.remove()});
       });
       return;
     }
     document.querySelectorAll('#gpanel [data-locked="true"]').forEach((card)=>{
-      if(card.querySelector('.vldomlock'))return;
+      if(card.querySelector('.lockbadge'))return;
       const main=card.querySelector('.gmain');if(!main)return;
       const top=main.querySelector('.gb-top');if(!top)return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)top.appendChild(n);

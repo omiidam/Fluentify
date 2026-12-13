@@ -925,11 +925,11 @@ function Shelf({ book, at, onGo, onOpen, onStart }: {
                     >
                       <span className="gb-top">
                         <span className="gb-lv">{lv}</span>
-                        {t.locked ? (<span className="vldomlock" aria-hidden="true">{LOCK_SVG}<span>Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
+                        {t.locked ? (<span className="lockbadge" aria-hidden="true">{LOCK_SVG}<span>Premium</span></span>) : (<span className="gb-open">{'\u203a'}</span>)}
                       </span>
                       <span className="gb-t">{t.title_en}</span>
                       <span className="fa gb-fa">{t.title_fa}</span>
-                      {t.locked ? <span className="fa">{'\u0642\u0641\u0644 \u0627\u0633\u062a \u00b7 \u067e\u0631\u06cc\u0645\u06cc\u0648\u0645'}</span> : null}
+                      {t.locked ? <span className="fa">{'\u0642\u0641\u0644 \u0627\u0633\u062a'}</span> : null}
                     </button>
                     <div className="gacts" data-nosearch="1">
                       <button

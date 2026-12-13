@@ -4,10 +4,28 @@
  */
 .vldom[data-locked="true"]{cursor:pointer}
 .vldom[data-locked="true"]:hover{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));transform:none}
-.vldomlock{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--gold-ink,var(--ink-3))}
-.vldomlock svg{width:12px;height:12px;flex:0 0 auto}
 .vldomtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.vldomtop .vldomlock{margin-top:0}
+
+/* One lock seal for every gated card: a Vocabulary domain, a Grammar lesson,
+ * a Listen topic or talk, a BBC episode. It is the same chip everywhere, so a
+ * lock reads the same in all four sections, and it always says Premium in
+ * Latin letters - the brand word, not a translation. */
+.lockbadge{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap;
+  padding:3px 8px 3px 6px;border-radius:999px;
+  font-weight:800;font-size:9px;line-height:1;letter-spacing:.1em;
+  text-transform:uppercase;color:#3a2d10;
+  background:linear-gradient(180deg,#f6e7bd,#ddc281);
+  border:1px solid color-mix(in srgb,#8c6c2c 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 4px rgba(14,22,36,.18)}
+.lockbadge svg{width:10px;height:10px;flex:0 0 auto;stroke-width:2.3}
+/* Over a photograph the gold seal would fight the picture, so the same chip
+ * turns to dark glass with the lock in ivory. */
+.lockbadge.on-art{color:#f4eddc;background:rgba(11,17,27,.66);
+  border-color:rgba(244,237,220,.36);backdrop-filter:blur(6px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(6,10,18,.4)}
+.vldomtop .lockbadge,.gb-top .lockbadge{margin:0}
+.lc-topic-body .lockbadge{align-self:flex-start;margin-top:4px}
+.bbc-row-head .lockbadge{margin-inline-start:auto}
 .gbtn.is-locked .gmain{cursor:pointer}
 .gbtn[data-locked="true"] .gb-open{display:none}
 

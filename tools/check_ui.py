@@ -330,15 +330,32 @@ def main() -> int:
     # must not offer a control that opens one. The grade still comes from the
     # transcript; only its dead download link is gone.
     check("free BBC cards carry a lock and no play control",
-          "e.locked" in bbc and "bbc-lock" in bbc and "پریمیوم — بازارچه" in bbc
+          "e.locked" in bbc and "lockbadge" in bbc and "Unlock with Premium" in bbc
           and "e.audio || e.locked" in bbc,
           "a free reader must see the lock on BBC, not a silent empty list")
+    # One seal everywhere, and the brand word in Latin letters: the four lock
+    # chips were drawn three different ways before, and two of them said
+    # پریمیوم, which no newcomer reads as the product name.
+    check("every lock chip is the one seal",
+          ".lockbadge{" in src and ".lockbadge svg{" in src
+          and "class=\"lockbadge\"" in src,
+          "the seal must be styled in one place and used by every section")
+    check("the seal says Premium, not a translation",
+          "<span>Premium</span>" in src and "lc-lock" not in src
+          and "bbc-lock" not in src,
+          "Premium is the product name; the chip must not carry a Persian copy "
+          "and the two unstyled lock classes must stay gone")
     # Listen locks: the first two talks in app order open for free; every
     # other talk card and whole-topic card carries the lock and the market.
     check("listen talk cards carry the lock for locked talks",
-          "row.locked" in src and "lc-lock" in src and "paintTalk" in src
+          "row.locked" in src and "lockBadge" in src and "paintTalk" in src
           and "openMarket" in src,
           "locked talks must show the lock, not a player that goes nowhere")
+    # Every topic stays on the home grid, and a partly free topic keeps its
+    # open talks while saying how many are open.
+    check("every listen topic is listed, open or locked",
+          "freeTalks" in src and "' of ' + t.talks.length + ' open free'" in src,
+          "hiding a paid topic hides the size of the library")
     check("the low-token warning offers the market",
           "prem-open-low" in src and "left <= 2" in src and "بازارچه" in src,
           "at two tokens left the user needs the way out in front of them")

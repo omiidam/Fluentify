@@ -17025,10 +17025,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
  * بازارچه داخل صفحهٔ تنظیمات است (#mkt-root) و همهٔ متن آن فارسی است. */
 .vldom[data-locked="true"]{cursor:pointer}
 .vldom[data-locked="true"]:hover{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));transform:none}
-.vldomlock{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--gold-ink,var(--ink-3))}
-.vldomlock svg{width:12px;height:12px;flex:0 0 auto}
 .vldomtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.vldomtop .vldomlock{margin-top:0}
+
+/* One lock seal for every gated card: a Vocabulary domain, a Grammar lesson,
+ * a Listen topic or talk, a BBC episode. It is the same chip everywhere, so a
+ * lock reads the same in all four sections, and it always says Premium in
+ * Latin letters - the brand word, not a translation. */
+.lockbadge{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap;
+  padding:3px 8px 3px 6px;border-radius:999px;
+  font-weight:800;font-size:9px;line-height:1;letter-spacing:.1em;
+  text-transform:uppercase;color:#3a2d10;
+  background:linear-gradient(180deg,#f6e7bd,#ddc281);
+  border:1px solid color-mix(in srgb,#8c6c2c 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 4px rgba(14,22,36,.18)}
+.lockbadge svg{width:10px;height:10px;flex:0 0 auto;stroke-width:2.3}
+/* Over a photograph the gold seal would fight the picture, so the same chip
+ * turns to dark glass with the lock in ivory. */
+.lockbadge.on-art{color:#f4eddc;background:rgba(11,17,27,.66);
+  border-color:rgba(244,237,220,.36);backdrop-filter:blur(6px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(6,10,18,.4)}
+.vldomtop .lockbadge,.gb-top .lockbadge{margin:0}
+.lc-topic-body .lockbadge{align-self:flex-start;margin-top:4px}
+.bbc-row-head .lockbadge{margin-inline-start:auto}
 .gbtn.is-locked .gmain{cursor:pointer}
 .gbtn[data-locked="true"] .gb-open{display:none}
 
@@ -21327,9 +21345,18 @@ const Listen = (() => {
     } catch (e) { /* a failed hint must not break the catalog */ }
     const placed = new Map();
     (((m || {}).conversations) || []).forEach((row) => {
-      if (!convs.has(row.id)) return;
+      let conv = convs.get(row.id);
+      if (!conv) {
+        /* A talk the server held back is still in the map, and a topic must
+           not disappear with it: the whole shelf stays listed and the card
+           says Premium. Only its dialogue is gone, so an empty stub is
+           enough to draw it and to count it. */
+        if (!row.locked) return;
+        conv = { id: row.id, level: '', turns: [], setting: {},
+                 title: { en: row.title_en || '', fa: row.title_fa || '' } };
+      }
       if (!placed.has(row.topic)) placed.set(row.topic, []);
-      placed.get(row.topic).push({row, conv: convs.get(row.id)});
+      placed.get(row.topic).push({row, conv});
     });
     order = topics
       .filter((t) => t && t.id && placed.has(t.id))
@@ -21372,9 +21399,11 @@ const Listen = (() => {
   }
 
   const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+  /* The same seal the rest of the app uses (web/premium.css), so a locked
+     topic or talk reads exactly like a locked Vocabulary domain. */
   const lockBadge = () => {
-    const n = el('span', 'lc-lock');
-    n.innerHTML = LOCK_SVG + '<span>پریمیوم</span>';
+    const n = el('span', 'lockbadge');
+    n.innerHTML = LOCK_SVG + '<span>Premium</span>';
     return n;
   };
   const openMarket = () => {
@@ -21489,16 +21518,25 @@ const Listen = (() => {
         body.appendChild(el('span', 'lc-count',
           plural(n, 'conversation', 'conversations') + (done ? ' · ' + done + ' listened' : '')));
         card.appendChild(body);
-        const topicLocked = t.talks.length > 0 && t.talks.every((x) => x.row && x.row.locked);
-        if (topicLocked) {
+        /* Every topic is listed, whatever its state: a learner should see the
+           whole catalog and only meet the seal where content is held back.
+           A topic that is fully paid still opens the market instead of a
+           page with nothing to press; a partly free one keeps its open talks
+           and shows the seal beside its count. */
+        const freeTalks = t.talks.filter((x) => x.row && !x.row.locked).length;
+        const topicLocked = t.talks.length > 0 && freeTalks === 0;
+        if (freeTalks < t.talks.length) {
           card.classList.add('is-locked');
           card.dataset.locked = 'true';
-          card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — پریمیوم');
+          card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') +
+            ' — Premium');
           body.appendChild(lockBadge());
-          card.onclick = () => openMarket();
-        } else {
-          card.onclick = () => paintTopic(t.id);
+          if (freeTalks) {
+            body.appendChild(el('span', 'lc-count',
+              freeTalks + ' of ' + t.talks.length + ' open free'));
+          }
         }
+        card.onclick = () => (topicLocked ? openMarket() : paintTopic(t.id));
         grid.appendChild(card);
       });
       gridHost.appendChild(grid);
@@ -21573,7 +21611,7 @@ const Listen = (() => {
       if (row.locked) {
         card.classList.add('is-locked');
         card.dataset.locked = 'true';
-        card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — پریمیوم');
+        card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — Premium');
         card.appendChild(lockBadge());
         card.onclick = () => openMarket();
       } else {
@@ -22055,9 +22093,9 @@ async function loadBBC() {
         head2.append(lvl, title);
         if (ep.locked) {
           const lk = document.createElement('span');
-          lk.className = 'bbc-lock';
-          lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg><span>پریمیوم</span>';
-          card.setAttribute('aria-label', (ep.title || 'BBC episode') + ' — پریمیوم');
+          lk.className = 'lockbadge';
+          lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg><span>Premium</span>';
+          card.setAttribute('aria-label', (ep.title || 'BBC episode') + ' — Premium');
           head2.appendChild(lk);
         }
         card.appendChild(head2);
@@ -22088,7 +22126,10 @@ async function loadBBC() {
           const openBtn = document.createElement('button');
           openBtn.type = 'button';
           openBtn.className = 'bbc-play';
-          openBtn.textContent = '🔒  پریمیوم — بازارچه';
+          /* One language on the button: a mixed Latin/Persian run broke at
+             the button's edge and read as a cut-off word. The card's seal
+             already names Premium; this says what pressing it does. */
+          openBtn.textContent = 'Unlock with Premium';
           openBtn.onclick = () => { try { if (typeof Premium !== 'undefined') Premium.openMarket('bbc', 'tokens'); } catch (e) {} };
           bar2.appendChild(openBtn);
           card.appendChild(bar2);
@@ -39122,7 +39163,7 @@ const Premium = (() => {
   const KEY = 'fluentify.entitlement.v1';
   const API = '/api/v1/me/entitlement';
   const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
-  const LOCK_BADGE = '<span class="vldomlock" aria-hidden="true">' + LOCK_SVG + '<span>پریمیوم</span></span>';
+  const LOCK_BADGE = '<span class="lockbadge" aria-hidden="true">' + LOCK_SVG + '<span>Premium</span></span>';
   const PACK_IMG = {25:'brand/market-25.jpg',50:'brand/market-50.jpg',100:'brand/market-100.jpg',500:'brand/market-500.jpg',1000:'brand/market-1000.jpg'};
   const PACK_FA_PRICE = {
     25:'۲۰ هزار تومان',
@@ -39165,15 +39206,15 @@ const Premium = (() => {
     if(isPremium()){
       document.querySelectorAll('#vpanel .vldom.is-locked').forEach((card)=>{
         card.classList.remove('is-locked');card.removeAttribute('data-locked');
-        card.querySelectorAll('.vldomlock').forEach(n=>n.remove());
-        const l=card.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 پریمیوم'))card.setAttribute('aria-label',l.slice(0,-8));
+        card.querySelectorAll('.lockbadge').forEach(n=>n.remove());
+        const l=card.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 Premium'))card.setAttribute('aria-label',l.slice(0,-10));
       });
       return;
     }
     document.querySelectorAll('#vpanel .vldom[data-locked="true"]').forEach((card)=>{
-      if(card.querySelector('.vldomlock'))return;
+      if(card.querySelector('.lockbadge'))return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)card.appendChild(n);
-      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — پریمیوم');
+      card.setAttribute('aria-label',(card.querySelector('.vldomt')?.textContent||'بخش')+' — Premium');
     });
   }
   function paintGrammarLocks(){
@@ -39183,13 +39224,13 @@ const Premium = (() => {
         card.classList.remove('is-locked');card.removeAttribute('data-locked');
         card.querySelectorAll('[aria-label]').forEach(a=>{const l=a.getAttribute('aria-label');if(l&&l.endsWith(' \u2014 Premium'))a.setAttribute('aria-label',l.slice(0,-10))});
         const top=card.querySelector('.gb-top');
-        if(top){top.querySelectorAll('.vldomlock').forEach(n=>n.remove());if(!top.querySelector('.gb-open')){const s=document.createElement('span');s.className='gb-open';s.setAttribute('aria-hidden','true');s.textContent='\u203a';top.appendChild(s)}}
+        if(top){top.querySelectorAll('.lockbadge').forEach(n=>n.remove());if(!top.querySelector('.gb-open')){const s=document.createElement('span');s.className='gb-open';s.setAttribute('aria-hidden','true');s.textContent='\u203a';top.appendChild(s)}}
         card.querySelectorAll('.gmain .fa').forEach(f=>{if((f.textContent||'').includes('قفل است'))f.remove()});
       });
       return;
     }
     document.querySelectorAll('#gpanel [data-locked="true"]').forEach((card)=>{
-      if(card.querySelector('.vldomlock'))return;
+      if(card.querySelector('.lockbadge'))return;
       const main=card.querySelector('.gmain');if(!main)return;
       const top=main.querySelector('.gb-top');if(!top)return;
       const b=document.createElement('span');b.innerHTML=LOCK_BADGE;const n=b.firstChild;if(n)top.appendChild(n);

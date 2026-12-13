@@ -27422,9 +27422,9 @@
     "fa": "خرید غذا، پختنش، سفارش دادنش و اقامت جایی که سرو می‌شود."
    },
    "domains": [
-    "food",
     "fruits",
     "vegetables",
+    "food",
     "cooking_basics",
     "restaurant_dining",
     "quantities",

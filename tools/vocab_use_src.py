@@ -817,7 +817,10 @@ COLLECTIONS = [
      "blurb": {"en": "Shopping for food, cooking it, ordering it and staying "
                      "somewhere it is served.",
                "fa": "خرید غذا، پختنش، سفارش دادنش و اقامت جایی که سرو می‌شود."},
-     "domains": ["food", "fruits", "vegetables", "cooking_basics",
+     # Fruit and vegetables lead: a free reader gets two open domains in
+     # every collection, and this one used to open only one because "food"
+     # was first and the shopping collections already own that word.
+     "domains": ["fruits", "vegetables", "food", "cooking_basics",
                  "restaurant_dining", "quantities", "hotel_stay"]},
     {"id": "technology-innovation", "en": "Technology & Innovation",
      "fa": "فناوری و نوآوری",
