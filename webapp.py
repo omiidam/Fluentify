@@ -21558,16 +21558,18 @@ const Listen = (() => {
            and shows the seal beside its count. */
         const freeTalks = t.talks.filter((x) => x.row && !x.row.locked).length;
         const topicLocked = t.talks.length > 0 && freeTalks === 0;
-        if (freeTalks < t.talks.length) {
+        /* The seal belongs only to a topic with nothing to open. A topic
+           that keeps some talks free carries no seal: its count line says
+           how many, so the first topic of the shelf does not read as paid. */
+        if (topicLocked) {
           card.classList.add('is-locked');
           card.dataset.locked = 'true';
           card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') +
             ' — Premium');
           body.appendChild(lockBadge());
-          if (freeTalks) {
-            body.appendChild(el('span', 'lc-count',
-              freeTalks + ' of ' + t.talks.length + ' open free'));
-          }
+        } else if (freeTalks < t.talks.length) {
+          body.appendChild(el('span', 'lc-count',
+            freeTalks + ' of ' + t.talks.length + ' open free'));
         }
         card.onclick = () => (topicLocked ? openMarket() : paintTopic(t.id));
         grid.appendChild(card);
