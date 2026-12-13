@@ -876,9 +876,15 @@ export function createAuth(ports: AuthPorts): AuthApi {
      see the room arriving rather than a white rectangle. The body takes the
      target room's class first, so the palette this screen uses already exists
      and the page underneath has nothing left to swap. */
+  /* The cover is drawn first and the page is never repainted under it.
+     Painting first (setBand toggles the body class at once) showed the adult
+     room over the kids page for a moment, because the cover only came after
+     it. So the cover goes on while the old room is still painted, opaque
+     from its first frame, and the new room is written underneath it. The
+     cover's own colours come from tokens that exist in both rooms, or are
+     declared on <html> for the kids room, never from the class it replaces. */
   function restart(chosen: any) {
     const kids = chosen === 'kids';
-    document.body.classList.toggle('kids', kids);
     const old = document.getElementById('krestart');
     if (old && old.parentNode) (old.parentNode as Node).removeChild(old);
     const screen = document.createElement('div');
@@ -900,16 +906,29 @@ export function createAuth(ports: AuthPorts): AuthApi {
     document.body.appendChild(screen);
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
+    /* The room is written now, under the opaque cover: the page underneath
+       may repaint in the new room, but nobody can see it. */
+    const before = experience().current();
+    const wrote = experience().setBand(chosen);
+    if (!wrote || experience().current() === before) {
+      if (screen.parentNode) screen.parentNode.removeChild(screen);
+      return false;
+    }
+    /* The cover was painted for the room the learner is going to, and the
+       repaint above can only restyle it with tokens that still exist after
+       the switch - the kids palette is declared on <html>, so it survives. */
+    document.body.classList.toggle('kids', kids);
     setTimeout(() => {
       try { location.reload(); } catch (e: any) { /* a frame that refuses to reload */ }
     }, kids ? 1100 : 700);
+    return true;
   }
 
   function switchBand(next: any) {
     const before = experience().current();
-    if (!experience().setBand(next)) return;
-    if (experience().current() === before) { paintAccount(); return; }
-    restart(experience().current());
+    const target = next === 'kids' ? 'kids' : 'adults';
+    if (target === before) { paintAccount(); return; }
+    if (!restart(target)) paintAccount();
   }
 
   function ageRow(account: any) {

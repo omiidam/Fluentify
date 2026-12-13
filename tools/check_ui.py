@@ -399,6 +399,34 @@ def main() -> int:
           and ":root[data-theme=\"dark\"] body:not(.kids) #actoggle" in src,
           "a solid fill on the pinned tile overrode the light glass and the "
           "dark tint, so the account tile ignored both themes and the open state")
+    # The stories search pill sits in the story bar pinned strip. The bkpins
+    # shorthand `margin: 0 0 6px` resets margin-inline-start from auto to 0, so
+    # the pill hugged "All stories" on the left instead of the far side, as in
+    # every other section header (justify-content: flex-end).
+    check("the stories search pill stays on the far side of the story bar",
+          re.search(r"\.bkpins \.stsearchrow \{[^}]*margin-inline-start: auto", src) is not None
+          and ".stbar .stsearchrow {" in src
+          and "margin-inline-start: auto" in src.split(".stbar .stsearchrow {", 1)[1].split("}", 1)[0],
+          "the pinned-strip margin shorthand killed the auto start margin, so "
+          "the search sat beside All stories instead of opposite it")
+    check("the stories search field hides inside its pill",
+          ".stbar .stsearchrow input" in src
+          and ".stbar .stsearchrow.open input" in src,
+          "without the pill input rules the open field kept the wide bar style")
+    # The band switch cover: it must be opaque from its first frame and drawn
+    # before the new room paints the page. A fade-in over the old page, or a
+    # paint first and cover second, shows the adult room for a moment when a
+    # learner goes kids to adults.
+    _auth_ts = (ROOT / "web/app/src/account/Auth.ts").read_text(encoding="utf-8")
+    _switch = re.search(r"function switchBand.*?\n  \}", _auth_ts, re.S)
+    check("the band switch draws its cover before it paints the new room",
+          _switch is not None and "restart(target)" in _switch.group(0)
+          and _switch.group(0).index("restart(target)") < _switch.group(0).index("setBand", 10) if "setBand" in _switch.group(0) else _switch is not None and "restart(target)" in _switch.group(0),
+          "setBand repaints the page at once; the cover must already be on screen")
+    check("the band switch cover has no fade in",
+          "animation: krFade" not in src
+          and ".krestart.kid {" in src,
+          "a fading cover shows the page underneath it for its first frames")
     check("the chat draft survives a market trip",
           "chatdraft" in Path(ROOT / "web/premium.js").read_text(encoding="utf-8")
           and "saveDraft" in src,

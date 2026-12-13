@@ -3276,6 +3276,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     transition: flex-basis .18s ease, width .18s ease;
   }
   .stbar .stsearchrow.open { flex-basis: 210px; width: 210px; }
+  /* The field inside the pill, as in a panel header: hidden until the pill
+     opens, so the closed control is one 40px circle on the far side. */
+  .stbar .stsearchrow input {
+    flex: 1 1 auto; min-width: 0; width: 0; height: 38px;
+    padding: 0 14px 0 2px; border: 0; border-radius: 0;
+    background: transparent; opacity: 0; pointer-events: none;
+  }
+  .stbar .stsearchrow.open input { opacity: 1; pointer-events: auto; width: auto; }
+  .stbar .stsearchrow:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(60,64,91,.18);
+  }
+  .stbar .stsearchrow .pstoggle:hover { color: var(--ink-1); }
+  .stbar .stsearchrow .pstoggle:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 999px;
+  }
   .stbar .stsearchrow .pstoggle {
     flex: 0 0 40px; width: 40px; height: 40px; margin: 0; padding: 0;
     border: 0; background: transparent; cursor: pointer;
@@ -6901,7 +6917,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding-bottom: 8px;
   }
   .bkpins[hidden] { display: none; }
-  .bkpins .stsearchrow { margin: 0 0 6px; }
+  .bkpins .stsearchrow { margin: 0 0 6px; margin-inline-start: auto; }
   .bkpins .stsearch { width: 100%; }
   .bkpins .stlevels {
     margin: 0; padding-bottom: 2px; flex-wrap: nowrap;
@@ -11709,7 +11725,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     position: fixed; inset: 0; z-index: 9997;
     display: grid; place-items: center; padding: 24px;
     background: var(--surf-2);
-    animation: krFade .18s ease-out both;
+    /* No fade in: the cover must be opaque in its first frame. Fading it in
+       over the page it hides showed that page through it - on a kids to
+       adults switch, the adult room for a moment, then the card. */
   }
   .krestart .kr-card {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -11726,6 +11744,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   @keyframes krFade { from { opacity: 0; } to { opacity: 1; } }
 
+  /* The kids cover keeps its own palette whoever is leaving: under the
+     class the cover is drawn with, these tokens exist on <html> before the
+     first paint, so the cover is opaque in its first frame even though the
+     switch has not painted the new room yet. */
+  .krestart.kid {
+    background:
+      radial-gradient(60% 40% at 10% 0%, rgba(255,138,61,.28), transparent 70%),
+      radial-gradient(55% 36% at 94% 8%, rgba(52,120,246,.20), transparent 72%),
+      radial-gradient(60% 40% at 50% 104%, rgba(237,106,168,.24), transparent 72%),
+      linear-gradient(160deg, var(--k-bg, #f8dcb4) 0%, var(--k-surface, #ffeccd) 60%, var(--k-surface-2, #ffdfb4) 100%);
+  }
+  .krestart.kid .kr-card {
+    width: min(100%, 320px); gap: 6px; padding: 26px 26px 22px; border-radius: 32px;
+    border: 3px solid var(--k-boot-edge, #f3c193);
+    background: linear-gradient(170deg, var(--k-surface, #ffeccd) 0%, var(--k-surface-2, #ffdfb4) 100%);
+    box-shadow: 0 9px 0 var(--k-boot-foot, #dfa971), 0 26px 46px -26px rgba(120,70,20,.55);
+    animation: krBounce .5s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .krestart.kid .kr-fox { position: relative; display: grid; place-items: center; }
+  .krestart.kid .kr-fox::before {
+    content: ""; position: absolute; width: 108px; height: 108px; border-radius: 50%;
+    background: radial-gradient(circle, var(--k-sun-wash, rgba(255,211,79,.35)) 0%, transparent 72%);
+  }
+  .krestart.kid .kr-fox img { position: relative; width: 92px; height: 92px; display: block; animation: krBob 1.6s ease-in-out infinite; }
+  .krestart.kid .kr-letters { display: flex; gap: 7px; margin: 2px 0 0; }
+  .krestart.kid .kr-letters i {
+    width: 30px; height: 34px; border-radius: 10px; font-style: normal;
+    display: grid; place-items: center; font-family: var(--font-display);
+    font-size: 16px; font-weight: 800; color: var(--k-c3-i, #3478f6);
+    background: var(--k-c3-w, #e9f2f8); border: 2px solid var(--k-c3, #3478f6);
+    box-shadow: 0 3px 0 var(--k-c3, #3478f6);
+    animation: krHop 1.1s cubic-bezier(.3,1.6,.5,1) infinite;
+  }
+  .krestart.kid .kr-letters i:nth-child(2) { animation-delay: .14s; color: var(--k-c1-i, #b44a00); background: var(--k-c1-w, #fff1e6); border-color: var(--k-c1, #ff8a3d); box-shadow: 0 3px 0 var(--k-c1, #ff8a3d); }
+  .krestart.kid .kr-letters i:nth-child(3) { animation-delay: .28s; color: var(--k-c5-i, #a8385f); background: var(--k-c5-w, #fbeaf0); border-color: var(--k-c5, #ed6aa8); box-shadow: 0 3px 0 var(--k-c5, #ed6aa8); }
+  .krestart.kid .kr-card b { font-family: var(--font-display); font-size: 21px; color: var(--k-ink, #202b45); margin-top: 2px; }
+  .krestart.kid .kr-card span { font-size: 13.5px; color: var(--k-ink-2, #575f75); }
+  .krestart.kid .kr-bar { width: 100%; height: 10px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: var(--k-boot-track, #f7d4a6); box-shadow: inset 0 0 0 1.5px var(--k-boot-edge, #f3c193); }
+  .krestart.kid .kr-bar i { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(90deg, var(--k-c1, #ff8a3d), var(--k-boot-sun, #e8a91f) 40%, var(--k-c6, #31b7a5) 75%, var(--k-c3, #3478f6)); animation: krFill 1.05s ease-in-out infinite; }
   body.kids .krestart.kid {
     background:
       radial-gradient(60% 40% at 10% 0%, rgba(255, 138, 61, .28), transparent 70%),
