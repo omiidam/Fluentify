@@ -362,6 +362,28 @@ def main() -> int:
     check("the return line exists for free daily tokens",
           'id="prem-return"' in src and "prem-return" in src,
           "free users must be told when their tokens return")
+    # Offline (APK) locks: the free gates must run in the offline boot, with
+    # the same first-two rules as the server, and premium/kids must be able
+    # to re-derive the full shelf. Vocab locking every domain shipped once
+    # because the boot read a global nothing ever set; Grammar locking
+    # nothing shipped because its topics never carried `locked`.
+    builder_src = (ROOT / "build_apk_ui.py").read_text(encoding="utf-8")
+    check("the offline boot loads vocab_use and listen_map with the rest",
+          "loadJSON('vocab_use')" in builder_src and "loadJSON('listen_map')" in builder_src,
+          "without them the offline gates have no Collections and no talk order")
+    check("offline Vocab locks from the real Collections, not a stale global",
+          "vocab_use.collections" in builder_src
+          and "FluentifyOfflineUseFull" in builder_src
+          and "(window.FluentifyOfflineUse || {})" not in builder_src,
+          "reading a never-set global locked every domain in the APK")
+    check("offline Grammar locks beyond the first two per level",
+          "__offlineGrammarFull" in builder_src and "locked: true" in builder_src,
+          "offline topics without the flag rendered every lesson open")
+    check("the account tile stays pinned in the scrolling toolbar",
+          re.search(r"#actoggle \{[^}]*position: sticky", src) is not None
+          and '<span>من</span>' in src,
+          "the last tile in a sideways strip is off-screen on a phone; adults "
+          "lost their account door that way")
     check("the chat draft survives a market trip",
           "chatdraft" in Path(ROOT / "web/premium.js").read_text(encoding="utf-8")
           and "saveDraft" in src,

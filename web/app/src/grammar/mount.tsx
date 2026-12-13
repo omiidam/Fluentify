@@ -157,6 +157,7 @@ export function mountGrammar(
     openById(id) {
       const topic = book.find(id);
       if (!topic) return false;
+      if (topic.locked && !book.isKids()) { try { window.Premium?.open('grammar'); } catch { /* stays shut */ } return false; }
       route = { kind: 'lesson', topic };
       ports.openPanel();
       paint();
@@ -170,6 +171,7 @@ export function mountGrammar(
       }
       const topic = book.find(key);
       if (!topic) return false;
+      if (topic.locked && !book.isKids()) { try { window.Premium?.open('grammar'); } catch { /* stays shut */ } return false; }
       route = { kind: 'lesson', topic };
       ports.openPanel();
       paint();

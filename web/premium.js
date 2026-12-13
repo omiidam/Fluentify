@@ -152,7 +152,25 @@ const Premium = (() => {
       wrap.appendChild(b);
     }
   }
-  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
+  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';
+    /* Offline (APK): the free gates ran at boot, so a tier flip has to re-gate.
+       The full copies stay on window.Fluentify*Full / __offlineGrammarFullAll;
+       flipping the flag and reloading the panels re-derives the shelf. On the
+       web the server already gates, so there is nothing to flip. */
+    try{
+      const off = (typeof window!=='undefined') && (window.__offlineListenOpen!==undefined || window.FluentifyOfflineVocabFull!==undefined || window.__offlineGrammarFullAll!==undefined);
+      if(off){
+        const want = isPremium() || (document.body&&document.body.classList.contains('kids'));
+        if(window.FluentifyOfflinePremium!==want){
+          window.FluentifyOfflinePremium=want;
+          if(!want){window.__offlineListenOpen=window.__offlineListenOpen||{};}
+          try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}
+          try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}
+          try{if(typeof Listen!=='undefined'&&Listen.open)Listen.open()}catch(e){}
+        }
+      }
+    }catch(e){}
+paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
   function apply(next,cached){if(!next)return;ent=next;if(!cached)writeCache({at:Date.now(),entitlement:next});paint()}
   async function load(){
     const fresh=await fetchEntitlement();

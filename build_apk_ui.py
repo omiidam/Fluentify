@@ -363,10 +363,11 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
              loadJSON('distinctions'), loadJSON('idioms'),
              loadJSON('corrections'), loadJSON('stt'), loadJSON('register'),
              loadJSON('foxes'), loadJSON('bbc_6min'), loadJSON('word_arch'),
-             loadJSON('daily'), loadJSON('slang')])
+             loadJSON('daily'), loadJSON('slang'), loadJSON('vocab_use'),
+             loadJSON('listen_map')])
   .then(([memory, glossary, grammar, phrases, jokes, listening,
           distinctions, idioms, corrections, stt, register, foxes, bbc_6min,
-          word_arch, daily, slang]) => {
+          word_arch, daily, slang, vocab_use, listen_map]) => {
     // every file the engine can read must be handed to it, or a section
     // silently comes back empty offline
     bot = new Fluentify({memory, glossary, grammar, phrases, jokes, listening,
@@ -411,6 +412,24 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
          prints: authored per lesson, so the pages have something to say */
       scene: t.scene || null,
     }));
+    /* The full shelf and its free gate (first two per level open), the same
+       rule the server applies in gate_grammar. Locked lessons keep their
+       card and lose their body here, at build time, so nothing downstream
+       has to re-derive it. */
+    window.__offlineGrammarFullAll = grammarTopics;
+    window.__offlineGrammarFull = (() => {
+      const seen = {};
+      return grammarTopics.map((tp) => {
+        const lv = tp.level || '';
+        seen[lv] = (seen[lv] || 0) + 1;
+        if (seen[lv] <= 2) return tp;
+        return { ...tp, locked: true, structure: [], explain: [],
+                 function: [], examples: [], practice: [], exam: [],
+                 context: [], mistakes: [], tip: {}, contrast: {},
+                 scene: null };
+      });
+    })();
+    grammarTopics = window.__offlineGrammarFull;
     phraseTopics = Object.values(bot.phrases).map((t) => ({
       title_en: t.title.en, title_fa: t.title.fa, level: t.level || 'A1',
       query: t.keywords.en[0], count: t.phrases.length,
@@ -430,11 +449,15 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
 
     /* The Vocabulary panel reads this grouped list instead of /api/vocabulary:
        the APK has the glossary, not the server route. A free reader keeps
-       every card and opens only the first two domains of every Collection
-       the domain sits in (same overlap rule as the server). */
+       every card and opens only the domains that are in the first two of
+       every Collection they sit in (the server overlap rule). The full
+       list and word book stay on window.Fluentify*Full so a premium or
+       kids reload serves the whole shelf without a re-read. */
+    window.FluentifyOfflineVocabFull = vocabGroups;
+    window.FluentifyOfflineUseFull = vocab_use || null;
     (() => {
       try {
-        var cols = (window.FluentifyOfflineUse || {}).collections || [];
+        var cols = (vocab_use && vocab_use.collections) || [];
         var hits = {};
         for (var ci = 0; ci < cols.length; ci++) {
           var doms = cols[ci].domains || [];
@@ -445,6 +468,7 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
         }
         var openDom = {};
         Object.keys(hits).forEach(function(k) { if (hits[k]) openDom[k] = true; });
+        window.__offlineOpenDoms = openDom;
         var openWords = {};
         for (var gi = 0; gi < vocabGroups.length; gi++) {
           var items = (vocabGroups[gi] || {}).items || [];
@@ -460,21 +484,7 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
             }
           }
         }
-        var use = window.FluentifyOfflineUse;
-        if (use && use.words) {
-          var keptWords = {};
-          Object.keys(use.words).forEach(function(k) {
-            if (openWords[String(k).toLowerCase()]) keptWords[k] = use.words[k];
-          });
-          use.words = keptWords;
-        }
-        if (use && use.dialogues) {
-          var keptDialogues = {};
-          Object.keys(use.dialogues).forEach(function(k) {
-            if (openDom[k]) keptDialogues[k] = use.dialogues[k];
-          });
-          use.dialogues = keptDialogues;
-        }
+        window.__offlineOpenWords = openWords;
       } catch (e) { /* the offline shelf keeps its cards and loses its words */ }
     })();
     window.FluentifyOfflineVocab = vocabGroups;
@@ -484,25 +494,26 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
        when it loads the catalogs, so the offline app and the web app lock the
        same talks and the same episodes. */
     window.__offlineBbcLocked = true;
-    loadJSON('listen_map').then((lm) => {
-      try {
-        var topicIds = Object.keys(bot.phrases || {});
-        var placed = {};
-        (lm.conversations || []).forEach(function(r) {
-          if (r && r.id && r.topic) (placed[r.topic] = placed[r.topic] || []).push(r.id);
-        });
-        var order = [];
-        topicIds.forEach(function(t) {
-          (placed[t] || []).forEach(function(id) { if (order.indexOf(id) < 0) order.push(id); });
-        });
-        (lm.conversations || []).forEach(function(r) {
-          if (r && r.id && order.indexOf(r.id) < 0) order.push(r.id);
-        });
-        var open = {};
-        order.slice(0, 2).forEach(function(id) { open[id] = true; });
-        window.__offlineListenOpen = open;
-      } catch (e) { /* offline shelf keeps its cards */ }
-    }).catch(() => {});
+    window.__offlineListenFull = null;
+    try {
+      var lm = listen_map || {};
+      var topicIds = Object.keys(bot.phrases || {});
+      var placed = {};
+      (lm.conversations || []).forEach(function(r) {
+        if (r && r.id && r.topic) (placed[r.topic] = placed[r.topic] || []).push(r.id);
+      });
+      var order = [];
+      topicIds.forEach(function(tt) {
+        (placed[tt] || []).forEach(function(id) { if (order.indexOf(id) < 0) order.push(id); });
+      });
+      (lm.conversations || []).forEach(function(r) {
+        if (r && r.id && order.indexOf(r.id) < 0) order.push(r.id);
+      });
+      var open = {};
+      order.slice(0, 2).forEach(function(id) { open[id] = true; });
+      window.__offlineListenOpen = open;
+      window.__offlineListenFull = order;
+    } catch (e) { /* offline shelf keeps its cards */ }
 
 
     // speech-to-text settings, straight from the same stt.json the CLI reads.

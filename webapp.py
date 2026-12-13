@@ -1669,6 +1669,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-color: rgba(168,73,58,.45);
     background: var(--surf-2);
   }
+  /* Account is the way back to sign-in, market and theme, so it never
+     scrolls out of reach: it stays pinned at the start of the strip while
+     the other tiles scroll under it. The solid surface keeps the tiles
+     passing beneath it readable instead of showing through. */
+  #actoggle {
+    position: sticky; inset-inline-start: 0; z-index: 5;
+    background: var(--surf-1);
+    box-shadow: 0 1px 4px rgba(74,58,30,.18);
+  }
 
   /* ---------- the header strip, rearranged by hand ----------
      The strip used to be a fixed sentence - Home, Chat, Review, Today, Vocab -
@@ -33553,6 +33562,17 @@ window.FluentifyPorts = {
        this the store filed no topic (no id) and the shelf stayed empty. */
     topics: async () => {
       const doc = await loadJSON('grammar');
+      /* Offline the bundled grammar.json carries every lesson, so the free
+         gate runs here too: first two per level open, the rest are title
+         shells. Premium and kids read the full list. */
+      if (window.__offlineGrammarFull && !window.FluentifyOfflinePremium
+          && !document.body.classList.contains('kids')) {
+        return window.__offlineGrammarFull;
+      }
+      if (window.__offlineGrammarFull && (window.FluentifyOfflinePremium
+          || document.body.classList.contains('kids'))) {
+        return window.__offlineGrammarFullAll;
+      }
       const list = Array.isArray(doc) ? doc
         : Object.entries((doc && doc.topics) || {}).map(([id, t]) => ({ id, ...t }));
       const first = (xs) => (Array.isArray(xs) ? xs[0] : undefined) || '';
@@ -33585,10 +33605,56 @@ window.FluentifyPorts = {
   vocab: {
     /* The offline app builds the same grouped list from its bundled glossary
        while the loading screen is up, so the panel reads that instead of a
-       file the APK does not carry. */
-    json: (name) => (String(name) === 'vocabulary' && window.FluentifyOfflineVocab)
-      ? Promise.resolve(window.FluentifyOfflineVocab)
-      : loadJSON(String(name)),
+       file the APK does not carry. The free gates run here, at the door the
+       panel reads through: a free reader gets locked domains with no words
+       and an open-words-only word book; premium and kids get everything.
+       The full copies stay on window.Fluentify*Full for a tiered reload. */
+    json: async (name) => {
+      const key = String(name);
+      if (key === 'vocabulary' && window.FluentifyOfflineVocab) {
+        if (window.FluentifyOfflinePremium || document.body.classList.contains('kids')) {
+          return window.FluentifyOfflineVocabFull || window.FluentifyOfflineVocab;
+        }
+        return window.FluentifyOfflineVocab;
+      }
+      if ((key === 'vocab_use' || key === 'vocab_examples')
+          && window.FluentifyOfflineUseFull
+          && !window.FluentifyOfflinePremium
+          && !document.body.classList.contains('kids')) {
+        const open = new Set(Object.keys(window.__offlineOpenWords || {}));
+        const doc = window.FluentifyOfflineUseFull;
+        if (key === 'vocab_use') {
+          const words = {};
+          Object.keys(doc.words || {}).forEach((k) => {
+            if (open.has(String(k).toLowerCase())) {
+              const e = { ...doc.words[k] };
+              e.glosses = (e.glosses || []).filter((g) => !(g && g.domain)
+                || (window.__offlineOpenDoms || {})[g.domain]);
+              words[k] = e;
+            }
+          });
+          const dialogues = {};
+          Object.keys(doc.dialogues || {}).forEach((k) => {
+            if ((window.__offlineOpenDoms || {})[k]) dialogues[k] = doc.dialogues[k];
+          });
+          const wild = (doc.wild || []).filter((pas) => {
+            const gives = pas.gives || [];
+            return gives.length && gives.every((g) => open.has(String(g).toLowerCase()));
+          });
+          return { ...doc, words, dialogues, wild };
+        }
+        const words = {};
+        Object.keys((doc.words || doc) || {}).forEach((k) => {
+          if (open.has(String(k).toLowerCase())) words[k] = (doc.words || doc)[k];
+        });
+        return doc.words ? { ...doc, words } : words;
+      }
+      if (window.FluentifyOfflineUseFull && (key === 'vocab_use' || key === 'vocab_examples')
+          && (window.FluentifyOfflinePremium || document.body.classList.contains('kids'))) {
+        return window.FluentifyOfflineUseFull;
+      }
+      return loadJSON(key);
+    },
     clearJsonCache: (names) => clearJsonCache(names),
     senses: (word) => sensesFor(word),
     /* mastery: handed over by the TypeScript app (window.Mastery) in main.tsx,
@@ -39319,7 +39385,25 @@ const Premium = (() => {
       wrap.appendChild(b);
     }
   }
-  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
+  function paint(){if(!ent)return;document.documentElement.dataset.tier=tierOf(ent);document.documentElement.dataset.premium=isPremium()?'1':'0';
+    /* Offline (APK): the free gates ran at boot, so a tier flip has to re-gate.
+       The full copies stay on window.Fluentify*Full / __offlineGrammarFullAll;
+       flipping the flag and reloading the panels re-derives the shelf. On the
+       web the server already gates, so there is nothing to flip. */
+    try{
+      const off = (typeof window!=='undefined') && (window.__offlineListenOpen!==undefined || window.FluentifyOfflineVocabFull!==undefined || window.__offlineGrammarFullAll!==undefined);
+      if(off){
+        const want = isPremium() || (document.body&&document.body.classList.contains('kids'));
+        if(window.FluentifyOfflinePremium!==want){
+          window.FluentifyOfflinePremium=want;
+          if(!want){window.__offlineListenOpen=window.__offlineListenOpen||{};}
+          try{if(window.Grammar&&Grammar.load)Grammar.load()}catch(e){}
+          try{if(window.AdultsUI&&AdultsUI.vocab&&AdultsUI.vocab.reload)AdultsUI.vocab.reload()}catch(e){}
+          try{if(typeof Listen!=='undefined'&&Listen.open)Listen.open()}catch(e){}
+        }
+      }
+    }catch(e){}
+paintChat();paintVocabLocks();paintGrammarLocks();const r=document.getElementById('mkt-root');if(r)paintStore(r,r.dataset.view||'root');document.dispatchEvent(new CustomEvent('fluentify:entitlement',{detail:{tier:tierOf(ent),entitlement:ent}}))}
   function apply(next,cached){if(!next)return;ent=next;if(!cached)writeCache({at:Date.now(),entitlement:next});paint()}
   async function load(){
     const fresh=await fetchEntitlement();
