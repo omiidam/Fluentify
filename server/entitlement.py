@@ -10,11 +10,13 @@ Sections are named, not inferred from routes:
     limited  - free accounts see a fixed preview share of the real content
     locked   - premium-only destinations
 
-    Vocabulary and Grammar are limited. Free users open only the first two
-blocks in each group. For Vocabulary the group is a Collection, so a
+    Vocabulary, Grammar and Listen are limited. Free users open only the
+first two blocks in each group. For Vocabulary the group is a Collection,
 
-domain in several Collections opens only when it is in the first two
-of all of them. Every other section is open.
+so a domain in several Collections opens only when it is in the first two
+of all of them. For Listen the group is the whole list: the first two
+talks in app order open, the rest stay locked, and the whole BBC catalog
+is premium. Every other section is open.
 
 The policy lives in the `settings` table (`access.policy`) so the preview share
 and the locked set can be changed without a deployment, and the defaults here
@@ -40,7 +42,7 @@ FREE_SECTIONS = ("home", "review", "today", "account", "analyze", "chat",
 # one Collection opens only when it is in the first two of every
 # Collection it belongs to, so no Collection ever shows more than two
 # open domains.
-LIMITED_SECTIONS = ("vocabulary", "grammar")
+LIMITED_SECTIONS = ("vocabulary", "grammar", "listening")
 LOCKED_SECTIONS = ()
 
 PREVIEW_FRACTION = 0.2
@@ -333,6 +335,16 @@ def grammar_open_ids(topics, tier: str) -> set:
             order.append(level)
         by_level[level].append(tid)
     return first_two_open_ids([by_level[lv] for lv in order], tier)
+
+
+def listening_open_ids(ordered_talk_ids, tier: str) -> set:
+    """First two Listen talks in app order open for free; premium opens all.
+
+    ordered_talk_ids is the Listen order the app shows: topics in phrases
+    order, talks in listen_map order within each topic. The server counts
+    the same way, so the count here and the cards on screen cannot drift.
+    """
+    return first_two_open_ids([list(ordered_talk_ids or [])], tier)
 
 
 def is_first_two_locked(topic, topics, tier: str) -> bool:

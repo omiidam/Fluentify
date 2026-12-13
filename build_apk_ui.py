@@ -479,6 +479,32 @@ Promise.all([loadJSON('memory'), loadJSON('glossary'), loadJSON('grammar'),
     })();
     window.FluentifyOfflineVocab = vocabGroups;
 
+    /* Listen and BBC, offline: the same first-two rule as the server. The
+       page reads these two sets (window.__offlineListenOpen / __offlineBbcLocked)
+       when it loads the catalogs, so the offline app and the web app lock the
+       same talks and the same episodes. */
+    window.__offlineBbcLocked = true;
+    loadJSON('listen_map').then((lm) => {
+      try {
+        var topicIds = Object.keys(bot.phrases || {});
+        var placed = {};
+        (lm.conversations || []).forEach(function(r) {
+          if (r && r.id && r.topic) (placed[r.topic] = placed[r.topic] || []).push(r.id);
+        });
+        var order = [];
+        topicIds.forEach(function(t) {
+          (placed[t] || []).forEach(function(id) { if (order.indexOf(id) < 0) order.push(id); });
+        });
+        (lm.conversations || []).forEach(function(r) {
+          if (r && r.id && order.indexOf(r.id) < 0) order.push(r.id);
+        });
+        var open = {};
+        order.slice(0, 2).forEach(function(id) { open[id] = true; });
+        window.__offlineListenOpen = open;
+      } catch (e) { /* offline shelf keeps its cards */ }
+    }).catch(() => {});
+
+
     // speech-to-text settings, straight from the same stt.json the CLI reads.
     // STT.cfg is read once, when STT is declared - which is above this block -
     // so setting window.STT_CONFIG alone would leave the offline app reading

@@ -16,6 +16,9 @@
 .seedplus:hover{border-color:var(--gold2);color:var(--navy-ink)}
 .seedwrap{display:inline-flex;align-items:center;gap:5px}
 body.kids .seedplus{display:none}
+.prem-return{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--muted)}
+.prem-return b{color:var(--ink)}
+
 
 /* بازارچه */
 #mkt-root{direction:rtl;text-align:right;color:var(--ink)}

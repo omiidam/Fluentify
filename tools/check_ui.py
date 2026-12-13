@@ -329,6 +329,27 @@ def main() -> int:
     # BBC's transcript PDFs are not dependable from the WebView, so the list
     # must not offer a control that opens one. The grade still comes from the
     # transcript; only its dead download link is gone.
+    check("free BBC cards carry a lock and no play control",
+          "e.locked" in bbc and "bbc-lock" in bbc and "پریمیوم — بازارچه" in bbc
+          and "e.audio || e.locked" in bbc,
+          "a free reader must see the lock on BBC, not a silent empty list")
+    # Listen locks: the first two talks in app order open for free; every
+    # other talk card and whole-topic card carries the lock and the market.
+    check("listen talk cards carry the lock for locked talks",
+          "row.locked" in src and "lc-lock" in src and "paintTalk" in src
+          and "openMarket" in src,
+          "locked talks must show the lock, not a player that goes nowhere")
+    check("the low-token warning offers the market",
+          "prem-open-low" in src and "left <= 2" in src and "بازارچه" in src,
+          "at two tokens left the user needs the way out in front of them")
+    check("the return line exists for free daily tokens",
+          'id="prem-return"' in src and "prem-return" in src,
+          "free users must be told when their tokens return")
+    check("the chat draft survives a market trip",
+          "chatdraft" in Path(ROOT / "web/premium.js").read_text(encoding="utf-8")
+          and "saveDraft" in src,
+          "typed words must not be lost to a trip to the market")
+
     check("the bbc list does not offer transcript downloads",
           "transcript_url" not in bbc and "Transcript" not in bbc,
           "a transcript button that opens a retired PDF reads as a broken app")

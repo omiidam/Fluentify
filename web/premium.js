@@ -40,6 +40,12 @@ const Premium = (() => {
   function isPremium(){const t=tierOf(ent);return t==='premium'||t==='developer'}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
   function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
+  /* The chat draft survives a trip to the market (and a payment round
+     trip): kept in session storage, restored into the box, never sent. */
+  const DRAFT_KEY='fluentify.chatdraft.v1';
+  function saveDraft(t){try{if(String(t||'').trim())sessionStorage.setItem(DRAFT_KEY,String(t));else sessionStorage.removeItem(DRAFT_KEY)}catch(e){}}
+  function readDraft(){try{return sessionStorage.getItem(DRAFT_KEY)||''}catch(e){return ''}}
+  function clearDraft(){try{sessionStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
   function paintVocabLocks(){
     if(isKids())return;
@@ -90,7 +96,32 @@ const Premium = (() => {
     const chat=ent&&ent.chat;if(!chat)return;
     if(typeof Seed!=='undefined'&&Seed.sync)Seed.sync(chat);
     document.documentElement.dataset.chatTokens=String(chat.allowance);
+    paintReturn(chat);
+    restoreDraft();
     paintPlus();
+  }
+  function paintReturn(chat){
+    const el=document.getElementById('prem-return');if(!el)return;
+    if(isPremium()||isKids()){el.hidden=true;el.textContent='';return}
+    const left=chat.remaining!=null?chat.remaining:chat.daily_remaining;
+    const bought=chat.bought||0;
+    const reset=chat.reset_at||'';
+    let when='';
+    if(reset){const d=new Date(reset);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');when=hh+':'+mm}}
+    if(left==null||!when&&!chat.exhausted){el.hidden=true;return}
+    const parts=[];
+    if(bought>0)parts.push('توکن خریده‌شده: '+faNum(bought));
+    if(when&&chat.daily_remaining!=null&&chat.daily_remaining<=0&&bought<=0)parts.push('توکن رایگان در '+faNum(when)+' برمی‌گردد');
+    else if(when)parts.push('توکن رایگان در '+faNum(when)+' تازه می‌شود');
+    if(!parts.length){el.hidden=true;return}
+    el.innerHTML=parts.map((p,i)=>i===parts.length-1?('<b>'+p+'</b>'):p).join(' · ');
+    el.hidden=false;
+  }
+  function restoreDraft(){
+    if(isKids())return;
+    const box=document.getElementById('input');if(!box)return;
+    const d=readDraft();
+    if(d&&!String(box.value||'').trim())box.value=d;
   }
   function paintPlus(){
     if(isKids())return;
@@ -128,7 +159,9 @@ const Premium = (() => {
     const daily=chat.daily_allowance!=null?chat.daily_allowance:(isPremium()?25:5);
     const bought=chat.bought||0;
     const left=chat.remaining!=null?chat.remaining:daily;
-    return '<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
+    let h='<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
+    if(!isPremium()&&chat.reset_at){const d=new Date(chat.reset_at);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');h+='<p class="prem-return" dir="rtl" lang="fa">توکن رایگان در <b>'+faNum(hh+':'+mm)+'</b> برمی‌گردد.</p>'}}
+    return h;
   }
 
   /* First screen inside بازارچه: exactly two blocks. A paid account gets
@@ -204,6 +237,7 @@ const Premium = (() => {
 
   /* The + button and locked cards land inside بازارچه, never in a sheet. */
   function openMarket(reason,view){
+    try{const box=document.getElementById('input');if(box)saveDraft(box.value)}catch(e){}
     const v=view==='subscription'||view==='tokens'?view:'root';
     if(window.Auth&&window.Auth.openStore){
       window.Auth.openStore(v);
@@ -263,6 +297,8 @@ const Premium = (() => {
       const host=document.getElementById(id);
       if(host&&window.MutationObserver)new MutationObserver(()=>{paintVocabLocks();paintGrammarLocks()}).observe(host,{childList:true,subtree:true});
     });
+    const chatBox=document.getElementById('input');
+    if(chatBox)chatBox.addEventListener('input',()=>saveDraft(chatBox.value));
     const ac=document.getElementById('acbody');
     if(ac&&window.MutationObserver)new MutationObserver(()=>{
       const r=document.getElementById('mkt-root');
@@ -276,7 +312,7 @@ const Premium = (() => {
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }
-  return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks};
+  return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks,clearDraft,saveDraft,readDraft};
 })();
 window.Premium = Premium;
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}

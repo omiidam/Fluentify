@@ -137,10 +137,11 @@ class Sections(unittest.TestCase):
         self.assertEqual(entitlement.section_access("free", "level"), "open")
         self.assertEqual(entitlement.section_access("free", "books"), "open")
 
-    def test_vocabulary_and_grammar_are_limited_for_free_accounts(self):
+    def test_vocabulary_grammar_and_listen_are_limited_for_free_accounts(self):
         self.assertEqual(entitlement.section_access("free", "vocabulary"), "limited")
         self.assertEqual(entitlement.section_access("free", "grammar"), "limited")
-        for section in ("listening", "say", "reading", "stories", "path"):
+        self.assertEqual(entitlement.section_access("free", "listening"), "limited")
+        for section in ("say", "reading", "stories", "path"):
             self.assertEqual(entitlement.section_access("free", section), "open", section)
 
     def test_premium_opens_every_section(self):

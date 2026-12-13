@@ -16984,9 +16984,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </style>
 <style>
 /* Fluentify Premium و بازارچه — قفل‌های دوتایی اول، شمار توکن، دکمهٔ «+».
- * بازارچه داخل صفحهٔ تنظیمات است (#mkt-root) و همهٔ متن آن فارسی است.
- * رنگ‌ها از پالت خود برنامه‌اند. روشن و تیره هر دو کار می‌کنند.
- */
+ * بازارچه داخل صفحهٔ تنظیمات است (#mkt-root) و همهٔ متن آن فارسی است. */
 .vldom[data-locked="true"]{cursor:pointer}
 .vldom[data-locked="true"]:hover{border-color:color-mix(in srgb,var(--gold2) 45%,var(--line));transform:none}
 .vldomlock{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--gold-ink,var(--ink-3))}
@@ -17001,6 +16999,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 .seedplus:hover{border-color:var(--gold2);color:var(--navy-ink)}
 .seedwrap{display:inline-flex;align-items:center;gap:5px}
 body.kids .seedplus{display:none}
+.prem-return{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--muted)}
+.prem-return b{color:var(--ink)}
+
 
 /* بازارچه */
 #mkt-root{direction:rtl;text-align:right;color:var(--ink)}
@@ -17569,6 +17570,7 @@ body.kids .seedplus{display:none}
     </div>
     <div id="stickerpanel" class="emoji-panel" role="dialog"
          aria-label="Fox stickers / استیکرهای روباه" hidden></div>
+    <p class="prem-return" id="prem-return" role="status" aria-live="polite" hidden></p>
     <div class="limitenote" id="limitenote" role="status" aria-live="polite">
       <div class="limitrail">
         <span class="limitfill"></span>
@@ -18634,10 +18636,14 @@ async function send(text) {
       }
       busy = false;
       sendbtn.disabled = false;
-      input.value = text;
+      /* The market opens over the chat, and buying can take the user away
+         to payment and back. The typed words stay in the box, untouched,
+         so nothing is lost to a market trip. */
+      if (!String(input.value || '').trim()) input.value = text;
       input.focus();
       return;
     }
+    try { if (typeof Premium !== 'undefined' && Premium.clearDraft) Premium.clearDraft(); } catch (e) {}
     /* The kids layer wraps the same reply: the knowledge base is untouched, and
        an adult's reply is passed through exactly as it arrived. */
     add(Kids.says(text, data.reply), 'bot');
@@ -19340,16 +19346,27 @@ const Seed = {
        things in the words the block message uses: all done, and when more
        come. Still English only - the row is chrome about the clock. */
     const kid = typeof Kids !== 'undefined' && Kids.on();
-    txt.innerHTML = used >= SEED_GOAL
-      ? kid
+    const lowLeft = left <= 2 && left > 0 && !kid;
+    if (used >= SEED_GOAL) {
+      txt.innerHTML = kid
         ? `All <b>${SEED_GOAL}</b> messages used today. ` +
           `New ones come in <b>${at}</b> (00:00).`
         : `Daily limit reached — <b>${SEED_GOAL}/${SEED_GOAL}</b> messages used. ` +
-          `The next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`
-      : left <= SEED_GOAL * 0.2
-        ? `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
-          `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`
-        : '';
+          `The next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
+    } else if (lowLeft) {
+      txt.innerHTML = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+        `the next ${SEED_GOAL} arrive at midnight (00:00 GMT+3:30).` +
+        `<button type="button" class="prem-open" id="prem-open-low">+ بازارچه</button>`;
+      const lowBtn = txt.querySelector('#prem-open-low');
+      if (lowBtn) lowBtn.addEventListener('click', () => {
+        if (typeof Premium !== 'undefined') Premium.openMarket('lowtoken', 'tokens');
+      });
+    } else if (left <= SEED_GOAL * 0.2) {
+      txt.innerHTML = `<b>${left}</b> ${left === 1 ? 'message' : 'messages'} left today — ` +
+        `the next ${SEED_GOAL} arrive in <b>${at}</b> (00:00 GMT+3:30).`;
+    } else {
+      txt.innerHTML = '';
+    }
     // The tooltip carries the same clock, so it is refreshed with it.
     const meter = document.getElementById('seedmeter');
     if (meter) {
@@ -21209,9 +21226,28 @@ const Listen = (() => {
     const p = await loadJSON('phrases');
     const d = await loadJSON('daily');
     convs = new Map((((d || {}).conversations) || []).map((c) => [c.id, c]));
+    try {
+      const openSet2 = (window.__offlineListenOpen && typeof window.__offlineListenOpen === 'object')
+        ? new Set(Object.keys(window.__offlineListenOpen)) : null;
+      if (openSet2) {
+        convs.forEach((c, id) => { if (!openSet2.has(id)) convs.delete(id); });
+      }
+    } catch (e) { /* keep the catalog */ }
     const topics = Array.isArray(p) ? p
       : Object.entries(((p || {}).topics) || {}).map(([id, t]) => Object.assign({id}, t));
     const meta = new Map((((m || {}).topics) || []).map((t) => [t.id, t]));
+    /* Offline (APK) there is no server gate: the same first-two rule is
+       applied here from the loaded order, so web and offline lock the same
+       talks. Online the server already marked rows and stripped daily. */
+    try {
+      const openSet = (window.__offlineListenOpen && typeof window.__offlineListenOpen === 'object')
+        ? new Set(Object.keys(window.__offlineListenOpen)) : null;
+      if (openSet) {
+        (((m || {}).conversations) || []).forEach((row) => {
+          if (row && row.id && !openSet.has(row.id)) row.locked = true;
+        });
+      }
+    } catch (e) { /* a failed hint must not break the catalog */ }
     const placed = new Map();
     (((m || {}).conversations) || []).forEach((row) => {
       if (!convs.has(row.id)) return;
@@ -21257,6 +21293,16 @@ const Listen = (() => {
     heard.add(id);
     remember();
   }
+
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+  const lockBadge = () => {
+    const n = el('span', 'lc-lock');
+    n.innerHTML = LOCK_SVG + '<span>پریمیوم</span>';
+    return n;
+  };
+  const openMarket = () => {
+    try { if (typeof Premium !== 'undefined') Premium.openMarket('listen', 'tokens'); } catch (e) { /* no market here */ }
+  };
 
   function paintHome() {
     stop();
@@ -21366,7 +21412,16 @@ const Listen = (() => {
         body.appendChild(el('span', 'lc-count',
           plural(n, 'conversation', 'conversations') + (done ? ' · ' + done + ' listened' : '')));
         card.appendChild(body);
-        card.onclick = () => paintTopic(t.id);
+        const topicLocked = t.talks.length > 0 && t.talks.every((x) => x.row && x.row.locked);
+        if (topicLocked) {
+          card.classList.add('is-locked');
+          card.dataset.locked = 'true';
+          card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — پریمیوم');
+          body.appendChild(lockBadge());
+          card.onclick = () => openMarket();
+        } else {
+          card.onclick = () => paintTopic(t.id);
+        }
         grid.appendChild(card);
       });
       gridHost.appendChild(grid);
@@ -21438,7 +21493,15 @@ const Listen = (() => {
       body.appendChild(meta);
       body.appendChild(el('span', 'lc-card-go', 'Listen →'));
       card.appendChild(body);
-      card.onclick = () => paintTalk(conv.id);
+      if (row.locked) {
+        card.classList.add('is-locked');
+        card.dataset.locked = 'true';
+        card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + ' — پریمیوم');
+        card.appendChild(lockBadge());
+        card.onclick = () => openMarket();
+      } else {
+        card.onclick = () => paintTalk(conv.id);
+      }
       list.appendChild(card);
     });
     root.appendChild(list);
@@ -21448,6 +21511,7 @@ const Listen = (() => {
   function paintTalk(id) {
     stop();
     const row = (map.conversations || []).find((r) => r.id === id);
+    if (row && row.locked) { openMarket(); paintTopic(topicId || row.topic); return; }
     const c = convs.get(id);
     if (!row || !c) { paintHome(); return; }
     const t = order.find((x) => x.id === (topicId || row.topic));
@@ -21847,7 +21911,8 @@ async function loadBBC() {
     // section can play, and its transcript link is exactly the dead PDF the
     // section no longer offers - so it is not listed at all.
     const all = doc.episodes || [];
-    const episodes = all.filter((e) => e.audio);
+    try { if (window.__offlineBbcLocked && typeof Premium !== 'undefined' && !Premium.isPremium()) all.forEach((e) => { e.locked = true; e.audio = null; }); } catch (e) {}
+    const episodes = all.filter((e) => e.audio || e.locked);
     if (!episodes.length) return;
 
     const wrap = document.createElement('div');
@@ -21898,7 +21963,8 @@ async function loadBBC() {
       }
       for (const ep of rows) {
         const card = document.createElement('div');
-        card.className = 'bbc-row';
+        card.className = 'bbc-row' + (ep.locked ? ' is-locked' : '');
+        if (ep.locked) card.dataset.locked = 'true';
 
         const head2 = document.createElement('div');
         head2.className = 'bbc-row-head';
@@ -21910,6 +21976,13 @@ async function loadBBC() {
         title.className = 'bbc-title';
         title.textContent = ep.title;
         head2.append(lvl, title);
+        if (ep.locked) {
+          const lk = document.createElement('span');
+          lk.className = 'bbc-lock';
+          lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg><span>پریمیوم</span>';
+          card.setAttribute('aria-label', (ep.title || 'BBC episode') + ' — پریمیوم');
+          head2.appendChild(lk);
+        }
         card.appendChild(head2);
 
         if (ep.blurb) {
@@ -21934,6 +22007,17 @@ async function loadBBC() {
 
         const bar2 = document.createElement('div');
         bar2.className = 'bbc-actions';
+        if (ep.locked) {
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'bbc-play';
+          openBtn.textContent = '🔒  پریمیوم — بازارچه';
+          openBtn.onclick = () => { try { if (typeof Premium !== 'undefined') Premium.openMarket('bbc', 'tokens'); } catch (e) {} };
+          bar2.appendChild(openBtn);
+          card.appendChild(bar2);
+          list.appendChild(card);
+          continue;
+        }
 
         const play = document.createElement('button');
         play.className = 'bbc-play';
@@ -38992,6 +39076,12 @@ const Premium = (() => {
   function isPremium(){const t=tierOf(ent);return t==='premium'||t==='developer'}
   function isKids(){return document.body&&document.body.classList.contains('kids')}
   function faNum(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
+  /* The chat draft survives a trip to the market (and a payment round
+     trip): kept in session storage, restored into the box, never sent. */
+  const DRAFT_KEY='fluentify.chatdraft.v1';
+  function saveDraft(t){try{if(String(t||'').trim())sessionStorage.setItem(DRAFT_KEY,String(t));else sessionStorage.removeItem(DRAFT_KEY)}catch(e){}}
+  function readDraft(){try{return sessionStorage.getItem(DRAFT_KEY)||''}catch(e){return ''}}
+  function clearDraft(){try{sessionStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
   function paintVocabLocks(){
     if(isKids())return;
@@ -39042,7 +39132,32 @@ const Premium = (() => {
     const chat=ent&&ent.chat;if(!chat)return;
     if(typeof Seed!=='undefined'&&Seed.sync)Seed.sync(chat);
     document.documentElement.dataset.chatTokens=String(chat.allowance);
+    paintReturn(chat);
+    restoreDraft();
     paintPlus();
+  }
+  function paintReturn(chat){
+    const el=document.getElementById('prem-return');if(!el)return;
+    if(isPremium()||isKids()){el.hidden=true;el.textContent='';return}
+    const left=chat.remaining!=null?chat.remaining:chat.daily_remaining;
+    const bought=chat.bought||0;
+    const reset=chat.reset_at||'';
+    let when='';
+    if(reset){const d=new Date(reset);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');when=hh+':'+mm}}
+    if(left==null||!when&&!chat.exhausted){el.hidden=true;return}
+    const parts=[];
+    if(bought>0)parts.push('توکن خریده‌شده: '+faNum(bought));
+    if(when&&chat.daily_remaining!=null&&chat.daily_remaining<=0&&bought<=0)parts.push('توکن رایگان در '+faNum(when)+' برمی‌گردد');
+    else if(when)parts.push('توکن رایگان در '+faNum(when)+' تازه می‌شود');
+    if(!parts.length){el.hidden=true;return}
+    el.innerHTML=parts.map((p,i)=>i===parts.length-1?('<b>'+p+'</b>'):p).join(' · ');
+    el.hidden=false;
+  }
+  function restoreDraft(){
+    if(isKids())return;
+    const box=document.getElementById('input');if(!box)return;
+    const d=readDraft();
+    if(d&&!String(box.value||'').trim())box.value=d;
   }
   function paintPlus(){
     if(isKids())return;
@@ -39080,7 +39195,9 @@ const Premium = (() => {
     const daily=chat.daily_allowance!=null?chat.daily_allowance:(isPremium()?25:5);
     const bought=chat.bought||0;
     const left=chat.remaining!=null?chat.remaining:daily;
-    return '<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
+    let h='<div class="prem-bal"><span>توکن امروز: '+faNum(daily)+'</span><span>توکن خریده‌شده: '+faNum(bought)+'</span><span>ماندهٔ اکنون: '+faNum(left)+'</span></div>';
+    if(!isPremium()&&chat.reset_at){const d=new Date(chat.reset_at);if(!isNaN(d)){const hh=String(d.getHours()).padStart(2,'0');const mm=String(d.getMinutes()).padStart(2,'0');h+='<p class="prem-return" dir="rtl" lang="fa">توکن رایگان در <b>'+faNum(hh+':'+mm)+'</b> برمی‌گردد.</p>'}}
+    return h;
   }
 
   /* First screen inside بازارچه: exactly two blocks. A paid account gets
@@ -39156,6 +39273,7 @@ const Premium = (() => {
 
   /* The + button and locked cards land inside بازارچه, never in a sheet. */
   function openMarket(reason,view){
+    try{const box=document.getElementById('input');if(box)saveDraft(box.value)}catch(e){}
     const v=view==='subscription'||view==='tokens'?view:'root';
     if(window.Auth&&window.Auth.openStore){
       window.Auth.openStore(v);
@@ -39215,6 +39333,8 @@ const Premium = (() => {
       const host=document.getElementById(id);
       if(host&&window.MutationObserver)new MutationObserver(()=>{paintVocabLocks();paintGrammarLocks()}).observe(host,{childList:true,subtree:true});
     });
+    const chatBox=document.getElementById('input');
+    if(chatBox)chatBox.addEventListener('input',()=>saveDraft(chatBox.value));
     const ac=document.getElementById('acbody');
     if(ac&&window.MutationObserver)new MutationObserver(()=>{
       const r=document.getElementById('mkt-root');
@@ -39228,7 +39348,7 @@ const Premium = (() => {
     document.addEventListener('fluentify:cloud-signed-out',()=>{apply(freeShape(),false);paintVocabLocks();paintGrammarLocks()});
     window.addEventListener('online',()=>{load()});
   }
-  return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks};
+  return{init,load,open,openMarket,paintStore,isPremium,tier:()=>tierOf(ent),entitlement:()=>ent,refresh:load,paintVocabLocks,paintGrammarLocks,clearDraft,saveDraft,readDraft};
 })();
 window.Premium = Premium;
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{Premium.init()},{once:true})}else{setTimeout(()=>{Premium.init()},0)}
@@ -39456,6 +39576,63 @@ def gate_grammar(topics, ent: dict):
         return out
     except Exception as exc:
         print(f"[access] could not gate grammar: {exc}")
+        return None
+
+
+def _listen_order():
+    """Listen talk ids in the order the app shows them (phrases order)."""
+    lm = _load_vocab_doc("listen_map.json")
+    ph = _load_vocab_doc("phrases.json")
+    if isinstance(ph, list):
+        topic_ids = [t.get("id") for t in ph if isinstance(t, dict)]
+    else:
+        topic_ids = list((ph.get("topics") or {}).keys())
+    placed = {}
+    for row in lm.get("conversations") or []:
+        if row.get("id") and row.get("topic"):
+            placed.setdefault(row["topic"], []).append(row["id"])
+    known = set()
+    for t in topic_ids:
+        known.update(placed.get(t) or [])
+    order = []
+    for t in topic_ids:
+        for cid in placed.get(t) or []:
+            if cid not in order:
+                order.append(cid)
+    for row in lm.get("conversations") or []:
+        cid = row.get("id")
+        if cid and cid not in known and cid not in order:
+            order.append(cid)
+    return order, lm
+
+
+def gate_bbc(doc, ent: dict):
+    """BBC catalog for a free reader: cards stay, audio links go, locked.
+
+    Premium, developer and kids accounts get the full catalog. A free
+    account gets the same episodes with no audio, worksheet or episode
+    links, marked locked so the panel can draw the lock and send the
+    reader to the market. Fail closed on any doubt.
+    """
+    if cloud_access is None or ent.get("premium") or ent.get("audience") == "kids":
+        return doc
+    try:
+        out = dict(doc)
+        eps = []
+        for ep in doc.get("episodes") or []:
+            ep = dict(ep)
+            ep["locked"] = True
+            ep["audio"] = None
+            ep.pop("worksheet_url", None)
+            ep.pop("transcript_url", None)
+            if "url" in ep:
+                ep["url"] = None
+            eps.append(ep)
+        out["episodes"] = eps
+        out["count"] = len(eps)
+        return out
+    except Exception as exc:
+        print(f"[access] could not gate bbc: {exc}")
         return None
 
 
@@ -39881,7 +40058,8 @@ class Handler(BaseHTTPRequestHandler):
                          300)
         elif self.path.startswith("/api/bbc"):
             # the graded BBC 6 Minute English catalog (links only - no media)
-            self._send_json(bbc_catalog(), 300)
+            gated = gate_bbc(bbc_catalog(), self._entitlement())
+            self._send_json(gated if gated is not None else {"episodes": [], "count": 0}, 300)
         elif self.path.startswith("/api/listening"):
             # CEFR A1-C2 listening sentences for the 🎧 panel
             levels = [{
@@ -40016,8 +40194,24 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.startswith("/api/listen_map"):
             # The Adult Listen catalog's join table. It references daily.json
             # conversations by id and phrases.json topics by id; it carries no
-            # copied dialogue and no audio of its own.
+            # copied dialogue and no audio of its own. For free readers the
+            # map still joins every card, but each locked talk is marked, so
+            # the panel can draw the lock. The words never leave in
+            # /api/daily (below).
             body = (ROOT / "listen_map.json").read_bytes()
+            ent = self._entitlement()
+            if not (cloud_access is None or ent.get("premium") or ent.get("audience") == "kids"):
+                try:
+                    order, lm = _listen_order()
+                    open_ids = cloud_access.listening_open_ids(order, ent.get("tier", "free"))
+                    lm = json.loads(body)
+                    for row in lm.get("conversations") or []:
+                        if row.get("id") not in open_ids:
+                            row["locked"] = True
+                    body = json.dumps(lm, ensure_ascii=False).encode("utf-8")
+                except Exception as exc:
+                    print(f"[access] could not gate listen_map: {exc}")
+                    body = b'{"topics": [], "conversations": []}'
             self._finish(body, "application/json; charset=utf-8", 3600)
         elif self.path.startswith("/api/phrases"):
             # Practical sentence topics for the footer
@@ -40095,7 +40289,22 @@ class Handler(BaseHTTPRequestHandler):
             # works it out itself - the same arithmetic runs in the APK with no
             # server at all, so keeping the choice out of here is what makes
             # the two agree.
-            body = json.dumps(bot.daily, ensure_ascii=False).encode("utf-8")
+            doc = bot.daily
+            ent = self._entitlement()
+            if not (cloud_access is None or ent.get("premium") or ent.get("audience") == "kids"):
+                try:
+                    order, _lm = _listen_order()
+                    open_ids = cloud_access.listening_open_ids(order, ent.get("tier", "free"))
+                    doc = dict(bot.daily)
+                    kept = []
+                    for conv in doc.get("conversations") or []:
+                        if conv.get("id") in open_ids:
+                            kept.append(conv)
+                    doc["conversations"] = kept
+                except Exception as exc:
+                    print(f"[access] could not gate daily: {exc}")
+                    doc = {"conversations": []}
+            body = json.dumps(doc, ensure_ascii=False).encode("utf-8")
             self._finish(body, "application/json; charset=utf-8")
         elif self.path.startswith("/api/kids"):
             # The kids bank: word themes, six mini grammar lessons, stories,
