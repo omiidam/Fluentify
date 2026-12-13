@@ -804,6 +804,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
+  /* ---- one direction per language -------------------------------------
+     A run of English is laid out left to right wherever it sits, and a run
+     of Persian right to left. This is the rule, not a per-block exception:
+     an English headline inside a Persian card keeps its full stop and its
+     line order, and a Persian sentence inside an English page keeps its own
+     direction. `isolate` keeps the two runs from reordering each other. */
+  [lang="en"] { direction: ltr; unicode-bidi: isolate; }
+  [lang="fa"], [dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
+
   body {
     font-family: var(--font-body);
     background: var(--bg1);

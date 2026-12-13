@@ -878,3 +878,18 @@ script: the APK installs, launches, logs nothing, and is blank. It shipped
 once, and the web build could never catch it because the web page does not
 load `bot.js`. `build_apk_ui.py` now parses both together and exits 1 rather
 than ship an app that cannot start.
+
+## Language direction (a project rule)
+
+English and Persian live on the same pages, so direction is decided by the
+text, not by the page:
+
+- A run of English is laid out **left to right** (`dir="ltr"`, `lang="en"`).
+- A run of Persian is laid out **right to left** (`dir="rtl"`, `lang="fa"`).
+- Text whose language can be either way — a lesson title, a learner's name —
+  takes `dir="auto"` / `unicode-bidi: plaintext`, so each line reads from its
+  own first strong letter.
+
+The page carries the rule once (`[lang="en"]` and `[lang="fa"], [dir="rtl"]`
+in the base stylesheet), and `tools/check_ui.py` fails if it is removed. Do not
+fix direction block by block: a per-block exception is how it drifts back.

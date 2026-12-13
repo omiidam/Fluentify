@@ -1702,6 +1702,15 @@ def main() -> int:
           "begin() returns false on a denied permission; swallowing it leaves "
           "a button that does nothing")
 
+    # ------------------------------------------------ language direction --
+    # One rule for the whole page: a run of English is laid out left to right
+    # wherever it sits, a run of Persian right to left. An English headline
+    # inside a Persian card otherwise loses its full stop to the other end.
+    check("English runs are laid out left to right and Persian runs right to left",
+          '[lang="en"] { direction: ltr;' in src and
+          '[lang="fa"], [dir="rtl"] { direction: rtl;' in src,
+          "a per-block exception is how the direction drifts back")
+
     # ------------------------------------------------------- daily limit --
     # The token warning is one glass card in the middle of the chat now, not a
     # rail under the composer. It must be able to stand alone: laid over the

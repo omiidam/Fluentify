@@ -540,6 +540,12 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
       goal + ' امروز';
     const bars = WAVE.map((h, k) =>
       '<i style="--h:' + h + '"' + (k === 16 ? ' class="peak"' : '') + '></i>').join('');
+    /* The art shows the thing the app actually asks for: the next lesson, in
+       English, with its Persian name under it, and the level it moves you to.
+       An abstract wave says "audio"; a named lesson says "English". */
+    const lesson = s.rec.title || 'Your next lesson';
+    const skillFa = HomeTerms.faFor('skill.' + s.rec.skill, 'full') || s.rec.skill;
+    const lessonMeta = (s.rec.meta || []).filter(Boolean)[0] || '';
     return '<header class="hgreet">' +
         '<div class="hgreet-t">' +
         '<p class="hkick">فضای یادگیری شخصی شما</p>' +
@@ -554,8 +560,8 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         '<div class="hsig-copy">' +
         '<p class="hsig-kicker"><i aria-hidden="true"></i>ساخته‌شده برای تو</p>' +
         '<h2 class="hsig-title" id="hsig-title">' +
-        '<span class="hsig-l1">Your English.<br>Your Potential.</span>' +
-        '<span class="hsig-l2" lang="en">Your Next Level.</span></h2>' +
+        '<span class="hsig-l1" dir="ltr" lang="en">Your English.<br>Your Potential.</span>' +
+        '<span class="hsig-l2" dir="ltr" lang="en">Your Next Level.</span></h2>' +
         '<p class="hsig-sub" dir="rtl" lang="fa">' +
         (band ? 'سطح تو ' + esc(band) + ' است و هدف این هفته ' + esc(goal) + ' در روز. '
           : 'هنوز سطحت سنجیده نشده؛ یک سنجش کوتاه کافی است تا مسیر مال خودت شود. ') +
@@ -571,9 +577,13 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
         '<div class="hsig-art" aria-hidden="true">' +
         '<span class="hsig-orbit o1"></span><span class="hsig-orbit o2"></span>' +
         '<span class="hsig-orbit o3"></span>' +
+        '<p class="hsig-tag" dir="ltr" lang="en"><i></i>NEXT UP</p>' +
+        '<span class="hsig-fig" dir="rtl" lang="fa">درس بعدی تو</span>' +
+        '<div class="hsig-lesson">' +
+        '<b class="hsig-lesson-t" dir="auto">' + esc(lesson) + '</b>' +
+        '<span class="hsig-lesson-fa" dir="rtl" lang="fa">' + esc(skillFa) +
+        (lessonMeta ? ' · ' + esc(lessonMeta) : '') + '</span></div>' +
         '<div class="hsig-wave">' + bars + '</div>' +
-        '<p class="hsig-tag"><i></i>THE FLUENTIFY VOICEPRINT</p>' +
-        '<span class="hsig-fig">FIG. 01</span>' +
         '<div class="hsig-path"><b>' + (band ? esc(band) : '—') + '</b>' +
         '<span>سطح کنونی</span><i class="hsig-bar"></i>' +
         '<span>هدف بعدی</span><b class="next">' + (next || 'C2') + '</b></div></div>' +
