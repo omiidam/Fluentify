@@ -36,11 +36,11 @@
    "explain": [
     {
      "en": "The -s appears only in the third person singular (he, she, it) and only in the affirmative: 'She works', but 'She does not work' and 'Does she work?'.",
-     "fa": "حرف s فقط در سوم‌شخص مفرد (he/she/it) و فقط در حالت مثبت می‌آید: «She works» درست است، ولی «She does not work» و «Does she work؟» بدون s هستند."
+     "fa": "حرف s فقط در سوم‌شخص مفرد (he/she/it) و فقط در حالت مثبت می‌آید: «She works» درست است، ولی «She does not work» و «Does she work?» بدون s هستند."
     },
     {
      "en": "Spelling of the -s: most verbs just add -s (plays); verbs ending in -o, -sh, -ch, -ss, -x add -es (goes, watches, fixes); consonant + y becomes -ies (study → studies, but play → plays).",
-     "fa": "املای s: بیشتر افعال فقط s می‌گیرند (plays)؛ افعالی که به o، sh، ch، ss، x ختم می‌شوند es می‌گیرند (goes, watches, fixes)؛ و بعد از بی‌صدا + y به شکل in می‌روند (study → studies ولی play → plays)."
+     "fa": "املای s: بیشتر افعال فقط s می‌گیرند (plays)؛ افعالی که به o، sh، ch، ss، x ختم می‌شوند es می‌گیرند (goes, watches, fixes)؛ و بعد از بی‌صدا + y به شکل ies درمی‌آیند (study → studies ولی play → plays)."
     },
     {
      "en": "Do not use the present simple for what is happening right now: 'I am eating now', not 'I eat now'. The present simple states a fact or a habit, not a moment.",
@@ -106,7 +106,7 @@
    "level": "A1",
    "tip": {
     "en": "Used for habits, routines and general truths. The third person singular always takes -s / -es, and the negative and question forms need do / does.",
-    "fa": "برای عادت‌ها، روتین و حقایق کلیه. سوم‌شخص مفرد همیشه s/es می‌گیرد و منفی/سؤالی به do/does نیاز دارد."
+    "fa": "برای عادت‌ها، روتین و حقایق کلی. سوم‌شخص مفرد همیشه s/es می‌گیرد و منفی/سؤالی به do/does نیاز دارد."
    },
    "practice": [
     {
@@ -925,7 +925,7 @@
    "explain": [
     {
      "en": "In negatives and questions the subject and the verb swap: 'He is happy' → 'Is he happy?'. This inversion is what makes a question in English — no helper word is needed.",
-     "fa": "در منفی و سؤال، فاعل و فعل جایشان عوض می‌شود: «He is happy» → «Is he happy؟». همین جابه‌جایی در انگلیسی سؤال می‌سازد و نیازی به واژه‌ی کمکی نیست."
+     "fa": "در منفی و سؤال، فاعل و فعل جایشان عوض می‌شود: «He is happy» → «Is he happy?». همین جابه‌جایی در انگلیسی سؤال می‌سازد و نیازی به واژه‌ی کمکی نیست."
     },
     {
      "en": "The verb can never be dropped, even when Persian drops it: 'Ali student' ✗ → 'Ali is a student' ✓. Every English sentence needs a verb.",
@@ -3195,7 +3195,7 @@
    "explain": [
     {
      "en": "Questions and negatives borrow an auxiliary (do / does / did, be, have) and move it before the subject: 'She works' → 'Does she work?'.",
-     "fa": "سؤال و منفی از فعل کمکی کمک می‌گیرند (do/does/did, be, have) و آن را قبل از فاعل می‌گذارند: «She works» → «Does she work؟»."
+     "fa": "سؤال و منفی از فعل کمکی کمک می‌گیرند (do/does/did, be, have) و آن را قبل از فاعل می‌گذارند: «She works» → «Does she work?»."
     },
     {
      "en": "Adverbs of frequency (always, never, usually) go before the main verb but after 'be': 'She is always ready' ✓, 'She always is ready' ✗.",
@@ -4978,7 +4978,7 @@
     },
     {
      "en": "In the negative, will contracts to won't and going to becomes wasn't / weren't going to: 'I won't tell anyone'.",
-     "fa": "در حالت منفی will به won't قرار می‌گیرد و going to به wasn't/weren't going to تبدیل می‌شود: «I won't tell anyone»."
+     "fa": "در حالت منفی will به won't تبدیل می‌شود و be going to به am/is/are not going to: «I won't tell anyone»."
     }
    ],
    "function": [
@@ -7775,7 +7775,7 @@
    "explain": [
     {
      "en": "Think in three sizes. 'in' holds a whole period (in May, in winter), 'on' marks a named day or a surface (on Tuesday, on the table), 'at' pins one exact point (at 6 o'clock, at the door).",
-     "fa": "سه اندازه را در ذهن داشته باش. «in» یک دوره‌ی کامل را در بر می‌گیرد (in May, in winter)، «on» یک روز مشخص یا یک سطح را نشان می‌دهد (on Tuesday, on the table) و «at» یک نقطه‌ی دقیق را میخ می‌کند (at 6 o'clock, at the door)."
+     "fa": "سه اندازه را در ذهن داشته باش. «in» یک دوره‌ی کامل را در بر می‌گیرد (in May, in winter)، «on» یک روز مشخص یا یک سطح را نشان می‌دهد (on Tuesday, on the table) و «at» یک نقطه‌ی دقیق را نشان می‌دهد (at 6 o'clock, at the door)."
     },
     {
      "en": "Learners write 'in Monday' because Persian puts a preposition before the day. English uses only 'on' for days: on Monday, on my birthday.",
@@ -8217,7 +8217,7 @@
     },
     {
      "en": "In questions use some when a yes is expected ('Would you like some tea?') and any for real doubt ('Do you have any milk?').",
-     "fa": "در سؤال وقتی انتظار جواب بله داری some به کار برو («Would you like some tea?») و وقتی واقعاً مطمئن نیستی any («Do you have any milk?»)."
+     "fa": "در سؤال وقتی انتظار جواب بله داری some به کار می‌رود («Would you like some tea?») و وقتی واقعاً مطمئن نیستی any («Do you have any milk?»)."
     }
    ],
    "function": [
@@ -9136,7 +9136,7 @@
     },
     {
      "en": "After an imperative use 'will you?' and after 'let's' use 'should we?': 'Open the door, will you?', 'Let's go, should we?'.",
-     "fa": "بعد از جمله‌ی امری will you؟ می‌آید و بعد از let's صورت should we؟: «Open the door, will you?»، «Let's go, should we?»"
+     "fa": "بعد از جمله‌ی امری will you? می‌آید و بعد از let's صورت should we?: «Open the door, will you?»، «Let's go, should we?»"
     },
     {
      "en": "A rising tone asks a real question; a falling tone only asks the listener to agree — the words are identical.",
@@ -9162,7 +9162,7 @@
     },
     {
      "en": "Contract the tag when possible: isn't he? ✓ is'nt he? ✗",
-     "fa": "تگ را کوتاه کنید: isn’t he؟ ✓ is’nt he؟ ✗"
+     "fa": "تگ را کوتاه کنید: isn’t he? ✓ is’nt he? ✗"
     },
     {
      "en": "For 'let's': 'Let's go, should we?'",
@@ -14768,7 +14768,7 @@
     },
     {
      "en": "shouldn't have + V3 criticizes something that did happen ('You shouldn't have shouted'), while don't have to only removes present obligation.",
-     "fa": "shouldn't + have + V3 کاری را که افتاده سرزنش می‌کند («You shouldn't have shouted»)، ولی don't to have فقط الزامِ حال را برمی‌دارد."
+     "fa": "shouldn't + have + V3 کاری را که افتاده سرزنش می‌کند («You shouldn't have shouted»)، ولی don't have to فقط الزامِ حال را برمی‌دارد."
     }
    ],
    "function": [
@@ -14837,7 +14837,7 @@
    },
    "tip": {
     "en": "modal + have + V3 — must have for certain deduction, might have for possibility, should have for regret.",
-    "fa": "modal + have + فعل سوم — must have برای استنتاج قطعی، might have برای احتمال، should have برای پشیمونی."
+    "fa": "modal + have + فعل سوم — must have برای استنتاج قطعی، might have برای احتمال، should have برای پشیمانی."
    },
    "practice": [
     {
@@ -15756,7 +15756,7 @@
    },
    "tip": {
     "en": "Separable ones allow an object in the middle (turn the light off), inseparable ones never split (look after it).",
-    "fa": "جداپذیرها مفعول را وسط می‌گیرند (turn the light off)، جدا‌نشدنی‌ها هرگز جدا نمی‌شوند (look after it)."
+    "fa": "جداپذیرها مفعول را وسط می‌گیرند (turn the light off)، جدا نشدنی‌ها هرگز جدا نمی‌شوند (look after it)."
    },
    "practice": [
     {
@@ -18858,7 +18858,7 @@
    "explain": [
     {
      "en": "Substitution keeps the auxiliary and drops the rest: 'I like tea and so do we' — the auxiliary of the first clause is repeated, not the verb.",
-     "fa": "در جانه‌زنی فعل کمکی می‌ماند و بقیه حذف می‌شود: «I like tea and so do we» — فعل کمکیِ جمله‌ی اول تکرار می‌شود نه خودِ فعل."
+     "fa": "در حذف فعل کمکی می‌ماند و بقیه حذف می‌شود: «I like tea and so do we» — فعل کمکیِ جمله‌ی اول تکرار می‌شود نه خودِ فعل."
     },
     {
      "en": "so with an affirmative auxiliary, neither with a negative one: 'I don't smoke, and neither does he'.",
@@ -19808,7 +19808,7 @@
    "level": "B1",
    "tip": {
     "en": "used to + base verb covers past habits and past states. would only covers repeated actions, never states like be, have, know or live. Don't confuse it with be used to + -ing, which describes the present.",
-    "fa": "used to + فعل پایه برای عادت و وضعیت گذشته است. would فقط برای کار تکرارشونده می‌آید، نه برای حالت‌هایی مثل be، have، know یا live. آن را با be used to + ing که مربوط به حال است اشتباه نگیرید."
+    "fa": "used to + فعل پایه برای عادت و وضعیت گذشته است. would فقط برای کار تکرارشونده می‌آید، نه برای حالت‌هایی مثل be، have، know یا live. آن را با be used to + ing که مربوط به حال است اشتباه نگیر."
    },
    "practice": [
     {
@@ -20244,7 +20244,7 @@
    "level": "B1",
    "tip": {
     "en": "Use will be + -ing for an action in progress at a future moment. Use will + base verb for a finished action or a decision, and be going to for plans you have already made.",
-    "fa": "برای کاری که در یک لحظه آینده در جریان است از will be + ing استفاده کنید. برای کار تمام‌شده یا تصمیم از will + فعل پایه و برای برنامه‌های قبلی از be going to استفاده کنید."
+    "fa": "برای کاری که در یک لحظه‌ی آینده در جریان است از will be + ing استفاده کن. برای کار تمام‌شده یا تصمیم از will + فعل پایه و برای برنامه‌های قبلی از be going to."
    },
    "practice": [
     {
@@ -20685,7 +20685,7 @@
    "level": "B2",
    "tip": {
     "en": "Use will have been + -ing for duration up to a future point. If you only need completion, use will have + V3 instead. State verbs normally take will have + V3, not the continuous form.",
-    "fa": "برای مدت تا یک نقطه در آینده از will have been + ing استفاده کنید. اگر فقط تمام شدن مهم است، will have + فعل سوم به‌کار می‌رود. افعال حالتی معمولاً شکل استمراری نمی‌گیرند."
+    "fa": "برای مدت تا یک نقطه در آینده از will have been + ing استفاده کن. اگر فقط تمام شدن مهم است، will have + فعل سوم به کار می‌رود. افعال حالتی شکل استمراری نمی‌گیرند."
    },
    "practice": [
     {
@@ -21128,7 +21128,7 @@
    "level": "B1",
    "tip": {
     "en": "Use so before an adjective or adverb, but such before an adjective + noun. Too means more than you want; enough means the right amount. Say old enough, but enough money — the order changes with the word type.",
-    "fa": "so قبل از صفت یا قید می‌آید، اما such قبل از صفت + اسم. too یعنی بیش از حد و enough یعنی به اندازه کافی. بگویید old enough اما enough money — ترتیب با نوع کلمه عوض می‌شود."
+    "fa": "so قبل از صفت یا قید می‌آید، اما such قبل از صفت + اسم. too یعنی بیش از حد و enough یعنی به اندازه‌ی کافی. بگو old enough اما enough money — ترتیب با نوع کلمه عوض می‌شود."
    },
    "practice": [
     {
@@ -21574,7 +21574,7 @@
    "level": "B2",
    "tip": {
     "en": "The subject of the participle must match the subject of the main clause. Use -ing for active and -ed for passive, and having + V3 when the first action clearly finishes before the second.",
-    "fa": "فاعل عبارت وصفی باید با فاعل جمله اصلی یکی باشد. برای معنای فعال از ing و برای مجهول از ed استفاده کنید؛ وقتی کار اول قطعاً قبل از دوم تمام می‌شود، having + فعل سوم به‌کار برید."
+    "fa": "فاعل عبارت وصفی باید با فاعل جمله‌ی اصلی یکی باشد. برای معنای فعال از ing و برای مجهول از ed استفاده کن؛ وقتی کار اول قطعاً قبل از دوم تمام می‌شود، having + فعل سوم به کار می‌رود."
    },
    "practice": [
     {

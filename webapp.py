@@ -7701,6 +7701,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 3px 0 0; font-family: var(--font-fa);
     font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
   }
+  #gpanel .gpat-lab {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+    direction: ltr; text-align: left; margin: 0 0 3px;
+    font-size: 9.6px; font-weight: 800; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--tint);
+  }
+  #gpanel .gpat-lab em {
+    font-style: normal; font-weight: 600; font-size: 10.5px;
+    letter-spacing: 0; text-transform: none; color: var(--ink-3);
+  }
+  #gpanel .gpat-en2 {
+    direction: ltr; text-align: left; margin: 5px 0 0;
+    font-size: 11.6px; line-height: 1.65; color: var(--ink-3);
+  }
   #gpanel .gpat-nf2 {
     direction: rtl; text-align: right;
     margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
@@ -7985,6 +7999,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     direction: rtl; text-align: right;
     margin: 0; font-family: var(--font-fa);
     font-size: 12.8px; line-height: 1.9; color: var(--ink-1);
+  }
+  /* The English sentence of a Persian explanation: its own left-to-right
+     line under the Persian, never a run inside it. */
+  #gpanel .gref-ex {
+    direction: ltr; text-align: left; margin: 5px 0 0;
+    font-size: 11.8px; line-height: 1.6; color: var(--ink-3);
   }
   #gpanel .gref-quote {
     font-family: var(--font-display); font-size: 13.2px; line-height: 1.55;
@@ -8405,26 +8425,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     line-height: 1.26; font-weight: 700; color: var(--ink);
   }
-  .lc-hero {
-    position: relative; isolation: isolate; display: flex; align-items: flex-end;
-    min-height: 152px; border: 1px solid var(--line-strong); border-radius: 18px;
-    overflow: hidden; background: var(--surf-4);
-  }
-  .lc-hero-art {
-    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
-    object-fit: cover; object-position: center 42%;
-  }
-  .lc-hero::after {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgba(10,16,26,.05) 0%,
-      rgba(10,16,26,.32) 46%, rgba(10,16,26,.86) 100%);
-  }
-  .lc-hero-copy {
-    width: 100%; display: flex; flex-direction: column; gap: 4px;
-    padding: 13px 16px 12px; color: var(--on-fill);
-  }
-  .lc-hero .lc-h1 { color: var(--on-fill); text-shadow: 0 1px 12px rgba(8,12,20,.35); }
-  .lc-hero .lc-h1-fa { color: color-mix(in srgb, var(--on-fill) 85%, transparent); }
   .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
   .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
@@ -8696,8 +8696,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      strip, and the conversation picture grows with the column beside it, so a
      square photograph is never squeezed into a 96px slice. */
   @media (min-width: 700px) {
-    .lc-hero { min-height: 152px; aspect-ratio: auto; }
-    .lc-hero-copy { padding: 13px 16px 12px; max-width: 680px; }
         .lc-h1 { font-size: 19px; }
     .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
     .lc-stage-art { min-height: 176px; }
@@ -8705,7 +8703,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .lc-topic-desc { -webkit-line-clamp: 3; }
   }
   @media (max-width: 430px) {
-    .lc-hero { min-height: 124px; }
       .lc-h1 { font-size: 16.5px; }
     .lc-topics { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
     .lc-shot img { aspect-ratio: 16 / 11; }
@@ -20312,6 +20309,7 @@ const Panels = (() => {
     rpanel: 'brand/hero/review.jpg',
     pathpanel: 'brand/hero/path.jpg',
     lvlpanel: 'brand/hero/level.jpg',
+    lpanel: 'brand/listen/hero.jpg',
   };
   let openId = null;
   /* Panels that lead somewhere when they close, rather than back to the
@@ -20373,9 +20371,8 @@ const Panels = (() => {
     /* The banner, before the header row: the picture is the first thing a
        section shows. Its name is copied from the panel's own heading, so a
        section renamed in the markup is renamed here too, and the row itself
-       is decoration - the heading above still names the panel. Listen has no
-       banner here: its own cover is the same size, and the search toggle
-       sits under it (see Listen.open), so one picture opens the section. */
+       is decoration - the heading above still names the panel. Listen uses
+       the same banner as the rest: one cover, two lines of name. */
     const heroSrc = HERO_IMG[panelId];
     if (heroSrc) {
       const words = (h3.textContent || '').split('\u2014');
@@ -21484,15 +21481,6 @@ const Listen = (() => {
     if (!box || !map) return;
     box.innerHTML = '';
     const root = el('div', 'lc');
-
-    const hero = el('section', 'lc-hero');
-    hero.appendChild(img('brand/listen/hero.jpg',
-      'Two friends talking over coffee in a warm living room', 'lc-hero-art', true));
-    const copy = el('div', 'lc-hero-copy');
-    copy.appendChild(el('h4', 'lc-h1', 'Listening'));
-    copy.appendChild(faLine('شنیدن', 'lc-h1-fa'));
-    hero.appendChild(copy);
-    root.appendChild(hero);
 
     const head = el('div', 'lc-sec-head');
     head.append(el('h4', 'lc-h2', 'Everyday topics'));

@@ -61,6 +61,24 @@ function Fa({ text, cls }: { text: string; cls?: string }) {
   return <span className={clsName} dir="rtl" lang="fa">{text}</span>;
 }
 
+/* A Persian line that quotes English. Each Latin run is its own left-to-right
+   island, so the browser cannot reorder the words around it or drag the
+   Persian full stop into the English example. */
+const LATIN_RUN = /([A-Za-z][A-Za-z0-9'’.\-/+→]*(?:[ ,/]+[A-Za-z0-9'’.\-/+→]+)*)/g;
+
+function Bi({ text }: { text: string }) {
+  const parts = String(text || '').split(LATIN_RUN);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2
+          ? <bdi key={i} dir="ltr" lang="en">{part}</bdi>
+          : <span key={i}>{part}</span>,
+      )}
+    </>
+  );
+}
+
 function askPremium(): void {
   try { window.Premium?.open('grammar'); } catch { /* card stays shut */ }
 }
@@ -320,9 +338,8 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn" />
                       <div className="gref-rb">
-                        {r.fa ? <p className="gref-fat2" dir="rtl" lang="fa"><Marked text={noMark(r.fa)} /></p> : (
-                          <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
-                        )}
+                        {r.fa ? <p className="gref-fat2" dir="rtl" lang="fa"><Bi text={noMark(r.fa)} /></p> : null}
+                        <p className="gref-en gref-ex" dir="ltr" lang="en"><Marked text={r.en} /></p>
                       </div>
                     </div>
                   ))}
@@ -380,17 +397,27 @@ function LessonView({ book, topic, onStart, onBack }: {
           <div className="gpat">
             {pattern ? (() => {
               const head = splitForm(pattern);
+              /* Name the form before the formula: "Subject + V1" alone does
+                 not say whether it is the affirmative, the negative or the
+                 question, and every lesson starts from a different one. */
               return (
                 <div className="gpat-head">
+                  {head.label ? (
+                    <div className="gpat-lab" dir="ltr" lang="en">
+                      {head.label}
+                      {head.faLabel ? <em dir="rtl" lang="fa">{head.faLabel}</em> : null}
+                    </div>
+                  ) : null}
                   <div className="gpat-f" dir="ltr" lang="en">{head.body}</div>
                   {head.faBody ? <div className="gpat-ff"><Fa text={head.faBody} /></div> : null}
                 </div>
               );
             })() : null}
             {topic.tip?.fa ? (
-              <p className="gpat-nf2" dir="rtl" lang="fa">{plain(topic.tip.fa)}</p>
-            ) : topic.tip?.en ? (
-              <p className="gpat-n" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
+              <p className="gpat-nf2" dir="rtl" lang="fa"><Bi text={plain(topic.tip.fa)} /></p>
+            ) : null}
+            {topic.tip?.en ? (
+              <p className="gpat-en2" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
             ) : null}
           </div>
         </Section>

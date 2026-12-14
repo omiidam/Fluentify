@@ -336,15 +336,14 @@ def main() -> int:
     # One seal everywhere, and the brand word in Latin letters: the four lock
     # chips were drawn three different ways before, and two of them said
     # پریمیوم, which no newcomer reads as the product name.
-    check("the listen home keeps its picture with only the title inside it",
-          "brand/listen/hero.jpg" in src and "lc-hero-art" in src
-          and "el('h4', 'lc-h1', 'Listening')" in src
-          and "faLine('شنیدن', 'lc-h1-fa')" in src
+    check("the listen panel takes the same banner as every other section",
+          "lpanel: 'brand/listen/hero.jpg'" in src
           and "<h3>Listening — " in src
           and "Adult listening" not in src and "lc-stats" not in src
-          and "Listen to real conversations." not in src.split("function paintHome")[1].split("const head")[0],
-          "the picture stays; only the kicker, the long sentence and the "
-          "stats go — the title inside it matches the other sections")
+          and "lc-hero" not in src
+          and "Listen to real conversations." not in src,
+          "one banner builder for all sections: the title and its Persian "
+          "meaning inside the section's own picture, nothing else")
     check("every lock chip is the one seal",
           ".lockbadge{" in src and ".lockbadge svg{" in src
           and "class=\"lockbadge\"" in src,
@@ -2189,11 +2188,15 @@ def main() -> int:
           and lesson.index('title="In context"') < lesson.index('className="gref vnode"')
           < lesson.index('title="The pattern"'),
           "the full chapter stays in the scene page, not on every part of the lesson")
-    check("How it is built reads in Persian first, English only as fallback",
+    check("How it is built reads in Persian, then the English example under it",
           "gref-fat2" in lesson and ".gref-fat2" in src
-          and "r.fa ? <p className=\"gref-fat2\"" in lesson,
-          "the brief: the explanation must be fully Persian; the English "
-          "sentence was the main line and Persian the footnote")
+          and 'className="gref-fat2" dir="rtl" lang="fa"><Bi' in lesson
+          and 'className="gref-en gref-ex" dir="ltr" lang="en"' in lesson
+          and ".gref-ex {\n    direction: ltr" in src
+          and lesson.index("gref-fat2") < lesson.index("gref-ex")
+          and "<bdi" in grammar_panel,
+          "Persian first, the English sentence on its own left-to-right line, "
+          "and a Latin run inside the Persian kept as one left-to-right island")
     check("the reference is numbered stops, forms first",
           "gref-step" in lesson and "gref-n" in grammar_panel
           and 0 < lesson.find("The forms") < lesson.find("How it is built")
@@ -2206,8 +2209,11 @@ def main() -> int:
     check("the pattern page keeps English left to right and Persian right to left",
           "gpat-f\" dir=\"ltr\"" in lesson and "gpat-ff" in lesson
           and ".gpat-ff" in src and "direction: rtl" in src
-          and ".gpat-nf2" in src,
-          "one mixed-direction paragraph puts the translation inside the formula")
+          and ".gpat-nf2" in src and ".gpat-lab" in src
+          and 'className="gpat-lab" dir="ltr" lang="en"' in lesson
+          and 'className="gpat-en2" dir="ltr" lang="en"' in lesson,
+          "the form is named, its formula is left to right, and the Persian "
+          "reading sits apart from the English tip")
     check("the context, contrast and mistakes pages keep the same directions",
           "gctx-scene\" dir=\"ltr\"" in lesson and "gctx-s\" dir=\"ltr\"" in lesson
           and "gwarn-f2\" dir=\"rtl\"" in lesson and "gpair-yf2\" dir=\"rtl\"" in lesson
