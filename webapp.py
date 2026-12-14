@@ -8405,6 +8405,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     line-height: 1.26; font-weight: 700; color: var(--ink);
   }
+  .lc-hero {
+    position: relative; isolation: isolate; display: flex; align-items: flex-end;
+    min-height: 152px; border: 1px solid var(--line-strong); border-radius: 18px;
+    overflow: hidden; background: var(--surf-4);
+  }
+  .lc-hero-art {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 42%;
+  }
+  .lc-hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(10,16,26,.05) 0%,
+      rgba(10,16,26,.32) 46%, rgba(10,16,26,.86) 100%);
+  }
+  .lc-hero-copy {
+    width: 100%; display: flex; flex-direction: column; gap: 4px;
+    padding: 13px 16px 12px; color: var(--on-fill);
+  }
+  .lc-hero .lc-h1 { color: var(--on-fill); text-shadow: 0 1px 12px rgba(8,12,20,.35); }
+  .lc-hero .lc-h1-fa { color: color-mix(in srgb, var(--on-fill) 85%, transparent); }
   .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
   .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
@@ -8676,6 +8696,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      strip, and the conversation picture grows with the column beside it, so a
      square photograph is never squeezed into a 96px slice. */
   @media (min-width: 700px) {
+    .lc-hero { min-height: 152px; aspect-ratio: auto; }
+    .lc-hero-copy { padding: 13px 16px 12px; max-width: 680px; }
         .lc-h1 { font-size: 19px; }
     .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
     .lc-stage-art { min-height: 176px; }
@@ -8683,6 +8705,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .lc-topic-desc { -webkit-line-clamp: 3; }
   }
   @media (max-width: 430px) {
+    .lc-hero { min-height: 124px; }
       .lc-h1 { font-size: 16.5px; }
     .lc-topics { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
     .lc-shot img { aspect-ratio: 16 / 11; }
@@ -17502,7 +17525,7 @@ body.kids .seedplus{display:none}
   </div>
 
   <div id="lpanel">
-    <h3>Listen to real conversations — <bdi class="fa" lang="fa" dir="rtl">شنیدن</bdi></h3>
+    <h3>Listening — <bdi class="fa" lang="fa" dir="rtl">شنیدن</bdi></h3>
     <div id="llevels"></div>
   </div>
 
@@ -21461,6 +21484,15 @@ const Listen = (() => {
     if (!box || !map) return;
     box.innerHTML = '';
     const root = el('div', 'lc');
+
+    const hero = el('section', 'lc-hero');
+    hero.appendChild(img('brand/listen/hero.jpg',
+      'Two friends talking over coffee in a warm living room', 'lc-hero-art', true));
+    const copy = el('div', 'lc-hero-copy');
+    copy.appendChild(el('h4', 'lc-h1', 'Listening'));
+    copy.appendChild(faLine('شنیدن', 'lc-h1-fa'));
+    hero.appendChild(copy);
+    root.appendChild(hero);
 
     const head = el('div', 'lc-sec-head');
     head.append(el('h4', 'lc-h2', 'Everyday topics'));

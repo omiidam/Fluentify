@@ -271,13 +271,13 @@ def main() -> int:
         built = BUILT.read_text(encoding="utf-8")
         check("the APK page carries the conversation section",
               "const Listen = (() => {" in built and
-              "Listen to real conversations" in built)
+              "Listening" in built and "brand/listen/hero.jpg" in built)
         check("the APK page carries the topic order and the map",
               "loadJSON('listen_map')" in built and "loadJSON('phrases')" in built)
         check("the APK page has the conversation player",
               "Play conversation" in built and "lc-transcript" in built)
         check("the APK page carries the per-conversation pictures",
-              "talkImage(row)" in built and "brand/listen/" in built)
+              "talkImage(row)" in built and "brand/listen/hero.jpg" in built)
         check("the APK page has no sentence drills left",
               "loadSentenceDrills" not in built)
         apk_hero = ROOT / "android/app/src/main/assets/www" / hero.get("image", "")

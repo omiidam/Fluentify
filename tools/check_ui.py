@@ -336,11 +336,15 @@ def main() -> int:
     # One seal everywhere, and the brand word in Latin letters: the four lock
     # chips were drawn three different ways before, and two of them said
     # پریمیوم, which no newcomer reads as the product name.
-    check("the listen home has no hero copy or stats block",
-          "lc-hero-copy" not in src and "lc-stats" not in src
-          and "Adult listening" not in src
-          and "<h3>Listen to real conversations — " in src,
-          "the panel h3 already names the section, like every other panel")
+    check("the listen home keeps its picture with only the title inside it",
+          "brand/listen/hero.jpg" in src and "lc-hero-art" in src
+          and "el('h4', 'lc-h1', 'Listening')" in src
+          and "faLine('شنیدن', 'lc-h1-fa')" in src
+          and "<h3>Listening — " in src
+          and "Adult listening" not in src and "lc-stats" not in src
+          and "Listen to real conversations." not in src.split("function paintHome")[1].split("const head")[0],
+          "the picture stays; only the kicker, the long sentence and the "
+          "stats go — the title inside it matches the other sections")
     check("every lock chip is the one seal",
           ".lockbadge{" in src and ".lockbadge svg{" in src
           and "class=\"lockbadge\"" in src,
