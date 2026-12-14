@@ -336,6 +336,11 @@ def main() -> int:
     # One seal everywhere, and the brand word in Latin letters: the four lock
     # chips were drawn three different ways before, and two of them said
     # پریمیوم, which no newcomer reads as the product name.
+    check("the listen home has no hero copy or stats block",
+          "lc-hero-copy" not in src and "lc-stats" not in src
+          and "Adult listening" not in src
+          and "<h3>Listen to real conversations — " in src,
+          "the panel h3 already names the section, like every other panel")
     check("every lock chip is the one seal",
           ".lockbadge{" in src and ".lockbadge svg{" in src
           and "class=\"lockbadge\"" in src,
@@ -2180,6 +2185,11 @@ def main() -> int:
           and lesson.index('title="In context"') < lesson.index('className="gref vnode"')
           < lesson.index('title="The pattern"'),
           "the full chapter stays in the scene page, not on every part of the lesson")
+    check("How it is built reads in Persian first, English only as fallback",
+          "gref-fat2" in lesson and ".gref-fat2" in src
+          and "r.fa ? <p className=\"gref-fat2\"" in lesson,
+          "the brief: the explanation must be fully Persian; the English "
+          "sentence was the main line and Persian the footnote")
     check("the reference is numbered stops, forms first",
           "gref-step" in lesson and "gref-n" in grammar_panel
           and 0 < lesson.find("The forms") < lesson.find("How it is built")
@@ -2190,15 +2200,16 @@ def main() -> int:
           "gpat-f" in lesson and "topic.structure || [])[0]" in lesson,
           "the formula is the first structure row, not the whole table again")
     check("the pattern page keeps English left to right and Persian right to left",
-          "gpat-f\" dir=\"ltr\"" in lesson and "gform-f" in lesson
+          "gpat-f\" dir=\"ltr\"" in lesson and "gpat-ff" in lesson
           and ".gpat-ff" in src and "direction: rtl" in src
-          and ".gform-e" in src and ".gform-f" in src,
+          and ".gpat-nf2" in src,
           "one mixed-direction paragraph puts the translation inside the formula")
     check("the context, contrast and mistakes pages keep the same directions",
           "gctx-scene\" dir=\"ltr\"" in lesson and "gctx-s\" dir=\"ltr\"" in lesson
-          and "gwarn-t\" dir=\"ltr\"" in lesson and "gpair-ok\" dir=\"ltr\"" in lesson
+          and "gwarn-f2\" dir=\"rtl\"" in lesson and "gpair-yf2\" dir=\"rtl\"" in lesson
+          and ".gwarn-f2" in src and ".gpair-yf2" in src and "gpair-ok\" dir=\"ltr\"" in lesson
           and "gmis-w\" dir=\"ltr\"" in lesson and "gmis-a\" dir=\"ltr\"" in lesson
-          and "gpair-yf" in lesson and ".gpair-yf" in src
+          and "gpair-yf2" in lesson and ".gpair-yf2" in src
           and ".gctx-f" in src and ".gwarn-f" in src and ".gmis-yf" in src
           and "gref-en\" dir=\"ltr\"" in lesson and ".gref-en" in src
           and ".gref-formf" not in src and ".gref-rows" not in src,
@@ -2210,10 +2221,12 @@ def main() -> int:
     check("the lesson opens on a scene, named as one",
           "gctx-scene" in lesson and "topic.scene" in lesson,
           "a page of example sentences is not a situation")
-    check("the pattern page shows every form, not just the affirmative",
-          "gforms" in lesson and "splitForm" in lesson
-          and "topic.structure || []).slice(1)" in lesson,
-          "the negative and the question are where the errors live")
+    check("the pattern page shows no form the reference already taught",
+          "gpat-f" in lesson and "topic.structure || [])[0]" in lesson
+          and "slice(1)" not in lesson and "gform-e" not in lesson
+          and "gpat-nf2" in lesson and ".gpat-nf2" in src,
+          "the folded reference already lists every form; the pattern page "
+          "repeating them was the duplication the brief names")
     check("the contrast page prints the failing translation beside the working one",
           "gpair-x" in lesson and "gpair-ok" in lesson and "contrast.pairs" in lesson,
           "a warning with no example of the failure is advice, not a lesson")

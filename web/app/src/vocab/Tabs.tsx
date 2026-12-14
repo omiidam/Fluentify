@@ -11,13 +11,13 @@ import { book, useVocab } from './store';
 import { VocabProgress } from './progress';
 /* English keys, Persian labels: learn through your own language first. */
 const STATE_FA: Record<string, string> = {
-  new: '\u062f\u06cc\u062f\u0647\u0646\u0634\u062f\u0647',
-  encountered: '\u062f\u06cc\u062f\u0647\u0634\u062f\u0647',
-  recognized: '\u062a\u0634\u062e\u06cc\u0635\u062f\u0627\u062f\u0647',
-  recalled: '\u0628\u0647\u06cc\u0627\u062f\u0622\u0648\u0631\u062f\u0647',
+  new: 'دیده نشده',
+  encountered: 'دیده‌شده',
+  recognized: 'تشخیص‌داده‌نشده',
+  recalled: 'به‌یادآورده',
   practiced: '\u062a\u0645\u0631\u06cc\u0646\u200c\u0634\u062f\u0647',
   productive: '\u0642\u0627\u0628\u0644\u200c\u0627\u0633\u062a\u0641\u0627\u062f\u0647',
-  retained: '\u062d\u0641\u0638\u0634\u062f\u0647',
+  retained: 'حفظ‌شده',
   mastered: '\u0645\u0633\u0644\u0637',
 };
 const KIND_FA: Record<string, string> = {
@@ -48,7 +48,7 @@ export function ProgressView() {
         <div className="vlstat">
           <b>{String(summary.byState.recognized + summary.byState.recalled)}</b>
           <span>فهمیده</span>
-          <i>تشخیص یا به‌یادآورده</i>
+          <i>تشخیص‌داده یا به‌یادآورده</i>
         </div>
         <div className="vlstat">
           <b>{String(summary.active)}</b>

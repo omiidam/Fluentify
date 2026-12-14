@@ -243,7 +243,6 @@ function LessonView({ book, topic, onStart, onBack }: {
       </div></div></Section></>);
   }
   const pattern = (topic.structure || [])[0];
-  const rest = (topic.structure || []).slice(1);
   const refForms = (topic.structure || []).filter((r) => r && r.en);
   const refHow = (topic.explain || []).filter((r) => r && r.en);
   const refWhen = (topic.function || []).filter((r) => r && r.en);
@@ -321,8 +320,9 @@ function LessonView({ book, topic, onStart, onBack }: {
                     <div className="gref-row" key={r.en}>
                       <span className="gref-rn" />
                       <div className="gref-rb">
-                        <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
-                        {r.fa ? <Fa text={noMark(r.fa)} cls="gref-fat" /> : null}
+                        {r.fa ? <p className="gref-fat2" dir="rtl" lang="fa"><Marked text={noMark(r.fa)} /></p> : (
+                          <p className="gref-en" dir="ltr" lang="en"><Marked text={r.en} /></p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -387,30 +387,10 @@ function LessonView({ book, topic, onStart, onBack }: {
                 </div>
               );
             })() : null}
-            {rest.length ? (
-              <div className="gforms">
-                {rest.map((r, i) => {
-                  const f = splitForm(r);
-                  return (
-                    <div className="gform" key={i} dir="ltr">
-                      <div className="gform-k" dir="ltr" lang="en">
-                        {f.label}
-                        {f.faLabel ? <em><Fa text={f.faLabel} /></em> : null}
-                      </div>
-                      <div className="gform-v">
-                        <div className="gform-e" dir="ltr" lang="en">{f.body}</div>
-                        {f.faBody ? <div className="gform-f"><Fa text={f.faBody} /></div> : null}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-            {topic.tip?.en ? (
-              <>
-                <p className="gpat-n" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
-                {topic.tip.fa ? <p className="gpat-nf"><Fa text={plain(topic.tip.fa)} /></p> : null}
-              </>
+            {topic.tip?.fa ? (
+              <p className="gpat-nf2" dir="rtl" lang="fa">{plain(topic.tip.fa)}</p>
+            ) : topic.tip?.en ? (
+              <p className="gpat-n" dir="ltr" lang="en">{plain(topic.tip.en)}</p>
             ) : null}
           </div>
         </Section>
@@ -421,8 +401,9 @@ function LessonView({ book, topic, onStart, onBack }: {
           <div className="gwarn">
             <span className="gwarn-i">{'\u26a0'}</span>
             <div className="gwarn-b">
-              <p className="gwarn-t" dir="ltr" lang="en">{plain(topic.contrast.en)}</p>
-              {topic.contrast.fa ? <p className="gwarn-f"><Fa text={plain(topic.contrast.fa)} /></p> : null}
+              {topic.contrast.fa ? <p className="gwarn-f2" dir="rtl" lang="fa">{plain(topic.contrast.fa)}</p> : (
+                <p className="gwarn-t" dir="ltr" lang="en">{plain(topic.contrast.en)}</p>
+              )}
             </div>
           </div>
           {(topic.contrast.pairs || []).filter((x) => x && x.fa && x.en).length ? (
@@ -432,11 +413,10 @@ function LessonView({ book, topic, onStart, onBack }: {
                   <div className="gpair-fa"><Fa text={plain(x.fa)} /></div>
                   {x.literal ? <div className="gpair-x" dir="ltr" lang="en">{'\u2717 ' + plain(x.literal)}</div> : null}
                   <div className="gpair-ok" dir="ltr" lang="en">{'\u2713 ' + plain(x.en)}</div>
-                  {x.why?.en ? (
-                    <>
-                      <p className="gpair-y" dir="ltr" lang="en">{plain(x.why.en)}</p>
-                      {x.why.fa ? <p className="gpair-yf"><Fa text={plain(x.why.fa)} /></p> : null}
-                    </>
+                  {x.why?.fa ? (
+                    <p className="gpair-yf2" dir="rtl" lang="fa">{plain(x.why.fa)}</p>
+                  ) : x.why?.en ? (
+                    <p className="gpair-y" dir="ltr" lang="en">{plain(x.why.en)}</p>
                   ) : null}
                 </div>
               ))}

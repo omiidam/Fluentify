@@ -7701,6 +7701,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 3px 0 0; font-family: var(--font-fa);
     font-size: 11.8px; line-height: 1.8; color: var(--ink-3);
   }
+  #gpanel .gpat-nf2 {
+    direction: rtl; text-align: right;
+    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
+    font-family: var(--font-fa); font-size: 12.6px; line-height: 1.9; color: var(--ink-1);
+  }
   #gpanel .gwarn {
     direction: ltr;
     display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start;
@@ -7718,6 +7723,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     direction: rtl; text-align: right;
     margin: 5px 0 0; font-family: var(--font-fa);
     font-size: 12px; line-height: 1.8; color: var(--ink-3);
+  }
+  #gpanel .gwarn-f2 {
+    direction: rtl; text-align: right;
+    margin: 0; font-family: var(--font-fa);
+    font-size: 12.7px; line-height: 1.9; color: var(--ink-1);
   }
   #gpanel .gmis { display: grid; gap: 11px; }
   #gpanel .gmis-r {
@@ -7819,6 +7829,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     direction: rtl; text-align: right;
     margin: 2px 0 0; font-family: var(--font-fa);
     font-size: 11.5px; line-height: 1.8; color: var(--ink-3);
+  }
+  #gpanel .gpair-yf2 {
+    direction: rtl; text-align: right;
+    margin: 6px 0 0; font-family: var(--font-fa);
+    font-size: 11.8px; line-height: 1.85; color: var(--ink-1);
   }
   #gpanel .gkind {
     font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
@@ -7966,6 +7981,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-1);
   }
   #gpanel .gref-en b { font-weight: 800; color: var(--ink); }
+  #gpanel .gref-fat2 {
+    direction: rtl; text-align: right;
+    margin: 0; font-family: var(--font-fa);
+    font-size: 12.8px; line-height: 1.9; color: var(--ink-1);
+  }
   #gpanel .gref-quote {
     font-family: var(--font-display); font-size: 13.2px; line-height: 1.55;
     color: var(--ink);
@@ -8377,50 +8397,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      banner or push the copy off its own picture. */
   .lc { display: flex; flex-direction: column; gap: 14px; }
   .lc-loading { padding: 18px 4px; font-size: 12.5px; color: var(--ink-3); }
-  .lc-hero {
-    position: relative; isolation: isolate; display: flex; align-items: flex-end;
-    min-height: 152px; border: 1px solid var(--line-strong); border-radius: 18px;
-    overflow: hidden; background: var(--surf-4);
-  }
-  .lc-hero-art {
-    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
-    object-fit: cover; object-position: center 42%;
-  }
-  .lc-hero::after {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgba(10,16,26,.05) 0%,
-      rgba(10,16,26,.32) 46%, rgba(10,16,26,.86) 100%);
-  }
-  .lc-hero-copy {
-    width: 100%; display: flex; flex-direction: column; gap: 4px;
-    padding: 13px 16px 12px; color: var(--on-fill);
-  }
   .lc-kicker {
     margin: 0; font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
     color: var(--ink-3); font-weight: 700;
   }
-  .lc-hero .lc-kicker { color: color-mix(in srgb, var(--on-fill) 78%, transparent); }
   .lc-h1 {
     margin: 2px 0 0; font-family: var(--font-display); font-size: 19px;
     line-height: 1.26; font-weight: 700; color: var(--ink);
   }
-  .lc-hero .lc-h1 { color: var(--on-fill); text-shadow: 0 1px 12px rgba(8,12,20,.35); }
   .lc-h2 { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.3; color: var(--ink); }
   .lc-h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
   .lc-h2-fa, .lc-h1-fa { display: block; margin: 1px 0 0; font-size: 12px; color: var(--ink-3); }
   .lc-sub { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
   .lc-sub-fa { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
   .lc-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
-  .lc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .lc-stat {
-    display: flex; flex-direction: column; padding: 4px 10px; border-radius: 10px;
-    background: color-mix(in srgb, var(--on-fill) 13%, transparent);
-    border: 1px solid color-mix(in srgb, var(--on-fill) 20%, transparent);
-    color: var(--on-fill); line-height: 1.15;
-  }
-  .lc-stat:first-child { background: color-mix(in srgb, var(--on-fill) 20%, transparent); }
-  .lc-stat b { font-size: 15px; font-variant-numeric: tabular-nums; }
-  .lc-stat span { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
   .lc-sec-head { display: flex; flex-direction: column; gap: 2px; }
   .lc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   /* The search toggle is the only item that moves: the band filters keep
@@ -8686,17 +8676,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
      strip, and the conversation picture grows with the column beside it, so a
      square photograph is never squeezed into a 96px slice. */
   @media (min-width: 700px) {
-    .lc-hero { min-height: 152px; aspect-ratio: auto; }
-    .lc-hero-copy { padding: 13px 16px 12px; max-width: 680px; }
-    .lc-h1 { font-size: 19px; }
+        .lc-h1 { font-size: 19px; }
     .lc-stage { grid-template-columns: 210px minmax(0, 1fr); }
     .lc-stage-art { min-height: 176px; }
     .lc-stage-body { padding: 14px 17px; }
     .lc-topic-desc { -webkit-line-clamp: 3; }
   }
   @media (max-width: 430px) {
-    .lc-hero { min-height: 124px; }
-    .lc-h1 { font-size: 16.5px; }
+      .lc-h1 { font-size: 16.5px; }
     .lc-topics { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
     .lc-shot img { aspect-ratio: 16 / 11; }
     .lc-stage { grid-template-columns: 82px minmax(0, 1fr); }
@@ -21474,29 +21461,6 @@ const Listen = (() => {
     if (!box || !map) return;
     box.innerHTML = '';
     const root = el('div', 'lc');
-
-    const hero = el('section', 'lc-hero');
-    hero.appendChild(img('brand/listen/hero.jpg',
-      'Two friends talking over coffee in a warm living room', 'lc-hero-art', true));
-    const copy = el('div', 'lc-hero-copy');
-    copy.append(
-      el('p', 'lc-kicker', 'Adult listening'),
-      el('h4', 'lc-h1', 'Listen to real conversations.'),
-    );
-    const stats = el('div', 'lc-stats');
-    const total = order.reduce((n, t) => n + t.talks.length, 0);
-    [
-      [order.length, 'topics'],
-      [total, 'conversations'],
-      [heard.size, 'listened'],
-    ].forEach(([n, label]) => {
-      const s = el('span', 'lc-stat');
-      s.append(el('b', '', String(n)), el('span', '', label));
-      stats.appendChild(s);
-    });
-    copy.appendChild(stats);
-    hero.appendChild(copy);
-    root.appendChild(hero);
 
     const head = el('div', 'lc-sec-head');
     head.append(el('h4', 'lc-h2', 'Everyday topics'));

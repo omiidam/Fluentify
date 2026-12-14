@@ -277,7 +277,7 @@ def main() -> int:
         check("the APK page has the conversation player",
               "Play conversation" in built and "lc-transcript" in built)
         check("the APK page carries the per-conversation pictures",
-              "talkImage(row)" in built and "brand/listen/hero.jpg" in built)
+              "talkImage(row)" in built and "brand/listen/" in built)
         check("the APK page has no sentence drills left",
               "loadSentenceDrills" not in built)
         apk_hero = ROOT / "android/app/src/main/assets/www" / hero.get("image", "")
