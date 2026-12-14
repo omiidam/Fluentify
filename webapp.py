@@ -11742,110 +11742,75 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border: 2.5px solid var(--line-strong); border-top-color: var(--accent);
     animation: acspin .8s linear infinite;
   }
-  @keyframes krFade { from { opacity: 0; } to { opacity: 1; } }
 
-  /* The kids cover keeps its own palette whoever is leaving: under the
-     class the cover is drawn with, these tokens exist on <html> before the
-     first paint, so the cover is opaque in its first frame even though the
-     switch has not painted the new room yet. */
+  /* The kids cover, in one block, whoever is leaving or arriving. Its
+     colours are the kids palette spelled out, not var()s: var()s live on
+     body.kids, which a switch to kids sets only after the cover is drawn,
+     and <html data-band="kids"> names the *saved* room, not the room being
+     entered - so a var() here resolved to nothing on the very frames the
+     cover exists for, and the page showed through. Plain values cannot:
+     the cover is opaque in its first frame in every state. */
   .krestart.kid {
     background:
       radial-gradient(60% 40% at 10% 0%, rgba(255,138,61,.28), transparent 70%),
       radial-gradient(55% 36% at 94% 8%, rgba(52,120,246,.20), transparent 72%),
       radial-gradient(60% 40% at 50% 104%, rgba(237,106,168,.24), transparent 72%),
-      linear-gradient(160deg, var(--k-bg, #f8dcb4) 0%, var(--k-surface, #ffeccd) 60%, var(--k-surface-2, #ffdfb4) 100%);
+      linear-gradient(160deg, #f8dcb4 0%, #ffeccd 60%, #ffdfb4 100%);
   }
   .krestart.kid .kr-card {
     width: min(100%, 320px); gap: 6px; padding: 26px 26px 22px; border-radius: 32px;
-    border: 3px solid var(--k-boot-edge, #f3c193);
-    background: linear-gradient(170deg, var(--k-surface, #ffeccd) 0%, var(--k-surface-2, #ffdfb4) 100%);
-    box-shadow: 0 9px 0 var(--k-boot-foot, #dfa971), 0 26px 46px -26px rgba(120,70,20,.55);
+    border: 3px solid #f3c193;
+    background: linear-gradient(170deg, #ffeccd 0%, #ffdfb4 100%);
+    box-shadow: 0 9px 0 #dfa971, 0 26px 46px -26px rgba(120,70,20,.55);
     animation: krBounce .5s cubic-bezier(.2,1.5,.4,1) both;
-  }
-  .krestart.kid .kr-fox { position: relative; display: grid; place-items: center; }
-  .krestart.kid .kr-fox::before {
-    content: ""; position: absolute; width: 108px; height: 108px; border-radius: 50%;
-    background: radial-gradient(circle, var(--k-sun-wash, rgba(255,211,79,.35)) 0%, transparent 72%);
-  }
-  .krestart.kid .kr-fox img { position: relative; width: 92px; height: 92px; display: block; animation: krBob 1.6s ease-in-out infinite; }
-  .krestart.kid .kr-letters { display: flex; gap: 7px; margin: 2px 0 0; }
-  .krestart.kid .kr-letters i {
-    width: 30px; height: 34px; border-radius: 10px; font-style: normal;
-    display: grid; place-items: center; font-family: var(--font-display);
-    font-size: 16px; font-weight: 800; color: var(--k-c3-i, #3478f6);
-    background: var(--k-c3-w, #e9f2f8); border: 2px solid var(--k-c3, #3478f6);
-    box-shadow: 0 3px 0 var(--k-c3, #3478f6);
-    animation: krHop 1.1s cubic-bezier(.3,1.6,.5,1) infinite;
-  }
-  .krestart.kid .kr-letters i:nth-child(2) { animation-delay: .14s; color: var(--k-c1-i, #b44a00); background: var(--k-c1-w, #fff1e6); border-color: var(--k-c1, #ff8a3d); box-shadow: 0 3px 0 var(--k-c1, #ff8a3d); }
-  .krestart.kid .kr-letters i:nth-child(3) { animation-delay: .28s; color: var(--k-c5-i, #a8385f); background: var(--k-c5-w, #fbeaf0); border-color: var(--k-c5, #ed6aa8); box-shadow: 0 3px 0 var(--k-c5, #ed6aa8); }
-  .krestart.kid .kr-card b { font-family: var(--font-display); font-size: 21px; color: var(--k-ink, #202b45); margin-top: 2px; }
-  .krestart.kid .kr-card span { font-size: 13.5px; color: var(--k-ink-2, #575f75); }
-  .krestart.kid .kr-bar { width: 100%; height: 10px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: var(--k-boot-track, #f7d4a6); box-shadow: inset 0 0 0 1.5px var(--k-boot-edge, #f3c193); }
-  .krestart.kid .kr-bar i { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(90deg, var(--k-c1, #ff8a3d), var(--k-boot-sun, #e8a91f) 40%, var(--k-c6, #31b7a5) 75%, var(--k-c3, #3478f6)); animation: krFill 1.05s ease-in-out infinite; }
-  body.kids .krestart.kid {
-    background:
-      radial-gradient(60% 40% at 10% 0%, rgba(255, 138, 61, .28), transparent 70%),
-      radial-gradient(55% 36% at 94% 8%, rgba(52, 120, 246, .20), transparent 72%),
-      radial-gradient(60% 40% at 50% 104%, rgba(237, 106, 168, .24), transparent 72%),
-      linear-gradient(160deg, var(--k-bg) 0%, var(--k-surface) 60%, var(--k-surface-2) 100%);
-  }
-  body.kids .krestart .kr-card {
-    width: min(100%, 320px); gap: 6px; padding: 26px 26px 22px; border-radius: 32px;
-    border: 3px solid var(--k-boot-edge);
-    background: linear-gradient(170deg, var(--k-surface) 0%, var(--k-surface-2) 100%);
-    box-shadow: 0 9px 0 var(--k-boot-foot), 0 26px 46px -26px rgba(120, 70, 20, .55);
-    animation: krBounce .5s cubic-bezier(.2, 1.5, .4, 1) both;
   }
   @keyframes krBounce {
     from { opacity: 0; transform: translateY(16px) scale(.92); }
     to { opacity: 1; transform: none; }
   }
-  body.kids .krestart .kr-fox { position: relative; display: grid; place-items: center; }
-  body.kids .krestart .kr-fox::before {
+  .krestart.kid .kr-fox { position: relative; display: grid; place-items: center; }
+  .krestart.kid .kr-fox::before {
     content: ""; position: absolute; width: 108px; height: 108px; border-radius: 50%;
-    background: radial-gradient(circle, var(--k-sun-wash) 0%, transparent 72%);
+    background: radial-gradient(circle, rgba(255,211,79,.35) 0%, transparent 72%);
   }
-  body.kids .krestart .kr-fox img {
+  .krestart.kid .kr-fox img {
     position: relative; width: 92px; height: 92px; display: block;
     animation: krBob 1.6s ease-in-out infinite;
   }
   @keyframes krBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  body.kids .krestart .kr-letters { display: flex; gap: 7px; margin: 2px 0 0; }
-  body.kids .krestart .kr-letters i {
+  .krestart.kid .kr-letters { display: flex; gap: 7px; margin: 2px 0 0; }
+  .krestart.kid .kr-letters i {
     width: 30px; height: 34px; border-radius: 10px; font-style: normal;
     display: grid; place-items: center; font-family: var(--font-display);
-    font-size: 16px; font-weight: 800; color: var(--k-c3-i);
-    background: var(--k-c3-w); border: 2px solid var(--k-c3);
-    box-shadow: 0 3px 0 var(--k-c3);
-    animation: krHop 1.1s cubic-bezier(.3, 1.6, .5, 1) infinite;
+    font-size: 16px; font-weight: 800; color: #1b459c;
+    background: #eaf2ff; border: 2px solid #3478f6;
+    box-shadow: 0 3px 0 #3478f6;
+    animation: krHop 1.1s cubic-bezier(.3,1.6,.5,1) infinite;
   }
-  body.kids .krestart .kr-letters i:nth-child(2) { animation-delay: .14s; color: var(--k-c1-i); background: var(--k-c1-w); border-color: var(--k-c1); box-shadow: 0 3px 0 var(--k-c1); }
-  body.kids .krestart .kr-letters i:nth-child(3) { animation-delay: .28s; color: var(--k-c5-i); background: var(--k-c5-w); border-color: var(--k-c5); box-shadow: 0 3px 0 var(--k-c5); }
+  .krestart.kid .kr-letters i:nth-child(2) { animation-delay: .14s; color: #8a4410; background: #fff1e4; border-color: #ff8a3d; box-shadow: 0 3px 0 #ff8a3d; }
+  .krestart.kid .kr-letters i:nth-child(3) { animation-delay: .28s; color: #9c2f55; background: #fff0f6; border-color: #ed6aa8; box-shadow: 0 3px 0 #ed6aa8; }
   @keyframes krHop { 0%, 62%, 100% { transform: translateY(0); } 26% { transform: translateY(-9px) rotate(-3deg); } }
-  body.kids .krestart .kr-card b {
-    font-family: var(--font-display); font-size: 21px; color: var(--k-ink); margin-top: 2px;
+  .krestart.kid .kr-card b {
+    font-family: var(--font-display); font-size: 21px; color: #202b45; margin-top: 2px;
   }
-  body.kids .krestart .kr-card span { font-size: 13.5px; color: var(--k-ink-2); }
-  body.kids .krestart .kr-bar {
+  .krestart.kid .kr-card span { font-size: 13.5px; color: #575f75; }
+  .krestart.kid .kr-bar {
     width: 100%; height: 10px; margin-top: 8px; border-radius: 999px; overflow: hidden;
-    background: var(--k-track); box-shadow: inset 0 0 0 1.5px var(--k-boot-edge);
+    background: #ffefd6; box-shadow: inset 0 0 0 1.5px #f3c193;
   }
-  body.kids .krestart .kr-bar i {
+  .krestart.kid .kr-bar i {
     display: block; height: 100%; width: 40%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--k-c1), var(--k-sun) 40%, var(--k-teal) 75%, var(--k-c3));
+    background: linear-gradient(90deg, #ff8a3d, #e8a91f 40%, #31b7a5 75%, #3478f6);
     animation: krFill 1.05s ease-in-out infinite;
   }
   @keyframes krFill { 0% { transform: translateX(-105%); } 100% { transform: translateX(255%); } }
   @media (prefers-reduced-motion: reduce) {
-    body.kids .krestart .kr-fox img,
-    body.kids .krestart .kr-letters i,
-    body.kids .krestart .kr-bar i,
-    body.kids .krestart .kr-card { animation: none !important; }
-    body.kids .krestart .kr-bar i { transform: none; }
+    .krestart.kid .kr-fox img,
+    .krestart.kid .kr-letters i,
+    .krestart.kid .kr-bar i,
+    .krestart.kid .kr-card { animation: none !important; }
+    .krestart.kid .kr-bar i { transform: none; }
   }
-
-
 
   .kcont {
     width: 100%; display: flex; align-items: center; gap: 12px; text-align: start;
@@ -17963,7 +17928,7 @@ function applyAvatarSkin(id) {
 }
 applyAvatarSkin(avatarId());
 
-const WELCOME = "";
+const WELCOME = "Hey! Fluentify here. Let's learn English together.";
 
 /* The four things this tutor does well, offered as the first move. Each one
    is a sentence the engine already recognizes, so a tap gets a real answer
@@ -24284,15 +24249,8 @@ const Journey = (() => {
     if (w.level) top.append(el('span', 'jn-lvl', w.level));
     body.append(top);
     body.append(faLine(w.fa));
-    /* no English definition line in Say journeys: the Persian meaning
-       and the English example carry the word */
-    if (w.example_en) {
-      const ex = el('div', 'jn-ex');
-      ex.append(el('span', null, w.example_en));
-      ex.append(playButton(w.example_en));
-      body.append(ex);
-    }
-    if (w.example_fa) body.append(faLine(w.example_fa, 'jn-deffa'));
+    /* no English definition and no example in Say journeys: the word
+       stands with its Persian meaning only */
     if (w.sport && w.sport !== 'general') {
       body.append(el('span', 'jn-sporttag', w.sport));
     }
@@ -24320,12 +24278,6 @@ const Journey = (() => {
         top.append(playButton(w.en), star(id, w.en));
         row.append(top);
         row.append(faLine(w.fa));
-        if (w.example_en) {
-          const ex = el('div', 'jn-ex');
-          ex.append(el('span', null, w.example_en));
-          ex.append(playButton(w.example_en));
-          row.append(ex);
-        }
         sec.append(row);
       });
     });

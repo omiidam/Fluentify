@@ -883,8 +883,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
      from its first frame, and the new room is written underneath it. The
      cover's own colours come from tokens that exist in both rooms, or are
      declared on <html> for the kids room, never from the class it replaces. */
-  function restart(chosen: any) {
-    const kids = chosen === 'kids';
+  function coverScreen(kids: boolean) {
     const old = document.getElementById('krestart');
     if (old && old.parentNode) (old.parentNode as Node).removeChild(old);
     const screen = document.createElement('div');
@@ -904,6 +903,19 @@ export function createAuth(ports: AuthPorts): AuthApi {
         '<b dir="rtl" lang="fa">در حال بارگذاری…</b>' +
         '</div>';
     document.body.appendChild(screen);
+    return screen;
+  }
+
+  /* The cover alone, for a caller that will repaint and reload itself
+     (Experience.submitAge and onSignedIn): drawn before that repaint, so
+     the new room never shows bare. */
+  function cover(band: any) {
+    try { coverScreen(band === 'kids'); return true; } catch (e: any) { return false; }
+  }
+
+  function restart(chosen: any) {
+    const kids = chosen === 'kids';
+    const screen = coverScreen(kids);
     try { ports.speech()?.stop(); } catch (e: any) { /* no voice */ }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e: any) { /* no voice */ }
     /* The room is written now, under the opaque cover: the page underneath
@@ -1790,6 +1802,7 @@ export function createAuth(ports: AuthPorts): AuthApi {
 
   return {
     init, touch, paintAccount, signOut, openSettings, openStore,
+    cover,
     sessionLeft, isOpen, validate, strength, MIN_PASS,
     emailProblem, ruleCheck, RULES, SPECIAL,
     passwordProblems,

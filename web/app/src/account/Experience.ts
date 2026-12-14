@@ -148,6 +148,14 @@ export function createExperience(ports: ExperiencePorts): ExperienceApi {
       if (sessionStorage.getItem('fluentify.switching') === '1') return;
       sessionStorage.setItem('fluentify.switching', '1');
     } catch (e: any) { return; }        // no storage: no guard, so no reload
+    /* The cover goes on now that a reload is certain, and off never: it
+       stays until the reload removes the whole document. Callers paint the
+       new room before they call this, in the same turn, so no frame of it
+       is ever shown - and the 260ms wait below is spent under the cover,
+       not on a half-painted new room. Drawing it in the callers instead
+       would strand it on screen whenever the guard above refused the
+       reload. */
+    try { ports.auth().cover(current()); } catch (e: any) { /* no cover port */ }
     setTimeout(() => { try { location.reload(); } catch (e: any) { /* locked frame */ } }, 260);
   }
 

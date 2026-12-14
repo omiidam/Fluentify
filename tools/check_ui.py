@@ -381,6 +381,11 @@ def main() -> int:
           "offline topics without the flag rendered every lesson open")
     check("jn-def'" not in src,
           "Say journey cards must not render an English definition line (Persian meaning + English example only)")
+    _wordrow = fn_body(src, "wordRow")
+    check("Say journey words carry no example line",
+          _wordrow != "" and "example_en" not in _wordrow and "example_fa" not in _wordrow
+          and "jn-ex" not in _wordrow,
+          "a Say word stands with its Persian meaning only, no example sentence")
     check("body.kids #btoggle, body.kids #bpanel { display: none !important; }" in src,
           "the Books tile and panel must stay hidden in the kids header")
     check("the account tile stays pinned in the scrolling toolbar",
@@ -414,19 +419,40 @@ def main() -> int:
           and ".stbar .stsearchrow.open input" in src,
           "without the pill input rules the open field kept the wide bar style")
     # The band switch cover: it must be opaque from its first frame and drawn
-    # before the new room paints the page. A fade-in over the old page, or a
+    # before anything paints the new room. A fade-in over the old page, or a
     # paint first and cover second, shows the adult room for a moment when a
-    # learner goes kids to adults.
+    # learner goes kids to adults. The check is strict on purpose: the whole
+    # switchBand body, then the cover-before-paint order in restart().
     _auth_ts = (ROOT / "web/app/src/account/Auth.ts").read_text(encoding="utf-8")
     _switch = re.search(r"function switchBand.*?\n  \}", _auth_ts, re.S)
+    _restart = fn_body(_auth_ts, "restart")
+    _cover = fn_body(_auth_ts, "coverScreen")
+    _exp_ts = (ROOT / "web/app/src/account/Experience.ts").read_text(encoding="utf-8")
     check("the band switch draws its cover before it paints the new room",
-          _switch is not None and "restart(target)" in _switch.group(0)
-          and _switch.group(0).index("restart(target)") < _switch.group(0).index("setBand", 10) if "setBand" in _switch.group(0) else _switch is not None and "restart(target)" in _switch.group(0),
+          _switch is not None
+          and _switch.group(0).strip() == ("function switchBand(next: any) {\n"
+            "    const before = experience().current();\n"
+            "    const target = next === 'kids' ? 'kids' : 'adults';\n"
+            "    if (target === before) { paintAccount(); return; }\n"
+            "    if (!restart(target)) paintAccount();\n"
+            "  }")
+          and "coverScreen(kids)" in _restart
+          and _restart.index("coverScreen(kids)") < _restart.index("setBand")
+          and _cover.index("appendChild") < len(_cover),
           "setBand repaints the page at once; the cover must already be on screen")
-    check("the band switch cover has no fade in",
+    check("the other reload paths draw the cover before they paint",
+          "ports.auth().cover(current())" in _exp_ts
+          and _exp_ts.index("cover(current())") < _exp_ts.index("location.reload", _exp_ts.index("function restart("))
+          and _exp_ts.index("cover(current())") > _exp_ts.index("sessionStorage.setItem('fluentify.switching'", _exp_ts.index("function restart(")),
+          "submitAge and onSignedIn painted the new room, then reloaded bare")
+    check("the band switch cover has no fade in and no second kids copy",
           "animation: krFade" not in src
-          and ".krestart.kid {" in src,
-          "a fading cover shows the page underneath it for its first frames")
+          and "@keyframes krFade" not in src
+          and src.count(".krestart.kid {") == 1
+          and "body.kids .krestart" not in src
+          and "linear-gradient(160deg, #f8dcb4" in src
+          and "var(--k-bg)" not in src.split(".krestart.kid {", 1)[1].split(".kcont")[0],
+          "a fading cover showed the page underneath; a second kids copy drifts")
     check("the chat draft survives a market trip",
           "chatdraft" in Path(ROOT / "web/premium.js").read_text(encoding="utf-8")
           and "saveDraft" in src,
