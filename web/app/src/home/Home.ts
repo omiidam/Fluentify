@@ -564,7 +564,9 @@ export function createHome(ports: HomePorts, studyPlan: StudyPlanApi, masteryApi
     return '<header class="hgreet">' +
         '<div class="hgreet-t">' +
         '<p class="hkick">فضای یادگیری شخصی شما</p>' +
-        '<h2 id="hgreet">' + greeting() + '، ' + esc(accountName()) + '.</h2>' +
+        /* No comma and no full stop here: the greeting and the name are two
+           phrases, and the punctuation read as a broken line in Persian. */
+        '<h2 id="hgreet">' + greeting() + ' ' + esc(accountName()) + '</h2>' +
         '</div>' +
         '<div class="hgoalchip"><i aria-hidden="true"></i><div>' +
         '<small>هدف کنونی</small><b>' + esc(goal) + ' در روز</b></div>' +
